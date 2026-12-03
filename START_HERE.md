@@ -15,7 +15,7 @@ The specialist pause receipts were written after the last lead heartbeat. All fo
 | Run a practical forecast from an existing fitted model | [Forecast application](research/continuation_20261120/application/shared_offset/README.md) |
 | Confirm when a real trial forecast can be issued or scored | [Prospective issuance schedule](research/growth_coordination_20261120/round_05/ISSUANCE.md) |
 | Coordinate agents across machines | [Agent instructions](AGENTS.md) and [copyable prompts](AGENT_PROMPTS.md) |
-| Recover archived evidence or check upload coverage | [Workspace transfer and verification](portable/README.md) |
+| Recover archived evidence or check upload coverage | [Restore the workspace](portable/README.md) and [transfer verification](portable/TRANSFER.md) |
 
 ## Start on a new computer
 

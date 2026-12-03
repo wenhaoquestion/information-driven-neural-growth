@@ -1,0 +1,30 @@
+# Transfer verification for December 3, 2026
+
+The Git history begins with the existing public research archive. The working import adds the material already present on the original computer. The Git checkpoint dates describe the transfer. Dates in the original protocols and receipts describe the research.
+
+| Checkpoint | What the commit contains |
+|---|---|
+| `eeb7baf` | Earlier public release across phases 1–10 |
+| `b5a19f3` | Main handoff, agent instructions and reusable prompts |
+| `3f853486` | Original working sources, formal proofs, experimental evidence and phase history |
+| `fbeb0eb7` | Forecast application and research rounds 1–27, including paused and partial work |
+| `7fb20d7d` | Path and SHA-256 inventories, release restore tools, permissions and recovery sources |
+
+## Fresh-clone checks
+
+A new checkout was downloaded from GitHub into a separate directory on macOS. All **52,041** original Git-managed working files matched their original lengths, SHA-256 digests, and executable bits. This covered **914,128,607 bytes** across 34,378 distinct Git blobs. Checking the three scientific inventories found no overlapping paths.
+
+The checkout recreated and verified **491 empty directories**, **nine symlinks** and **two hardlink pairs**. Three symlinks are intentionally dangling. The test resolved rebased internal symlink targets in the fresh directory.
+
+The two December 2026 forecast files matched their detached receipts byte for byte. This transfer check reads the files and does not run an issuance or settlement.
+
+| Jersey City ledger | Bytes | SHA-256 |
+|---|---:|---|
+| Primary | 245,737 | `7dbcecbce66569b56866336feda0fe832db042d36865434ea87c7540d2fc0b5a` |
+| Companion | 77,346 | `8b9d0a3cf56526e2ad2981252d6302d006d56fe5d7ef78c7360c74a300969b51` |
+
+The portable inventories matched all 14 model-lock entries and all 45 Round 27 freeze entries. They also matched the original fingerprints of the four sealed Round 27 issue archives and the eight R25 and R26 archives those issues reference. The [controlled pause receipt](../research/growth_coordination_20261120/round_27/prototype/PAUSE_CHECKPOINT.md) records the assessment stage interrupted on the original host.
+
+The original Git and bulk inventories contained no case-folding collisions or reserved Windows filename components. Sixteen relative paths exceed 240 characters, and the longest is 256. Native Windows and Linux scientific execution remain untested. The current controlled research runner imports the Unix Python `resource` module, so use a Linux environment such as WSL for that runner on a Windows computer.
+
+[Full coverage and recovery instructions](README.md) · [Original Git byte verifier](../tools/verify_workspace_git.py)

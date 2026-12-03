@@ -15,6 +15,8 @@ python3 -B tools/workspace_links.py materialize
 python3 -B tools/workspace_links.py verify
 ```
 
+Some fixture paths are long. For a native Windows checkout, choose a short destination and run `git clone -c core.longpaths=true https://github.com/wenhaoquestion/information-driven-neural-growth.git C:\src\growth`. Windows long-path support is also needed by the Python interpreter. WSL on a Linux filesystem provides another way to preserve the Unix link fixtures. Windows execution was not part of the original migration test.
+
 The complete restore needs roughly 23 GB of available space in addition to the checked-out Git files and room for one temporary archive. To recover only a specific round, append the same path filter to `restore` and `verify-local`. Repeated filters select a union of files or directory trees. For example, the Round 27 controlled study also refers to earlier R25 and R26 inputs. The [controlled study interface](../research/growth_coordination_20261120/round_27/prototype/STUDY_API.md) names them.
 
 ```sh
