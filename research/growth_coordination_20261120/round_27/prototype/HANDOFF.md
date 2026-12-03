@@ -1,0 +1,7 @@
+# Public numerical handoff
+
+Import the shared `allocate` and `menu` entry points from `allocator.py`. Provide the bank’s original direct A vector, the served growth model’s original direct A vector, and the optional four-column bank joint for one intended issue in its original order. The menu computes both R26 constituents at their original K. Calling `issue(q,g,joint=bank_joint)` returns both deployment results. K derives from all intended rows before any membership or observation join. The result carries the exact serviced direct vector, lifted joint, signed adverse losses for both outcomes, budget and numerical certificates, branch and work. Hash these before retrospective measurement. The public adapter can use its own policy IDs as long as their mapping is explicit. [Numerical interface](API.md)
+
+The public worker needs only the R27 allocator, the pinned R26 transformer and NumPy. The separately named oracle takes generating probabilities and is used only in synthetic assessment. The field receives the native menu and allocator. Server or source retrieval, previous deployment execution, and the known measurement masks are outside this interface.
+
+The immutable package is `shared_model.zip`; `model_lock.json` identifies the exact shared source and fixture hashes. [Predeclared stress inputs](allocator_fixture.json) · [Fixture definitions](FIXTURE.md) · [Study registration](../BRIEF.md)

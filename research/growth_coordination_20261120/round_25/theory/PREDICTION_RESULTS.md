@@ -1,0 +1,23 @@
+# Reconciliation of the sealed Round 25 predictions
+
+The delayed controlled primary was **+191.369 nats per seed** for original-direct loss minus domain-aware-direct loss, with paired 95% interval [170.321,212.416] across 24 seeds. This is .062189 nats per held A reading over 73,853 assessed hours. The registered Broadway field primary was an exact forecast tie on 4,150 measured A readings, with one further designed reading unobserved. Its full-completion gain was exactly zero. All 13 directional or threshold checks on the sealed sheet were met. They are dependent comparisons on the registered tapes and include exact zeros. [Prediction sheet](PREDICTIONS.md) · [Pre-outcome digest](predictions_lock.json) · [Executable adjudication](check_predictions.py)
+
+| Sealed prediction | Measured outcome |
+|---|---|
+| Positive delayed controlled gain, both observed and generating-law; at least 18 improving seeds | +191.369 observed (+105.876 quiet, +85.493 busy), +194.541 expected [175.333,213.749]. Twenty-three wins, one tie, zero losses on both. |
+| At least 18 delayed paths serve the pair in the first 16 changed issues | 23/24. Twenty first diverged from original at issue 64 and three at issue 69. |
+| Immediate aware pair minus aware direct positive over the whole stream, negative early | +30.012 [4.013,56.012] full, −7.232 [−10.256,−4.208] in issues 56–71. |
+| Informed immediate band beats exhaustive aware immediate pair | The informed one-pair search saved 14.509 nats per seed. |
+| Both delayed control gains below band; stationary within one nat of zero | Original and aware direct tied on every seed of both controls. |
+| Broadway delayed gain nonpositive, smaller absolute gain per reading than controlled | The forecasts and gains were identical, including on the missing audit hour. The expanded catalogue changed three of five nominees without changing served state. |
+| Aware direct beats aware immediate pair on delayed Fremont | +362.972 nats over 4,775 held readings. Original direct and aware direct themselves tied on this clock. |
+
+## Comparators and costs
+
+On the delayed band law, the domain-aware direct loss averaged 1,688.130 nats per seed. Its savings were +246.085 against the bare bank and global refit, +223.176 against the original immediate pair, +30.012 against the aware immediate pair and +15.503 [−11.042,42.048] against the informed immediate band. The aware staged learner was .954 nats better on average [−26.643,24.736 for staged minus direct]. The earlier guarded tree was **63.968 nats better** [−105.812,−22.124 for guarded minus aware direct]. Improved access to a new partition explains the primary gain without establishing which learner has the lowest risk overall. All 18 policies and all four cohort comparisons, including the single-threshold and stationary losses, are in the numerical report. [Original issues and all seed contrasts](service_results.json)
+
+The large catalogue has an upfront memory cost. On delayed band, peak component state including its domain certificate reached 324,009 bytes for aware direct and 16,128 for original direct. Once aware direct installed the band it stopped scanning further topologies. It averaged 621 structural candidates per seed over the run versus 1,308 for original direct, and 11,006 versus 16,610 distinct shadow score-rows. Mean measured calls including the shared bank were 266.16 vs 346.21 ms per seed. For the two immediate pair searches, both averaged 2,574 structural scans; the aware policy fitted more eligible candidates and its total call time rose to 547.54 ms from 515.60. The informed band averaged 39 scans and 167.43 ms. The bank alone averaged 107.25 ms. On the single-threshold and stationary laws the direct arms issued equal forecasts while the aware direct arm took slightly longer. These are machine-specific component charges. [Numerical resources](../prototype/results/seed_resources.csv)
+
+## Field transfer
+
+Broadway and delayed Fremont show how added search can leave every served forecast unchanged. On prompt Fremont the original learner admitted hour ≥7 crossed with weekday. The newly eligible hour ≥7 / hour ≥10 band displaced it and failed its gate. The aware path gained **20.024 nats** and captured **15 more busy hours** under the same budget. The three-cell band itself did not enter service. Across both sites and clocks, the immediate exhaustive aware search had *higher* loss than its original immediate counterpart. The field reconciliation uses published score aggregates and decision records. These are historical forecast and scheduling comparisons. [Field results, missingness, operational states and prices](FIELD.md) · [All prediction tests](prediction_results.json)

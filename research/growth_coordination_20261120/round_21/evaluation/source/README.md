@@ -1,0 +1,17 @@
+# Which westbound pedestrian readings could be evaluated?
+
+The Mountains to Sound Trail archive supplied **7,774 valid westbound readings on 361 prespecified audit dates** in 2018–21. Of those readings, 142 met the threshold of 25 passages and 7,632 were below it. The hash selected 8,661 intended hours. The remaining 887 audit hours lacked a usable westbound count. A missing reading contributes no observed class or measured loss. [Every source reading](assessment.csv.gz) · [Audit dates and byte values](day_mask.csv) · [Source registration](PROTOCOL.md)
+
+| Year | Intended hours | Both directions valid | West busy | East busy | Intended west audit hours | Busy west audit readings | Quiet west audit readings |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2018 | 8,758 | 8,758 | 354 | 7 | 2,208 | 90 | 2,118 |
+| 2019 | 8,758 | 8,758 | 62 | 25 | 2,256 | 12 | 2,244 |
+| 2020 | 8,782 | 8,782 | 148 | 314 | 2,231 | 40 | 2,191 |
+| 2021 | 8,758 | 5,087 | 0 | 0 | 1,966 | 0 | 1,079 |
+| **2018–21** | **35,056** | **31,385** | **564** | **346** | **8,661** | **142** | **7,632** |
+
+Both learner files contain the same 23,611 west readings in the target period. Under permanent east outage, the other 11,445 hours supplied neither reading. In the natural-east comparison the releases included 23,611 complete pairs, 7,774 east-only readings and 3,671 fully missing hours. Of the complete feedback pairs, 466 were discordant. Both scenarios share 35,056 warm hours in 2014–17, with both directions accepted in 35,054. The separated learner files contain only timestamp and two nullable bits. [Permanent east outage](feedback_permanent.csv.gz) · [Natural east release](feedback_natural.csv.gz) · [All availability, class and zero counts by month](coverage.json)
+
+In the target period, 20,235 accepted westbound and 22,758 accepted eastbound values were explicit numeric zeros. In each direction a run of 5,831 consecutive physical hours of recorded zeros lasted from December 1, 2020 at 00:00 PST through July 31, 2021 at 23:00 PDT. The five subsequent months contained only invalid pedestrian fields in both directions. The longest contiguous run of native missingness was 2,353 physical hours, August 1 at 00:00 through November 7 at 00:00 PDT. The two omitted autumn clock instants separate that run from the rest of the gap. These records establish source availability, with no independent ascertainment of pedestrian traffic or instrument condition. [All source gaps and zero runs](direction_runs.csv.gz)
+
+The City supplied one exact-hour record for each of 70,128 nominal wall hours. Independent UTC reconstruction identified 70,112 intended issues after Seattle’s clock changes. Within the target window all 29,202 complete five-field totals agreed with their four components; 5,854 records had at least one unusable numeric field. There were no conflicting, duplicate or subhourly records. The publisher describes separate pedestrian and bicycle sensing and explicitly defines the combined field as the sum of the four directional fields. The target is the direct pedestrian channel. The October 14, 2026 Last-Modified header describes the historical edition retrieved December 3 UTC. Individual publication times are unknown. [Preserved City metadata](catalog_metadata.json) · [Original City resource](https://data.seattle.gov/d/u38e-ybnc) · [Original bytes and headers](source_receipt.json) · [Independent verification](source_verification.json)

@@ -1,0 +1,554 @@
+{
+  "seed": 53200,
+  "warm_rows": 256,
+  "timed_rows_per_run": 2400,
+  "transient_signal_rows": 512,
+  "repetitions": 6,
+  "arm_order_by_repeat": [
+    [
+      "hard",
+      "frozen",
+      "reversible"
+    ],
+    [
+      "hard",
+      "reversible",
+      "frozen"
+    ],
+    [
+      "frozen",
+      "hard",
+      "reversible"
+    ],
+    [
+      "frozen",
+      "reversible",
+      "hard"
+    ],
+    [
+      "reversible",
+      "hard",
+      "frozen"
+    ],
+    [
+      "reversible",
+      "frozen",
+      "hard"
+    ]
+  ],
+  "condition_order_by_repeat": [
+    [
+      "lasting",
+      "transient",
+      "no_change"
+    ],
+    [
+      "transient",
+      "no_change",
+      "lasting"
+    ],
+    [
+      "no_change",
+      "lasting",
+      "transient"
+    ],
+    [
+      "lasting",
+      "transient",
+      "no_change"
+    ],
+    [
+      "transient",
+      "no_change",
+      "lasting"
+    ],
+    [
+      "no_change",
+      "lasting",
+      "transient"
+    ]
+  ],
+  "method": "Each timer surrounds only the complete per-row forecast and update loop for one arm. Rows and labels are pregenerated. Each arm gets a fresh deep copy of its warmed state and a garbage collection before the timer. Timing includes Python loop and native NumPy work. Stream generation, copying, state and event checks, and loss scoring are outside timing. Wall clock uses perf_counter_ns and process CPU uses process_time_ns. These six timings per cell measure this host and seed, not seed variation.",
+  "state_accounting": "Count NumPy data buffers for live leaves, the candidate index and retained parents, plus 8 payload bytes per gate log odds. This excludes array and object headers, gates' routing IDs, dictionaries, events, counters, allocator overhead and temporaries. Frozen copies retain their inactive search buffers. The base is constant.",
+  "environment": {
+    "platform": "macOS-27.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.12.14",
+    "implementation": "CPython",
+    "numpy": "2.3.5",
+    "logical_cpus": 8,
+    "cyclic_gc_enabled": true,
+    "thread_environment": {}
+  },
+  "sha256": {
+    "branch.py": "c8df90037eb08b91f3b6d11f6c0c3d77e1915b5394cabc3197f824766886c154",
+    "reversible.py": "9e0cd227490fe9945fd92d6f4184d63adab19fd123f4603a351ec5b6715993c7",
+    "benchmark_cost.py": "bcd5d93804d1d353146abf500d4cbd38dceacec7c2bc2ebe77f78ea0fb5fb2ad"
+  },
+  "conditions": {
+    "lasting": {
+      "hard": {
+        "timing": {
+          "wall_us_per_visit": {
+            "median": 16.879748125,
+            "min": 16.306875,
+            "max": 17.645989583333332
+          },
+          "process_cpu_us_per_visit": {
+            "median": 16.859791666666666,
+            "min": 16.307083333333335,
+            "max": 17.539583333333333
+          }
+        },
+        "retained_state": {
+          "scored_mean_leaves_before_forecast": 1.8275000000000001,
+          "final_leaves": 2,
+          "promotions_global_rows": [
+            670
+          ],
+          "leaf_array_bytes": 800,
+          "candidate_index_array_bytes": 8,
+          "retained_parent_array_bytes": 0,
+          "gate_log_odds_value_bytes": 0,
+          "counted_numeric_bytes": 808
+        },
+        "raw_runs_in_order": [
+          {
+            "wall_ns": 41918917,
+            "process_cpu_ns": 41924000
+          },
+          {
+            "wall_ns": 39136500,
+            "process_cpu_ns": 39137000
+          },
+          {
+            "wall_ns": 39376833,
+            "process_cpu_ns": 39378000
+          },
+          {
+            "wall_ns": 39537416,
+            "process_cpu_ns": 39535000
+          },
+          {
+            "wall_ns": 42350375,
+            "process_cpu_ns": 42095000
+          },
+          {
+            "wall_ns": 41485375,
+            "process_cpu_ns": 41392000
+          }
+        ]
+      },
+      "frozen": {
+        "timing": {
+          "wall_us_per_visit": {
+            "median": 7.262899166666667,
+            "min": 7.135815833333333,
+            "max": 7.71607625
+          },
+          "process_cpu_us_per_visit": {
+            "median": 7.264166666666666,
+            "min": 7.1379166666666665,
+            "max": 7.692083333333334
+          }
+        },
+        "retained_state": {
+          "scored_mean_leaves_before_forecast": 1.0,
+          "final_leaves": 1,
+          "promotions_global_rows": [],
+          "leaf_array_bytes": 400,
+          "candidate_index_array_bytes": 8,
+          "retained_parent_array_bytes": 0,
+          "gate_log_odds_value_bytes": 0,
+          "counted_numeric_bytes": 408
+        },
+        "raw_runs_in_order": [
+          {
+            "wall_ns": 17125958,
+            "process_cpu_ns": 17131000
+          },
+          {
+            "wall_ns": 17255750,
+            "process_cpu_ns": 17258000
+          },
+          {
+            "wall_ns": 17199417,
+            "process_cpu_ns": 17201000
+          },
+          {
+            "wall_ns": 17606166,
+            "process_cpu_ns": 17610000
+          },
+          {
+            "wall_ns": 18518583,
+            "process_cpu_ns": 18461000
+          },
+          {
+            "wall_ns": 18221167,
+            "process_cpu_ns": 18197000
+          }
+        ]
+      },
+      "reversible": {
+        "timing": {
+          "wall_us_per_visit": {
+            "median": 24.353576250000003,
+            "min": 23.983784583333332,
+            "max": 25.739305416666667
+          },
+          "process_cpu_us_per_visit": {
+            "median": 24.35395833333333,
+            "min": 23.985,
+            "max": 25.61
+          }
+        },
+        "retained_state": {
+          "scored_mean_leaves_before_forecast": 1.8275000000000001,
+          "final_leaves": 2,
+          "promotions_global_rows": [
+            670
+          ],
+          "leaf_array_bytes": 800,
+          "candidate_index_array_bytes": 8,
+          "retained_parent_array_bytes": 40,
+          "gate_log_odds_value_bytes": 8,
+          "counted_numeric_bytes": 856
+        },
+        "raw_runs_in_order": [
+          {
+            "wall_ns": 58349708,
+            "process_cpu_ns": 58353000
+          },
+          {
+            "wall_ns": 58547458,
+            "process_cpu_ns": 58546000
+          },
+          {
+            "wall_ns": 58246958,
+            "process_cpu_ns": 58248000
+          },
+          {
+            "wall_ns": 57561083,
+            "process_cpu_ns": 57564000
+          },
+          {
+            "wall_ns": 61774333,
+            "process_cpu_ns": 61464000
+          },
+          {
+            "wall_ns": 60149083,
+            "process_cpu_ns": 60129000
+          }
+        ]
+      }
+    },
+    "transient": {
+      "hard": {
+        "timing": {
+          "wall_us_per_visit": {
+            "median": 16.719965208333335,
+            "min": 16.428958333333334,
+            "max": 17.190347083333332
+          },
+          "process_cpu_us_per_visit": {
+            "median": 16.709791666666668,
+            "min": 16.426666666666666,
+            "max": 17.18625
+          }
+        },
+        "retained_state": {
+          "scored_mean_leaves_before_forecast": 1.8275000000000001,
+          "final_leaves": 2,
+          "promotions_global_rows": [
+            670
+          ],
+          "leaf_array_bytes": 800,
+          "candidate_index_array_bytes": 8,
+          "retained_parent_array_bytes": 0,
+          "gate_log_odds_value_bytes": 0,
+          "counted_numeric_bytes": 808
+        },
+        "raw_runs_in_order": [
+          {
+            "wall_ns": 41256833,
+            "process_cpu_ns": 41247000
+          },
+          {
+            "wall_ns": 39482625,
+            "process_cpu_ns": 39485000
+          },
+          {
+            "wall_ns": 39999791,
+            "process_cpu_ns": 39952000
+          },
+          {
+            "wall_ns": 39429500,
+            "process_cpu_ns": 39424000
+          },
+          {
+            "wall_ns": 40256042,
+            "process_cpu_ns": 40255000
+          },
+          {
+            "wall_ns": 40349667,
+            "process_cpu_ns": 40353000
+          }
+        ]
+      },
+      "frozen": {
+        "timing": {
+          "wall_us_per_visit": {
+            "median": 7.178541666666667,
+            "min": 7.102274583333333,
+            "max": 7.433975416666667
+          },
+          "process_cpu_us_per_visit": {
+            "median": 7.177291666666667,
+            "min": 7.102916666666666,
+            "max": 7.434166666666667
+          }
+        },
+        "retained_state": {
+          "scored_mean_leaves_before_forecast": 1.0,
+          "final_leaves": 1,
+          "promotions_global_rows": [],
+          "leaf_array_bytes": 400,
+          "candidate_index_array_bytes": 8,
+          "retained_parent_array_bytes": 0,
+          "gate_log_odds_value_bytes": 0,
+          "counted_numeric_bytes": 408
+        },
+        "raw_runs_in_order": [
+          {
+            "wall_ns": 17045459,
+            "process_cpu_ns": 17047000
+          },
+          {
+            "wall_ns": 17241292,
+            "process_cpu_ns": 17242000
+          },
+          {
+            "wall_ns": 17136875,
+            "process_cpu_ns": 17139000
+          },
+          {
+            "wall_ns": 17215708,
+            "process_cpu_ns": 17209000
+          },
+          {
+            "wall_ns": 17571000,
+            "process_cpu_ns": 17563000
+          },
+          {
+            "wall_ns": 17841541,
+            "process_cpu_ns": 17842000
+          }
+        ]
+      },
+      "reversible": {
+        "timing": {
+          "wall_us_per_visit": {
+            "median": 24.641796875,
+            "min": 24.048298333333335,
+            "max": 25.373819166666667
+          },
+          "process_cpu_us_per_visit": {
+            "median": 24.641666666666666,
+            "min": 24.04875,
+            "max": 25.32875
+          }
+        },
+        "retained_state": {
+          "scored_mean_leaves_before_forecast": 1.8275000000000001,
+          "final_leaves": 2,
+          "promotions_global_rows": [
+            670
+          ],
+          "leaf_array_bytes": 800,
+          "candidate_index_array_bytes": 8,
+          "retained_parent_array_bytes": 40,
+          "gate_log_odds_value_bytes": 8,
+          "counted_numeric_bytes": 856
+        },
+        "raw_runs_in_order": [
+          {
+            "wall_ns": 58376000,
+            "process_cpu_ns": 58371000
+          },
+          {
+            "wall_ns": 57715916,
+            "process_cpu_ns": 57717000
+          },
+          {
+            "wall_ns": 59981708,
+            "process_cpu_ns": 59913000
+          },
+          {
+            "wall_ns": 57953000,
+            "process_cpu_ns": 57954000
+          },
+          {
+            "wall_ns": 59904625,
+            "process_cpu_ns": 59909000
+          },
+          {
+            "wall_ns": 60897166,
+            "process_cpu_ns": 60789000
+          }
+        ]
+      }
+    },
+    "no_change": {
+      "hard": {
+        "timing": {
+          "wall_us_per_visit": {
+            "median": 21.115286458333333,
+            "min": 20.557569166666667,
+            "max": 22.105121666666665
+          },
+          "process_cpu_us_per_visit": {
+            "median": 21.095,
+            "min": 20.55875,
+            "max": 22.060833333333335
+          }
+        },
+        "retained_state": {
+          "scored_mean_leaves_before_forecast": 1.0,
+          "final_leaves": 1,
+          "promotions_global_rows": [],
+          "leaf_array_bytes": 400,
+          "candidate_index_array_bytes": 8,
+          "retained_parent_array_bytes": 0,
+          "gate_log_odds_value_bytes": 0,
+          "counted_numeric_bytes": 408
+        },
+        "raw_runs_in_order": [
+          {
+            "wall_ns": 49338166,
+            "process_cpu_ns": 49341000
+          },
+          {
+            "wall_ns": 49650542,
+            "process_cpu_ns": 49653000
+          },
+          {
+            "wall_ns": 49937083,
+            "process_cpu_ns": 49940000
+          },
+          {
+            "wall_ns": 51416292,
+            "process_cpu_ns": 51316000
+          },
+          {
+            "wall_ns": 52249291,
+            "process_cpu_ns": 52173000
+          },
+          {
+            "wall_ns": 53052292,
+            "process_cpu_ns": 52946000
+          }
+        ]
+      },
+      "frozen": {
+        "timing": {
+          "wall_us_per_visit": {
+            "median": 7.351501666666667,
+            "min": 7.125399166666667,
+            "max": 7.816614583333333
+          },
+          "process_cpu_us_per_visit": {
+            "median": 7.351875,
+            "min": 7.1258333333333335,
+            "max": 7.8075
+          }
+        },
+        "retained_state": {
+          "scored_mean_leaves_before_forecast": 1.0,
+          "final_leaves": 1,
+          "promotions_global_rows": [],
+          "leaf_array_bytes": 400,
+          "candidate_index_array_bytes": 8,
+          "retained_parent_array_bytes": 0,
+          "gate_log_odds_value_bytes": 0,
+          "counted_numeric_bytes": 408
+        },
+        "raw_runs_in_order": [
+          {
+            "wall_ns": 18759875,
+            "process_cpu_ns": 18738000
+          },
+          {
+            "wall_ns": 17113250,
+            "process_cpu_ns": 17118000
+          },
+          {
+            "wall_ns": 17100958,
+            "process_cpu_ns": 17102000
+          },
+          {
+            "wall_ns": 17137625,
+            "process_cpu_ns": 17141000
+          },
+          {
+            "wall_ns": 18149583,
+            "process_cpu_ns": 18148000
+          },
+          {
+            "wall_ns": 18412333,
+            "process_cpu_ns": 18415000
+          }
+        ]
+      },
+      "reversible": {
+        "timing": {
+          "wall_us_per_visit": {
+            "median": 22.291336666666666,
+            "min": 21.530520833333334,
+            "max": 23.127465416666666
+          },
+          "process_cpu_us_per_visit": {
+            "median": 22.286875000000002,
+            "min": 21.53125,
+            "max": 23.117083333333333
+          }
+        },
+        "retained_state": {
+          "scored_mean_leaves_before_forecast": 1.0,
+          "final_leaves": 1,
+          "promotions_global_rows": [],
+          "leaf_array_bytes": 400,
+          "candidate_index_array_bytes": 8,
+          "retained_parent_array_bytes": 0,
+          "gate_log_odds_value_bytes": 0,
+          "counted_numeric_bytes": 408
+        },
+        "raw_runs_in_order": [
+          {
+            "wall_ns": 53613500,
+            "process_cpu_ns": 53616000
+          },
+          {
+            "wall_ns": 51673250,
+            "process_cpu_ns": 51675000
+          },
+          {
+            "wall_ns": 51940958,
+            "process_cpu_ns": 51928000
+          },
+          {
+            "wall_ns": 53384916,
+            "process_cpu_ns": 53361000
+          },
+          {
+            "wall_ns": 54716125,
+            "process_cpu_ns": 54696000
+          },
+          {
+            "wall_ns": 55505917,
+            "process_cpu_ns": 55481000
+          }
+        ]
+      }
+    }
+  }
+}

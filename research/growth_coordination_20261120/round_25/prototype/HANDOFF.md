@@ -1,0 +1,9 @@
+# Round 25 shared residual interface
+
+Import `DomainHead` from `round_25/prototype/domain_head.py`. Its constructor takes `(width, mode, delay, warm_blocks, *, domain=None, band_pairs=(), allowed_predicates=None)`. Issue with `head.issue(t, b, x, joint=joint)` and release a copied, signed first-due feedback array with `head.release(original_t, labels, terminal=terminal)`. The original Round 24 panel fields and accounting interface remain available. Mode names are `bank`, `global`, `staged`, `direct`, `immediate_stump`, `immediate_pair` and `immediate_band`. [Model registration](../BRIEF.md)
+
+The domain is a two-dimensional binary array of complete physically possible feature rows, fixed before the first issue. Pass the calendar grammar's 72 vectors to each certified field arm. For the immediate band baseline also pass all distinct pairs of ordered hour thresholds. For the original direct, staged and fixed-pair policies, use the unchanged Round 24 head without a certificate. All arms receive the same as-issued bank. The synthetic grammar has exactly 3,072 full vectors and exactly one designated ordered-threshold pair, (0,1).
+
+Call the numerical head on features and issued probabilities only. The learner receives A when first due and known. Withheld A and all scored B use the original missing code. Keep the certificate, its partition identities, original rank and decision receipts, complete four-stage role prices, and first effective service per installed state. A declared-vector violation produces a recorded domain-contract error. Four-cell projections with an empirically empty fourth cell remain unsupported.
+
+The model source, native and independent tests, and the original unrestricted numerical dependency will be in the portable `shared_model.zip`. The model and fixture hashes are published in `model_lock.json` before controlled outcomes. [Numerical contract](API.md)

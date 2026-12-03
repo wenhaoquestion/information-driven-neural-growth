@@ -1,0 +1,18 @@
+# Work unit and comparator for the sparse bank
+
+**Shared policy.** Use the prototype's fixed warmed router. The full bank serves all \(J\) one-bit components. The fixed capped bank selects its \(B\) components at commissioning from the common warm history and keeps them, with live updates. For \(2\le B<J\), the adaptive bank serves \(B-1\) warmed components and reserves its last slot for one challenger. Score the challenger's pre-label forecast on every reached visit and update its selected side. Every 64 local visits, compare its cumulative block log likelihood to the weakest served component's on the same labels. At a lead of at least \(\log10\), admit it for the next visit, retire the loser and restart the outer bank weights. Give the next challenger fresh side weights and rotate through inactive IDs in the registered order. Both capped policies also serve the same baseline calibrator. At \(B=J\) use the saturated policy specified by the implementation. [Prototype API](../prototype/API.md) · [Evaluation interface](../evaluation/INTERFACE.md)
+
+**One reached component forecast** reads its predicate, selects the appropriate five-offset posterior, and returns its pre-label probability. **One component update** updates those five log weights on that side using the eventual label. Count the forecast and update separately. On a fully labeled, one-issue-per-row replay, a **component pair** means one of each. If a target has no label, is issued multiple times, or is predicted without learning, retain the separate counters. A separated bank of probe-only components consumes these units even though its forecasts do not enter the served mixture.
+
+| Work in \(N\) scored and trained visits | Adaptive | Warm-selected fixed | Full fixed |
+|---|---:|---:|---:|
+| Candidate forecasts and, separately, candidate updates | \(BN\) each | \(BN\) each | \(JN\) each |
+| Of those, served candidate pairs | \((B-1)N\) | \(BN\) | \(JN\) |
+| Of those, probe-only pairs | \(N\) | 0 | 0 |
+| Baseline calibrator forecast/update pairs | \(N\) | \(N\) | \(N\) |
+
+The adaptive arm trades a serving slot for exploration. A control serving only \(B-1\) candidates leaves the probe slot unmatched. A subset selected after examining deployment labels is an oracle diagnostic. The operational fixed comparator uses warm ranks, deterministic tie-breaking, the same warm candidate states, and all \(B\) slots from the first scored visit.
+
+**Additional costs to record.** Count block likelihood score accumulations, scans and comparisons, resets, new slot initialization, feature-ID bookkeeping, incumbent evaluations, mixture normalization/updates and active state bytes. Report warm bank fitting, ranking and any discarded states at commissioning separately. A learner that caches posteriors for all dormant candidates must report them. Shared feature extraction, original routing, common FTRL and materialization of a full feature vector are common costs if actually incurred. Keep them visible when interpreting wall time. Count numeric payload and runtime separately from the component-pair ceiling. Equal pairs do not imply equal elapsed time, overall arithmetic, or peak memory.
+
+**Primary contrast.** Sum natural prequential log loss on the same ordered \(N\) visits, including probes, delayed discoveries, misses and ties. Negative adaptive minus fixed favors activation. Against full, report both the signed loss difference and the \(N(J-B)\) saved component pairs. If a user specifies a price \(\lambda\) in nats per pair, the pair-priced difference is \(L_A-L_D-\lambda N(J-B)\). Comparisons that monetize review overhead or memory need their own stated units and prices. No price is assumed for the primary result.

@@ -1,0 +1,15 @@
+# Round 25 pre-outcome predictions
+
+These predictions use the Round 25 registration and the completed Round 24 results. I have not opened any Round 25 controlled or field outcomes, the lead's numerical witness, or any new field counts. The signed controlled and field primary is original-direct loss minus domain-aware-direct loss on the designated withheld A. The controlled unit is the mean seed total. A positive value favors domain-aware direct. Absolute issues are zero-based. [Round registration](../BRIEF.md)
+
+| Test | Prediction and scoring rule |
+|---|---|
+| Delayed band primary | The full-window mean is strictly positive on the observed labels and separately on the generating probabilities of the same held rows. At least 18 of 24 observed seed contrasts are strictly positive beyond the native numerical tie tolerance. |
+| Timely discovery | At least 18 of 24 domain-aware direct paths will actually serve feature pair {0,1} during [56,72) on the delayed band law. Count every seed. A nomination or a terminal decision without a subsequent issue does not count. |
+| Waiting compared with immediate exhaustive search | On the delayed band law, domain-aware immediate-pair minus domain-aware direct observed held loss is strictly positive for the full 192 issues but strictly negative in the first 16 changed issues [56,72). |
+| Informed band comparator | The immediate search restricted to the one physically designated threshold pair will have lower full-window delayed-band observed held loss than the immediate exhaustive domain-aware pair search. Both issue at the same opening. This comparison can fail if useful extra subgroups outweigh the search noise. |
+| Controls | Both single-threshold and stationary delayed primary means will be smaller than the delayed band primary. I expect the average original-minus-aware direct gain on stationary to lie within one nat per seed of zero, including all paths with exact equality. |
+| Registered field primary | If any held Broadway A is measured, I predict that the domain-aware direct policy will **not improve** full-window delayed held loss over original direct (gain ≤0). Zero measured A leaves this prediction unscored. I separately predict the absolute per-measured-hour primary at Broadway will be smaller than the per-measured-hour gain on the delayed controlled band interaction. A measured exact tie meets only the stated nonpositive sign. |
+| Historical transfer | On delayed Fremont I expect domain-aware direct to beat the domain-aware immediate exhaustive pair in observed held loss. I leave the original-direct versus domain-aware-direct sign on Fremont open and will report it. |
+
+All controls, seeds, failed directions, ties and available original forecasts remain part of the comparison. Multiple tests share targets and decisions. None changes the eligibility, threshold, feedback or serving rule. For the two-site field reconciliation I will use the evaluator's issued forecasts, review records and published scoring aggregates.

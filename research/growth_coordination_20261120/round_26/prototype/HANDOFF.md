@@ -1,0 +1,7 @@
+# Public evaluator handoff
+
+The shared [API](API.md) accepts the original bank direct A, served domain-aware direct A and original bank joint for **one intended issue** in timestamp order. Pass these three probability arrays into `transform.issue(q, g, joint=bank_joint)` before opening either outcomes or audit membership. The prototype IDs `uniform`, `casewise`, `common_hour` and `common_subset` map respectively to the public IDs `uniform`, `casewise`, `hourly_common` and `subset_common`. Preserve input row order and the original bank's 00,10,01,11 column order. Use the protected direct A for schedule ranking. The original public schedule ties and native clocks are in the [public contract](../evaluation/CONTRACT.md).
+
+Each result includes the direct and lifted issue, both signed excesses against the bank, the exact-membership adverse-price vector, K, weight bracket, residual and work. Record the direct vector delivered even when no labels will later be measured. Call `subset_bound` after issuance with the actual row IDs of the set being compared. An empty set has zero total and an undefined mean. Both forecasts must be scored on the same members for this loss comparison.
+
+The source is `transform.py`. The portable shared package `shared_model.zip` and `model_lock.json` identify the executable model and its deterministic fixtures. Both can be used without any R25 learner or dataset.

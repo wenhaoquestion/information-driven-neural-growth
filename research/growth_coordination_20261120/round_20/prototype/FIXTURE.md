@@ -1,0 +1,5 @@
+# Partial-pair likelihood fixture
+
+Run `python -B test_meter_head.py` from this directory with NumPy; the portable import tree preserves Round 19’s `tree_fixture.py` and `tree_head.py`. Running `python -B meter_fixture.py` regenerates the registered `meter_fixture.json`.
+
+The independent oracle sums probabilities of explicitly enumerated four-state outcomes compatible with each north/south reading. It evaluates every possible one-step tree edit on the historical rows and uses only future issued shadow predictions for confirmation. Candidate support always counts complete discordances. The fixture includes a recorded zero on each individual meter, cases with neither reading, aliased predicates, entire missing panels, changing preferred subgroups, and an upper crossing during terminal settlement. It exercises all four ranking/confirmation combinations, both root comparators and both banks, then compares each complete-telemetry trajectory to the corresponding unchanged Round 19 implementation.

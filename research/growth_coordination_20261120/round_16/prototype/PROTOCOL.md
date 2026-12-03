@@ -1,0 +1,35 @@
+# Registered controlled study of parent-generated residuals
+
+## Issued data and hypotheses
+
+The primary estimand is the full-window cumulative realized Bernoulli natural-log loss of served-parent minus flat search under a two-block release delay, on the shared-parent law. Repeat under a one-block delay. A negative mean contrast favors the restricted search. An interval spanning zero does not establish equality. Compare search costs independently of predictive performance. Freeze this protocol, the numerical dependencies and the study runner before generating the registered outcomes. The evaluator uses the same source lock. [Shared design](../BRIEF.md) · [Model interface](INTERFACE.md)
+
+Use seeds 91600–91623 in ascending order. Per seed shuffle coordinates 0–11 with Python Random(seed + 1000000), taking the first six as main H, A₁, B, C, D, E. A separate Random(seed) draws twelve independent signed bits, one independent exogenous signed bit and one label uniform per case in precisely the Round 14 order. The base logit is 0.4 times the exogenous sign plus 0.65H. Archive the original q, twelve signs, label uniform, true probability and label. U = +A₁B is present throughout. All five laws share inputs, uniforms and all labels through 24 warm and 32 scored blocks. The following 160 scored blocks add one term.
+
+| Law ID | Added term |
+| --- | --- |
+| shared | −A₁BC |
+| one_overlap | −A₁CD |
+| disjoint | −CDE |
+| pair | −CD |
+| stationary | empty |
+
+Each block has 64 valid cases. Full, stable and changed windows are global issues [24,216), [24,56), [56,216), giving 12,288, 2,048 and 10,240 cases per seed. Process the original block t−d immediately before issuing t. At the first scored issue commission only from arrived warm releases. Pending warm blocks use their original q and signed inputs when they eventually release. At horizon settle every pending origin in order and log decisions with zero subsequent service. Empty or partly missing validation panels are exercised independently in fixtures.
+
+## Decisions and controls
+
+The common base, commissioned pair A and best nonempty ranked pair P use the registered warm half-life of four releases. A may be empty. All deterministic arms share the global ordered dictionary, empty-first tie rule, original probabilities and warm issue calendar. The adaptive residual libraries are served-parent, flat triple, shifted-parent, ranked generator and pair residual. For each, initialize the residual empty, search all legal residual states against frozen A using the four latest arrived blocks including empty blocks, compare total historical losses rounded to ten decimal places, and open one future test only on strict rounded improvement. Keep the actually issued incumbent and nominee. A nonterminal fresh release with valid evidence and gain at least ln(10) installs the nominee; retain S otherwise. Distinguish original issue, historical fit, fresh decision, effective installation and first subsequent service. The immediate flat policy accepts the same strict historical improvement without fresh confirmation. Fixed warm controls are q, q+A, the two warm pairs, q+A plus its best warm child, and q+A plus its best warm flat triple. Warm residual controls search on the original arrived archive with the same half-life.
+
+In addition to the eleven registered comparisons, the named-residual oracle receives the physical identity of the upcoming term before the first scored issue, retains the actual commissioned A and trains the same fresh gate on empty plus the four signed coefficients for that physical tuple. On the stationary law its residual library is empty-only. On the pair law mask the physical term if it is already A. This diagnostic receives neither a coefficient nor the change time from the generator. The Bayes forecast uses the known law and provides a second, fully informed check. [Raw field definitions](STUDY_API.md)
+
+## Comparisons and representation
+
+For every clock, law, arm and seed save full/stable/changed summed realized and conditional expected loss on actually issued cases. For each paired contrast report the mean difference, approximate 95% Monte Carlo interval (mean ± 1.96 sample standard errors across the 24 seeds), wins/ties/losses with 1e−8 nats tie tolerance and complete denominators. Report the head-to-head clock difference and all fixed and immediate alternatives. Conditional risk for each row is cross entropy between its saved true probability and the forecast actually issued on that history. Report observed selection gains on historical releases, fresh comparisons on their original panel and subsequent service. Keep failed tests, terminal outcomes, false occupants and streams with no change.
+
+Signed Walsh monomials have unique coefficients on the full 12-feature cube. Evaluate all 4,096 feature patterns with both exogenous signs (8,192 equiprobable rows) to verify the induced complete-function identity and population risk of every possible signed residual given the actual commissioned anchor. Use lexicographic/empty tie order for population ties within numerical tolerance. Distinguish the true physical residual being reachable from the entire function being representable, including correct and incorrect warm coefficients, an empty or wrong physical anchor, and accidental shifted-parent collisions. Save unrestricted and restricted minima, excess above Bayes, and issued-state risk conditional on the learned parent. Show zero-count strata explicitly. Count the exact function on issued cases, first and final service, censored misses, cases with false signed terms, cases missing true terms, and number and duration of service episodes. A correct function may reappear after an interruption. Do not impute service to terminal eligibility.
+
+Compare full-support and observed-panel alias counts for all libraries, including opposite-sign aliases and the empty residual. With strict interior q and a fixed anchor/logit, equal predictions on a panel are equivalent to equal signed residual corrections. Include all 4,096 feature patterns when measuring full-support uniqueness. Keep original candidate counts before grouping, grouped work actually executed, effective history rows, trial and validation forecasts, warm work, memory and timing under each policy. Report any zero-evidence panels in the deterministic boundary fixtures. Charge common data generation and analytical diagnostics separately from fitted-model work.
+
+## Integrity
+
+Publish the shared model and deterministic boundary fixtures before the controlled run. Save every original issue input, issued prediction and validation shadow or its exact original numerical representation, source hashes, dictionary IDs, case scores, actual releases, ranking and review receipts and runtime environment. Rerun the entire registered design in an isolated directory, compare every deterministic ledger and separate the variable timings. Recompute forecasts, candidate decisions and scores independently. Preserve the original releases from prior rounds and prospective panels.

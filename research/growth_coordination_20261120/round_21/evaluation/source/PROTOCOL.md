@@ -1,0 +1,28 @@
+# Westbound and eastbound pedestrian counts at the Mountains to Sound Trail
+
+Use City of Seattle resource `u38e-ybnc`, the Mountains to Sound Trail counter west of the I-90 bridge. The publisher describes embedded bicycle sensors and a pedestrian infrared sensor, each recording direction. With the cardinal order west first and east second, the outcome for a direction is an accepted direct hourly pedestrian reading ≥25 passages. The catalogue says the total adds the two pedestrian and two bicycle fields. The bicycle-field labels include scooters. Only the combined consistency check uses those two fields. The first-party catalogue's names, descriptions and types informed selection. The saved catalogue uses a metadata allowlist, with no preview or cached numerical statistics. [City resource](https://data.seattle.gov/d/u38e-ybnc) · [Preserved metadata](catalog_metadata.json) · [Study brief](../../BRIEF.md)
+
+## Registered first edition
+
+Await the joint evaluation/source seal and the lead's explicit source release before any observation request. Retrieve one CSV for the 96 months from 2014 through 2021 from `https://data.seattle.gov/resource/u38e-ybnc.csv`, with these parameters in this order.
+
+```
+$select=date,mts_trl_west_of_i_90_bridge_total,pedestrian_westbound,pedestrian_east,bike_west,bike_east
+$where=date >= '2014-01-01T00:00:00' AND date < '2022-01-01T00:00:00'
+$order=date
+$limit=100000
+```
+
+Preserve the first valid HTTP-success CSV with those six ordered fields, six tokens per data row, parseable floating local timestamps in the registered window and fewer than 100,000 data rows. A valid header-only edition is empty. Preserve response URL, UTC request/receipt times, selected headers, HTTP status and bytes. Record raw SHA-256 of every returned body and retain successful original bytes in lossless gzip with compressed and decoded hashes. Retry a transient transport failure using the exact request; if the primary continually fails or yields invalid structure, preserve the failure evidence and use the same query on the canonical City host `cos-data.seattle.gov`. If neither host succeeds, preserve the full issue grid and mark both directions source_unavailable. The site, window and field map remain fixed.
+
+## Intended hours and quality
+
+Generate the monthly America/Los_Angeles calendar from January 2014 through December 2021 independently of traffic or availability. Retain a local wall hour if exactly one physical UTC instant maps to it. Exclude the nonexistent spring hour and both occurrences of the ambiguous fall hour. Use paired offset-aware ISO timestamps in chronological order. Warm January 2014–December 2017, score January 2018–December 2021. Each phase has 48 months and 35,056 intended physical hours. An independent verifier enumerates actual UTC instants, groups them by local wall label and compares every accepted timestamp, label, reason, known zero and feedback bit with the separate raw reconstruction.
+
+Any subhourly timestamp, including a nonzero fractional second, makes both directions missing for its full local wall hour even with an exact-hour sibling. At exact hours collapse duplicate five-token records; distinct native tokens at the same wall hour invalidate both directions. No row means both directions absent. Accept finite, nonnegative integral counts only. In a unique row with all five numeric fields usable, require its total to equal the sum of the four directional components; disagreement invalidates both pedestrian directions. Otherwise accept each valid pedestrian direction independently. An explicit numeric zero is observed and quiet. Never deduce an absent count from its companion, the total, a schedule or an adjacent hour. Check source holes, conflicting and subhourly rows, five-field consistency, genuine zero and missing runs, source availability, both classes and complete discordance by phase, year and month. Preserve every grid row and zero-coverage month. [Inherited direct-count implementation](../../../round_20/evaluation/source/PROTOCOL.md)
+
+## Separate release and assessment files
+
+`assessment.csv.gz` has fields `timestamp,west,east,west_reason,east_reason,west_count,east_count` for all 96 months. A label is 0, 1 or the empty CSV field for unknown. Counts are present only for accepted native readings. `feedback_permanent.csv.gz` and `feedback_natural.csv.gz` contain exactly `timestamp,west,east`. Both include all calendar issues and identical native warm telemetry. Scored release paths share the same west mask. Permanent suppresses east on every target hour. Natural releases every valid east side. When A is absent and B valid in the natural path, leave the west bit missing. Keep eligibility, source quality, true zeros, artificial suppression and release receipts distinct. Learner inputs exclude raw counts and assessment-only metadata.
+
+For every scored local date compute the first unsigned byte of SHA-256 over UTF-8 `R21-west-audit|YYYY-MM-DD`. A value below 64 withholds all west readings for that calendar date from both feedback tapes. Score the native accepted values on those dates using a physically separate assessment file, retaining class-specific denominators. A naturally missing west reading remains unknown on both paths. Register `day_mask.csv` with `date,sha256,first_byte,west_held_out` and binary 0/1 holdout flag for all 1,461 target dates. Each month records intended, native-known west/east and complete pairs, A-audit sample class, true zeros, withheld known readings, counts of released A/B patterns and available complete discordance for each feedback scenario. This is a historical source edition under simulated feedback clocks. The release times of individual historical institutional records are unknown.

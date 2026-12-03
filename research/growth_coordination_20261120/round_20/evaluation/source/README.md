@@ -1,0 +1,23 @@
+# Elliott Bay observations available to evaluate the outage experiment
+
+**The City archive has no usable southbound pedestrian reading in January–August 2026.** Among 5,831 intended hours, 5,590 had a usable northbound reading and 241 had neither. None of those 5,590 readings reached the 25-passage threshold. The source contains 5,566 explicit zeros and 24 counts between one and six. A recorded zero is an observed value under the registered rule. These data cannot establish that no pedestrians actually passed, that the opposite direction was quiet, or when an instrument worked correctly. [City catalogue](https://data.seattle.gov/d/4qej-qvrz) · [Original target response](elliott_bay_2026_jan_aug.csv.gz) · [Every assessment hour and reason](assessment.csv.gz)
+
+| Target month | Issued hours | Accepted north | Naturally missing both | Explicit north zeros | North supplied after mask | Naturally known north withheld |
+|---|---:|---:|---:|---:|---:|---:|
+| January | 744 | 503 | 241 | 503 | 359 | 144 |
+| February | 672 | 672 | 0 | 672 | 432 | 240 |
+| March | 743 | 743 | 0 | 743 | 360 | 383 |
+| April | 720 | 720 | 0 | 720 | 408 | 312 |
+| May | 744 | 744 | 0 | 744 | 480 | 264 |
+| June | 720 | 720 | 0 | 720 | 288 | 432 |
+| July | 744 | 744 | 0 | 741 | 432 | 312 |
+| August | 744 | 744 | 0 | 723 | 480 | 264 |
+| **Total** | **5,831** | **5,590** | **241** | **5,566** | **3,239** | **2,351** |
+
+The date hash designated 49 days for both directions, 93 for north alone and 101 for south alone. The mask exposes only valid direct readings. The natural-feedback file therefore contains 5,590 north-only and 241 empty target hours. The masked-feedback file contains 3,239 north-only and 2,592 empty target hours. Of the genuinely recorded northbound zeros, 3,221 remain visible in the masked file. Both feedback files contain only timestamp and two nullable labels. Each has 70,112 identical warm rows followed by 5,831 target rows. Separate assessment, mask and audit files preserve the native values and reasons. [Date digests and exposure](day_mask.csv) · [Natural feedback](feedback_natural.csv.gz) · [Masked feedback](feedback_masked.csv.gz) · [Availability and zeros](coverage.json)
+
+There were zero complete target pairs and zero directly identified discordant pairs. Each observed north-quiet hour permits both states 00 and 01, ordered north then south. Each fully missing hour permits all four states. The observed 5,590 negatives sharpen bounds on feasible schedule outcomes. Complete-case assessments have a zero denominator in every target month. None of those months can supply fresh complete discordances for split eligibility, although the four-release history can initially include warm observations. The retrospective day-level mask describes an experimental restriction on these archived readings. [Source registration](PROTOCOL.md) · [Evaluation protocol](../PROTOCOL.md)
+
+The City supplied 5,832 nominal local timestamps with exactly one native row per timestamp. Seattle's nonexistent March wall hour was excluded. Each intended hour had an original source row and at least one unusable field. Southbound values were unusable for all eight months. The longest northbound gap lasted 144 consecutive physical hours from January 7 at 01:00 to January 13 at 00:00 PST. The longest sequence of recorded north zeros lasted 4,664 physical hours from January 16 at 01:00 PST to July 29 at 09:00 PDT. The longest stretch of administratively withheld known north readings was 120 hours from February 16 through February 20. [All maximal runs](direction_runs.csv.gz) · [Field semantics](../../../round_19/evaluation/source/field_mapping.json)
+
+The 2018–25 warm archive supplied 60,171 complete pairs, 5,660 north-only hours, five south-only hours and 4,276 empty hours. The original warm gzip and decoded hashes, every original quality/reason pair and the registered historical parser chain matched Round 19. The City describes equipment replacement in summer 2024 without an exact date. The first target-only response returned HTTP 200 on December 3, 2026 UTC. Its Last-Modified header was October 28, 2026, which does not date the release of individual observations. The independent validator parsed both preserved original editions, enumerated physical UTC hours, projected the local dates, and checked all 75,943 assessment and learner timestamps, including each released value and all 243 SHA-256 mask bytes. [Source and HTTP receipt](source_receipt.json) · [Independent verification](source_verification.json) · [Prior warm edition](../../../round_19/evaluation/source/README.md)

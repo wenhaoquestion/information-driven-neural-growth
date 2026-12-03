@@ -1,0 +1,13 @@
+# A gate can spend its only new factor correcting an old interaction
+
+Before the simulated change, the true coefficient on the original AB pair is +1.2. On a single 64-label test of that pair, the probability of approving another factor is **92.46%** if the incumbent assigns the pair zero weight, **22.07%** if it assigns +0.6, and **0.51%** if it assigns the correct +1.2. These probabilities integrate the complete 64-visit test. Qualifying can identify an error the model can fix with its current rank. The evidence threshold by itself cannot distinguish a missing interaction from an incorrectly fitted existing one. [Prespecified comparison](probe_power_protocol.md) · [All cells and Monte Carlo intervals](probe_power.json)
+
+| Incumbent AB coefficient | Passed old AB, unchanged law | Any birth in 32 alternating tests, unchanged law | Passed new CD, weak shift | Passed new CD, strong shift |
+|---|---:|---:|---:|---:|
+| 0.0 | 92.46% | ≈100% | 13.56% | 71.89% |
+| 0.6 | 22.07% | 98.23% | 13.14% | 77.40% |
+| 1.2 | 0.51% | 14.61% | 19.94% | 86.08% |
+
+The third column alternates AB and a disjoint pair, testing AB first in each cycle. It covers 2,048 visits and stops at the first opening. Its 14.61% with a correct parent illustrates how repeated tests can spend the slot without any new structure. Under a fresh strong shift with an already correct AB parent, CD opens first in an estimated 97.24% of 32-test paths. With the AB parent omitted, that probability falls to 21.98%. The remaining paths overwhelmingly confirm AB first. The registered learner adapts its coefficients, ranks up to 66 candidates in simulation and changes its candidate after a closure. These fixed-parent, two-candidate reference probabilities are not its measured birth frequencies.
+
+For a nominated sign T, define x = T times the issued logit and m = 1 when T equals 2Y−1. A component with offset d contributes d m − [softplus(x+d)−softplus(x)] to the log likelihood ratio. Checking these values against direct Bernoulli probabilities for all raw input combinations permits aggregation over identical (x,m) cells. For AB the four possible x values are hT+k; enumerating all 47,905 count partitions and convolving their conditional binomials gives the first numeric column. Every distinct cell was also simulated with 262,144 independent 64-visit windows. Under a correctly weighted AB parent the pointwise 95% Monte Carlo intervals for CD power are 19.79–20.10% on the weak shift and 85.95–86.22% on the strong shift. CD and EF have the same law before onset. For the alternating calculation the chance of surviving one two-test cycle is (1−p_AB)(1−p_CD), using the exact AB value and the Monte Carlo CD estimate. [Reproduction script](probe_power.py)

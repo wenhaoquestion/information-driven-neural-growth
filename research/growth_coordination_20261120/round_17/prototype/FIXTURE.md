@@ -1,0 +1,3 @@
+# Sequential amplitude fixture
+
+Run `python -B test_amplitude.py` with NumPy, the Round 17 engine and Round 16 generator available locally. Run `python -B amplitude_fixture.py` to regenerate the expected decisions independently. The oracle fits each candidate on the original valid rows, evaluates each individual probability, and updates each review from the shadow actually issued on its origin's inputs. Two deterministic profiles exercise upper and lower crossings, zero-evidence expiry, overlapping discarded comparisons, endpoint fits, same-tuple refits, changing base, and terminal censoring or qualification. Every scored bank vector and mixture prediction is checked. The technical coarse one-panel path is also compared directly with Round 16 flat search.

@@ -1,0 +1,5 @@
+# Generated residual boundary fixture
+
+Run `python -B test_generator.py` from this directory with NumPy installed. The test regenerates the expected trajectory in memory and writes the numerical receipt after checking all eleven policies at both delays. To reproduce the expected JSON independently, run `python -B generator_fixture.py`.
+
+Three balanced warm panels give empty the highest score. A fourth panel reveals a strong pair, so delay two commissions empty while delay one commissions the positive pair. The ranked generator can search on either clock. Later observations collapse two coordinates and reverse another on selected panels. The oracle assigns each original signed pair and triple its own ID, enumerates the full five-sign cube, and computes every validation and historical loss directly from original odds and signed products. It checks each search against the candidate losses, including ties among aliases. The final tests shorten the same chronology immediately after a qualified nomination and erase its labels in a second run.

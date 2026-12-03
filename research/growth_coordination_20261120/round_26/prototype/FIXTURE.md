@@ -1,0 +1,7 @@
+# Finite binary outcomes and subset bounds
+
+Run `python -B test_transform.py` from this directory with NumPy available. It uses `transform.py`, `transform_fixture.py` and `transform_fixture.json`. Regenerate the expected JSON with `python -B transform_fixture.py`. No deployment archive, assessor label or timestamp is required.
+
+The oracle represents each supplied binary64 probability as its exact rational value. It compares an adverse probability ratio to 21/20, and multiplies the ratios to test a whole subset without rounding a log or summing floating-point prices. It searches ordered binary64 interpolation weights, verifies the feasible lower and infeasible next float, then computes signed costs. Each casewise endpoint is checked one representable step farther toward the candidate. The fixtures include exact full exposure at the boundary, a one-ulp change, ties, all-neutral and empty issues, asymmetric joint conditionals, subnormal probabilities and a two-hour protection budget where a single hour exceeds the per-hour allowance.
+
+Every possible measured subset and every binary outcome assignment is enumerated on the short panels. The 20-hour fixture enumerates the active coordinates and accounts for neutral choices by their exact multiplicities, spanning all 3^20 labelled subsets. Each sharp maximum has an attaining outcome assignment. The protected average is checked only on subsets of at least K hours, while the exact original-set price is checked on both smaller and larger sets. Generated numerical random tests use a fixed technical seed.

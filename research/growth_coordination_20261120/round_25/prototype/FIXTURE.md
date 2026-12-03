@@ -1,0 +1,7 @@
+# Independent domain fixture
+
+Run `python -B test_domain.py` from the Round 25 prototype. The test loads the domain head and the archived expected trajectories in `domain_fixture.json`. To regenerate that JSON, use `python -B domain_fixture.py`. Both commands need NumPy and the sibling Round 24 prototype's `residual_fixture.py` and `residual_head.py`.
+
+The certificate is a finite set of full four-bit physical vectors in canonical packed order. The independent oracle projects every vector onto every feature tuple, renames groups by first occurrence and enumerates the original historical grid loss of each leaf. The tests compare the names of all admissible raw candidates, reachable cells, observed counts, winning fitted offsets, penalties, objectives and partitions. The same checks apply when the set of permissible extensions excludes the globally lexicographic winner.
+
+One tape declares a fourth cell that never appears in training. Two others differ by one observation in the least-supported reachable cell. A flat tape puts a four-leaf pair ahead of a three-leaf pair in lexicographic order. A constant coordinate projects a pair onto two cells. On another certificate a forbidden full vector has entirely legal pair projections, including both allowed search features. The expected model consumes releases on both clocks, including four-stage terminal qualifications and partial terminal censoring. A separate full-cube run checks every inherited policy against the frozen Round 24 native release records and bitwise hashes of all issued role probabilities.

@@ -1,0 +1,7 @@
+# Independent residual-tree fixture
+
+Run `python -B test_residual.py` with NumPy. Generate the separate expected trajectories with `python -B residual_fixture.py`. These two modules, residual_fixture.json and the native residual_head.py are the only source dependencies. The fixture has no registered deployment seeds or data dependencies.
+
+Each oracle fits every leaf at every grid offset on the original bank rates of the last four released panels. It retains the first-release targets separately from the original issue probabilities and applies the unpenalized prospective comparisons after the fourth release. A sorted feature pair uses the first listed feature as the high bit. On two-block feedback the fifth issue after the opening has only the incumbent; the next opening and first effective replacement share the next issue.
+
+The tapes include an accepted immediate jump; two independent cases where just one component stump vetoes the jump; a qualified current-topology refit; a staged stump followed by a pair; exactly seven versus eight known A values in a required cell under the two release clocks; duplicate feature partitions; equal fitted scores for differing topologies; an empty leaf; and a single positive observation where the penalty chooses +0.5. The reference joint has a different marginal from the supplied moving b. Terminal and short tapes verify completed but unserved qualifications, incomplete censoring, and immutable issue-time role forecasts.

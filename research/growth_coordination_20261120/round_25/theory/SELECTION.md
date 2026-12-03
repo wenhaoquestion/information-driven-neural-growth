@@ -1,0 +1,53 @@
+# What additional three-cell candidates change
+
+On one common history, broadening the search can only improve or tie the best eligible penalized training score. It can worsen the issued forecast because only **one** expanding candidate receives the four prospective issues. In the native example below, a three-cell pair improves the training objective by **14.611 nats** and displaces the best four-cell pair. Depending on the subsequent released outcomes, this change either costs **2.163** or saves **2.437 expected held nats** on the first delayed service issue. [Registered rules](../BRIEF.md) · [Executable finite examples](check_selection.py)
+
+## Retrospective selection and prospective evidence
+
+For a prespecified history window, let $b_i$ be the historically issued bank forecast. For a topology and grid assignment $f$, let $g_f$ be its observed log-likelihood gain over those bank issues and let $P_f$ be half the sum of squared offsets across its reachable leaves. With the perfectly specified bank as a conditional reference, each fixed $e^{g_f}$ has expectation at most one under a valid sequential product likelihood. Observed masks must preserve that conditional law, including within a batch. The bank can change with past releases. The following finite union bound quantifies one retrospective search price for a fixed candidate universe:
+
+$$
+\Pr\left(\max_f (g_f-P_f)\ge h\right)
+\le e^{-h}\sum_f e^{-P_f}.
+$$
+
+Indeed, exponentiating the maximum gives a quantity bounded by the sum of the penalized likelihood ratios. Jensen’s inequality also bounds the expected maximum penalized gain by the logarithm of that same sum. A topology with $k$ reachable leaves adds at most $Z^k$ to the sum, where $Z=\sum_{d\in D}\exp(-d^2/2)=8.5502624$ for the eleven registered offsets. This is 625.084 for a three-leaf topology and 5,344.632 for four leaves. Each genuinely new candidate provides an additional chance to win. A predeclared physically equivalent copy can use the same bound as its representative when its function and penalty agree for every reachable input. The union bound is conservative, and is vacuous when its right-hand side exceeds one. Its reference is the actually issued bank series. A current incumbent retrospectively fitted on the same historical observations would need its own justification.
+
+A common opening with the same incumbent retains every previously eligible candidate at its old objective. A newly elected topology either has a strictly lower objective or wins the registered tie on reachable leaf count and IDs. Uniformly better expected held risk does not follow. The prospective role forecasts are frozen functions of a newly issued bank. Conditional on the opening, historical search over arbitrarily many options costs no additional factor in a **single nominated** prospective likelihood test. For each correctly specified visible reference $V$, $E[e^{g(T,V)}\mid\text{opening}]\le1$ under the sequential likelihood conditions. Thus direct pair admission is at most 1/20 under true I or 1/10 under any one true R, elected-feature S0 or S1 throughout the review. The four tests inspect the same labels. Under true I, admitting either T or fallback R has the two-event bound 1/10. A structural null saying merely that some stump suffices, and repeated openings after fresh selection, need separate assumptions. An operational rule that tried the displaced runner-up on the same prospective labels would have an additional admission opportunity. [Forward test, masks and repeated-review bounds](../../round_24/theory/GATE.md)
+
+## Which computations a partition can share
+
+Two candidate pairs can induce the same partition of the **declared full domain**, up to a permutation of their reachable cells. Historical offsets correspond under that permutation, as do the per-leaf data and penalty totals. A cache can share that fit and route the original observations in their correct order when materializing numerical outputs. It must map each result back into the candidate's four stored slots, with zero for a certified impossible cell. Preserve exact loss/tie semantics, the legal feature pairs extending the incumbent, their raw identities and their prospective component comparators. Grouping pairs merely because they match on the latest observed training rows can merge different future functions. Counts of raw candidates, distinct eligible partitions, actually executed fits and prospective role prices answer different cost questions. The native code counts duplicate eligible raw fits and caches repeated requests for the same feature tuple. [Native ranking](../prototype/domain_head.py) · [Catalog and work definitions](../prototype/API.md)
+
+**Identical fitted pair, different gate.** In a certificate with three one-hot indicators A, B and C, the pairs AB, AC and BC all partition the same three categories. In each of four warm issues let 2/16, 8/16 and 14/16 A-meter readings be positive in the categories, respectively. Here the bank input is fixed at 0.5, and the pair fits give the same logits (−1.5, 0, +1.5). The incumbent and refitted global have zero offsets. Now give each of four prospective issues 2/16, 12/16 and 12/16 positives. The common T wins 26.9419 nats against I and R. Its gains over the three possible component stumps are **−9.1544, +26.9419 and +26.8456**. With all identifiers admitted, the raw registered winner AB fails its A-stump hurdle. With only B and C available as search predicates, BC passes both of its hurdles. Both native heads issued identical challenger probabilities. Treating BC's validation record as a cached result for AB would install a split that the original rule rejects. For staged extension a cached winner must also contain the already admitted feature. [Native alias check](check_selection.py)
+
+## One history, two directions of effect
+
+Use six possible rows in the order $(0,0,w),(1,0,w),(1,1,w)$ with $w=0,1$ within each band. Every issue contains (8, 8, 16, 16, 8, 8) rows in these groups. The first two bits are a nested threshold pair. The third bit varies within each band. Six warm issues have A-positive counts (1, 4, 12, 15, 1, 4) apiece and original warm bank 0.5. Each opening uses its most recent four released blocks. Both heads start from a zero correction. On the scoring issues the common bank is the actual R22 three-feature bank and updates from the released outcomes. Each half of each cell is designated visible or held before its labels are set.
+
+Literal enumeration gives the original nominee (0,2), with offsets (−1.5, 0, +0.125, +1.5) and historical objective **152.448929**. The domain-aware nominee (0,1) has stored offsets (−0.5, 0, +1.5, −0.5), including the impossible 01 sentinel, and objective **137.837754**. The root refit is +0.25 in both. Each head examines six raw candidates. Five are eligible under the original rule and six under the certificate. Relative to the warm 0.5 bank, the maximum penalized gains are 24.997 and 39.608 nats. A retrospective cutoff of 30 would therefore be crossed only by the larger search on this positive-probability history. This cutoff illustrates the search effect and plays no part in either gate. For each of the two prospective paths, assign the visible cells their nearest integer counts to the corresponding candidate's issued probabilities. All four forward blocks are scored exactly as issued. The following gains are over I in nats; the checker also verifies every R and component-stump comparison.
+
+| Lag | Candidate guiding the visible counts | Original / aware validation gain | Original / aware disposition | Expected original-minus-aware loss on 32 first-service held rows | Probability observed sign opposes its expectation |
+|---:|---|---:|---|---:|---:|
+| 1 | Original four-cell pair | +6.624 / −5.642 | T / I | −2.013 | 13.87% |
+| 1 | New three-cell pair | −3.536 / +6.823 | I / T | +2.376 | 9.09% |
+| 2 | Original four-cell pair | +6.929 / −5.584 | T / I | −2.163 | 15.56% |
+| 2 | New three-cell pair | −1.763 / +8.697 | I / T | +2.437 | 9.05% |
+
+At first service, take the independent held Bernoulli rates in the six cells to equal the guiding candidate's six issued rates. Conditional on the prescribed history, the signed mean is the sum of the appropriate Bernoulli KL differences on the 32 held rows. The exact sign probabilities sum all 50,625 joint cell-count combinations. One can also fix these six interior rates as a time-independent law over the entire tape. Every prescribed warm and forward count sequence has positive probability under that law, with the same first-service calculation conditional on the exhibited path. During validation the two heads still serve the common incumbent. Their challenger gains are shadow scores, and the first-service contrast prices the actual selected forecasts. [Independent arithmetic and native checks](check_selection.py)
+
+The standalone checker reproduces the literal fits and both dates of first service with the original bank, the frozen numerical grid and the released R25 head. Run `.venv/bin/python -B research/growth_coordination_20261120/round_25/theory/check_selection.py` from the repository root.
+
+
+## First change on the original controlled paths
+
+While the two direct arms still served the same ordered state, the check matched their original opening, incumbent and refit. It verified that the candidate actually nominated by the original arm equaled the four-cell view recorded on the certified arm's same history. The table counts **seeds out of 24** with a different nominee or effective state at a nonterminal closure. The middle column counts seeds whose first different nominee still led to the same served state. [Frozen controlled manifest](../prototype/results/controlled.json)
+
+| Law and lag | Different nominee while states still agreed | Same service after that first different nominee | Eventually different served state |
+|---|---:|---:|---:|
+| Band, 2 | 23 | 2 | 23 |
+| Band, 1 | 23 | 4 | 23 |
+| Single threshold, 2 | 6 | 6 | 0 |
+| Stationary, 2 | 3 | 3 | 0 |
+
+All 23 first operational differences on delayed band were original I versus certified T. The different forecast first served at absolute issue 64 on 20 seeds and 69 on three. On prompt band the first differing choices were I/T on 22 seeds and T/T on one. Every first differing served state also changed the original joint-plus-marginal forecast hash on that issue. On both controls every observed nominee displacement left the next served state unchanged throughout the window. The reconstruction reads the released controlled review and first-service receipts only. Run the checker with `--registered` to reproduce the counts.

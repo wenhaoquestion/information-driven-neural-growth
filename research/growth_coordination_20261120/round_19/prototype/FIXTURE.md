@@ -1,0 +1,5 @@
+# Independent joint-tree boundary fixture
+
+Run `python -B test_tree_head.py` with NumPy. The fixed row generator and direct likelihood calculations are in `tree_fixture.py`. Running that source directly regenerates `tree_fixture.json`. The fixture uses three binary predicates and an 11-level leaf grid, including all 121 ordered child fits for every supported split. The JSON stores the original expected selected trees, probabilities and open and closing decisions for each mode and delay.
+
+The cases change which subgroup favors north. Accepted edits include splits, refits and merges. Other cases have only complete concordant hours or have no observations on either side. Duplicate predicates produce identical partitions and exercise the lexicographic tie. A shorter horizon ends exactly as favorable evidence arrives, testing an upper crossing without an installation. A four-hour decision example changes the winning hours between the exclusive and busy objectives. It enumerates paired completions directly and checks sharp hit, joint-loss, conditional-loss and composite marginal-loss ranges.

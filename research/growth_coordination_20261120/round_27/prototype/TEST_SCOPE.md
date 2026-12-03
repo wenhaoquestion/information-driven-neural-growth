@@ -1,0 +1,3 @@
+# Technical numerical acceptance
+
+The technical comparison requires a global supporting-plane excess bound below 2×10⁻⁸ nats per whole intended issue. The explicit-subset SLSQP comparison allows an objective difference of 2×10⁻⁷ nats to accommodate the second solver's numerical stopping and feasibility tolerance. The issued binary64 top-K likelihood product must satisfy the exact rational constraint with no tolerance. Both binary signed losses agree within 3×10⁻¹² nats on the pinned extreme cases. Run `python -B test_allocator.py` with NumPy, SciPy, the R27 allocator and the frozen sibling R26 transform. The high-precision verifier uses the Python standard library's Decimal and Fraction.

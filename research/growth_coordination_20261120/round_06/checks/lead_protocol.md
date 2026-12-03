@@ -1,0 +1,9 @@
+# One admission per warm route
+
+The primary rotating bank always serves three candidates. This lead-run secondary comparison tests enlargement of the served bank under the same four-candidate deployment budget. Fix the following choices before reading round-six scores.
+
+Start each warm route with the same top three candidates and the fourth-ranked warm challenger. Use the prototype's 64-visit review, log(10) threshold over the weakest resident and cyclic challenger order. At the first qualifying review, leave all three residents in place, admit the challenger and stop searching on that route for the rest of deployment. Each expert retains its two offset posteriors. Give half of the new mixture prior to the prior serving ensemble, keeping all of its relative weights; give half to the incoming candidate. The original ensemble continues learning. The first changed probability is the next visit to that route.
+
+Compare this policy, the primary replacement policy, warm fixed four and full bank on all three registered historical deployments. Process each warm route in natural order, integrating the likelihood of each fixed set of served experts over a block of at most 64 visits. This gives the exact sum of causal one-step losses even when individual probabilities are never emitted. Derive reached forecast/update counts from the width of each scored block. Count reviewed blocks, probes, admissions and post-admission exposure. Validate against the independent online primary implementations. This batch verifier measures logical deployment work of the equivalent online algorithm. Its own execution speed and analysis buffers do not measure the serving implementation.
+
+The evaluator has also registered an Italian CO archive with a specified chronological cut. Include this fourth stream using the same rules. It is new to the project and historical in calendar time.
