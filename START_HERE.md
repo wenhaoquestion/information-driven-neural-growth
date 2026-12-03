@@ -19,7 +19,7 @@ The specialist pause receipts were written after the last lead heartbeat. All fo
 
 ## Start on a new computer
 
-1. Clone the repository and open the clone as a Codex project. If a checkout already exists, inspect its changes and branch before pulling. On a clean main branch, use the following commands.
+1. Clone the repository and open the clone as a Codex project. For a new checkout, use the following commands.
 
    ```sh
    git clone https://github.com/wenhaoquestion/information-driven-neural-growth.git
@@ -27,6 +27,8 @@ The specialist pause receipts were written after the last lead heartbeat. All fo
    git status --short --branch
    git log -8 --oneline --decorate
    ```
+
+   On a returning computer, run `git fetch origin` and `git status --short --branch`. If the working tree is clean and main tracks origin/main, run `git pull --ff-only` before reading the checkpoint. Preserve local work on its branch if the histories diverge. A completed pull gives you the latest manifests; run the restore command again for newly referenced evidence.
 
 2. The documents and code are readable directly from Git. Recover required large evidence using the [transfer instructions](portable/README.md). A hash receipt is sufficient for identifying a missing artifact. Reproducing its numerical result requires the original bytes or a separately recorded regeneration.
 3. For the Python research environment, use Python 3.12 and install the [recorded dependencies](requirements.txt). On macOS or Linux, use the commands below. On Windows use `py -3.12 -m venv .venv` and `.venv\Scripts\python.exe` for the second command. Lean and TeX are needed only for their respective lines. The [Lean toolchain](formal_verification_20261011/lean/lean-toolchain) and [Lake manifest](formal_verification_20261011/lean/lake-manifest.json) record the formal project's versions.

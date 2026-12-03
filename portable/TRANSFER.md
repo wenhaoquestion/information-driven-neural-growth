@@ -27,4 +27,8 @@ The portable inventories matched all 14 model-lock entries and all 45 Round 27 f
 
 The original Git and bulk inventories contained no case-folding collisions or reserved Windows filename components. Sixteen relative paths exceed 240 characters, and the longest is 256. Native Windows and Linux scientific execution remain untested. The current controlled research runner imports the Unix Python `resource` module, so use a Linux environment such as WSL for that runner on a Windows computer.
 
+## Release download check
+
+The 537,768,996-byte Round 15 controlled result was downloaded from GitHub as a release asset, restored at its original path in the fresh checkout, and hashed again. Its SHA-256 matched the owner workspace, `613ff95298b98cefba6f3e42209bdf9efd49ba3aa4f33b4023e34b44e62ed124`. This exercises the recovery path for a file that exceeds GitHub's ordinary Git file size limit.
+
 [Full coverage and recovery instructions](README.md) · [Original Git byte verifier](../tools/verify_workspace_git.py)

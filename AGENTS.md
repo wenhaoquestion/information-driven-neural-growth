@@ -1,11 +1,11 @@
 # Working in this repository
 
-Start with [START_HERE.md](START_HERE.md) for the repository map and [STATUS.md](research/growth_coordination_20261120/STATUS.md) for the lead’s decision, open work and prospective clocks. The top of STATUS records the owner’s research pause during Round 27. Migration is authorized separately. Research execution, including the recurring check, requires an explicit owner resumption. A fresh clone, a dated reminder or an unfinished script is still subject to that pause.
+Start with [START_HERE.md](START_HERE.md) for the repository map and [STATUS.md](research/growth_coordination_20261120/STATUS.md) for the lead’s decision, open work and prospective clocks. Use the latest owner instruction and the top of STATUS to determine whether research is active. At the December 3 import the program was paused during Round 27 and migration was authorized separately. Carry a recorded pause across computers until the owner resumes. Record that transition in STATUS and update the main handoff; only the designated lead operates the recurring check.
 
 ## Start a session
 
 1. Read the owner’s latest instruction. Identify the authorized task, workstream, writable paths, and any publication or data-access limits. Read the applicable round brief and role handoff. For Round 27, the prototype has a specific [pause checkpoint](research/growth_coordination_20261120/round_27/prototype/PAUSE_CHECKPOINT.md).
-2. In a Git checkout, inspect `git status --short --branch`, `git branch -vv` and `git log -1 --oneline`. Match the commit and branch to the handoff. Check the required artifact manifest before relying on a local result. A new checkout may have a receipt for an artifact stored elsewhere.
+2. In a Git checkout, fetch the authorized remote and fast-forward the clean tracking branch before taking a new assignment. Inspect `git status --short --branch`, `git branch -vv` and `git log -1 --oneline`. Match the commit and branch to the handoff. Check the required artifact manifest before relying on a local result. A new checkout may have a receipt for an artifact stored elsewhere.
 3. Use repository-relative paths and the documented toolchain for the assigned line. Settle routine, reversible implementation choices within the assignment. Refer changes of objective, scope, remote destination or visibility, destructive actions and external messages to the owner when authorization is missing.
 
 ## Divide the work
@@ -16,7 +16,7 @@ Within the active round, theory owns assumptions, bounds and counterexamples. Pr
 
 ## Protect the evidence
 
-Freeze the protocol, costs, comparators, time windows and tie rules before examining the corresponding outcomes. The issuer may read only the inputs and feedback available at the registered issue time. Keep held labels, future archives, generating-law oracles and unreleased results in assessor custody. Seal the complete issued panel and its input/version hashes before the assessor joins outcomes. Git branches in a shared clone use the same object store. Keep blinded payloads outside every repository accessible to an issuer, including its diffs, logs, filenames and commit messages. A hash or access-controlled receipt can travel separately from its payload.
+Freeze the protocol, costs, comparators, time windows and tie rules before examining the corresponding outcomes. The issuer may read only the inputs and feedback available at the registered issue time. Keep held labels, future archives, generating-law oracles and unreleased results in assessor custody. Seal the complete issued panel and its input/version hashes before the assessor joins outcomes. Git branches in a shared clone use the same object store. For a live blinded evaluation, keep unreleased assessor payloads outside repositories accessible to the issuer, including their diffs, logs, filenames and commit messages. A hash or access-controlled receipt can travel separately. After release, the historical assessment and its original issue commitments can be versioned together under the data-sharing terms.
 
 Preserve original ledgers and detached receipts. Put repairs in a dated amendment with the old and new hashes, the reason and the affected claims. Verify in a separate output location. Price on identical eligible hours, keep the pairing unit and missing denominator, and report the work paid by each comparator. Distinguish a proof, a simulation, an archival replay and a genuinely prospective result.
 
