@@ -1,0 +1,98 @@
+Project.Optimizer.tanh_hasDerivAt : ∀ (x : ℝ), HasDerivAt Real.tanh (1 / Real.cosh x ^ 2) x
+'Project.Optimizer.tanh_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Optimizer.tanh_abs_sub_le : ∀ (x y : ℝ), |Real.tanh x - Real.tanh y| ≤ |x - y|
+'Project.Optimizer.tanh_abs_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.tanh_coupled_bounds : ∀ {a a₀ q : ℝ},
+  |a - a₀| ≤ q → |Real.tanh a - Real.tanh a₀| ≤ min q 2 ∧ |Real.tanh a| ≤ min 1 (|Real.tanh a₀| + min q 2)
+'Project.Optimizer.tanh_coupled_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.interval_absolute_bounds : ∀ {l u x c : ℝ},
+  l ≤ x → x ≤ u → |x - c| ≤ max |l - c| |u - c| ∧ |x| ≤ max |l| |u|
+'Project.Optimizer.interval_absolute_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.tanh_endpoint_bounds : ∀ {a a₀ q : ℝ},
+  |a - a₀| ≤ q →
+    |Real.tanh a - Real.tanh a₀| ≤ max |Real.tanh (a₀ - q) - Real.tanh a₀| |Real.tanh (a₀ + q) - Real.tanh a₀| ∧
+      |Real.tanh a| ≤ max |Real.tanh (a₀ - q)| |Real.tanh (a₀ + q)|
+'Project.Optimizer.tanh_endpoint_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Optimizer.tanh_exact_radii_le_loose : ∀ (a₀ q : ℝ),
+  0 ≤ q →
+    max |Real.tanh (a₀ - q) - Real.tanh a₀| |Real.tanh (a₀ + q) - Real.tanh a₀| ≤ min q 2 ∧
+      max |Real.tanh (a₀ - q)| |Real.tanh (a₀ + q)| ≤ min 1 (|Real.tanh a₀| + min q 2)
+'Project.Optimizer.tanh_exact_radii_le_loose' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.coupled_product_bound : ∀ {h ht v vt e u r : ℝ},
+  |h - ht| ≤ e → |h| ≤ u → |v - vt| ≤ r → |h * v - ht * vt| ≤ e * |vt| + u * r
+'Project.Optimizer.coupled_product_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.coupled_logit_bound : ∀ {J : Type u_1} {C : Type u_2} [inst : Fintype J] (H Ht e u : J → ℝ)
+  (V Vt rV : J → C → ℝ) (c ct rc : C → ℝ) (k : C),
+  (∀ (j : J), |H j - Ht j| ≤ e j) →
+    (∀ (j : J), |H j| ≤ u j) →
+      (∀ (j : J) (k : C), |V j k - Vt j k| ≤ rV j k) →
+        (∀ (k : C), |c k - ct k| ≤ rc k) →
+          |Project.Optimizer.hiddenLogits H V c k - Project.Optimizer.hiddenLogits Ht Vt ct k| ≤
+            ∑ j, (e j * |Vt j k| + u j * rV j k) + rc k
+'Project.Optimizer.coupled_logit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.hiddenLogits_contrast : ∀ {J : Type u_1} {C : Type u_2} [inst : Fintype J] (H : J → ℝ)
+  (V : J → C → ℝ) (c : C → ℝ) (y k : C),
+  Project.Optimizer.hiddenLogits H V c k - Project.Optimizer.hiddenLogits H V c y =
+    ∑ j, H j * (V j k - V j y) + (c k - c y)
+'Project.Optimizer.hiddenLogits_contrast' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.coupled_contrast_bound : ∀ {J : Type u_1} {C : Type u_2} [inst : Fintype J] (H Ht e u : J → ℝ)
+  (V Vt rV : J → C → ℝ) (c ct rc : C → ℝ) (y k : C),
+  (∀ (j : J), |H j - Ht j| ≤ e j) →
+    (∀ (j : J), |H j| ≤ u j) →
+      (∀ (j : J) (k : C), |V j k - Vt j k| ≤ rV j k) →
+        (∀ (k : C), |c k - ct k| ≤ rc k) →
+          |Project.Optimizer.hiddenLogits H V c k - Project.Optimizer.hiddenLogits H V c y -
+                (Project.Optimizer.hiddenLogits Ht Vt ct k - Project.Optimizer.hiddenLogits Ht Vt ct y)| ≤
+            Project.Optimizer.coupledContrastRadius e u Vt rV rc y k
+'Project.Optimizer.coupled_contrast_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.coupled_contrast_ce : ∀ {C : Type u_1} [inst : Fintype C] [inst_1 : DecidableEq C] (z zt R : C → ℝ)
+  (y : C),
+  (∀ (k : C), k ≠ y → |z k - z y - (zt k - zt y)| ≤ R k) →
+    Project.Optimizer.contrastCELower zt R y ≤ Real.log (∑ k, Real.exp (z k)) - z y ∧
+      Real.log (∑ k, Real.exp (z k)) - z y ≤ Project.Optimizer.contrastCEUpper zt R y
+'Project.Optimizer.coupled_contrast_ce' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.coupled_nonlinear_logit_error : ∀ {I : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype I]
+  [inst_1 : Fintype J] (x : I → ℝ) (W Wt rW : I → J → ℝ) (b bt rb : J → ℝ) (V Vt rV : J → C → ℝ) (c ct rc : C → ℝ),
+  (∀ (i : I) (j : J), |W i j - Wt i j| ≤ rW i j) →
+    (∀ (j : J), |b j - bt j| ≤ rb j) →
+      (∀ (j : J) (k : C), |V j k - Vt j k| ≤ rV j k) →
+        (∀ (k : C), |c k - ct k| ≤ rc k) →
+          ∀ (k : C),
+            |Project.Optimizer.networkLogits x W b V c k - Project.Optimizer.networkLogits x Wt bt Vt ct k| ≤
+              ∑ j,
+                  (Project.Optimizer.coupledHiddenError x rW rb j * |Vt j k| +
+                    Project.Optimizer.coupledHiddenSize x Wt rW bt rb j * rV j k) +
+                rc k
+'Project.Optimizer.coupled_nonlinear_logit_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.coupled_nonlinear_loss_full : ∀ {I : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype I]
+  [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (x : I → ℝ) (W Wt rW : I → J → ℝ) (b bt rb : J → ℝ)
+  (V Vt rV : J → C → ℝ) (c ct rc : C → ℝ) (y : C),
+  (∀ (i : I) (j : J), |W i j - Wt i j| ≤ rW i j) →
+    (∀ (j : J), |b j - bt j| ≤ rb j) →
+      (∀ (j : J) (k : C), |V j k - Vt j k| ≤ rV j k) →
+        (∀ (k : C), |c k - ct k| ≤ rc k) →
+          have R :=
+            Project.Optimizer.coupledContrastRadius (Project.Optimizer.coupledHiddenError x rW rb)
+              (Project.Optimizer.coupledHiddenSize x Wt rW bt rb) Vt rV rc y;
+          have zt := Project.Optimizer.networkLogits x Wt bt Vt ct;
+          have actual :=
+            Real.log (∑ k, Real.exp (Project.Optimizer.networkLogits x W b V c k)) -
+              Project.Optimizer.networkLogits x W b V c y;
+          Project.Optimizer.contrastCELower zt R y ≤ actual ∧ actual ≤ Project.Optimizer.contrastCEUpper zt R y
+'Project.Optimizer.coupled_nonlinear_loss_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.exact_endpoint_nonlinear_loss_full : ∀ {I : Type u_1} {J : Type u_2} {C : Type u_3}
+  [inst : Fintype I] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (x : I → ℝ)
+  (W Wt rW : I → J → ℝ) (b bt rb : J → ℝ) (V Vt rV : J → C → ℝ) (c ct rc : C → ℝ) (y : C),
+  (∀ (i : I) (j : J), |W i j - Wt i j| ≤ rW i j) →
+    (∀ (j : J), |b j - bt j| ≤ rb j) →
+      (∀ (j : J) (k : C), |V j k - Vt j k| ≤ rV j k) →
+        (∀ (k : C), |c k - ct k| ≤ rc k) →
+          have R :=
+            Project.Optimizer.coupledContrastRadius (Project.Optimizer.exactHiddenError x Wt rW bt rb)
+              (Project.Optimizer.exactHiddenSize x Wt rW bt rb) Vt rV rc y;
+          have zt := Project.Optimizer.networkLogits x Wt bt Vt ct;
+          have actual :=
+            Real.log (∑ k, Real.exp (Project.Optimizer.networkLogits x W b V c k)) -
+              Project.Optimizer.networkLogits x W b V c y;
+          Project.Optimizer.contrastCELower zt R y ≤ actual ∧ actual ≤ Project.Optimizer.contrastCEUpper zt R y
+'Project.Optimizer.exact_endpoint_nonlinear_loss_full' depends on axioms: [propext, Classical.choice, Quot.sound]

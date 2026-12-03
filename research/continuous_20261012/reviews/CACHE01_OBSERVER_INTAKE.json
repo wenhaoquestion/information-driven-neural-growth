@@ -1,0 +1,46 @@
+{
+  "schema": "CACHE01-coordinator-observer-intake-v1",
+  "at_utc": "2026-10-15T08:06:09.359728+00:00",
+  "verdict": "conditional_source_pass_no_execution_grant",
+  "blocking_findings": [],
+  "observer": {
+    "path": "research/continuous_20261012/admissions/CACHE01_observe.py",
+    "sha256": "7b5959c62d53a374449597c770957f73b2ade0fb2d52646b62a049453827a99e",
+    "bytes": 7056
+  },
+  "baseline": {
+    "path": "research/continuous_20261012/admissions/R3_FAULT01_observe.py",
+    "sha256": "d17db55d5b288b366d8198fc94854623c6535a325dc4ba8b13a4aea79c8877c5",
+    "bytes": 7063
+  },
+  "scope": "Minimal source diff and lifecycle observation only; not execution or descendant closure proof",
+  "diff": [
+    "task and namespace/path changes only",
+    "receipt cap49152->48640",
+    "all45/44/43second thresholds replaced60/59/58",
+    "charged_seconds=max(60,observed_wrapper_interval)"
+  ],
+  "external_caps": {
+    "observer": 8192,
+    "lease": 8192,
+    "claim": 512,
+    "receipt": 48640,
+    "sum": 65536
+  },
+  "lifecycle": [
+    "One immutable exclusive claim before exactly one Popen; no automatic retry.",
+    "Exact project .venv -B command; optimize0,disabled bytecode,five numerical thread variables1 before wrapper launch.",
+    "Timer starts before wrapper Popen; stdout+stderr captured up to4096bytes, overflow fails; requires real wrapper poll/reap and EOF.",
+    "On stop/failure signal only actual directly owned wrapper; SIGINT58,KILL59,unresolved at60 retained as failure.",
+    "Requires wrapper exit0,reaped,within60,complete positive final JSON ack. Descendant cleanup explicitly not inferred."
+  ],
+  "required_postrun": [
+    "Inspect actual worker and parent ownership/reap receipts and wrapper final acknowledged evidence independently.",
+    "Capture observer process completion and receipt publication overhead in the tool result; receipt field is only wrapper interval, no overhead subtraction.",
+    "Missing/truncated/unknown acknowledgment, signals,unreaped descendants or bound overrun are failure/held, no retries.",
+    "Keep bounded external inventory/report schema and exact overall17MiB census."
+  ],
+  "scientific_acceptance": false,
+  "source_only": true,
+  "target_execution": false
+}

@@ -1,0 +1,69 @@
+import Project.RareSourceStochasticEncoder
+import Project.RareSourceStochasticUpper
+set_option format.width 140
+#check @Project.RareSourceStochasticEncoder.halfEncoder_isDistribution
+#print axioms Project.RareSourceStochasticEncoder.halfEncoder_isDistribution
+#check @Project.RareSourceStochasticEncoder.composed_encoder
+#print axioms Project.RareSourceStochasticEncoder.composed_encoder
+#check @Project.RareSourceStochasticEncoder.entropyMass_bernoulli
+#print axioms Project.RareSourceStochasticEncoder.entropyMass_bernoulli
+#check @Project.RareSourceStochasticEncoder.entropyMass_binary
+#print axioms Project.RareSourceStochasticEncoder.entropyMass_binary
+#check @Project.RareSourceStochasticEncoder.entropyMass_binary_complement
+#print axioms Project.RareSourceStochasticEncoder.entropyMass_binary_complement
+#check @Project.RareSourceStochasticEncoder.fine_joint_zero
+#print axioms Project.RareSourceStochasticEncoder.fine_joint_zero
+#check @Project.RareSourceStochasticEncoder.fine_joint_middle
+#print axioms Project.RareSourceStochasticEncoder.fine_joint_middle
+#check @Project.RareSourceStochasticEncoder.fine_joint_right
+#print axioms Project.RareSourceStochasticEncoder.fine_joint_right
+#check @Project.RareSourceStochasticEncoder.coarse_joint_left
+#print axioms Project.RareSourceStochasticEncoder.coarse_joint_left
+#check @Project.RareSourceStochasticEncoder.coarse_joint_right
+#print axioms Project.RareSourceStochasticEncoder.coarse_joint_right
+#check @Project.RareSourceStochasticEncoder.fine_risk_formula
+#print axioms Project.RareSourceStochasticEncoder.fine_risk_formula
+#check @Project.RareSourceStochasticEncoder.coarse_risk_formula
+#print axioms Project.RareSourceStochasticEncoder.coarse_risk_formula
+#check @Project.RareSourceStochasticEncoder.rightMass_tendsto
+#print axioms Project.RareSourceStochasticEncoder.rightMass_tendsto
+#check @Project.RareSourceStochasticEncoder.leftMass_tendsto
+#print axioms Project.RareSourceStochasticEncoder.leftMass_tendsto
+#check @Project.RareSourceStochasticEncoder.rightFailure_scale_tendsto
+#print axioms Project.RareSourceStochasticEncoder.rightFailure_scale_tendsto
+#check @Project.RareSourceStochasticEncoder.leftPositive_scale_tendsto
+#print axioms Project.RareSourceStochasticEncoder.leftPositive_scale_tendsto
+#check @Project.RareSourceStochasticEncoder.rightFailure_valid
+#print axioms Project.RareSourceStochasticEncoder.rightFailure_valid
+#check @Project.RareSourceStochasticEncoder.leftPositive_valid
+#print axioms Project.RareSourceStochasticEncoder.leftPositive_valid
+#check @Project.RareSourceStochasticEncoder.rightRisk_leading_limit
+#print axioms Project.RareSourceStochasticEncoder.rightRisk_leading_limit
+#check @Project.RareSourceStochasticEncoder.leftRisk_leading_limit
+#print axioms Project.RareSourceStochasticEncoder.leftRisk_leading_limit
+#check @Project.RareSourceStochasticEncoder.singletonRisk_negligible
+#print axioms Project.RareSourceStochasticEncoder.singletonRisk_negligible
+#check @Project.RareSourceStochasticEncoder.middleRisk_negligible
+#print axioms Project.RareSourceStochasticEncoder.middleRisk_negligible
+#check @Project.RareSourceStochasticEncoder.fine_risk_leading_limit
+#print axioms Project.RareSourceStochasticEncoder.fine_risk_leading_limit
+#check @Project.RareSourceStochasticEncoder.rightRisk_coarse_negligible
+#print axioms Project.RareSourceStochasticEncoder.rightRisk_coarse_negligible
+#check @Project.RareSourceStochasticEncoder.coarse_risk_leading_limit
+#print axioms Project.RareSourceStochasticEncoder.coarse_risk_leading_limit
+#check @Project.RareSourceStochasticUpper.fine_risk_over_mass_sqrt_tendsto
+#print axioms Project.RareSourceStochasticUpper.fine_risk_over_mass_sqrt_tendsto
+#check @Project.RareSourceStochasticUpper.fine_ratio_normalized_tendsto
+#print axioms Project.RareSourceStochasticUpper.fine_ratio_normalized_tendsto
+#check @Project.RareSourceStochasticUpper.coarse_ratio_normalized_tendsto
+#print axioms Project.RareSourceStochasticUpper.coarse_ratio_normalized_tendsto
+#check @Project.RareSourceStochasticUpper.encoder_objective_normalized_tendsto
+#print axioms Project.RareSourceStochasticUpper.encoder_objective_normalized_tendsto
+#check @Project.RareSourceStochasticUpper.matching_stochastic_construction
+#print axioms Project.RareSourceStochasticUpper.matching_stochastic_construction
+#check @Project.RareSourceStochasticUpper.stochasticPrice_upper_bound
+#print axioms Project.RareSourceStochasticUpper.stochasticPrice_upper_bound
+#check @Project.RareSourceStochasticUpper.stochastic_price_normalized_tendsto
+#print axioms Project.RareSourceStochasticUpper.stochastic_price_normalized_tendsto
+#check @Project.RareSourceStochasticUpper.stochastic_price_equivalent
+#print axioms Project.RareSourceStochasticUpper.stochastic_price_equivalent

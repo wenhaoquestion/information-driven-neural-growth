@@ -1,0 +1,79 @@
+import Project.HessianRayleighBridge
+import Project.OrthogonalBirthRemainder
+set_option format.width 140
+#check @Project.HessianRayleighBridge.hasDerivAt_affine_line
+#print axioms Project.HessianRayleighBridge.hasDerivAt_affine_line
+#check @Project.HessianRayleighBridge.second_deriv_affine_line
+#print axioms Project.HessianRayleighBridge.second_deriv_affine_line
+#check @Project.HessianRayleighBridge.symmetric_bilinear_norm_le
+#print axioms Project.HessianRayleighBridge.symmetric_bilinear_norm_le
+#check @Project.HessianRayleighBridge.hessian_norm_le_of_directional_second
+#print axioms Project.HessianRayleighBridge.hessian_norm_le_of_directional_second
+#check @Project.HessianRayleighBridge.hessian_norm_bound_on
+#print axioms Project.HessianRayleighBridge.hessian_norm_bound_on
+#check @Project.OrthogonalBirthRemainder.frame_pairing
+#print axioms Project.OrthogonalBirthRemainder.frame_pairing
+#check @Project.OrthogonalBirthRemainder.coordinate_range_sq
+#print axioms Project.OrthogonalBirthRemainder.coordinate_range_sq
+#check @Project.OrthogonalBirthRemainder.classRange_sq
+#print axioms Project.OrthogonalBirthRemainder.classRange_sq
+#check @Project.OrthogonalBirthRemainder.variance_euclidean_bound
+#print axioms Project.OrthogonalBirthRemainder.variance_euclidean_bound
+#check @Project.OrthogonalBirthRemainder.frame_column_range
+#print axioms Project.OrthogonalBirthRemainder.frame_column_range
+#check @Project.OrthogonalBirthRemainder.frame_residual_bound
+#print axioms Project.OrthogonalBirthRemainder.frame_residual_bound
+#check @Project.OrthogonalBirthRemainder.blockLogits_hasDerivAt
+#print axioms Project.OrthogonalBirthRemainder.blockLogits_hasDerivAt
+#check @Project.OrthogonalBirthRemainder.logitSlope_hasDerivAt
+#print axioms Project.OrthogonalBirthRemainder.logitSlope_hasDerivAt
+#check @Project.OrthogonalBirthRemainder.softmax_path_hasDerivAt
+#print axioms Project.OrthogonalBirthRemainder.softmax_path_hasDerivAt
+#check @Project.OrthogonalBirthRemainder.blockLoss_hasDerivAt
+#print axioms Project.OrthogonalBirthRemainder.blockLoss_hasDerivAt
+#check @Project.OrthogonalBirthRemainder.blockSlope_hasDerivAt
+#print axioms Project.OrthogonalBirthRemainder.blockSlope_hasDerivAt
+#check @Project.OrthogonalBirthRemainder.blockLoss_second_deriv
+#print axioms Project.OrthogonalBirthRemainder.blockLoss_second_deriv
+#check @Project.OrthogonalBirthRemainder.logitSlope_norm
+#print axioms Project.OrthogonalBirthRemainder.logitSlope_norm
+#check @Project.OrthogonalBirthRemainder.curvature_expansion
+#print axioms Project.OrthogonalBirthRemainder.curvature_expansion
+#check @Project.OrthogonalBirthRemainder.blockCurvature_bound
+#print axioms Project.OrthogonalBirthRemainder.blockCurvature_bound
+#check @Project.OrthogonalBirthRemainder.blockLoss_contDiff
+#print axioms Project.OrthogonalBirthRemainder.blockLoss_contDiff
+#check @Project.OrthogonalBirthRemainder.lineLoss_eq
+#print axioms Project.OrthogonalBirthRemainder.lineLoss_eq
+#check @Project.OrthogonalBirthRemainder.lineLoss_hasDerivAt
+#print axioms Project.OrthogonalBirthRemainder.lineLoss_hasDerivAt
+#check @Project.OrthogonalBirthRemainder.lineSlope_hasDerivAt
+#print axioms Project.OrthogonalBirthRemainder.lineSlope_hasDerivAt
+#check @Project.OrthogonalBirthRemainder.lineLoss_second_deriv
+#print axioms Project.OrthogonalBirthRemainder.lineLoss_second_deriv
+#check @Project.OrthogonalBirthRemainder.lineLoss_contDiff
+#print axioms Project.OrthogonalBirthRemainder.lineLoss_contDiff
+#check @Project.OrthogonalBirthRemainder.preactivation_norm_bound
+#print axioms Project.OrthogonalBirthRemainder.preactivation_norm_bound
+#check @Project.OrthogonalBirthRemainder.lineCurvature_bound
+#print axioms Project.OrthogonalBirthRemainder.lineCurvature_bound
+#check @Project.OrthogonalBirthRemainder.lineLoss_remainder
+#print axioms Project.OrthogonalBirthRemainder.lineLoss_remainder
+#check @Project.OrthogonalBirthRemainder.fresh_direction_remainder
+#print axioms Project.OrthogonalBirthRemainder.fresh_direction_remainder
+#check @Project.OrthogonalBirthRemainder.newborn_block_adam_remainder
+#print axioms Project.OrthogonalBirthRemainder.newborn_block_adam_remainder
+#check @Project.OrthogonalBirthRemainder.frame_rotate
+#print axioms Project.OrthogonalBirthRemainder.frame_rotate
+#check @Project.OrthogonalBirthRemainder.euclideanLoss_contDiff
+#print axioms Project.OrthogonalBirthRemainder.euclideanLoss_contDiff
+#check @Project.OrthogonalBirthRemainder.euclideanLoss_line
+#print axioms Project.OrthogonalBirthRemainder.euclideanLoss_line
+#check @Project.OrthogonalBirthRemainder.squaredNorm_euclidean
+#print axioms Project.OrthogonalBirthRemainder.squaredNorm_euclidean
+#check @Project.OrthogonalBirthRemainder.softmax_hessian_norm
+#print axioms Project.OrthogonalBirthRemainder.softmax_hessian_norm
+#check @Project.OrthogonalBirthRemainder.newborn_block_hessian_norm
+#print axioms Project.OrthogonalBirthRemainder.newborn_block_hessian_norm
+#check @Project.OrthogonalBirthRemainder.rotated_newborn_adam_remainder
+#print axioms Project.OrthogonalBirthRemainder.rotated_newborn_adam_remainder

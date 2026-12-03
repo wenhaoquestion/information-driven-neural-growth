@@ -1,0 +1,18 @@
+--- v2/journal_bridge.py
++++ v3/journal_bridge.py
+@@ -5,6 +5,7 @@
+ call/cost grammar, and all retained endpoint/selection/work summaries. Numerical
+ forward/optimizer/proposal/ranking truth remains an external operation audit.
+ """
++import codec_bounds
+ import copy
+ import hashlib
+ import math
+@@ -26,6 +27,7 @@
+         need(np.__version__=='2.3.5','source-matched NumPy required')
+ 
+     def read(self, ref):
++        codec_bounds.take('member_read')
+         self.member_reads+=1;self.member_read_bytes+=ref['nbytes'];self.max_member_bytes=max(self.max_member_bytes,ref['nbytes'])
+         if ref['id'] in self.virtual:return self.virtual[ref['id']]
+         self.member_copy_bytes_upper+=ref['nbytes'] # bytes slicing, conservative if Python reuses full span

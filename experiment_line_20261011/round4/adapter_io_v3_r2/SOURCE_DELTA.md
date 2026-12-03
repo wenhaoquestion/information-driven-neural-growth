@@ -1,0 +1,15 @@
+# Minimal R1 to R2 source delta
+
+R1 remains immutable. This disjoint successor addresses only the finite outside launch and resource-admission objections in the coordinator RESUME02 intakes. It is source-only and cannot supply an execution lease or scientific result.
+
+- New `launch_envelope.py` supplies the permanently consumed target-parent launch, separate worker bootstrap gate, fixed timing and bounded outside observations. Parent still owns its actual worker Popen. No stale worker PID is signalled by the outside.
+- `attempts.py` adds outside registration/reap hooks only for the actual non-mock supervisor and caps the real certificate map/payload. It retains the lifecycle implementation, mock identities and R1 record schemas for compatibility with unchanged tests.
+- `run_checks.py` changes the fixed task/root identity to R2; binds the new exact wrapper/schedule/protection lease; performs finite preflights; clamps the inner deadline; reports actual reaped workers even during error cleanup; bounds error text; and sends final parent acknowledgment only after inner closure.
+- `io_bounds.py` persists exact protected-slot debits and remaining capacity, refuses ordinary reservations above256KiB, and rejects retained failed counter temporaries before any new counter creation/read. A new Budget cannot replenish the protection. The five scalar/envelope helpers are unchanged.
+- New `finite_bytes.py` checks exact schedule arithmetic, protected paths/caps, source sizes and hashes, the original package and conservative live-byte forecast. It creates no authority and performs no fixture work.
+- `evidence.py` verifies the R2 resource/plan identities, immutable outside claim and schedule, protected counter conservation, and bounded evidence paths/map. Scientific validation remains unimplemented/fail-closed.
+- `FAULT_PLAN.json` versions only task/root and admission/timing/resource metadata. Nineteen test IDs, twelve Journal trials, fifteen mocked-supervisor cases, assertions and results remain the same. `CACHE_NEGATIVE_PLAN.md` corrects only13mock to15mock; those tests remain excluded.
+
+`costs.py`, `numerics.py`, `synthetic.py`, `object_pool.py`, `durability.py`, `engine.py` and both test modules retain their exact R1 bytes. Existing ATTEMPT_PROTOCOL, FAULT_MATRIX and SOURCE_RISKS files describe inherited lifecycle behavior; the R2 ADMISSION_PROPOSAL and OUTSIDE_LAUNCH amendments define this successor's new outside/resource contract. No numerical formula, scientific threshold, cached numerical object, learner or dataset changed.
+
+The resource table uses an actual finite built-in-value layout, not12generic1MiB cohorts. Failed STOP03 sizing work and its uncertainty remain preserved. Static source checks and source sizing are the only validation available here. The coordinator must review the exact frozen successor before the proposed fault batch can run. The caller must observe complete wrapper invocation/exit, including its own bootstrap and final stdout tail, and retain missing/overrun observations as failures; no unobserved OS cleanup is inferred.

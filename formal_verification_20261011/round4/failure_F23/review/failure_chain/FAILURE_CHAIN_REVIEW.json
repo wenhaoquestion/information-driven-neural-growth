@@ -1,0 +1,154 @@
+{
+  "schema": "F23-independent-failure-chain-subreview-v1",
+  "task": "R04-F23-FAILED-RUN-INTAKE01",
+  "reviewer": "formal/f23_failure_chain",
+  "decision": "accept_exact_pretraining_startup_failure_with_historical_unknowns_preserved",
+  "scope": "Static text/hash review of actual E16 traceback and reached project prefix, F22/HB03 review scope and E17 necessary stdlib delta; no application imports or probes executed.",
+  "slot": "FAIR01/main/20114300/screened/attempt01",
+  "slot_consumed": true,
+  "retry_authorized": false,
+  "new_target_authorized": false,
+  "evidence_pins": {
+    "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/round4/failure_F23/review/failure_chain/EVIDENCE_PINS.json",
+    "sha256": "949a86116cb4dbcf2e4d54884a17c88d9f9b22bc2d398daaff0b7aad16c429aa",
+    "bytes": 5935
+  },
+  "actual_failure": {
+    "type": "ModuleNotFoundError",
+    "message": "No module named 'codec_bounds'",
+    "stack": [
+      "outer.py:329 -> run",
+      "outer.py:157 -> bootstrap_runtime",
+      "outer.py:127 -> initialize",
+      "bootstrap_verified.py:124 -> _load(runtime_contract)",
+      "bootstrap_verified.py:68 -> exec checked runtime bytes",
+      "runtime_contract.py:6 -> import codec_bounds"
+    ],
+    "tool_exit_code": 1,
+    "canonical_target_elapsed_seconds": 0.10885295800107997,
+    "canonical_target_charge_seconds": 2,
+    "canonical_target_lease": "2557016d4bc54a01b01e616f0626b628",
+    "claim_written_before_failure": true
+  },
+  "source_chain": {
+    "checked_manual_loads": "bootstrap_verified.py:119-124 loads bounded_events, verified_imports, installs finder, startup_env, runtime_contract; it does not preload codec_bounds.",
+    "discovery_gap": "verified_imports.py:55-68 delegates discovery to PathFinder before checking source pins; install:70-85 inserts the finder into sys.meta_path but supplies no project search path or direct bound-file finder. runtime_contract.py:6 is its first executed statement after docstring. codec_bounds exists and its bytes match frozen source.",
+    "direct_launch": "Saved target argv is env -i with fixed environment and exact Python -I -S -B outer.py. No historical complete sys.path/sys.meta_path/module-cache trace is retained. Search-path explanation is static and consistent with actual traceback, not a recreated launch.",
+    "source_pin_checks": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/round4/failure_F23/review/failure_chain/PREFIX_PIN_CHECKS.json",
+      "sha256": "25fe322007b7059e14daa8d8b1606ba4945353826b93f32802043e4fe06b5ef8",
+      "bytes": 2902
+    },
+    "source_pin_check_result": "All eight prefix sources equal frozen E16 runtime pins, E17 inventory hashes and E17 snapshots."
+  },
+  "execution_cut": {
+    "wrapper_spawn_observed": true,
+    "wrapper_spawn_location": "command_lease.py:259-261 subprocess.Popen(start_new_session=True)",
+    "wrapper_child_pid": 73047,
+    "direct_child_reaped": true,
+    "later_project_spawn_reached": false,
+    "unreached_fork_location": "outer.py:191",
+    "reason": "Exception at outer.py:157 precedes the run try body at165 and fork at191. In the manually loaded project prefix, EventBudget construction, checked reads, hashing, module-cache/origin checks and finder install/discovery supply no further explicit application-process or thread creation. Conclusion assumes existing cooperative immutable Python/stdlib/native startup boundary.",
+    "learner_started": false,
+    "epochs_reached": 0,
+    "checkpoints_reached": 0,
+    "returned_complete_checkpoint": false,
+    "numerical_result": null,
+    "zero_reached_not_success_or_measured_quality": true
+  },
+  "cleanup_boundary": {
+    "outer_receipt_available": false,
+    "lease_cleanup_evidence_error": "FileNotFoundError",
+    "outer_session_clearance_observed": false,
+    "phase": "target_failed_unknown",
+    "phase_reset_authorized": false,
+    "direct_reaping_not_session_clearance": true,
+    "not_proved": [
+      "Complete historical descendant/session membership or OS event trace",
+      "Absence of transient/reparented/native-loader descendants beyond conditional source argument",
+      "Original interpreter/stdlib/native execution integrity in hostile environment"
+    ],
+    "gate_is_nontraining_review_only": true,
+    "gate_is_historical_cleanup_proof": false
+  },
+  "review_erratum": {
+    "F22_review": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/round4/execution_F22/EXECUTABLE_RESOURCE_REVIEW.json",
+      "sha256": "9f342eb79de37e2eb8e8e0e91402db18b789005720901172bbd6bda969571939",
+      "bytes": 22990
+    },
+    "F22_report": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/round4/execution_F22/REVIEW_REPORT.json",
+      "sha256": "d1cfdce7411f7ac0a8d19772113337b00f41e3469cb2450ce218a9554f6543e5",
+      "bytes": 12657
+    },
+    "HB03_acceptance": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/continuous_20261012/reviews/RESUME08_HB03_F22_COORDINATOR_ACCEPTANCE.json",
+      "sha256": "403892433771b8962c64e7b58da38a59f977c4e20c6b988bdb89ae84a1e082d9",
+      "bytes": 7941
+    },
+    "historical_decision": "accepted_exact_e16_execution with independent_executable_pass=true and exact_runtime_environment_pass=true",
+    "F22_missed_obligation": "Source pins, finite event bounds, checked-byte loading and environment flags did not establish that every new transitive project import is discoverable in actual isolated bootstrap. F22 source review missed runtime_contract -> codec_bounds under installed finder and clean search path.",
+    "later_preflight_difference": "preparation/STAGE2/admission_check.py:4 inserts BASE into sys.path before runtime_contract import at5; its passed environment/source/policy checks are conditional on this extra path and do not exercise outer.bootstrap_runtime or actual isolated chain. This was a later Stage2 preflight and should not be attributed as an F22 test execution.",
+    "fixture_limit": "F22 report itself limits final30 unique cases /57 total executions (55pass2fail) to changed guards and says not_full_target_or_global_failure_path_test=true. Neither fixtures nor preflight should be restated as covering actual launch topology.",
+    "HB03_limit": "465/465 payload/schema/source/receipt/intake checks and source Stage2 mechanics review supply no demonstrated isolated import-chain coverage. Historical approvals remain auditable and unchanged; current live reuse is HOLD_no_target.",
+    "not_retracted_by_this_failure": "No numerical finding or falsification of resource arithmetic is inferred; concrete established defect is startup integration and admission-review coverage."
+  },
+  "stdlib_limits": {
+    "independent_current_source_pins": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/round4/failure_F23/review/failure_chain/STDLIB_PIN_CHECKS.json",
+      "sha256": "37e8d08b3ede750f68d1c2dc552229a224d07ebc470521f273da06b38df2d59b",
+      "bytes": 2419
+    },
+    "all_nine_E17_stdlib_reference_pins_match": true,
+    "reachable_chain": [
+      "verified_imports.py:10 import importlib.abc",
+      "importlib/abc.py:18 imports resources.abc",
+      "importlib/resources/__init__.py:3 imports _common",
+      "importlib/resources/_common.py:3 imports tempfile",
+      "tempfile.py:45 imports random.Random",
+      "random.py:920 initializes module Random;991-992 registers after-fork callback"
+    ],
+    "conclusion": "No scientific/model RNG entry reached; blanket absence of RNG-related initialization unproved. Registering after-fork callback is not forking, allocating lock is not starting thread. Full historical native/path-hook initialization unobserved.",
+    "unknown_cost": "Unobserved native/import I/O and external reasoning unknown, not zero."
+  },
+  "method_limits": {
+    "no_application_or_runtime_probe_executed": true,
+    "no_source_grant_phase_or_history_mutated": true,
+    "no_raw_model_NumPy_scientific_RNG_test_Lean_or_paper_work": true,
+    "truncated_tool_output_steps": [
+      "read_actual_failure_and_precheck: CONTROL history truncated",
+      "read_F22_scope_E17_increment_and_prefix: middle of large inventories truncated"
+    ],
+    "truncated_inventories_not_counted_as_full_visible_review": true,
+    "directly_read_source_scope": [
+      "outer.py:1-206",
+      "bootstrap_verified.py:1-132 full",
+      "verified_imports.py:1-85 full",
+      "bounded_events.py:1-186 full",
+      "startup_env.py:1-57 full",
+      "runtime_contract.py:1-24 import prefix only",
+      "codec_bounds.py:1-14 full",
+      "command_lease.py:245-337",
+      "admission_check.py full",
+      "selected direct stdlib import/init lines"
+    ]
+  },
+  "resource_scope": {
+    "allocated_command_seconds": 120,
+    "compute_threads": 1,
+    "artifact_limit_bytes": 4194304,
+    "closed_commands_before_publication": 7,
+    "closed_elapsed_seconds_before_publication": 0.31836091600416694,
+    "closed_ceil_plus_one_before_publication": 14,
+    "failures_before_publication": 1,
+    "failure_preserved": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/round4/failure_F23/review/failure_chain/PUBLICATION_READ_FAILURE.json",
+      "sha256": "14ccb158b35b8d5da3a00a854fe74a5e7540760f0b13844563ddfed79d325a50",
+      "bytes": 2161
+    },
+    "actual_lease_task_field": "task",
+    "final_publication_receipt_to_intake": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v2/coordination/records/20fcdfe346ca4e3bb54d0f1c7edfe5a4.json",
+    "external_reasoning_cost": "unknown, not zero"
+  }
+}

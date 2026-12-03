@@ -1,0 +1,1 @@
+请开始 R44，仅写 research/pivot_20261024/R_paid_structural_recourse/round44_fine_accuracy_order_transition。R43 已接收整带结果。新域为全信息、a≤ε≤1/j 的更细精度，检验候选 g=a[ε/ln(e/a)]^(3/2) 是否为物理错序容差。此尺度尚未证明，可用 η/g→0 的全历史反例否定。对照 R43 延参的较小充分尺度 f，重新平衡逆序轻质量、分界距离和首切重拟合收益，并确保同一条实际历史付全部原风险与 M、J。先读 QUESTION.md、DISPATCH.json 及双协议。纯解析，保留首稿、稳定原件、唯一非作者复核原报告和全部修正。更新暂停与 live STOP 优先。

@@ -1,0 +1,31 @@
+# F14 intake — STOP06 incomplete checkpoint
+
+Task: RESUME06-HB01-F14-INTAKE. Reviewer: `/root/hb01_f14_intake`.
+
+The user requested **可以先停了**. This record preserves observations obtained before STOP06; it is **incomplete and grants no coordinator acceptance or count promotion**. No further verification was performed after the stop. The accepted baseline remains 233 registered originals / 36 complete originals / 1 checked refutation / 196 unfinished unless the coordinator has separately accepted a completed review.
+
+## Observations already obtained
+
+- F14 `FINAL_CLOSURE.json` was present with timestamp `2026-10-22T09:44:39.192084+00:00` and state `owner_complete_pending_coordinator_intake`. It proposes 233/37/1/195 and semantic totals 104 groups / 150 paths / 24,355 manuscript lines. These are owner claims awaiting coordinator intake.
+- Its frozen `DELTA/MANIFEST.json` hash was `8e73bc253fd4130b457ffe02d9c96538be637b71ef93a40cefb31dd453260856`. A completed read-only pass checked all 192 payload files and the exact payload set, 24 canonical bindings, 10 Lean bindings, 158 task bindings, eight immutable references and two unchanged paper bindings. All hashes/sizes and applicable decompressed snapshots matched in that pass. The first pass recorded 626 successful checks, including closure references, ten reused F13 copies and twenty F13 relative-reference origins.
+- Thirty F13 origin snapshot checks matched the preserved `STOP05_PARTIAL` compressed and decompressed evidence. F14 inherited copies explicitly resolve relative references at their F13 origin through `REUSED_EVIDENCE.json` and `EVIDENCE_ORIGIN_RESOLUTION.json`; this is a compositional package, not a standalone archive.
+- The fresh receipt recorded exactly one `leanchecker -v --fresh VerifySelectorGauge` attempt: return code 0, reaped process, absent group, known cleanup, no observation errors, 388.3568452090003 seconds against a 900-second cap. Its receipt hash was `59e991149d495ca786919a953ded662e97e6d9059cc248cc871424e8e3b7e653`. F14 retains F13's consumed attempt, 1769.512128876002-second charge and unknown historical supervisor exit.
+- The supervisor source was inspected. It separates group observation from wait/reap handling, retains unknown observations as failures and disables signals after lost wait ownership. Existing independent synthetic tests and runtime review were read; this intake ran no tests, model execution, Lean compilation or replay.
+- Comparing preserved pre-integration snapshots with live canonical records found only `F09-round4-DG3` changed; the other 232 records were identical. The first 1,305 theorem/export/dependency entries and first 101 semantic source records were identical to their respective baselines. DG3's original statement, hypotheses and source passage were preserved while proof metadata was added.
+- All 91 exported declaration types matched the 68 theorem plus 23 definition records. All direct dependency lists matched actual exports. After correcting the intake parser to handle axiom-free definitions and multiline log output, all 91 actual axiom-log entries matched recorded axiom sets, restricted to `propext`, `Classical.choice`, `Quot.sound` (or empty). The earlier parser mismatches were inspection-script assumptions, not evidence defects. The complete 76-declaration DG3 group was present in canonical theorem records; 23 definitions received no theorem credit.
+- Source and compiled-type inspection covered the explicit supplied state, strict raw-norm selector change ID0 to ID1, all-unit centered activity, actual cross-entropy reduction and strict immediate effects, stable-ID deletion, and inherited DG2 endpoint invariance. No trained-state reachability, floating-point execution refinement, recovered-effect ordering or empirical advantage follows.
+- The three added semantic table records had 14, 15 and 30 lines and 11, 12 and 27 segments respectively. Every segment's line slice, verbatim passage and passage hash matched its preserved source; coverage totaled 59 lines and 50 segments. They add no original or proof credit. The semantic denominator remains incomplete.
+
+## Next-step considerations already investigated (not dispatched)
+
+Exact registry location: `formal_verification_20261011/audit/claim_registry.json`, record `claims[id="F09-round4-DG4"]` (observed record starts at line 32049). Its `original_component_relationship.role` is `algebraic_component`, `source_parent_ids` is `["F09-round4-DG3"]`, and `independent_original_completion_credit` is `0`. Its counting note says DG4 never independently increments the completed-original count. A future DG4 component closure therefore must not imply 37 → 38.
+
+Traversing registered Project dependencies from `Project.SelectorGaugeCounterexample.dg3_supplied_state` reached 256 names and did not include DG4 or `Project.EndpointSelection.centered_norm_sq`. Thus the observations did not reveal a DG3 proof gap requiring DG4. DG4 still has an exact source row/mean/translation mapping pending; the existing general `EndpointSelection.centered_norm_sq` identity at `lean/Project/EndpointSelection.lean:33` offers reuse instead of repeating the algebraic proof.
+
+The existing queue identifies `phase4/publication/finite/manuscript/numerical_table.tex:1–16` as the next bounded corpus boundary. `complete_F14/corpus/ORIENTATION_INTAKE_QUEUE.json` keeps OP1–OP4 unregistered with zero proof credit and incomplete full dependency/global dedup review. Its next cited dependency boundary is `theory_line_20261011/round3/reference/code/controller.py:35–64`, followed by 105–115, with previously read ranges to be reconciled before charging new lines. These were candidate priorities before STOP06, not authorizations to resume.
+
+## Remaining and stop closure
+
+Final intake synthesis, acceptance decision, any formal count promotion and any next dispatch are unfinished. No acceptance conclusion was written before STOP06. Any continuation requires a new explicit human resume.
+
+All commands launched by this intake had already returned completed results before interruption; none returned a live execution session ID. No background process, Lean worker, model process or child sub-agent was created by this intake. No process was signaled. Cleanup consisted only of saving these two partial checkpoint files.

@@ -1,0 +1,52 @@
+[
+  {
+    "clause": "source fixed instance and actual residual matrix",
+    "theorems": "BirthWitnessGeometry.q₁, q₂, q₀, inputs, labels, baseLogits; zero_softmax; zero_residual; actual_moment",
+    "fidelity": "inputs includes its trainable bias coordinate1; residual is actual softmax minus one-hot; no free/assumed M"
+  },
+  {
+    "clause": "complete orthonormal class basis",
+    "theorems": "BirthWitnessGeometry.orthonormal; basis_expansion; parseval",
+    "fidelity": "basis_expansion explicitly reconstructs every v:Fin3→ℝ; no centered-subspace restriction"
+  },
+  {
+    "clause": "same outgoing norm of old row and both candidates",
+    "theorems": "BirthWitnessGeometry.candidate_norms; vStar_unit",
+    "fidelity": "normSq is finite Euclidean squared norm by definition dot v v=∑v_k²; old q₀ and candidates q₁,vStar all1"
+  },
+  {
+    "clause": "actual CE incoming gradients and squared norms",
+    "theorems": "BirthWitnessGeometry.actual_incoming; gradient_q₁; gradient_vStar; gradient_norms; input_moment",
+    "fidelity": "Mv₀=(2,0,0); Mv*=(4,1,0)/sqrt5; squared norms4,17/5; A_X=16"
+  },
+  {
+    "clause": "M singular values exactly2,1,0",
+    "theorems": "BirthWitnessSpectral.actual_gram; gram_basis; gram_eigenvalues; singular_values",
+    "fidelity": "Gram is literally MᵀMv from actual_moment. Full orthonormal spanning basis yields all eigenvalues4,1,0, so nonnegative roots2,1,0. Desired spectrum not a hypothesis"
+  },
+  {
+    "clause": "unique unit leading right singular direction ±q₁",
+    "theorems": "BirthWitnessSpectral.gradient_norm_max; unique_top_direction; unit_top_gram_direction",
+    "fidelity": "all unit v are quantified; squared gradient norm≤4; equality iff q₁ or−q₁"
+  },
+  {
+    "clause": "source residualᵀX/N omits zero bias row",
+    "theorems": "BirthWitnessSpectral.sourceProposal; source_proposal_eq; source_left_gram_eq; source_unique_top_direction",
+    "fidelity": "sourceProposal uses actual residual and original two columns (Fin2 castSucc); sourceLeftGram=P Pᵀ=Mᵀ M, where P=M[first2rows]ᵀ. Same outgoing top ±q₁"
+  },
+  {
+    "clause": "source rectangular matrix spectrum distinction",
+    "theorems": "BirthWitnessSpectral.source_left_gram_singular_squares; source_positive_singular_values",
+    "fidelity": "3×2 source matrix has positive singular values2,1; its3D left-Gram has eigenvalues4,1,0. Null direction is not called a third positive singular value"
+  },
+  {
+    "clause": "exact L1 optimum on entire Euclidean unit ball",
+    "theorems": "BirthWitnessSpectral.l1_formula; l1_unit_ball_bound; l1_vStar; l1_unit_ball_optimum",
+    "fidelity": "∀v:Fin3→ℝ, normSq v≤1 implies L1(Mv)≤sqrt5; normSqvStar=1 and value=sqrt5. Includes q₀ components and boundary/interior"
+  },
+  {
+    "clause": "complete network/Adam and finite-step constants",
+    "theorems": "Delegated read-only boundary: BirthWitnessModel/BirthWitnessBounds by b2_hessian",
+    "fidelity": "not proved by geometry module alone; parent must integrate full ordinary state, clip floor, beta values, epsilon1e−8, eta.003, curvature constants and strict CE gap0.000384"
+  }
+]

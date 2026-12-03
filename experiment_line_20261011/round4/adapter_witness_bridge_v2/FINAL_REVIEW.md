@@ -1,0 +1,25 @@
+# E08 independent final source review
+
+**Source review complete; execution remains on hold.** No confirmed implementation blocker remains in the reviewed source. This report grants no runtime or scientific authority, and validated_trial_roots is empty.
+
+The reviewer read actual v2 implementations and plans, compared the bridge delta to immutable E07 source, checked all 37 frozen source hashes (23 inherited and 14 new), parsed all 14 new Python files as syntax only, and independently matched the pinned runtime binary hash. No target imports, NumPy, tests, models, live lifecycle calls or data payload reads ran.
+
+The five E07 findings have these source-level dispositions:
+
+- **Declared CONFIG:** full constructor, fit, reconstruct and normalized assembly validate the actual algorithm keys, native scalar types and values. The normalized hash uses that checked declaration. Explicit fragment mode cannot fit/reconstruct.
+- **Outside observation and one-use claim:** fixed overhead-directory creation and exclusive CLAIM permanently consume an attempt before preflight or owned child launch. C observes G/A/W/N through A exit and reap. C startup, claim persistence and terminal receipt sit outside that 120-second interval. The separately proposed 15-second external allowance must still be admitted, measured and charged by the coordinator; this code does not enforce it. Execution must remain blocked if that external boundary cannot be supplied.
+- **Cleanup:** TERM grace, KILL and direct-child reap use one absolute cleanup deadline capped by command start plus120seconds. A introduces no additional cleanup interval. Unresolved reaping is recorded as failure.
+- **Ownership:** G anchors the group and remains unreaped until group signaling ends. C alone holds the lifeline writer; A closes its inherited writer before fallible child work and checks parent identity around joining. W/N share G's group. C death triggers G cleanup, subject to documented cooperative/native/kernel limits.
+- **Bytes:** worker writes reserve complete transient bytes before writing and protect closure capacity. Stage2 reserves its full16MiB legacy subtree inside32MiB. A and C have disjoint overhead partitions. Final no-follow censuses include logs, temporary/failure files and reports. These are logical-file quotas, not RSS or filesystem-allocation bounds.
+
+All five phase-one requested repairs are visible: selected development Raw.metric verification, exact preparation Cursor grammar/cost/context checks, initial physical IDs/births, strict tiny seed/type boundaries, and explicit full-cohort stage-grammar rejection. The Stage2 source wires the real Supervisor/WorkerSession/TrialCapability to the unchanged Journal and utility engine, then the actual parser/bridge and independent numerical equations. Independent planned counts remain init2123 + development2086 + utility274247 =278456 proxy, 51 calls, 102 snapshots, 18 training epochs, 18 update checks and18 metric checks.
+
+The fake source preserves14 durable outcomes, six schema negatives plus a valid control, one mock engineering lifecycle exclusion and five CONFIG cases (16 negative entry assertions). Six full roots plus eight fragments generate422 calls/844 snapshots and retain378 calls after the interrupted tail cut. The positive has69 calls/138 snapshots and583972 proxy. Its coarse source byte bound is31,326,208 bytes, leaving1,179,648 ordinary bytes below31MiB before shared-quota-checked small replacements and closure. These counts and bounds are independently derived source facts, not execution results. The next_id and interrupted cases intentionally reach the physical-ID and exact-intent-key guards; fragment acceptance is not full-fit coverage.
+
+Review history is preserved in JSON. E08-F-01 was a withdrawn reviewer false-positive: fake fragments do not require full CONFIG because their explicit mode cannot reconstruct a fit. E08-F-02 was a stale observer docstring; the parent corrected C/G/A/W/N labels without executable changes, and the final hashes were rechecked.
+
+Remaining coverage includes actual startup, interruptions, process census/reap, byte/fsync failures, exact runtime environment and numerical execution. Full120-epoch fit/proposal/rank integration, accepted-edit numerical reachability, a complete four-seed scientific cohort and nonempty scientific lifecycle remain unexecuted. Neither proposed E08 admission exists. Both plans, freeze and both final review files must be pinned by any future coordinator admission.
+
+The E07 charge280, E06 total376/test118 timing exception and consumed TRACE01 remain unchanged. No failed or unexecuted work creates retry credit. The helper ledger records0.890 seconds for phase1 and1.322 seconds for final review before publication, measured outside each helper call; publication/readback durations are separately reported to the parent. A conservative10-second reviewer helper envelope covers the complete source-only review. No owned process remains.
+
+Exact source, runtime, reference and plan hashes are in FINAL_REVIEW.json. Final SOURCE_FREEZE SHA256: `e5b954a47073be7ebb6b745695267c5a4bf0bb62863b00ed69739f428f100fc7`.

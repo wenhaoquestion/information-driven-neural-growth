@@ -1,0 +1,1 @@
+请开始 R41，仅写 research/pivot_20261024/R_paid_structural_recourse/round41_efficient_approximate_order_planner。R40 已在内箱错序模型证明 ε^(3/2) 容差阶并给出有限全史枚举。现在检验同一小常数域下能否用单遍、多项式位时间和工作空间选出并写出整份路径，同时保留原标签阶、全层真 U_k、每一份样本都合格的逐原子跨越与动作界。包括所有失败候选、精度及路由，不给真质量／投影或后验次序。先读 QUESTION.md、DISPATCH.json 与继承双协议。纯解析，无抽样或科学执行。保留首稿、稳定原件、唯一非作者复核及全部修正。更新暂停与 live STOP 优先。

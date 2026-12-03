@@ -1,0 +1,71 @@
+import Project.RareSourceParametricEncoder
+import Project.RareSourceParametricRatios
+set_option format.width 140
+#check @Project.RareSourceParametricEncoder.parameterEncoder_isDistribution
+#print axioms Project.RareSourceParametricEncoder.parameterEncoder_isDistribution
+#check @Project.RareSourceParametricEncoder.composed_encoder
+#print axioms Project.RareSourceParametricEncoder.composed_encoder
+#check @Project.RareSourceParametricEncoder.fine_joint_zero
+#print axioms Project.RareSourceParametricEncoder.fine_joint_zero
+#check @Project.RareSourceParametricEncoder.fine_joint_middle
+#print axioms Project.RareSourceParametricEncoder.fine_joint_middle
+#check @Project.RareSourceParametricEncoder.fine_joint_right
+#print axioms Project.RareSourceParametricEncoder.fine_joint_right
+#check @Project.RareSourceParametricEncoder.coarse_joint_left
+#print axioms Project.RareSourceParametricEncoder.coarse_joint_left
+#check @Project.RareSourceParametricEncoder.coarse_joint_right
+#print axioms Project.RareSourceParametricEncoder.coarse_joint_right
+#check @Project.RareSourceParametricEncoder.fine_risk_formula
+#print axioms Project.RareSourceParametricEncoder.fine_risk_formula
+#check @Project.RareSourceParametricEncoder.coarse_risk_formula
+#print axioms Project.RareSourceParametricEncoder.coarse_risk_formula
+#check @Project.RareSourceParametricEncoder.rightMass_tendsto
+#print axioms Project.RareSourceParametricEncoder.rightMass_tendsto
+#check @Project.RareSourceParametricEncoder.leftMass_tendsto
+#print axioms Project.RareSourceParametricEncoder.leftMass_tendsto
+#check @Project.RareSourceParametricEncoder.rightFailure_scale_tendsto
+#print axioms Project.RareSourceParametricEncoder.rightFailure_scale_tendsto
+#check @Project.RareSourceParametricEncoder.leftPositive_scale_tendsto
+#print axioms Project.RareSourceParametricEncoder.leftPositive_scale_tendsto
+#check @Project.RareSourceParametricEncoder.rightFailure_valid
+#print axioms Project.RareSourceParametricEncoder.rightFailure_valid
+#check @Project.RareSourceParametricEncoder.leftPositive_valid
+#print axioms Project.RareSourceParametricEncoder.leftPositive_valid
+#check @Project.RareSourceParametricEncoder.rightRisk_leading_limit
+#print axioms Project.RareSourceParametricEncoder.rightRisk_leading_limit
+#check @Project.RareSourceParametricEncoder.leftRisk_leading_limit
+#print axioms Project.RareSourceParametricEncoder.leftRisk_leading_limit
+#check @Project.RareSourceParametricEncoder.middlePosterior_tendsto
+#print axioms Project.RareSourceParametricEncoder.middlePosterior_tendsto
+#check @Project.RareSourceParametricEncoder.middleRisk_over_mass_tendsto
+#print axioms Project.RareSourceParametricEncoder.middleRisk_over_mass_tendsto
+#check @Project.RareSourceParametricEncoder.middleRisk_isBigO
+#print axioms Project.RareSourceParametricEncoder.middleRisk_isBigO
+#check @Project.RareSourceParametricEncoder.singletonRisk_isBigO
+#print axioms Project.RareSourceParametricEncoder.singletonRisk_isBigO
+#check @Project.RareSourceParametricEncoder.middleRisk_negligible
+#print axioms Project.RareSourceParametricEncoder.middleRisk_negligible
+#check @Project.RareSourceParametricEncoder.fine_risk_leading_limit
+#print axioms Project.RareSourceParametricEncoder.fine_risk_leading_limit
+#check @Project.RareSourceParametricEncoder.rightRisk_coarse_negligible
+#print axioms Project.RareSourceParametricEncoder.rightRisk_coarse_negligible
+#check @Project.RareSourceParametricEncoder.coarse_risk_leading_limit
+#print axioms Project.RareSourceParametricEncoder.coarse_risk_leading_limit
+#check @Project.RareSourceParametricEncoder.rightRisk_isBigO
+#print axioms Project.RareSourceParametricEncoder.rightRisk_isBigO
+#check @Project.RareSourceParametricEncoder.fine_risk_equivalent
+#print axioms Project.RareSourceParametricEncoder.fine_risk_equivalent
+#check @Project.RareSourceParametricEncoder.coarse_risk_equivalent
+#print axioms Project.RareSourceParametricEncoder.coarse_risk_equivalent
+#check @Project.RareSourceParametricRatios.parameterEncoder_half
+#print axioms Project.RareSourceParametricRatios.parameterEncoder_half
+#check @Project.RareSourceParametricRatios.fine_risk_over_mass_sqrt_tendsto
+#print axioms Project.RareSourceParametricRatios.fine_risk_over_mass_sqrt_tendsto
+#check @Project.RareSourceParametricRatios.fine_ratio_normalized_tendsto
+#print axioms Project.RareSourceParametricRatios.fine_ratio_normalized_tendsto
+#check @Project.RareSourceParametricRatios.coarse_ratio_normalized_tendsto
+#print axioms Project.RareSourceParametricRatios.coarse_ratio_normalized_tendsto
+#check @Project.RareSourceParametricRatios.fine_ratio_equivalent
+#print axioms Project.RareSourceParametricRatios.fine_ratio_equivalent
+#check @Project.RareSourceParametricRatios.coarse_ratio_equivalent
+#print axioms Project.RareSourceParametricRatios.coarse_ratio_equivalent

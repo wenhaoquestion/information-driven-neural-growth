@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "task_id": "R04-F17-CU1-AND-REGISTRY01",
+  "review_role": "proof_author_mechanical_packaging_review_only",
+  "independent_mathematical_or_payload_acceptance": false,
+  "passed": true,
+  "reviewed_at_utc": "2026-10-23T04:45:40.939064+00:00",
+  "scripts_executed": false,
+  "Lean_runs": 0,
+  "canonical_or_old_F16_writes": 0,
+  "new_scientific_source_line_union": 0,
+  "source_hashes": {
+    "package.py": "f989f6e4fd81783188b152d2c477db71854a1a48d72b2085d869e8248b456e6e",
+    "verify_origins.py": "757cbda0778ed14ec3121fcd5d6fb0067d6f20560384814fcefdf880d336c8e7",
+    "finalize.py": "23503077251681f87f73b4895b3827bbfc9c128bbe9cce8a722129d4eaca36b9"
+  },
+  "original_draft_snapshots": [
+    {
+      "path": "source/packaging_draft_before_mechanical_package.py",
+      "sha256": "d61c5393d72092fed8902246e13f64ba2da83225abfa3df67a80ac70395a20ca"
+    },
+    {
+      "path": "source/packaging_draft_before_mechanical_verify_origins.py",
+      "sha256": "a5c672774f7b77d326c8ff8f8c1991ec365e425b757ec288c6ec21187b047547"
+    },
+    {
+      "path": "source/packaging_draft_before_mechanical_finalize.py",
+      "sha256": "2b42670388debaf0899718f96528231fbdc7dbe1ad17a64ef69626c60f9081e7"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F17-PACK-MECH-ORIGIN-CHAIN",
+      "state": "fixed_in_drafts",
+      "severity": "provenance_binding_gap",
+      "problem": "Prior origin file was compared with a newly computed self-hash; metadata repair review, finding and before/after baseline links were not traversed.",
+      "fix": "verify_origins checks the pinned accepted F16 manifest, its exact payload file set/hashes and external immutable references; binds referenced F16 composition/origin/supervisor to that manifest and closure to the coordinator finding; validates repair review/receipt/delta links and decompressed before/after registry snapshots against F16 canonical binding and F17 BEFORE. package requires the current origin verifier hash and rechecks every recorded origin reference before freezing."
+    },
+    {
+      "id": "F17-PACK-MECH-AUTHOR-RECEIPTS",
+      "state": "fixed_in_draft",
+      "severity": "receipt_gate_omission",
+      "problem": "package checked root run receipts only.",
+      "fix": "package includes source/author_runs receipt cleanup-known, within-cap, reaped and group-absent gates and requires author receipts to exist; D.mkdir occurs only after these checks."
+    },
+    {
+      "id": "F17-PACK-MECH-FRESH-CLEANUP",
+      "state": "strengthened_in_draft",
+      "severity": "explicit_final_gate",
+      "problem": "finalize relied on success/cleanup_known rather than separately checking all current fresh cleanup/cap fields.",
+      "fix": "Explicit within_cap, process_reaped, group_absent and elapsed<=900 assertions are added alongside exactly one fresh directory and current process-group snapshot."
+    }
+  ],
+  "blocking_findings": [],
+  "checks": {
+    "expected_partition": [
+      242,
+      38,
+      1,
+      2,
+      201
+    ],
+    "legacy_remainder": 203,
+    "theorem_module_totals": [
+      1438,
+      82
+    ],
+    "new_independent_credit": 0,
+    "new_component_closures": 1,
+    "new_IC_records": 5,
+    "new_theorems_and_definitions": [
+      27,
+      3
+    ],
+    "semantic_totals": [
+      107,
+      153,
+      24481
+    ],
+    "full_read_union": 991,
+    "all_other236_postrepair_records_unchanged_claim_consistent_with_integration_review": true,
+    "F16_evidence_not_rebased": true,
+    "F16_frozen_payload_and_external_references_preserved_by_hash_gates": true,
+    "F16_to_CU2_repair_to_F17_BEFORE_chain_validated": true,
+    "CU2_repair_retains_zero_new_proof_and_zero_fresh_scope": true,
+    "immutable_DELTA_overwrite_rejected": true,
+    "exact_payload_file_set_and_duplicate_path_rejection_in_finalizer": true,
+    "current_canonical_after_hashes_checked_before_snapshotting": true,
+    "task_and_canonical_gzip_snapshots_checked_in_finalizer": true,
+    "new_Lean_source_and_all_present_bound_object_parts_checked": true,
+    "paper_and81_prior_Lean_sources_hash_preservation": true,
+    "author_and_root_receipt_cleanup_gates": true,
+    "final_process_snapshot_never_signals_historical_PID": true,
+    "same_accepted_supervisor_preserved": true,
+    "F13_unknown_exit_and1769_512128876002_charge_retained": true,
+    "F14_F15_F16_1800_charges_retained": true,
+    "old_cumulative_compute_fields_asserted_unchanged": true,
+    "new_1800_allocation_charged_in_full": {
+      "root_nonfresh": 200,
+      "proof_author": 440,
+      "semantic": 50,
+      "independent_review": 90,
+      "fresh": 900,
+      "finalization": 120
+    },
+    "900_fresh_and120_finalization_reservations_not_refunded": true,
+    "256MiB_conservative_storage_cap_with1MiB_final_record_reserve": true,
+    "owner_complete_status_and_handoff_wait_for_coordinator": true,
+    "coordinator_accepted_counts_remain237_38_1_198": true,
+    "coordinator_accepted_semantic_baseline_remains106_152_24420": true,
+    "global_gates_remain_not_met": true,
+    "no_full_union_fresh_replay_claim": true
+  },
+  "limits": [
+    "Source-only mechanical review; the three scripts were parsed but not executed.",
+    "Primary independent reviewer must bind the final source hashes and inspect actual origin output, canonical delta, frozen manifest and payload.",
+    "No mathematical independence or compiler verification is asserted by this packaging review."
+  ],
+  "budget": {
+    "author_allocation_seconds": 440,
+    "prior_cumulative_conservative_charge_seconds": 75,
+    "this_packaging_review_conservative_charge_seconds": 15,
+    "cumulative_conservative_charge_seconds": 90,
+    "new_Lean_seconds": 0
+  }
+}

@@ -1,0 +1,3 @@
+请开始 R31，只写 research/pivot_20261024/R_paid_structural_recourse/round31_certified_reference_replay。把已接收的 R30 有理规划算法做成可运行的本地参考规划器，并提供仅凭输入及证书重建原 U_K、逐事件验收 token/缓冲/重复收费的独立入口。QUESTION.md 已冻结 A、B 两个规划输入，C 往返控制，全部非连续分区的独立分母核对与三项故障注入。只按这些预定对照报告实际结果。
+
+先完整读 QUESTION.md、DISPATCH.json 和两份协议。此轮仅授权小型实现验证：全部实例执行（含调试）先绑定固定输入与对照、持共享单线程 TRAINING.lock；每批≤30秒，本轮累计≤90秒且服从原剩余预算，128 MiB，训练为零，不安装、付费、上传。保存实际首稿、稳定送审原件、唯一非作者复核及全部修正。更新的人类暂停和 live STOP 优先。完成后交回协调方。

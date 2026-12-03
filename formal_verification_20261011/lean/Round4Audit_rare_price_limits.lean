@@ -1,0 +1,20 @@
+import Project.RareSourcePriceLimits
+set_option format.width 140
+#check @Project.RareSourcePriceLimits.coefficient_positive
+#print axioms Project.RareSourcePriceLimits.coefficient_positive
+#check @Project.RareSourcePriceLimits.baseline_over_mass_sqrt_tendsto
+#print axioms Project.RareSourcePriceLimits.baseline_over_mass_sqrt_tendsto
+#check @Project.RareSourcePriceLimits.baseline_over_mass_parameter_tendsto
+#print axioms Project.RareSourcePriceLimits.baseline_over_mass_parameter_tendsto
+#check @Project.RareSourcePriceLimits.near_over_mass_sqrt_tendsto
+#print axioms Project.RareSourcePriceLimits.near_over_mass_sqrt_tendsto
+#check @Project.RareSourcePriceLimits.alpha_normalized_tendsto
+#print axioms Project.RareSourcePriceLimits.alpha_normalized_tendsto
+#check @Project.RareSourcePriceLimits.beta_normalized_tendsto
+#print axioms Project.RareSourcePriceLimits.beta_normalized_tendsto
+#check @Project.RareSourcePriceLimits.deterministic_price_normalized_tendsto
+#print axioms Project.RareSourcePriceLimits.deterministic_price_normalized_tendsto
+#check @Project.RareSourcePriceLimits.deterministic_price_equivalent
+#print axioms Project.RareSourcePriceLimits.deterministic_price_equivalent
+#check @Project.RareSourcePriceLimits.deterministic_price_tendsto_atTop
+#print axioms Project.RareSourcePriceLimits.deterministic_price_tendsto_atTop

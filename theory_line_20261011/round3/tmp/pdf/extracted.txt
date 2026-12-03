@@ -1,0 +1,407 @@
+                    Paired Finite-Adam Allocation:
+       Conditional Regret Bounds and a Bounded Negative Result
+                                 Theory research line, third milestone
+
+                                             11 October 2026
+
+
+                                                  Abstract
+          After one epoch of every structural candidate and a fully executed continuation, can paired
+      information justify skipping the remaining candidate epochs? We derive a conditional candidate-
+      versus-surrogate Adam error bound, propagate it to the actual growth/deletion eligibility rules,
+      and prove an abstain-and-refit local score-regret condition. A distinct paired-loss secant attempt
+      has a sharp discrete-curvature remainder. Neither supplies a useful operational certificate here.
+      Frozen-source replays reproduce 120 real mixed-menu opportunities and 460 structural candidates.
+      The sound universal gradient envelope and even a retrospective actual-residual envelope leave every
+      candidate unresolved. Prefix-estimated curvature fails endpoint containment for every candidate
+      vector and also saves no refits. Point forecasts discard winners. We stop this screening-theory
+      branch without claiming a universal impossibility or a guarantee about subsequent training/test
+      outcomes.
+
+
+1    One decision, with the information already paid for
+The actual model is f (x) = tanh(xW + b)V + c, with all parameters trainable. Adam uses β1 = .9,
+β2 = .999, ϵ = 10−8 , coordinate-specific ages, and whole-gradient Euclidean clipping at G = 5. Growth
+and deletion modify parameters, moments and ages coherently; retained state is not reset. Every
+menu’s branches share future minibatches and learning rate. The menu contains continuation, growth
+by 4 or 8, and deletion by 1 or 4 whenever the controller permits them.
+    At time T , the first epoch of every branch is paid for. The remaining K updates of continuation are
+also paid for. A screen may observe complete midpoint states, the future batch schedule, continuation
+gradients and final per-example losses. Only structural candidates’ remaining epochs are to be avoided.
+For the fixed structure rows i = 1, . . . , N , let ℓj,i be candidate j’s true endpoint loss and ℓ0,i the known
+continuation endpoint loss. Define
+                                                                          ∥P g∥2                  11T
+      gj,i = ℓ0,i − ℓj,i ,   Qj = meani ℓj,i + .001wj ,      SE(g) = p              ,   P =I−         .
+                                                                          N (N − 1)                N
+Continuation is always eligible. Deletion is eligible iff mean(ℓj − ℓ0 ) ≤ .002; growth iff
+
+                                    Fj := mean(gj ) − .5 SE(gj ) > .002.                                    (1)
+
+The original winner j ∗ minimizes (Qj , wj , j) among eligible endpoints. For an exactly evaluated eligible
+selection bj, local regret is
+                                             R = Qjb − Qj ∗ ≥ 0.                                        (2)
+Omitting the tie-selected winner, incurring positive scalar regret, and changing eventual training/test
+quality are distinct events. No theorem here controls the last one. In particular, a reported subsequent
+test improvement cannot make an observed local winner miss harmless by theorem.
+
+                                                      1
+Correction to the previous scope. The round-2 initialized-state pair has different final continuation
+losses; its deletion branches both remain at log 2. Consequently it is distinguishable under the
+complete interface above. It only obstructs its stated instantaneous-observation interface, and full-state
+reachability through actual network training was not proved. We preserve that historical result and do
+not use it as an impossibility theorem here.
+
+R3-C0: common-shift identity. The naive estimate ℓbj,end = ℓj,T + (ℓ0,end − ℓ0,T ) adds the same
+mean to every midpoint score, so ranking is unchanged. Its predicted paired gain vector is exactly
+ℓ0,T − ℓj,T ; even the growth paired SE and predicted eligibility are unchanged. Cancellation proves
+this identity. A useful correction must contain candidate-specific information.
+
+
+2    First attempt: continuation-coupled Adam replay
+Map each known clipped continuation gradient into the candidate coordinates by persistent unit IDs:
+retain matching W columns, b entries and V rows, omit deleted units, zero-fill new units, and retain
+output bias coordinates. This projection/extension does not increase norm. Denote the mapped
+gradient by ht . Starting from the candidate’s exact midpoint state, pay one gradient on the first
+remaining batch, obtaining its clipped value g1 . Set
+
+                                       a = g1 − h1 ,        get = ClipG (ht + a).
+
+Replay this stream through all of the candidate’s Adam coordinates. The first update is exact.
+Thereafter this is a surrogate, not an assertion that the true candidate gradients equal continuation
+gradients. Define a simultaneous residual assumption
+
+                       |gt,r − get,r | ≤ ρt,r    for every remaining step and coordinate.                        (3)
+
+Here gt is the true gradient after its own global clipping. A valid universal choice is ρ1,r = 0 and
+ρt,r = G + |get,r | for t ≥ 2. Actual future residuals give another valid envelope, but require the full refit
+and are an oracle diagnostic, not screen-time information.
+
+Theorem 1 (R3-C1: coupled Adam error). For one coordinate let the candidate and surrogate have
+identical finite initial (θ0 , m0 , v0 ) and integer age A ≥ 0, with v0 ≥ 0. Let 0 < β1 , β2 < 1, ϵ > 0, and
+the same positive step sizes ηt be used. Under (3), define
+                                                                              v
+                              t                                               u
+                                                                              u         t
+                                    β1t−s ρs ,                                            β t−s ρ2 ,
+                              X                                                         X
+            Mt = (1 − β1 )                                                B = t(1 − β )
+                                                                            t                  2         2   s
+                              s=1                                                                  s=1
+                                                                                s
+                         Bt                                                            vet
+              bt = q               ,                                     D
+                                                                         et =                 + ϵ,
+                       1 − β2A+t                                                    1 − β2A+t
+                         (s                             )
+                                 β2t v0       e t − bt .
+              dt = max                   + ϵ, D
+                               1 − β2A+t
+
+Then dt > 0 and
+                                                       K
+                                                                                       !
+                                                       X ηt             Mt |me t |bt
+                              |θK − θeK | ≤ EK :=           A+t
+                                                                           +               .                     (4)
+                                                  t=1 1 − β1
+                                                                        dt   dt D
+                                                                                et
+
+The statement applies coordinatewise, including young growth coordinates.
+
+
+
+                                                            2
+Proof. The linear first-moment recurrence yields |mt − m       e t | ≤ Mt . The square root of the second
+moment is the norm of        q        q
+                            ( β2t v0 , (1 − β2 )β2t−1 g1 , . . . , 1 − β2 gt ).
+                                                                  p
+
+The corresponding
+        √           surrogate vector shares the first coordinate. The reverse triangle inequality gives
+ √                              e t | ≤ bt after bias correction. Also vt ≥ β t v0 , proving Dt ≥ dt > 0.
+| vt − vet | ≤ Bt , hence |Dt − D                                               2
+Finally,
+                               mt      mt
+                                       e      |mt − me t|   |m
+                                                             e t | |Dt − D
+                                                                         e t|
+                                   −       ≤              +                   .
+                               Dt      D
+                                       et         Dt               Dt D
+                                                                      et
+
+Insert the bounds, apply the common first-moment bias correction and step size, and sum update
+differences.
+
+    This is a difference bound: if ρ = 0, its radius is zero regardless of either trajectory’s absolute
+travel. No smoothness or stationary-gradient assumption is required given (3). Conversely, no cheap
+useful residual envelope follows merely from sharing batches or measuring one defect. The positive
+epsilon floor guarantees finiteness but can give poor constants when inherited variance is small. No
+local denominator or clipping-factor equality is assumed.
+
+R3-C2: propagate coupled errors to CE contrasts
+Reshape (4) into EW , Eb , EV , Ec . On row xi define H
+                                                      e i = tanh(xi W  b),
+                                                                    f +e
+                   X
+           qij =       |xid |EW,dj + Eb,j ,        eH,ij = min(qij , 2),        uH,ij = min(1, |H
+                                                                                                e ij | + eH,ij ).
+                   d
+
+Tanh’s Lipschitz constant and range imply hidden error at most eH and true magnitude at most uH .
+The implementation tightens these using the exact tanh endpoints at preactivation ze ± q. For k ̸= yi ,
+a logit-contrast radius is
+                           Xh                                                            i
+                   Rik =          eH,ij |Vejk − Vej,yi | + uH,ij (EV,jk + EV,j,yi ) + Ec,k + Ec,yi .                   (5)
+                             j
+
+To prove this, expand the true-minus-surrogate contrast into hidden error times the surrogate output
+contrast, true hidden value times output-contrast error, and bias error. Triangle inequalities give (5).
+Thus, with ze = He Ve + ce,
+                                                                                                              
+
+                                           ezeik −zei,yi −Rik  ,                               ezeik −zei,yi +Rik 
+                                    X                                                   X
+                Li = log 1 +                                           Ui = log 1 +                                  (6)
+                                   k̸=yi                                                k̸=yi
+
+enclose true CE by monotonicity. All hidden parameters are allowed to move. The proof preserves the
+known output contrast; it does not enclose two entire independent trajectories.
+
+
+3    Exact eligibility and a local regret decision
+Lemma 2 (R3-C4: paired-SE eligibility interval). Suppose Li ≤ ℓj,i ≤ Ui simultaneously, N ≥ 2, and
+choose a center ℓbi ∈ [Li , Ui ]. Set
+
+                                                                                                  ∥r∥2
+              gb = ℓ0 − ℓ,
+                        b        S = SE(gb),        ri = max(ℓbi − Li , Ui − ℓbi ),          κ= p          .
+                                                                                                 N (N − 1)
+
+
+
+                                                                    3
+Then the growth statistic in (1) lies in
+
+                    [mean(ℓ0 − U ) − .5(S + κ),        mean(ℓ0 − L) − .5 max(0, S − κ)].
+
+An upper endpoint at most .002 certifies growth ineligibility; a lower endpoint strictly above .002 certifies
+eligibility. For deletion, mean(L − ℓ0 ) > .002 certifies ineligibility and mean(U − ℓ0 ) ≤ .002 certifies
+eligibility.
+
+Proof. The mean gain lies between the indicated means. Since P is an orthogonal projection,
+                                                      ∥P (g − gb)∥2
+                                  | SE(g) − SE(gb)| ≤ p             ≤ κ.
+                                                        N (N − 1)
+
+Use nonnegativity of SE and the original strict/inclusive gates.
+
+Theorem 3 (R3-C5: abstain-and-refit local regret). Let B be the score of a fully evaluated eligible
+incumbent, initially the paid continuation. Fix ε ≥ 0. For each uncompleted candidate with simultaneous
+valid loss intervals, discard it only if it is certified ineligible or
+
+                                       mean(Lj ) + .001wj > B − ε.                                        (7)
+
+Otherwise complete its remaining fitting, apply exact endpoint eligibility and update the incumbent by
+the original score/width/order rule. After every candidate is resolved, the selected branch is eligible
+and R ≤ ε. At ε = 0, strict domination preserves even the original tie-selected winner.
+
+Proof. The incumbent remains eligible and its score only decreases. Any discarded eligible branch
+satisfies (7) at its discard time, so its score is greater than the final incumbent’s score minus ε. Every
+evaluated eligible branch has score at least the selected score. Apply this to the original full-menu
+optimum. The regret is not multiplied by the number discarded. Strict domination at zero tolerance
+cannot discard a score-tied original winner; exact evaluation uses its original tie rule.
+
+    We may intersect lower bounds with CE nonnegativity. The proof does not assume independent
+candidates or fresh gate data. It controls only the fixed opportunity and shared stream; altered later
+trajectories require a separate analysis. Ordinary floating-point arithmetic is not a formally rounded
+certificate. The implementation uses tolerances for checks and retains actual endpoint eligibility for
+every accepted incumbent.
+
+
+4    Second attempt: paired-loss curvature, not parameter boxes
+Let dt,i = ℓj,t,i − ℓ0,t,i at equal update counts. A gate forward at an earlier prefix time T − h is paid in
+addition to existing midpoint data. Define
+
+                               vi = (dT,i − dT −h,i )/h,      dbi = dT,i + Kvi .
+
+Theorem 4 (R3-C3: sharp secant remainder). For integers h ≥ 1, T ≥ h and K ≥ 1, suppose
+
+                     |ds+1,i − 2ds,i + ds−1,i | ≤ Ci    (s = T − h + 1, . . . , T + K − 1)                (8)
+
+simultaneously for all structure rows. Then
+
+                                      |dT +K,i − dbi | ≤ 12 K(K + h)Ci .                                  (9)
+
+The coefficient is attained by a quadratic sequence of constant signed second difference Ci .
+
+                                                        4
+Proof. Write ur = dr − dr−1 . The observed secant averages uT −j for j = 0, . . . , h − 1. Telescoping
+(8) gives |uT +k − uT −j | ≤ (k + j)Ci . Sum over k = 1, . . . , K and average over j. The coefficient is
+K(K +1)/2+K(h−1)/2 = K(K +h)/2. Constant signed curvature makes all inequalities equalities.
+
+    Add the known final continuation loss to db and the remainder radius to obtain candidate endpoint
+intervals, then use Theorem 3. This uses actual paired losses rather than a linearized or fixed-feature
+model. Its missing ingredient is a valid future curvature bound.
+    The prespecified cheap attempt splits the first epoch into h1 = ⌊T /2⌋ and h2 = T − h1 . Let
+v1 = (dh1 − d0 )/h1 , v2 = (dT − dh1 )/h2 , and
+
+                                          Cbi = 2|v2,i − v1,i |/T.                                   (10)
+
+This equals absolute curvature for a quadratic sequence. It is not a bound for a general Adam loss
+curve: prefix cancellation and future batch variation can invalidate it. Substituting it in (9) is a
+falsifiable heuristic, not an unconditional instance of the theorem. A failed endpoint enclosure refutes
+its adequacy; successful endpoint coverage would not prove every per-step condition in (8).
+
+
+5    Actual mixed-menu replay and results
+The protocol was fixed before the new diagnostics, with the parent-reported one original transfer miss
+already known. No new formula, threshold or assumption uses final-test outcomes. The required
+historical report exposed aggregate test conclusions; no test arrays or test-metric artifact were loaded.
+We use original training-file fit/structure splits and all opportunities of the specified shadow runs:
+
+              Training-side diagnostic        Runs   Events    Structural candidates   T +K
+              Optical q1 development             2        24                     92    21 + 21
+              Pendigits q1 transfer shadows      8        96                    368    41 + 41
+
+Optical q2 shadows duplicate the q1 opportunities and are excluded. Every first event has two
+growth candidates; later menus also have two deletion candidates. These are dependent within-run
+opportunities, not 120 independent statistical replicates.
+    Per-event optimizer states were not originally saved. We replay the frozen controller with observa-
+tional hooks, verify all midpoint/final parameter hashes and per-example losses, both batch-stream
+hashes, selected paths and original ledgers, and match final p, m, v, age tensors exactly to original
+saved arrays. Replayed full midpoint states and hashes are now saved for all 580 branches including
+continuation. A historical parameter hash alone is not treated as an optimizer-state hash. Policies are
+local interventions on these original paths, not newly run adaptive trajectories.
+
+First attempt fails even with costly residual information. Both the universal clipped-gradient
+envelope and the envelope made from realized future gradient residuals pass every endpoint enclosure
+check. Nevertheless both require all 460 candidate epochs to be completed, for both fixed tolerances
+ε = 0 and .001. The median per-candidate mean CE interval widths are respectively 4652/29938 for
+universal bounds and 3.04/30.90 for actual-residual bounds (Optical/Pendigits). The latter is not
+cheap information, and it still fails to resolve a candidate. The one-anchor replay itself has mean
+absolute score errors .115 and 2.708; retaining complete state and sharing batches does not make a
+fixed gradient defect accurate.
+
+
+
+
+                                                     5
+The distinct curvature attempt also fails. Using (10), all 92 Optical and 368 Pendigits structural-
+candidate vectors have at least one endpoint outside the estimated interval. There are 8643/52532
+Optical and 76661/412160 Pendigits violated per-example enclosures. In 6,381 examples even the upper
+predicted CE endpoint is negative, contradicting true CE nonnegativity. Such outputs are recorded as
+failures, not repaired into claimed certificates. Despite the failures, this broad-interval policy happens
+to refit every candidate and save no work. That behavior does not validate the assumed curvature.
+    A concrete saved counterexample is Optical seed 20111000, event 1, growth candidate order 1,
+structure row index 1:
+                      Update                    0              10          21          42
+                      Observed paired loss dt   0   −.0869662       −.1614576   −.2397076
+
+The forecast is −.3036683, radius .0615898, and actual remainder .0639607. Thus the required envelope
+fails by .0023709, far above roundoff. The conditional secant theorem is not contradicted; the prefix
+estimate is not a valid future bound.
+
+    Policy, ε = 0                               Candidate epochs completed         Full winner omitted
+                                                Optical /92 Pendigits /368      Optical /24 Pendigits /96
+    Coupled universal interval                            92              368               0          0
+    Coupled actual-residual interval (oracle)             92              368               0          0
+    Estimated-curvature interval                          92              368               0          0
+    Coupled replay point only                              2                0               8         23
+    Paired secant point only                              22               39               2          8
+
+Table 1: Point-only policies set radius zero and are explicitly uncertified comparators. Incumbents are
+still exactly evaluated and eligible. Zero misses for the interval policies come from completing every
+candidate, not useful screening.
+
+    Point-only coupled replay wrongly excludes 12 eligible candidates improving continuation on Optical
+and 31 on Pendigits and has maximum local regret .108968/.126829 on Optical/Pendigits. Point-only
+secant excludes 7 such candidates on Optical and 12 on Pendigits; maximum regret is .000210/.004681.
+For the prespecified .001 regret sensitivity, Pendigits point-only secant omits 9 winners and exceeds
+that tolerance at 5 opportunities. These are false exclusions and local regrets, not a claim about
+later test quality. The original q1 screen’s known one miss among 96 opportunities has local regret
+.00150624; no new policy trajectory or final-test advantage is inferred from comparing these local
+numbers.
+
+
+6    Computation, criticism and decision
+The executed continuation and all first epochs are common paid costs. Coupled replay additionally
+needs one candidate gradient, O(KPj ) optimizer and residual-bound arithmetic, a saved O(KP0 )
+continuation gradient stream and gate evaluation. The curvature attempt adds one gate forward at
+the earlier prefix point for every branch plus O(N ) arithmetic per candidate. This extra first-epoch
+observation is counted, even though only the second epoch is targeted for saving.
+    The baseline remaining candidate fit/evaluation/copy work is 3.008 billion declared units for Optical
+and 6.620 billion for Pendigits. Universal coupled bounds add 1.558/3.804 billion and save no refits; the
+estimated-curvature method adds .248/.603 billion and also saves none. These are conservative work
+proxies, not literal FLOPs. Retained candidates restart from the saved midpoint, so the paid gradient
+anchor is counted in addition to their full remaining epoch; no reuse saving is claimed. Actual-residual
+envelopes require full shadows and cannot earn operational savings.
+
+                                                      6
+    The completed diagnostic run took 17.36 seconds and approximately 137.2 MB peak RSS in the
+existing single-thread NumPy environment on an M1 Pro. A preserved first execution took 18.17
+seconds. Its only revision made the anchor update numerically identical and corrected shared-trace
+accounting; all scientific selection and coverage counts remained unchanged. The final replay, captures,
+two bound routes and policy calculations total 46.328 billion modeled research units. Python dispatch,
+compression and I/O are reflected in wall time. This exhaustive research cost is separate from any
+deployed algorithm.
+    Independent criticism checked the complete-interface scope correction, moment/age mapping, clip-
+ping, transformed second-moment bound, exact paired-SE gate, sharp remainder and non-accumulating
+regret proof. Independent saved-array checks reproduced 580 state hashes, 1,200 local policies and
+2,323,460 coverage comparisons. Formula tests included age-zero and zero-variance states and exact
+rational sharpness checks. Ordinary floating checks do not establish outward-rounded numerical
+certificates, and neither review nor tests certify unknown future curvature.
+
+Prior art. Adam’s moment recurrences are inherited [1]. Coupled update growth recursions precede
+this specialization [2]; shared random inputs alone do not guarantee a ranking bound [3]. Hyperband
+already gives a deterministic finite-terminal-loss simple-regret theorem under an envelope and budget
+condition [4]. Jamieson and Talwalkar distinguish successful allocation from certified stopping when
+convergence envelopes are unknown [5]. Thus the generic lower-bound allocation logic is not a new
+principle. The contribution here is an implementation-faithful conditional reduction, a sharp elementary
+remainder, and explicit failure on real mixed structural menus. External originality is not established.
+
+Stop decision. No new rule can be adopted from this work. The tested sound cheap bound is
+uninformative, an oracle tightening still leaves all candidates unresolved, and the distinct prefix-
+curvature assumption is refuted on every candidate vector in this diagnostic. Point forecasts produce
+local errors. We stop this finite-step screening-theory branch under the present model, interface and
+resource scope; we do not propose another round of bound refinements. This is not a proof that every
+state-aware or empirical allocation method is impossible, nor a conclusion about the experiment line’s
+separately authorized compact fixed-width controls.
+
+Reproduction.      All new artifacts are in theory_line_20261011/round3. From the project root:
+     cd theory_line_20261011/round3
+     ../../.venv/bin/python code/paired_allocation_diagnostic.py
+     ../../.venv/bin/python code/summarize_failures.py
+
+The protocol, raw CSV/JSON, 120 compressed event snapshots, immutable source copies, independent
+review and reproduction instructions are retained. FORMALIZATION_INTERFACE.md declares stable
+IDs R3-C0 through R3-C5, exact hypotheses, dependencies, source links and hashes of completed
+proof sources. These are proved-on-paper conditional claims, not Lean-verified claims. The formal
+verification project owns its separate directory; this line does not write there. Previous manuscripts,
+raw results and hash manifests remain unchanged.
+
+
+References
+[1] Kingma and Ba. Adam: A Method for Stochastic Optimization. Algorithm 1. https://arxiv.org/abs/
+    1412.6980.
+
+[2] Hardt, Recht and Singer. Train faster, generalize better. ICML 2016, Lemma 2.4. https://proceedings.
+    mlr.press/v48/hardt16.html.
+
+
+                                                   7
+[3] Glasserman and Yao. Some Guidelines and Guarantees for Common Random Numbers. Manage-
+    ment Science 38(6), 1992. https://business.columbia.edu/sites/default/files-efs/pubfiles/4261/
+    glasserman_yao_guidelines.pdf.
+
+[4] Li et al. Hyperband. JMLR 18(185), 2018, Theorem 8, §5.4. https://jmlr.org/papers/v18/16-558.html.
+
+[5] Jamieson and Talwalkar. Non-stochastic Best Arm Identification and Hyperparameter Optimization. AISTATS
+    2016, Remark 1. https://proceedings.mlr.press/v51/jamieson16.html.
+
+
+
+
+                                                    8
+

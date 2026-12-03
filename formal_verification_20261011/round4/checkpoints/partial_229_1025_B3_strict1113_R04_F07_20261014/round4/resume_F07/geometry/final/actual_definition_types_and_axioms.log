@@ -1,0 +1,68 @@
+def Project.BirthWitnessGeometry.q₁ : Fin 3 → ℝ :=
+Matrix.vecCons.{0} (HDiv.hDiv.{0, 0, 0} 1 √2)
+  (Matrix.vecCons.{0} (HDiv.hDiv.{0, 0, 0} (-1) √2) (Matrix.vecCons.{0} 0 Matrix.vecEmpty.{0}))
+'Project.BirthWitnessGeometry.q₁' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessGeometry.q₂ : Fin 3 → ℝ :=
+Matrix.vecCons.{0} (HDiv.hDiv.{0, 0, 0} 1 √6)
+  (Matrix.vecCons.{0} (HDiv.hDiv.{0, 0, 0} 1 √6) (Matrix.vecCons.{0} (HDiv.hDiv.{0, 0, 0} (-2) √6) Matrix.vecEmpty.{0}))
+'Project.BirthWitnessGeometry.q₂' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessGeometry.q₀ : Fin 3 → ℝ :=
+fun x => HDiv.hDiv.{0, 0, 0} 1 √3
+'Project.BirthWitnessGeometry.q₀' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessGeometry.vStar : Fin 3 → ℝ :=
+fun k =>
+  HDiv.hDiv.{0, 0, 0}
+    (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} 2 (Project.BirthWitnessGeometry.q₁ k))
+      (Project.BirthWitnessGeometry.q₂ k))
+    √5
+'Project.BirthWitnessGeometry.vStar' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessGeometry.dot : (Fin 3 → ℝ) → (Fin 3 → ℝ) → ℝ :=
+fun u v => ∑ k, HMul.hMul.{0, 0, 0} (u k) (v k)
+'Project.BirthWitnessGeometry.dot' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessGeometry.normSq : (Fin 3 → ℝ) → ℝ :=
+fun v => Project.BirthWitnessGeometry.dot v v
+'Project.BirthWitnessGeometry.normSq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessGeometry.inputs : Fin 3 → Fin 3 → ℝ :=
+fun b a =>
+  Matrix.vecCons.{0} (HMul.hMul.{0, 0, 0} (-6) (Project.BirthWitnessGeometry.q₁ b))
+    (Matrix.vecCons.{0} (HMul.hMul.{0, 0, 0} (-3) (Project.BirthWitnessGeometry.q₂ b))
+      (Matrix.vecCons.{0} 1 Matrix.vecEmpty.{0}))
+    a
+'Project.BirthWitnessGeometry.inputs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessGeometry.labels : Fin 3 → Fin 3 :=
+id.{1}
+'Project.BirthWitnessGeometry.labels' does not depend on any axioms
+def Project.BirthWitnessGeometry.baseLogits : Fin 3 → Fin 3 → ℝ :=
+fun x x_1 => 0
+'Project.BirthWitnessGeometry.baseLogits' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessGeometry.moment : Fin 3 → Fin 3 → ℝ :=
+fun a k =>
+  Matrix.vecCons.{0} (HMul.hMul.{0, 0, 0} 2 (Project.BirthWitnessGeometry.q₁ k))
+    (Matrix.vecCons.{0} (Project.BirthWitnessGeometry.q₂ k) (Matrix.vecCons.{0} 0 Matrix.vecEmpty.{0})) a
+'Project.BirthWitnessGeometry.moment' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessGeometry.gradient : (Fin 3 → ℝ) → Fin 3 → ℝ :=
+fun v a => ∑ k, HMul.hMul.{0, 0, 0} (Project.BirthWitnessGeometry.moment a k) (v k)
+'Project.BirthWitnessGeometry.gradient' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessSpectral.gram : (Fin 3 → ℝ) → Fin 3 → ℝ :=
+fun v k =>
+  ∑ a, HMul.hMul.{0, 0, 0} (Project.BirthWitnessGeometry.moment a k) (Project.BirthWitnessGeometry.gradient v a)
+'Project.BirthWitnessSpectral.gram' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessSpectral.sourceProposal : Fin 3 → Fin 2 → ℝ :=
+fun k a =>
+  HDiv.hDiv.{0, 0, 0}
+    (∑ b,
+      HMul.hMul.{0, 0, 0}
+        (Project.NeuralGradients.residual.{0} (Project.BirthWitnessGeometry.baseLogits b)
+          (Project.BirthWitnessGeometry.labels b) k)
+        (Project.BirthWitnessGeometry.inputs b a.castSucc))
+    3
+'Project.BirthWitnessSpectral.sourceProposal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessSpectral.sourceLeftGram : (Fin 3 → ℝ) → Fin 3 → ℝ :=
+fun v k =>
+  ∑ a,
+    HMul.hMul.{0, 0, 0} (Project.BirthWitnessSpectral.sourceProposal k a)
+      (∑ l, HMul.hMul.{0, 0, 0} (Project.BirthWitnessSpectral.sourceProposal l a) (v l))
+'Project.BirthWitnessSpectral.sourceLeftGram' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.BirthWitnessSpectral.l1Gradient : (Fin 3 → ℝ) → ℝ :=
+fun v => ∑ a, abs.{0} (Project.BirthWitnessGeometry.gradient v a)
+'Project.BirthWitnessSpectral.l1Gradient' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

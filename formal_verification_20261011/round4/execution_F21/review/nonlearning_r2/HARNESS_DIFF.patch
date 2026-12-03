@@ -1,0 +1,184 @@
+--- nonlearning_bytes_r1.py
+
++++ nonlearning_bytes_r2.py
+
+@@ -8,13 +8,16 @@
+
+ import os
+ import sys
+ import time
++import signal
++import selectors
++import subprocess
+ import traceback
+ from types import SimpleNamespace, ModuleType
+ 
+ BASE=Path(__file__).absolute().parents[1]
+-REV=BASE/'revisions/nonlearning_tests_r1'
++REV=BASE/'revisions/nonlearning_tests_r2'
+ PLAN=REV/'PLAN.json'
+-OUT=BASE/'tests/nonlearning_bytes_r1_run01'
++OUT=BASE/'tests/nonlearning_bytes_r2_run01'
+ FORBIDDEN={'numpy','object_pool','durability','engine','numerics','observation','relation_audit','real_data','real_worker','real_driver','real_audit','attempts','journal_bridge','tiny_synthetic','fixture_batch'}
+ 
+ class NoNumerical(importlib.abc.MetaPathFinder):
+@@ -58,7 +61,7 @@
+
+ OUT.mkdir(exist_ok=False)
+ write(OUT/'START.json',encode(dict(schema='E15-nonlearning-test-start-v1',plan_sha256=sha(PLAN),started_ns=started,
+     physical_slot=False,real_admission=False,one_execution=True)))
+-resource=module('resource_limits');inc=module('incremental_bytes');io=module('io_bounds');bounded=module('bounded_io');verified=module('verified_imports')
++resource=module('resource_limits');diagnostics=module('diagnostics');lease_module=module('command_lease');inc=module('incremental_bytes');io=module('io_bounds');bounded=module('bounded_io');verified=module('verified_imports')
+ LIMITS=dict(max_bytes=4096,max_files=16,max_dirs=8)
+ results=[]
+ 
+@@ -225,12 +228,147 @@
+
+     finally:sys.path.remove(str(root))
+     return err
+ case('verified_finder_bound_and_unbound',import_finder)
++
++def diagnostic_huge(root):
++    message='\U0001f642'*262144
++    out=diagnostics.exception_summary(RuntimeError(message),2048)
++    require(len(out.encode('utf-8'))<=2048,'diagnostic exceeds byte cap')
++    require(out.startswith('RuntimeError: '),'exception class lost')
++    return {'existing_argument_characters':len(message),'existing_argument_bytes':len(message.encode()),'summary_bytes':len(out.encode())}
++case('diagnostic_huge_existing_argument',diagnostic_huge)
++def diagnostic_no_str(root):
++    called=[0]
++    class UnprintableError(Exception):
++        def __str__(self):called[0]+=1;raise AssertionError('exception __str__ must not run')
++    out=diagnostics.exception_summary(UnprintableError('already allocated detail'),256)
++    require(called==[0] and out=='UnprintableError: already allocated detail','exception __str__ invoked or detail lost')
++    require(lease_module.error_summary(UnprintableError('detail'),256)=='UnprintableError: detail' and called==[0],'lease exception __str__ invoked')
++    return {'str_calls':called[0],'summary':out}
++case('diagnostic_custom_str_not_called',diagnostic_no_str)
++def diagnostic_object(root):
++    called=[0]
++    class Unprintable:
++        def __repr__(self):called[0]+=1;raise AssertionError('argument repr must not run')
++        def __str__(self):called[0]+=1;raise AssertionError('argument str must not run')
++    out=diagnostics.exception_summary(RuntimeError(Unprintable()),256)
++    require(out=='RuntimeError' and called==[0],'arbitrary argument formatting invoked')
++    return {'str_repr_calls':0,'summary':out}
++case('diagnostic_object_not_formatted',diagnostic_object)
++
++CHILD=Path(plan['metadata_child']['path'])
++require(sha(CHILD)==plan['metadata_child']['sha256'],'metadata child source changed')
++ORIGINAL_POPEN=subprocess.Popen
++
++def wait_ready(proc):
++    os.set_blocking(proc.stdout.fileno(),False);sel=selectors.DefaultSelector();sel.register(proc.stdout,selectors.EVENT_READ)
++    raw=bytearray();deadline=time.monotonic()+2
++    try:
++        while b'\n' not in raw:
++            require(time.monotonic()<deadline,'metadata readiness timeout')
++            for key,_ in sel.select(.02):
++                chunk=os.read(key.fd,1024);require(bool(chunk),'metadata child EOF before ready');raw.extend(chunk)
++                require(len(raw)<=4096,'metadata stdout cap')
++    finally:sel.close()
++    obj=json.loads(raw);require(obj['kind']=='nonlearning-metadata-child' and obj['pid']==proc.pid and obj['pgid']==proc.pid,'metadata identity')
++    return bytes(raw),obj
++
++def start_metadata(mode):
++    proc=ORIGINAL_POPEN([sys.executable,'-I','-S','-B',str(CHILD),mode],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True,env=plan['child_environment'])
++    try:return proc,wait_ready(proc)
++    except BaseException:
++        emergency={};lease_module.cleanup_child(proc,time.monotonic()+2,emergency)
++        if proc.stdout:proc.stdout.close()
++        raise
++
++def finish_fixture(proc,root):
++    emergency={}
++    if proc.returncode is None:lease_module.cleanup_child(proc,time.monotonic()+2,emergency)
++    require(proc.returncode is not None,'test fixture child remains unreaped')
++    if proc.stdout:proc.stdout.close()
++    if emergency:write(root/'TEST_ONLY_RECONCILIATION.json',encode(emergency))
++    return {'pid':proc.pid,'actual_returncode':proc.returncode,'reaped':True,'production_result_not_overwritten':True}
++
++def child_normal(root):
++    proc,(raw,ready)=start_metadata('normal');record={'child_spawn_attempted':True}
++    try:
++        require(proc.wait(timeout=2)==0,'normal metadata exit')
++        lease_module.cleanup_child(proc,time.monotonic()+.2,record)
++        require(record['cleanup_signals']==[] and record['child_cleanup_unknown'] is False,'reaped child was signaled/unknown')
++    finally:closure=finish_fixture(proc,root)
++    write(root/'CHILD_READY.json',raw);return {'production_cleanup':record,'fixture_closure':closure}
++case('cleanup_normal_exit',child_normal)
++def child_timeout(root,mode):
++    proc,(raw,ready)=start_metadata(mode);record={'child_spawn_attempted':True}
++    try:
++        timeout=expected_error(subprocess.TimeoutExpired,lambda:proc.wait(timeout=.03));record['timeout']=True
++        lease_module.cleanup_child(proc,time.monotonic()+1.5,record)
++        expected=['TERM'] if mode=='term' else ['TERM','KILL']
++        require(record['cleanup_signals']==expected and record['child_cleanup_unknown'] is False,'cleanup signals/reap differ')
++        require(proc.returncode==(-signal.SIGTERM if mode=='term' else -signal.SIGKILL),'termination signal differs')
++    finally:closure=finish_fixture(proc,root)
++    write(root/'CHILD_READY.json',raw);return {'observed_timeout':timeout,'production_cleanup':record,'fixture_closure':closure}
++case('cleanup_timeout_term',lambda root:child_timeout(root,'term'))
++case('cleanup_ignore_term_kill',lambda root:child_timeout(root,'ignore_term'))
++
++def main_fault(root,kind):
++    coord=root/'isolated_preparation_coordination';coord.mkdir();(coord/'records').mkdir()
++    real_coord=lease_module.COORD;real_publish=lease_module.publish;real_popen=lease_module.subprocess.Popen;real_argv=sys.argv
++    children=[];injected=[False];console=(root/'CHILD_CONSOLE.log').open('xb')
++    class FixturePopen(ORIGINAL_POPEN):
++        def __init__(self,*args,**kwargs):
++            kwargs['stdout']=console;kwargs['stderr']=subprocess.STDOUT
++            super().__init__(*args,**kwargs);children.append(self);self.test_wait_failure=False
++        def wait(self,timeout=None):
++            if kind=='wait' and not self.test_wait_failure:
++                self.test_wait_failure=True;injected[0]=True;raise OSError('injected preparation wait failure')
++            return super().wait(timeout=timeout)
++    def publish_once(path,obj):
++        if kind=='publication' and obj.get('child_pid') and not injected[0]:
++            injected[0]=True;raise OSError('injected post-spawn record publication failure')
++        return real_publish(path,obj)
++    lease_module.COORD=coord;lease_module.subprocess.Popen=FixturePopen;lease_module.publish=publish_once
++    sys.argv=[str(BASE/'command_lease.py'),'--role','implementation','--phase','preparation','--seconds','4','--',sys.executable,'-I','-S','-B',str(CHILD),'ignore_term']
++    try:
++        code=lease_module.main();require(code==125 and injected[0],'actual preparation main did not record injected exception')
++        files=list((coord/'records').glob('*.json'));require(len(files)==1,'isolated lease record count')
++        actual=json.loads(files[0].read_text());require(actual['child_reaped'] is True and actual['child_cleanup_unknown'] is False,'production finally failed direct-child cleanup')
++        require('injected' in actual['command_exception'] and len(children)==1,'exception evidence absent')
++        require(not (coord/'PHASE.json').exists(),'preparation fixture touched phase publication')
++    finally:
++        lease_module.COORD=real_coord;lease_module.subprocess.Popen=real_popen;lease_module.publish=real_publish;sys.argv=real_argv
++        closures=[finish_fixture(child,root) for child in children]
++        console.flush();os.fsync(console.fileno());console.close()
++    return {'actual_preparation_main_returncode':code,'injected_surface':kind,'production_record':actual,'fixture_closure':closures,'coordination_scope':str(coord),'real_phase_and_slots_untouched_by_fixture':True}
++case('cleanup_postspawn_publication_exception',lambda root:main_fault(root,'publication'))
++case('cleanup_preparation_wait_exception',lambda root:main_fault(root,'wait'))
++
++def child_deadline_unknown(root):
++    proc,(raw,ready)=start_metadata('ignore_term');record={'child_spawn_attempted':True};original=proc.wait;timeouts=[]
++    def unreapable_wait(timeout=None):
++        timeouts.append(timeout);require(timeout==0,'expired cleanup attempted positive wait')
++        raise subprocess.TimeoutExpired(proc.args,timeout)
++    proc.wait=unreapable_wait
++    try:
++        deadline=time.monotonic()-.001;began=time.monotonic()
++        lease_module.cleanup_child(proc,deadline,record)
++        require(record['child_cleanup_unknown'] is True and record['unreaped_at_absolute_deadline'] is True and proc.returncode is None,'unreaped child falsely cleared')
++        require(time.monotonic()-began<.5 and timeouts==[0,0],'expired cleanup exceeded nonblocking contract')
++    finally:proc.wait=original;closure=finish_fixture(proc,root)
++    write(root/'CHILD_READY.json',raw)
++    return {'production_cleanup_at_expired_deadline':record,'wait_unavailable_injected':True,'nonblocking_wait_timeouts':timeouts,'separate_test_reconciliation':closure,'no_descendant_clearance_claim':True}
++case('cleanup_expired_wait_unknown',child_deadline_unknown)
++def child_none_unknown(root):
++    record={'child_spawn_attempted':True};lease_module.cleanup_child(None,time.monotonic(),record)
++    require(record['child_cleanup_unknown'] is True and record['child_handle_unavailable'] is True,'unknown spawn lost')
++    return record
++case('cleanup_spawn_handle_unknown',child_none_unknown)
++
+ require({x['id'] for x in results}==set(plan['cases']),'frozen case missing')
+ for path,expected in plan['source_files'].items():require(sha(path)==expected,'source changed during test: '+path)
+ require(not any(n.split('.')[0] in FORBIDDEN for n in sys.modules),'forbidden import occurred')
+ final=dict(schema='E15-nonlearning-test-results-v1',plan_sha256=sha(PLAN),source_files=plan['source_files'],
+  elapsed_seconds=(time.monotonic_ns()-started)/1e9,results=results,passed=sum(x['passed'] for x in results),failed=sum(not x['passed'] for x in results),
+- complete=True,model_runs=0,data_reads=0,numerical_imports=0,subprocesses=0,actual_slots=0,
++ complete=True,model_runs=0,data_reads=0,numerical_imports=0,metadata_child_processes=6,scientific_processes=0,actual_slots=0,
+  untested=plan['untested'],not_execution_admission=True)
+ write(OUT/'RESULTS.json',encode(final))
+ print(json.dumps({'passed':final['passed'],'failed':final['failed'],'elapsed_seconds':final['elapsed_seconds'],'result_path':str(OUT/'RESULTS.json')}))

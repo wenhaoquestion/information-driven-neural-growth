@@ -1,0 +1,285 @@
+@Project.HessianRayleighBridge.hasDerivAt_affine_line : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] (x v : E) (t : ℝ), HasDerivAt (fun s => x + s • v) v t
+'Project.HessianRayleighBridge.hasDerivAt_affine_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.HessianRayleighBridge.second_deriv_affine_line : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] (f : E → ℝ),
+  ContDiff ℝ 2 f → ∀ (x v : E), deriv (deriv fun t => f (x + t • v)) 0 = ((fderiv ℝ (fderiv ℝ f) x) v) v
+'Project.HessianRayleighBridge.second_deriv_affine_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.HessianRayleighBridge.symmetric_bilinear_norm_le : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [CompleteSpace E] (B : E →L[ℝ] E →L[ℝ] ℝ) {H : ℝ},
+  0 ≤ H → (∀ (v w : E), (B v) w = (B w) v) → (∀ (v : E), |(B v) v| ≤ H * ‖v‖ ^ 2) → ‖B‖ ≤ H
+'Project.HessianRayleighBridge.symmetric_bilinear_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.HessianRayleighBridge.hessian_norm_le_of_directional_second : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [CompleteSpace E] (f : E → ℝ),
+  ContDiff ℝ 2 f →
+    ∀ (x : E) {H : ℝ},
+      0 ≤ H → (∀ (v : E), |deriv (deriv fun t => f (x + t • v)) 0| ≤ H * ‖v‖ ^ 2) → ‖fderiv ℝ (fderiv ℝ f) x‖ ≤ H
+'Project.HessianRayleighBridge.hessian_norm_le_of_directional_second' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.HessianRayleighBridge.hessian_norm_bound_on : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [CompleteSpace E] (f : E → ℝ),
+  ContDiff ℝ 2 f →
+    ∀ (S : Set E) {H : ℝ},
+      0 ≤ H →
+        (∀ x ∈ S, ∀ (v : E), |deriv (deriv fun t => f (x + t • v)) 0| ≤ H * ‖v‖ ^ 2) →
+          ∀ x ∈ S, ‖fderiv ℝ (fderiv ℝ f) x‖ ≤ H
+'Project.HessianRayleighBridge.hessian_norm_bound_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.frame_pairing : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype C] [inst_2 : DecidableEq K] (D : K → C → ℝ),
+  Project.OrthogonalBirthRemainder.Frame D →
+    ∀ (a b : K → ℝ), ∑ c, (∑ j, D j c * a j) * ∑ l, D l c * b l = ∑ j, a j * b j
+'Project.OrthogonalBirthRemainder.frame_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.coordinate_range_sq : ∀ {C : Type u_1} [inst : Fintype C] [DecidableEq C] (v : C → ℝ)
+  (c d : C), (v c - v d) ^ 2 ≤ 2 * ∑ k, v k ^ 2
+'Project.OrthogonalBirthRemainder.coordinate_range_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.classRange_sq : ∀ {C : Type u_1} [inst : Fintype C] [inst_1 : Nonempty C]
+  [DecidableEq C] (v : C → ℝ), Project.FrozenBirthRemainder.classRange v ^ 2 ≤ 2 * ∑ k, v k ^ 2
+'Project.OrthogonalBirthRemainder.classRange_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.variance_euclidean_bound : ∀ {C : Type u_1} [inst : Fintype C] [Nonempty C]
+  [DecidableEq C] (p v : C → ℝ),
+  (∀ (c : C), 0 ≤ p c) → ∑ c, p c = 1 → Project.SoftmaxCurvature.variance p v ≤ (∑ c, v c ^ 2) / 2
+'Project.OrthogonalBirthRemainder.variance_euclidean_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.frame_column_range : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype C]
+  [inst_1 : Nonempty C] [inst_2 : DecidableEq K] [DecidableEq C] (D : K → C → ℝ),
+  Project.OrthogonalBirthRemainder.Frame D →
+    ∀ (s : ℝ), 0 ≤ s → ∀ (j : K), (Project.FrozenBirthRemainder.classRange fun c => s * D j c) ≤ √2 * s
+'Project.OrthogonalBirthRemainder.frame_column_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.frame_residual_bound : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype C] [Nonempty C]
+  [inst_2 : DecidableEq K] [DecidableEq C] (D : K → C → ℝ),
+  Project.OrthogonalBirthRemainder.Frame D →
+    ∀ (s : ℝ),
+      0 ≤ s →
+        ∀ (p : C → ℝ),
+          (∀ (c : C), 0 ≤ p c) →
+            ∑ c, p c = 1 →
+              ∀ (y : C) (j : K), |(Project.SoftmaxCurvature.mean p fun c => s * D j c) - s * D j y| ≤ √2 * s
+'Project.OrthogonalBirthRemainder.frame_residual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.blockLogits_hasDerivAt : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  (z : C → ℝ) (v : K → C → ℝ) (u a : K → ℝ) (t : ℝ) (c : C),
+  HasDerivAt (fun r => Project.OrthogonalBirthRemainder.blockLogits z v u a r c)
+    (Project.OrthogonalBirthRemainder.logitSlope v u a t c) t
+'Project.OrthogonalBirthRemainder.blockLogits_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.logitSlope_hasDerivAt : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  (v : K → C → ℝ) (u a : K → ℝ) (t : ℝ) (c : C),
+  HasDerivAt (fun r => Project.OrthogonalBirthRemainder.logitSlope v u a r c)
+    (Project.OrthogonalBirthRemainder.logitCurvature v u a t c) t
+'Project.OrthogonalBirthRemainder.logitSlope_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.softmax_path_hasDerivAt : ∀ {C : Type u_1} [inst : Fintype C] (z : C → ℝ → ℝ)
+  (dz : C → ℝ) (y k : C) (t : ℝ),
+  (∀ (c : C), HasDerivAt (z c) (dz c) t) →
+    HasDerivAt (fun r => Project.NeuralGradients.softmax (fun c => z c r) k)
+      (Project.NeuralGradients.softmax (fun c => z c t) k *
+        (dz k - Project.SoftmaxCurvature.mean (Project.NeuralGradients.softmax fun c => z c t) dz))
+      t
+'Project.OrthogonalBirthRemainder.softmax_path_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.blockLoss_hasDerivAt : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype C] [DecidableEq C] (z : C → ℝ) (v : K → C → ℝ) (u a : K → ℝ) (y : C) (t : ℝ),
+  HasDerivAt (Project.OrthogonalBirthRemainder.blockLoss z v u a y)
+    (Project.OrthogonalBirthRemainder.blockSlope z v u a y t) t
+'Project.OrthogonalBirthRemainder.blockLoss_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.blockSlope_hasDerivAt : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype C] (z : C → ℝ) (v : K → C → ℝ) (u a : K → ℝ) (y : C) (t : ℝ),
+  HasDerivAt (Project.OrthogonalBirthRemainder.blockSlope z v u a y)
+    (Project.OrthogonalBirthRemainder.blockCurvature z v u a y t) t
+'Project.OrthogonalBirthRemainder.blockSlope_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.blockLoss_second_deriv : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype C] [DecidableEq C] (z : C → ℝ) (v : K → C → ℝ) (u a : K → ℝ) (y : C) (t : ℝ),
+  deriv (deriv (Project.OrthogonalBirthRemainder.blockLoss z v u a y)) t =
+    Project.OrthogonalBirthRemainder.blockCurvature z v u a y t
+'Project.OrthogonalBirthRemainder.blockLoss_second_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.logitSlope_norm : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype C] [inst_2 : DecidableEq K] (D : K → C → ℝ),
+  Project.OrthogonalBirthRemainder.Frame D →
+    ∀ (s : ℝ) (u a : K → ℝ) (t : ℝ),
+      ∑ c, Project.OrthogonalBirthRemainder.logitSlope (fun j c => s * D j c) u a t c ^ 2 ≤ s ^ 2 * ∑ j, a j ^ 2
+'Project.OrthogonalBirthRemainder.logitSlope_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.curvature_expansion : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype C] (z : C → ℝ) (v : K → C → ℝ) (u a : K → ℝ) (y : C) (t : ℝ),
+  Project.OrthogonalBirthRemainder.blockCurvature z v u a y t =
+    Project.SoftmaxCurvature.variance
+        (Project.NeuralGradients.softmax (Project.OrthogonalBirthRemainder.blockLogits z v u a t))
+        (Project.OrthogonalBirthRemainder.logitSlope v u a t) +
+      ∑ j,
+        (Project.SoftmaxCurvature.mean
+                (Project.NeuralGradients.softmax (Project.OrthogonalBirthRemainder.blockLogits z v u a t)) (v j) -
+              v j y) *
+            (-2 * Real.tanh (u j + t * a j) * (1 - Real.tanh (u j + t * a j) ^ 2)) *
+          a j ^ 2
+'Project.OrthogonalBirthRemainder.curvature_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.blockCurvature_bound : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype C] [Nonempty C] [inst_3 : DecidableEq K] [DecidableEq C] (D : K → C → ℝ),
+  Project.OrthogonalBirthRemainder.Frame D →
+    ∀ (s : ℝ),
+      0 ≤ s →
+        ∀ (z : C → ℝ) (u a : K → ℝ) (y : C) (t : ℝ),
+          |Project.OrthogonalBirthRemainder.blockCurvature z (fun j c => s * D j c) u a y t| ≤
+            Project.OrthogonalBirthRemainder.blockConstant s * ∑ j, a j ^ 2
+'Project.OrthogonalBirthRemainder.blockCurvature_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.blockLoss_contDiff : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype C] (z : C → ℝ) (v : K → C → ℝ) (u a : K → ℝ) (y : C),
+  ContDiff ℝ 2 (Project.OrthogonalBirthRemainder.blockLoss z v u a y)
+'Project.OrthogonalBirthRemainder.blockLoss_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.lineLoss_eq : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype K] [inst_3 : Fintype C] (X : B → A → ℝ) (Y : B → C)
+  (Z : B → C → ℝ) (v : K → C → ℝ) (U E : K → A → ℝ) (t : ℝ),
+  Project.OrthogonalBirthRemainder.lineLoss X Y Z v U E t =
+    (∑ b,
+        Project.OrthogonalBirthRemainder.blockLoss (Z b) v (fun j => Project.NeuralGradients.preAct (X b) (U j))
+          (fun j => Project.NeuralGradients.preAct (X b) (E j)) (Y b) t) /
+      ↑(Fintype.card B)
+'Project.OrthogonalBirthRemainder.lineLoss_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.lineLoss_hasDerivAt : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype K] [inst_3 : Fintype C] [DecidableEq C] (X : B → A → ℝ)
+  (Y : B → C) (Z : B → C → ℝ) (v : K → C → ℝ) (U E : K → A → ℝ) (t : ℝ),
+  HasDerivAt (Project.OrthogonalBirthRemainder.lineLoss X Y Z v U E)
+    (Project.OrthogonalBirthRemainder.lineSlope X Y Z v U E t) t
+'Project.OrthogonalBirthRemainder.lineLoss_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.lineSlope_hasDerivAt : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype K] [inst_3 : Fintype C] (X : B → A → ℝ) (Y : B → C)
+  (Z : B → C → ℝ) (v : K → C → ℝ) (U E : K → A → ℝ) (t : ℝ),
+  HasDerivAt (Project.OrthogonalBirthRemainder.lineSlope X Y Z v U E)
+    (Project.OrthogonalBirthRemainder.lineCurvature X Y Z v U E t) t
+'Project.OrthogonalBirthRemainder.lineSlope_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.lineLoss_second_deriv : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype K] [inst_3 : Fintype C] [DecidableEq C] (X : B → A → ℝ)
+  (Y : B → C) (Z : B → C → ℝ) (v : K → C → ℝ) (U E : K → A → ℝ) (t : ℝ),
+  deriv (deriv (Project.OrthogonalBirthRemainder.lineLoss X Y Z v U E)) t =
+    Project.OrthogonalBirthRemainder.lineCurvature X Y Z v U E t
+'Project.OrthogonalBirthRemainder.lineLoss_second_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.lineLoss_contDiff : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype K] [inst_3 : Fintype C] (X : B → A → ℝ) (Y : B → C)
+  (Z : B → C → ℝ) (v : K → C → ℝ) (U E : K → A → ℝ),
+  ContDiff ℝ 2 (Project.OrthogonalBirthRemainder.lineLoss X Y Z v U E)
+'Project.OrthogonalBirthRemainder.lineLoss_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.preactivation_norm_bound : ∀ {A : Type u_1} {K : Type u_2} [inst : Fintype A]
+  [inst_1 : Fintype K] (x : A → ℝ) (E : K → A → ℝ),
+  ∑ j, Project.NeuralGradients.preAct x (E j) ^ 2 ≤ (∑ a, x a ^ 2) * Project.OrthogonalBirthRemainder.squaredNorm E
+'Project.OrthogonalBirthRemainder.preactivation_norm_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.lineCurvature_bound : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype K] [inst_4 : Fintype C] [Nonempty C]
+  [inst_6 : DecidableEq K] [DecidableEq C] (X : B → A → ℝ) (Y : B → C) (Z : B → C → ℝ) (D : K → C → ℝ),
+  Project.OrthogonalBirthRemainder.Frame D →
+    ∀ (s : ℝ),
+      0 ≤ s →
+        ∀ (U E : K → A → ℝ) (t : ℝ),
+          |Project.OrthogonalBirthRemainder.lineCurvature X Y Z (fun j c => s * D j c) U E t| ≤
+            Project.FrozenBirthRemainder.inputMoment X * Project.OrthogonalBirthRemainder.blockConstant s *
+              Project.OrthogonalBirthRemainder.squaredNorm E
+'Project.OrthogonalBirthRemainder.lineCurvature_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.lineLoss_remainder : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype K] [inst_4 : Fintype C] [Nonempty C]
+  [inst_6 : DecidableEq K] [DecidableEq C] (X : B → A → ℝ) (Y : B → C) (Z : B → C → ℝ) (D : K → C → ℝ),
+  Project.OrthogonalBirthRemainder.Frame D →
+    ∀ (s : ℝ),
+      0 ≤ s →
+        ∀ (U E : K → A → ℝ) (t : ℝ),
+          |Project.OrthogonalBirthRemainder.lineLoss X Y Z (fun j c => s * D j c) U E t -
+                  Project.OrthogonalBirthRemainder.lineLoss X Y Z (fun j c => s * D j c) U E 0 -
+                Project.OrthogonalBirthRemainder.lineSlope X Y Z (fun j c => s * D j c) U E 0 * t| ≤
+            Project.FrozenBirthRemainder.inputMoment X * Project.OrthogonalBirthRemainder.blockConstant s / 2 * t ^ 2 *
+              Project.OrthogonalBirthRemainder.squaredNorm E
+'Project.OrthogonalBirthRemainder.lineLoss_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.fresh_direction_remainder : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3}
+  {C : Type u_4} [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype K] [inst_4 : Fintype C]
+  [Nonempty C] [inst_6 : DecidableEq K] [inst_7 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (Z : B → C → ℝ)
+  (D : K → C → ℝ),
+  Project.OrthogonalBirthRemainder.Frame D →
+    ∀ (s : ℝ),
+      0 ≤ s →
+        ∀ (ψ : K → A → ℝ) (η : ℝ),
+          |((Project.FrozenBirthLoss.loss X Y Z (fun j a => -η * ψ j a) fun j c => s * D j c) -
+                  Project.FrozenBirthLoss.loss X Y Z (fun x x_1 => 0) fun j c => s * D j c) +
+                η *
+                  ∑ j,
+                    ∑ a,
+                      Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z) (fun j c => s * D j c) j a *
+                        ψ j a| ≤
+            Project.FrozenBirthRemainder.inputMoment X * Project.OrthogonalBirthRemainder.blockConstant s / 2 * η ^ 2 *
+              Project.OrthogonalBirthRemainder.squaredNorm ψ
+'Project.OrthogonalBirthRemainder.fresh_direction_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.newborn_block_adam_remainder : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3}
+  {C : Type u_4} [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype K] [inst_4 : Fintype C]
+  [Nonempty C] [inst_6 : DecidableEq K] [inst_7 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (Z : B → C → ℝ)
+  (D : K → C → ℝ),
+  Project.OrthogonalBirthRemainder.Frame D →
+    ∀ (s : ℝ),
+      0 < s →
+        ∀ (ε α η : ℝ),
+          0 < ε →
+            0 < α →
+              0 ≤ η →
+                have g := Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z) fun j c => s * D j c;
+                have ψ := fun j a => Project.BirthStep.phi (ε / α) (g j a);
+                |((Project.FrozenBirthLoss.loss X Y Z (fun j a => -η * ψ j a) fun j c => s * D j c) -
+                        Project.FrozenBirthLoss.loss X Y Z (fun x x_1 => 0) fun j c => s * D j c) +
+                      η * ∑ j, Project.BirthStep.score (ε / α) (g j)| ≤
+                  Project.FrozenBirthRemainder.inputMoment X * Project.OrthogonalBirthRemainder.blockConstant s / 2 *
+                      η ^ 2 *
+                    Project.OrthogonalBirthRemainder.squaredNorm ψ
+'Project.OrthogonalBirthRemainder.newborn_block_adam_remainder' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.OrthogonalBirthRemainder.frame_rotate : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K] [inst_1 : Fintype C]
+  [inst_2 : DecidableEq K] (D : K → C → ℝ),
+  Project.OrthogonalBirthRemainder.Frame D →
+    ∀ (Q : K → K → ℝ),
+      Project.OrthogonalBirthControl.Orthogonal Q →
+        Project.OrthogonalBirthRemainder.Frame (Project.OrthogonalBirthControl.rotate D Q)
+'Project.OrthogonalBirthRemainder.frame_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.euclideanLoss_contDiff : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype K] [inst_3 : Fintype C] (X : B → A → ℝ) (Y : B → C)
+  (Z : B → C → ℝ) (v : K → C → ℝ), ContDiff ℝ 2 (Project.OrthogonalBirthRemainder.euclideanLoss X Y Z v)
+'Project.OrthogonalBirthRemainder.euclideanLoss_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.euclideanLoss_line : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype K] [inst_3 : Fintype C] (X : B → A → ℝ) (Y : B → C)
+  (Z : B → C → ℝ) (v : K → C → ℝ) (U E : EuclideanSpace ℝ (K × A)),
+  (fun t => Project.OrthogonalBirthRemainder.euclideanLoss X Y Z v (U + t • E)) =
+    Project.OrthogonalBirthRemainder.lineLoss X Y Z v (fun j a => U.ofLp (j, a)) fun j a => E.ofLp (j, a)
+'Project.OrthogonalBirthRemainder.euclideanLoss_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.squaredNorm_euclidean : ∀ {K : Type u_1} {A : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype A] (E : EuclideanSpace ℝ (K × A)),
+  (Project.OrthogonalBirthRemainder.squaredNorm fun j a => E.ofLp (j, a)) = ‖E‖ ^ 2
+'Project.OrthogonalBirthRemainder.squaredNorm_euclidean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.softmax_hessian_norm : ∀ {C : Type u_1} [inst : Fintype C] [Nonempty C]
+  [DecidableEq C] (y : C) (z : EuclideanSpace ℝ C),
+  ‖fderiv ℝ (fderiv ℝ fun w => Project.NeuralGradients.crossEntropy (fun c => w.ofLp c) y) z‖ ≤ 1 / 2
+'Project.OrthogonalBirthRemainder.softmax_hessian_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.newborn_block_hessian_norm : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3}
+  {C : Type u_4} [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype K] [inst_4 : Fintype C]
+  [Nonempty C] [inst_6 : DecidableEq K] [DecidableEq C] (X : B → A → ℝ) (Y : B → C) (Z : B → C → ℝ) (D : K → C → ℝ),
+  Project.OrthogonalBirthRemainder.Frame D →
+    ∀ (s : ℝ),
+      0 ≤ s →
+        ∀ (U : EuclideanSpace ℝ (K × A)),
+          ‖fderiv ℝ (fderiv ℝ (Project.OrthogonalBirthRemainder.euclideanLoss X Y Z fun j c => s * D j c)) U‖ ≤
+            Project.FrozenBirthRemainder.inputMoment X * Project.OrthogonalBirthRemainder.blockConstant s
+'Project.OrthogonalBirthRemainder.newborn_block_hessian_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthRemainder.rotated_newborn_adam_remainder : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3}
+  {C : Type u_4} [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype K] [inst_4 : Fintype C]
+  [Nonempty C] [inst_6 : DecidableEq K] [inst_7 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (Z : B → C → ℝ)
+  (D : K → C → ℝ),
+  Project.OrthogonalBirthRemainder.Frame D →
+    ∀ (s : ℝ),
+      0 < s →
+        ∀ (Q : K → K → ℝ),
+          Project.OrthogonalBirthControl.Orthogonal Q →
+            ∀ (ε α η : ℝ),
+              0 < ε →
+                0 < α →
+                  0 ≤ η →
+                    have v := fun j c => s * D j c;
+                    have g := Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z) v;
+                    have gQ := Project.OrthogonalBirthControl.rotate g Q;
+                    have vQ := Project.OrthogonalBirthControl.rotate v Q;
+                    have ψ := fun j a => Project.BirthStep.phi (ε / α) (gQ j a);
+                    |Project.FrozenBirthLoss.loss X Y Z (fun j a => -η * ψ j a) vQ -
+                            Project.FrozenBirthLoss.loss X Y Z (fun x x_1 => 0) vQ +
+                          η * ∑ j, Project.BirthStep.score (ε / α) (gQ j)| ≤
+                      Project.FrozenBirthRemainder.inputMoment X * Project.OrthogonalBirthRemainder.blockConstant s /
+                            2 *
+                          η ^ 2 *
+                        Project.OrthogonalBirthRemainder.squaredNorm ψ
+'Project.OrthogonalBirthRemainder.rotated_newborn_adam_remainder' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

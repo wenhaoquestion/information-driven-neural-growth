@@ -1,0 +1,16 @@
+import Project.FiniteNestedExtension
+set_option format.width 140
+#check @Project.FiniteNestedExtension.functionPartition_parts
+#print axioms Project.FiniteNestedExtension.functionPartition_parts
+#check @Project.FiniteNestedExtension.functionPartition_card_le
+#print axioms Project.FiniteNestedExtension.functionPartition_card_le
+#check @Project.FiniteNestedExtension.functionPartition_part
+#print axioms Project.FiniteNestedExtension.functionPartition_part
+#check @Project.FiniteNestedExtension.functionPartition_comp_refines
+#print axioms Project.FiniteNestedExtension.functionPartition_comp_refines
+#check @Project.FiniteNestedExtension.pair_has_two_coarsening
+#print axioms Project.FiniteNestedExtension.pair_has_two_coarsening
+#check @Project.FiniteNestedExtension.extend_nested_budgets
+#print axioms Project.FiniteNestedExtension.extend_nested_budgets
+#check @Project.FiniteNestedExtension.function_table_extension
+#print axioms Project.FiniteNestedExtension.function_table_extension

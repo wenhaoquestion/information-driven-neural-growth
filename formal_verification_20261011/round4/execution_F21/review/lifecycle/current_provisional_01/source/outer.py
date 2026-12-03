@@ -1,0 +1,238 @@
+"""E15 external O: stopped session anchor, NOTE_EXIT, EOF, census, then reap.
+
+Only cooperative pinned descendants are covered. Unknown cleanup is retained
+as failure; no process-identity claim is inferred after the anchor is reaped.
+"""
+from pathlib import Path
+import hashlib
+import json
+import os
+import select
+import signal
+import stat
+import sys
+import time
+import types
+
+BASE=Path(__file__).absolute().parent
+ROOT=BASE/'outer_runs/FAIR01_main_20114300_screened_attempt01'
+
+
+def bootstrap(admission_path):
+    # The externally pinned outer bootstrap loads exact bytes, not a later file.
+    def bounded(path):
+        p=Path(path);current=Path(p.anchor)
+        if not p.is_absolute() or '..' in p.parts:raise RuntimeError('bootstrap absolute path')
+        for part in p.parts[1:]:
+            current/=part
+            if stat.S_ISLNK(current.lstat().st_mode):raise RuntimeError('bootstrap symlink')
+        fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW)
+        try:
+            st=os.fstat(fd)
+            if not stat.S_ISREG(st.st_mode) or st.st_nlink!=1 or st.st_size>2*1024**2:
+                raise RuntimeError('bootstrap file envelope')
+            raw=bytearray()
+            while len(raw)<=2*1024**2:
+                part=os.read(fd,65536)
+                if not part:break
+                raw.extend(part)
+            if len(raw)!=st.st_size:raise RuntimeError('bootstrap read changed')
+            return bytes(raw)
+        finally:os.close(fd)
+    admission=json.loads(bounded(admission_path));spec_raw=bounded(admission['spec']['path'])
+    if hashlib.sha256(spec_raw).hexdigest()!=admission['spec']['sha256']:raise RuntimeError('bootstrap spec hash')
+    spec=json.loads(spec_raw)
+    if hashlib.sha256(bounded(BASE/'outer.py')).hexdigest()!=spec['source_files'][str(BASE/'outer.py')]:
+        raise RuntimeError('externally loaded outer differs from spec')
+    for name in ('startup_env','runtime_contract'):
+        path=BASE/(name+'.py');raw=bounded(path)
+        if hashlib.sha256(raw).hexdigest()!=spec['source_files'][str(path)]:raise RuntimeError('bootstrap source hash')
+        module=types.ModuleType(name);module.__file__=str(path);module.__package__=''
+        sys.modules[name]=module;exec(compile(raw,str(path),'exec'),module.__dict__)
+    return sys.modules['runtime_contract']
+
+
+def run(admission_path,admission_sha256):
+    entered=time.monotonic_ns()
+    # This fixed leaf is the permanent first launch consumption, even when the
+    # admission/bootstrap fails. Never delete, resume, replace, or choose a suffix.
+    if ROOT.parent.is_symlink() or not ROOT.parent.is_dir():raise RuntimeError('outer parent absent/linked')
+    ROOT.mkdir(mode=0o700,exist_ok=False)
+    raw=(json.dumps(dict(schema='E15-launch-consumption-v1',slot='FAIR01/main/20114300/screened/attempt01',
+        outer_pid=os.getpid(),admission_sha256=admission_sha256,entered_ns=entered,
+        consumed=True,never_retry=True),sort_keys=True)+'\n').encode()
+    fd=os.open(ROOT/'CLAIM.json',os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+    try:
+        view=memoryview(raw)
+        while view:
+            n=os.write(fd,view)
+            if n<=0:raise RuntimeError('claim short write')
+            view=view[n:]
+        os.fsync(fd)
+    finally:os.close(fd)
+    fd=os.open(ROOT,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    try:os.fsync(fd)
+    finally:os.close(fd)
+    # Bootstrap failure still leaves a durable consumed claim. The lease records
+    # no closure evidence and must remain in target_failed_unknown.
+    rc=bootstrap(admission_path)
+    part=rc.Partition(ROOT,65536);part.debited=len(raw)
+    pid=None;reaped=False;exit_code=None;exit_seen=False;session_clear=False
+    readfd=writefd=None;queue=None;pipe_open=False;failure=None;console=bytearray();truncated=False
+    previous={};interrupted=[None];seen=set();events=[];signals=[];peak_rss=0;sample_count=0;last_sample=None
+    a=None;r=None;lease_record=None;terminal=None;audit_sha=None;start=entered
+    deadline=entered+900*rc.NS;cleanup_deadline=deadline-rc.NS
+    try:
+        a=rc.load_admission(admission_path,admission_sha256);r=a['resources']
+        from startup_env import verify_environment
+        startup=verify_environment(a['environment'],'O')
+        rc.need(a['paths']['outer_root']==str(ROOT),'fixed outer root differs')
+        lease_record=rc.lease(a,admission_path,admission_sha256)
+        start=lease_record['start_monotonic_ns'];deadline=start+int(r['outer_seconds']*rc.NS)
+        work_deadline=start+int(r['work_seconds']*rc.NS)
+        cleanup_deadline=work_deadline+int(r['cleanup_seconds']*rc.NS)
+        part.limit=r['outer_bytes']
+        rc.need(time.monotonic_ns()<work_deadline,'startup exceeded work budget')
+        disk=os.statvfs(BASE)
+        rc.need(disk.f_bavail*disk.f_frsize>=r['min_free_bytes'],'admitted free-space feasibility')
+        before=rc.inventory(BASE,r)
+        rc.need(before['bytes']+r['worker_bytes']+r['overhead_bytes']+r['outer_bytes']+
+                r['failure_reserve_bytes']<=r['artifact_bytes'],'batch bytes plus runtime partitions exceed cap')
+        runtime_claim=dict(schema='E15-outer-runtime-claim-v1',slot=rc.SLOT,
+            admission_sha256=admission_sha256,outer_pid=os.getpid(),lease_id=lease_record['id'],
+            lease_start_ns=start,outer_entered_ns=entered,work_deadline_ns=work_deadline,
+            cleanup_deadline_ns=cleanup_deadline,outer_deadline_ns=deadline,startup=startup,
+            batch_before=rc.summary(before),consumed=True)
+        claim_path=ROOT/'RUNTIME_CLAIM.json';part.write(claim_path.name,runtime_claim,16384)
+        argv=rc.command(a,'coordinator',admission_path,admission_sha256,claim_path)
+        for sig in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP):
+            previous[sig]=signal.signal(sig,lambda n,f:interrupted.__setitem__(0,n))
+        readfd,writefd=os.pipe();os.set_blocking(readfd,False);pipe_open=True
+        pid=os.fork()
+        if pid==0:
+            try:
+                os.close(readfd);os.setsid()
+                for sig in previous:signal.signal(sig,signal.SIG_DFL)
+                null=os.open('/dev/null',os.O_RDONLY);os.dup2(null,0);os.close(null)
+                os.dup2(writefd,1);os.dup2(writefd,2);os.close(writefd)
+                os.chdir(a['paths']['cwd']);os.kill(os.getpid(),signal.SIGSTOP)
+                os.execve(argv[0],argv,a['environment'])
+            except BaseException:os._exit(126)
+        os.close(writefd);writefd=None
+        stop_deadline=min(work_deadline,time.monotonic_ns()+int(r['startup_seconds']*rc.NS));stopped=False
+        while time.monotonic_ns()<stop_deadline:
+            found,status=os.waitpid(pid,os.WNOHANG|os.WUNTRACED)
+            if found:
+                if os.WIFSTOPPED(status) and os.WSTOPSIG(status)==signal.SIGSTOP:stopped=True;break
+                if os.WIFEXITED(status) or os.WIFSIGNALED(status):
+                    reaped=True;exit_code=os.waitstatus_to_exitcode(status)
+                    raise RuntimeError('C exited before stopped-session handshake')
+                raise RuntimeError('unexpected stop; C remains unreaped')
+            rc.control();rc.need(interrupted[0] is None,'outer signal during handshake');time.sleep(.01)
+        rc.need(stopped and os.getsid(pid)==pid and os.getpgid(pid)==pid,'C stopped session identity')
+        queue=select.kqueue();event=select.kevent(pid,filter=select.KQ_FILTER_PROC,
+            flags=select.KQ_EV_ADD|select.KQ_EV_ENABLE,fflags=select.KQ_NOTE_EXIT)
+        queue.control([event],0,0);os.kill(pid,signal.SIGCONT)
+        events.append(dict(event='NOTE_EXIT_registered_before_continue',pid=pid,at_ns=time.monotonic_ns()))
+        term_at=None;killed=False;next_sample=0
+        # C's cleanup endpoint is followed by the shared receipt reserve. O may
+        # use part of that reserve only for final observation/reap, never work.
+        reap_deadline=deadline-int(max(1,r['receipt_seconds']/2)*rc.NS)
+        while time.monotonic_ns()<reap_deadline:
+            now=time.monotonic_ns()
+            try:rc.control()
+            except BaseException as exc:failure=failure or str(exc)
+            if interrupted[0] is not None:failure=failure or 'outer interruption'
+            if now>=work_deadline:failure=failure or 'absolute work cutoff'
+            if failure is not None and term_at is None and not exit_seen:
+                os.kill(pid,signal.SIGTERM);term_at=now;signals.append(dict(signal='TERM',at_ns=now))
+            if term_at is not None and now>=cleanup_deadline and not killed and not exit_seen:
+                os.kill(pid,signal.SIGKILL);killed=True;signals.append(dict(signal='KILL',at_ns=now))
+            if not exit_seen:
+                for e in queue.control(None,1,0):
+                    rc.need(e.ident==pid and e.filter==select.KQ_FILTER_PROC and e.fflags&select.KQ_NOTE_EXIT,
+                            'unexpected child process event')
+                    exit_seen=True;events.append(dict(event='C_NOTE_EXIT',at_ns=time.monotonic_ns()))
+            if pipe_open:
+                try:chunk=os.read(readfd,4096)
+                except BlockingIOError:chunk=None
+                if chunk==b'':pipe_open=False
+                elif chunk:
+                    room=r['console_bytes']-len(console);console.extend(chunk[:max(0,room)])
+                    if len(chunk)>room:truncated=True;failure=failure or 'C console cap'
+            current=rc.members(pid,session=True);seen.update(current)
+            rc.need(len(current)<=r['max_session_processes'],'unexpected session membership count')
+            if now>=next_sample and not exit_seen:
+                sample=rc.process_sample(current+[os.getpid()],r);sample_count+=1;last_sample=sample
+                peak_rss=max(peak_rss,sample['rss_bytes']);next_sample=now+int(r['sample_interval_seconds']*rc.NS)
+            if exit_seen and set(current).issubset({pid}) and not pipe_open:
+                if set(rc.members(pid,session=True)).issubset({pid}):session_clear=True;break
+            time.sleep(r['sample_interval_seconds'])
+        rc.need(exit_seen and session_clear,'unknown C exit/session clearance at external cutoff')
+        found,status=os.waitpid(pid,os.WNOHANG);rc.need(found==pid,'exit event without available reap')
+        reaped=True;exit_code=os.waitstatus_to_exitcode(status)
+        rc.need(exit_code==0,'nonzero coordinator exit')
+        terminal=rc.parse(rc.read(Path(a['paths']['overhead_root'])/'COORDINATOR_TERMINAL.json'))
+        rc.need(terminal['coordinator_pid']==pid and terminal['admission_sha256']==admission_sha256 and
+            terminal['complete'] is True and terminal['owned_group_clear'] is True and
+            terminal['unknown_residual'] is False and terminal['controller_exit']==0 and terminal['guardian_exit']==0,
+            'coordinator final identity/closure differs')
+        audit,audit_sha=rc.check_report(Path(a['paths']['output_root'])/'AUDIT_RESULT.json',a['expected_reports']['audit'])
+        rc.need(terminal['audit_result_sha256']==audit_sha and audit['return_equality'] is True,'audit final hash/equality differs')
+        rc.verify_sources(a);rc.control()
+    except BaseException as exc:
+        failure=failure or type(exc).__name__+': '+str(exc)[:2048]
+    finally:
+        if pid is not None and not reaped:
+            # Killing C closes its unique G lifeline. No PID/PGID-scoped work
+            # after reaping C. G owns descendant TERM/KILL and C owns direct reap.
+            try:
+                os.kill(pid,signal.SIGKILL);signals.append(dict(signal='KILL_exception',at_ns=time.monotonic_ns()))
+                until=deadline-int(max(1,(r or {}).get('receipt_seconds',2)/2)*rc.NS)
+                while time.monotonic_ns()<until:
+                    current=rc.members(pid,session=True);seen.update(current)
+                    if set(current).issubset({pid}):
+                        found,status=os.waitpid(pid,os.WNOHANG)
+                        if found:reaped=True;exit_code=os.waitstatus_to_exitcode(status);session_clear=True;break
+                    time.sleep(.02)
+            except BaseException as exc:failure=(failure or '')+'; unknown cleanup: '+str(exc)[:256]
+        if queue is not None:queue.close()
+        for fd in (readfd,writefd):
+            if fd is not None:os.close(fd)
+        for sig,handler in previous.items():signal.signal(sig,handler)
+    if console:part.write('CONSOLE.log',bytes(console),(r or {}).get('console_bytes',65536))
+    unknown=pid is not None and not(reaped and session_clear)
+    final_inventory=None
+    if a is not None:
+        try:
+            final_inventory=rc.inventory(BASE,r)
+            rc.need(final_inventory['bytes']+r['failure_reserve_bytes']<=r['artifact_bytes'],'batch final bytes ceiling')
+        except BaseException as exc:failure=(failure or '')+'; final inventory '+str(exc)[:256]
+    prewrite=time.monotonic_ns()
+    complete=failure is None and reaped and exit_code==0 and session_clear and exit_seen and prewrite<=deadline
+    receipt=dict(schema='E15-outer-receipt-v1',slot=rc.SLOT,admission_sha256=admission_sha256,
+        lease_id=None if lease_record is None else lease_record['id'],outer_pid=os.getpid(),coordinator_pid=pid,
+        coordinator_exit=exit_code,direct_child_reaped=reaped,exit_notification_seen=exit_seen,
+        session_clear_before_reap=session_clear,unknown_residual=unknown,observed_session_pids=sorted(seen),
+        lease_start_ns=start,outer_entered_ns=entered,receipt_prewrite_ns=prewrite,
+        complete_before_receipt=complete,failure=failure,events=events,signals=signals,
+        peak_sampled_session_and_outer_rss_bytes=peak_rss,sample_count=sample_count,last_sample=last_sample,
+        sampled_rss_is_not_continuous_peak=True,audit_result_sha256=audit_sha,
+        batch_before_receipt=None if final_inventory is None else rc.summary(final_inventory),
+        console_truncated=truncated,scientific_acceptance=False,validated_trial_roots=[])
+    receipt_sha=part.write('RECEIPT.json',receipt,32768)
+    end=time.monotonic_ns();complete=complete and end<=deadline
+    output=rc.canonical(dict(schema='E15-postwrite-summary-v1',slot=rc.SLOT,lease_id=receipt['lease_id'],
+        receipt_sha256=receipt_sha,complete=complete,postwrite_ns=end,total_seconds=(end-start)/rc.NS,
+        outer_entry_seconds=(end-entered)/rc.NS,direct_child_reaped=reaped,session_clear=session_clear,
+        unknown_residual=unknown,outer_debited_bytes=part.debited,scientific_acceptance=False))
+    rc.need(len(output)<=4096,'summary bound')
+    view=memoryview(output)
+    while view:
+        n=os.write(1,view);rc.need(n>0,'summary short write');view=view[n:]
+    return 0 if complete else 1
+
+
+if __name__=='__main__':
+    if len(sys.argv)!=3:raise SystemExit('outer.py ADMISSION SHA')
+    raise SystemExit(run(sys.argv[1],sys.argv[2]))

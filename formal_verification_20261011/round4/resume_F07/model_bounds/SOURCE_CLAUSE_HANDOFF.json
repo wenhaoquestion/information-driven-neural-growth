@@ -1,0 +1,126 @@
+{
+  "prefixes": {
+    "Model": "Project.BirthWitnessModel",
+    "Bounds": "Project.BirthWitnessBounds"
+  },
+  "clauses": [
+    {
+      "clause": "Valid old initialization and actual append",
+      "exports": [
+        "Model.oldState",
+        "Model.initial",
+        "Model.initial_extends_old",
+        "Model.initial_coordinates",
+        "Model.initial_variance"
+      ],
+      "fidelity_note": "Fresh moments/ages; zero incoming and bias; old q₀ row, prescribed newborn v; existing output-bias state and clock preserved by append."
+    },
+    {
+      "clause": "Zero old logits/raw gradients and newborn outgoing gradient",
+      "exports": [
+        "Model.old_state_logits",
+        "Model.old_raw_gradient_zero",
+        "Model.initial_logits",
+        "Model.initial_rawGradient",
+        "Model.zero_old_and_outgoing_gradients"
+      ],
+      "fidelity_note": "Actual batch tanh/softmax CE gradients via FrozenBirthLoss.mean_inputGradient, not an oracle premise."
+    },
+    {
+      "clause": "Exact source outgoing scale",
+      "exports": [
+        "Model.sourceProposalScale",
+        "Model.source_proposal_scale_one"
+      ],
+      "fidelity_note": "For the one old row, min 2 (max (1/20) (sqrt(normSq q₀)))=1, matching the mean-row-norm source clamp."
+    },
+    {
+      "clause": "Full gradient norm and source positive norm floor",
+      "exports": [
+        "Model.actual_gradient_norm",
+        "Model.norms_below_five",
+        "Model.source_norm_floor_bounds",
+        "Model.source_floor_factor_one",
+        "Model.source_clipping_inactive"
+      ],
+      "fidelity_note": "Norms 2 and sqrt(17/5) follow using Geometry.gradient_norms. The actual multiplier min 1 (5/max(norm,1/10^300)) equals 1."
+    },
+    {
+      "clause": "Actual complete state update",
+      "exports": [
+        "Model.after_full_state",
+        "Model.floor_after_eq_after",
+        "Model.after_incoming",
+        "Model.after_outgoing",
+        "Model.after_bias",
+        "Model.complete_step_loss",
+        "Bounds.source_complete_step_loss"
+      ],
+      "fidelity_note": "Complete State equality between floor/radial conventions; exact bias-corrected fresh update; old parameters stay fixed and newborn outgoing parameters stay fixed."
+    },
+    {
+      "clause": "Ages and clock increment",
+      "exports": [
+        "Model.after_ages_and_clock"
+      ],
+      "fidelity_note": "Every local age and global clock equals 1 after the step, including zero-gradient coordinates. The final optimizer State is not claimed equal to its initial State."
+    },
+    {
+      "clause": "Literal source constants and positive denominators",
+      "exports": [
+        "Bounds.sourceAfter",
+        "Bounds.source_hyperparameters",
+        "Bounds.source_denominators_positive"
+      ],
+      "fidelity_note": "Betas 9/10,999/1000; epsilon 1/100000000; rate 3/1000; clip5 with norm floor. Positive epsilon makes every denominator positive, including zero coordinates."
+    },
+    {
+      "clause": "Exact class ranges and curvature constants",
+      "exports": [
+        "Bounds.candidate_intervals",
+        "Bounds.class_range_eq_width",
+        "Bounds.class_range_values",
+        "Bounds.curvature_exact",
+        "Bounds.curvature_bounds"
+      ],
+      "fidelity_note": "Min coordinate1/max coordinate0. D(q₁)=sqrt2; D(vStar)=2sqrt(2/5). Exact H expressions, and H<26,H<23."
+    },
+    {
+      "clause": "Finite positive-epsilon score gap",
+      "exports": [
+        "Bounds.l1_gradients",
+        "Bounds.epsilon_score_gap_lower",
+        "Bounds.positive_epsilon_score_gap"
+      ],
+      "fidelity_note": "L1 values 2 and sqrt5; score difference at least sqrt5-2-2epsilon and strictly greater than236/1000."
+    },
+    {
+      "clause": "Update norms and initial actual losses",
+      "exports": [
+        "Bounds.phi_square_le_one",
+        "Bounds.update_norms",
+        "Bounds.initial_loss",
+        "Model.initial_evaluationCE"
+      ],
+      "fidelity_note": "Squared update-direction norms at most1 and2; initial actual CE and frozen CE equal log3."
+    },
+    {
+      "clause": "Actual remainders and strict sum",
+      "exports": [
+        "Bounds.actual_remainder",
+        "Bounds.combined_remainder_strict"
+      ],
+      "fidelity_note": "Uses Geometry.input_moment=16 and accepted batch_remainder. The sum of two actual absolute Taylor remainders is strictly below36*rate²."
+    },
+    {
+      "clause": "Strict finite actual CE gap",
+      "exports": [
+        "Bounds.frozen_loss_gap",
+        "Bounds.complete_ordinary_adam_loss_gap",
+        "Bounds.source_adam_strict_CE_gap"
+      ],
+      "fidelity_note": "No gradient, Hessian or reachability premise: actual sourceAfter CE(q₁)-CE(vStar)>384/1000000."
+    }
+  ],
+  "separate_worker_obligations": "Geometry/Spectral orthonormality, residual/moment, input moment, source SVD matrix, unique leading direction up to sign, full unit-ball L1 optimum belong to stable b1_spectral exports."
+}

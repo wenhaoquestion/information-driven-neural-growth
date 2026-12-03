@@ -1,0 +1,50 @@
+--- v2/journal_reader.py
++++ v3/journal_reader.py
+@@ -4,6 +4,7 @@
+ Hashes prove byte consistency only. External process supervision and numerical
+ operation fidelity are not established by this parser. No Journal/NumPy import.
+ """
++import codec_bounds
+ from pathlib import Path
+ import hashlib
+ import json
+@@ -32,6 +33,7 @@
+ 
+ 
+ def sha(raw):
++    codec_bounds.take('array_hash')
+     return hashlib.sha256(raw).hexdigest()
+ 
+ 
+@@ -41,6 +43,7 @@
+ 
+ 
+ def canonical(x):
++    codec_bounds.take('codec')
+     try:
+         return json.dumps(x, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False).encode()
+     except (TypeError, ValueError, UnicodeError, RecursionError) as e:
+@@ -49,6 +52,7 @@
+ 
+ def journal_canonical(x):
+     # durability._json uses default ensure_ascii=True; Pool uses UTF-8.
++    codec_bounds.take('codec')
+     try: return json.dumps(x,sort_keys=True,separators=(',', ':'),allow_nan=False).encode('utf-8')
+     except (TypeError,ValueError,UnicodeError,RecursionError) as e: raise Rejected('invalid Journal JSON') from e
+ 
+@@ -57,6 +61,7 @@
+ 
+ 
+ def parse(raw, canonical_required=False):
++    codec_bounds.take('codec')
+     def pairs(items):
+         result = {}
+         for k, v in items:
+@@ -187,6 +192,7 @@
+         return dict(ref)
+ 
+     def read_member(self, identifier):
++        codec_bounds.take('member_read')
+         need(identifier in self.entries, 'unknown member')
+         h, start = self.entries[identifier]
+         return self.pack[start:start+h['nbytes']]

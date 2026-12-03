@@ -1,0 +1,41 @@
+{
+  "schema": "F21-pre-freeze-findings-v1",
+  "task": "R04-F21-E15-CONTRACT-REVIEW01",
+  "at_utc": "2026-10-23T08:04:20.795930+00:00",
+  "status": "provisional_exact_snapshots_not_final_admission",
+  "execution_admission_granted": false,
+  "scope": "F21-CORRECTION01 scoped review continuation, no extra message dispatch or acknowledgement loop",
+  "bindings": {
+    "experiment_line_20261011/round4/real_fair_execution_v2/outer.py": "fe9a821b7ef5526b7026073d3d711d7f6f9c1d80b64b1e3873ceb96d28ad48c2",
+    "experiment_line_20261011/round4/real_fair_execution_v2/launcher.py": "a1b443afcec237dcac9e28df129c33acb165592dbb732c7d933f2a605e048242",
+    "experiment_line_20261011/round4/real_fair_execution_v2/runtime_contract.py": "6e04639f9c344758c5769ca708d1b538526d95776493405bfc0566967fdabde2"
+  },
+  "findings": [
+    {
+      "id": "F21-EXEC-BOOTSTRAP-HASH-FIRST",
+      "severity": "blocks_admission_if_retained",
+      "locations": [
+        "outer.py:21-51",
+        "outer.py:81",
+        "outer.py:89"
+      ],
+      "finding": "bootstrap reads admission without comparing supplied admission_sha256, obtains its spec/source pins and executes startup_env and runtime_contract before load_admission checks the hash. The CLI admission anchor does not protect code executed before that check.",
+      "required_resolution": "Check the supplied exact admission hash with the bounded stdlib bootstrap before trusting its spec pins or executing project code; preserve fixed claim and no-retry accounting for all failures."
+    },
+    {
+      "id": "F21-EXEC-BOOTSTRAP-ORIGINS",
+      "severity": "requires_final_exact_chain_review",
+      "locations": [
+        "launcher.py:14-18"
+      ],
+      "finding": "launcher imports runtime_contract and startup_env from filesystem before its own admission check. Parent pre-spawn hashes alone do not establish that imported bytes equal reviewed bytes. Observer analogous early imports require exact final-chain review.",
+      "required_resolution": "Close startup module origins and bytes under the actual frozen launch/verified-load mechanism, explicitly describing any cooperative immutable-source assumption; do not infer an implemented load guard from a later source rehash."
+    }
+  ],
+  "pending": [
+    "Final exact source freeze and authority/argv/environment records",
+    "Concrete theory resource/integrity contract bound to actual caps",
+    "Finite non-learning changed-guard test evidence",
+    "Actual driver/worker/audit chain and full numeric witness readback"
+  ]
+}

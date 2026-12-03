@@ -1,0 +1,37 @@
+# HB06 independent R1 source-revision audit
+
+**Disposition: the frozen R1 source correction clears the HB05 paired-selection objection; final manifest pickup is complete (see supplement).** The same revision also clarifies computed-norm validation and complete-cohort diagnostics without changing the candidate or cost formulas. This is source-only readiness for a separately assigned adapter task, not permission to implement a rollout, fit data or use a test set.
+
+STOP was absent and CONTROL active before inspection. The exact corrected source is `experiment_line_20261011/round4/cost_contract/revisions/r1/contract.py`, SHA256 **f7c2687f3e654da590f0eece6ce66de07773280b586ca66005aae6f48954954f**. All inspected file hashes and targeted checks are recorded in `HB06_COST_REVISION_AUDIT.json`.
+
+## What was verified
+
+- **Original integrity:** the original manifest remains `02639ca4852720b4172b2f9b16d1e8becdb8466d568cf6d2153f2b7b149e1cc7`; all 30 bound files match. Independent AST comparison finds only `choose_challenger`, `accept_challenger` and the descriptive module docstring changed. Other executable module nodes, constants, classes, functions, cost expressions and the simulator are identical.
+- **Paired selection:** the corrected helper explicitly takes finite `paired_mean_gain` and `paired_se`, requiring SE nonnegative. These determine growth/deletion eligibility; independently supplied CE means determine the unchanged penalized score tuple. Strict growth, inclusive deletion, width penalty and tie order are retained. A standard-library extraction of just these helpers independently rejects the exact HB05 witness, rejects NaN in each of the four scalar fields, and shows that eligible paired gain cannot override a worse CE/width score. No owner diagnostic was rerun.
+- **Caller semantics:** `CALLER_CONTRACT_R1.md` specifies identical ordered float64 loss vectors, elementwise subtraction followed by inherited NumPy mean and ddof=1 SE, and separate CE reductions. It requires the configured gate length and environment binding in the future adapter. The scalar regression is not represented as proof for an actual662-row gate or a reachable learned trajectory.
+- **Norm scope:** all current pre-refit row norms are computed only after legality and admission, using the specified float64 square-and-sum order. Every computed row is validated before filtering by birth eligibility. An independently constructed invalid young-row fixture fails; replacing it with a valid small norm excludes that row and preserves the smallest-stable-ID tie rule. Minimum-width skips and growth slots do not require deletion norms. The fixed deletion clocks8/16/24 have minimum possible retained age4, so extending validation does not alter valid reachable default choices.
+- **Diagnostic trigger:** the addendum requires all specified unit diagnostics after every complete failure-free twelve-fit cohort, including cohorts failing quality/cost/size/edit-use feasibility. It prohibits automatic diagnostics or replacement fitting for partial, interrupted or numerically failed cohorts. STOP, durable-failure guards and approved resources retain priority. Diagnostic failure remains incomplete evidence; it cannot censor the cohort or reopen tuning.
+
+## Cost determination
+
+I checked the new scalar accounting rather than assuming one more finite check was free. `COST_DETERMINATION_R1.md` derives the single-challenger mapping as **8G+35=5,331**, including the second mean reduction inside std, both square roots, optional derived-gain scan, four finite statistics, score checks and tuple comparison. The retained two-candidate allowance is **12G+31=7,975**, leaving **2,644** at G=662. Full 7,975 is still charged. CE means are outputs already priced in the two final gate calls; the future adapter cannot recompute them for free.
+
+The all-row norm arithmetic/check/minimum envelope is `2hC+3h+3e−3`, with eligible count1≤e≤h; this is bounded by `2hC+6h−3`. The original charge `2hC+6h+8+A(h)` remains, with metadata scans paid by the separate decision allowance. I independently checked this inequality over widths5–48 and every eligible count. The declaration is an arithmetic macro-operation mapping, not Python/NumPy runtime cost; repeated reductions, sorting or unlisted adapter operations would still require mapping or a charged revision.
+
+Thus **cost delta0 is justified within the specified single-challenger caller**. It is not a blanket allowance for calling the full original two-row selector and then performing arbitrary extra checks. No full64-path replay is needed because the unchanged simulator uses externally supplied hypothetical flags, not the corrected helper.
+
+## Evidence and remaining acceptance
+
+The owner's 151-check regression receipt matches its script, corrected source, report and attempt bindings. It covers boundaries, nonfinite statistics, eligibility versus score, ties and norm domains; some intentionally independent scalar inputs are not claimed jointly realizable. I inspected this evidence and performed only the small additional checks above. The new independent scalar/hash/AST check used 0.016850 CPU seconds and 0.021245 wall seconds. Text-reading, reasoning and authoring overhead is additional and not a training-cost estimate.
+
+At this audit's first binding, `MANIFEST_R1.json` had not yet been published and the experiment owner remained working. This report therefore binds inspected bytes, not a completed package. On publication, verify the final R1 manifest and that it contains these same source/caller/cost/diagnostic/regression bytes; independently inspect any difference. No repeat of the original cost-history review is needed without a substantive delta.
+
+After that pickup, the coordinator may separately assign adapter preparation. Actual operation mapping for all controls, numerical full-state/stream/selection checks, synchronized intents and crash/failure blocking, and full fitting/utility resource reservations remain prerequisites before any fit. The .005/1.15 goals, exposed-test restrictions and unresolved research gates are unchanged.
+
+This review used standard-library source/hash/AST/scalar operations only: no NumPy, learner, optimizer, forward call, training, saved arrays, model, dataset, prediction or test reads; no peer edits or messages. Only these coordinator audit files were written.
+
+## Final frozen-manifest pickup
+
+The final `MANIFEST_R1.json` is SHA256 **8e3e0c5986c86b34057b8ea96b118d2f48561f4193c952dcaadb0dea1c307137**, binding22files/110,640bytes. Its entries match all **15 previously inspected R1 files**, including corrected source, caller specification, exact diff, diagnostic trigger, cost determination and regression evidence. Rehashing those reviewed files finds no difference or omission. The coordinator independently verified every one of the22manifest entries in `HB06_R1_FREEZE_INTAKE.json`; this pickup binds that receipt rather than repeating the entire package audit.
+
+The 7 additional entries are final packaging/resource/source-binding/prose-review records and preserved packaging-attempt evidence; they are listed in the JSON supplement. This comparison does not silently promote them to fresh semantic reviews. **No material source difference was found; the pending freeze condition is closed.** No diagnostic, scalar-history, learner or training run was repeated, and no worker was messaged or edited. The conclusion remains source-only repair acceptance; all numerical-adapter and pre-fit obligations remain open.

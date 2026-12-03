@@ -1,0 +1,1400 @@
+{
+  "source_record_id": "F09-round4-B1",
+  "source_stable_id": "R04-B1",
+  "disposition": "FULL_ORIGINAL_FIDELITY_PASS_INTEGRATED_VALIDATION_PENDING",
+  "statement_sha256": "3f8f1ac0716f10e8c766d335ee8acd22b585e6d82578253e892405e325d20f64",
+  "original_statement_verbatim": "### R04-B1 — Exact newborn first update and CE derivative\n\n**Source anchor:** `BIRTH_STEP_GEOMETRY.md`, section R04-B1, line 13.\n\n**Definitions/hypotheses:** fixed old logits Z_0 on N>0 examples; augmented input \\(\\bar X=[X,\\mathbf1]\\); residual R=softmax(Z_0)−Y; \\(M=\\bar X^\\top R/N\\). Add one tanh unit with u=0, fixed outgoing v, and zero newborn m,nu,A. Thus\n\n\\[\n Z_i(u)=Z_{0,i}+\\tanh(\\bar x_i^\\top u)v,\n \\quad g=Mv,\n \\quad g_{V,\\mathrm{new}}=0.\n\\]\n\nUse epsilon>0 and a positive initial clipping multiplier alpha(v). The generic loss path **freezes old parameters and v**. Alpha is fixed when varying eta because it is computed from the initial state. It can be the incoming-only multiplier, or the actual complete-gradient multiplier\n\n\\[\n \\alpha(v)=\\min\\{1,G_{\\rm clip}/\\sqrt{\\|g_{\\rm old}\\|^2+\\|Mv\\|^2}\\},\n\\]\n\nwith zero-norm convention, or its source norm-floor equivalent. State which convention is used. The diagnostic uses the full initial gradient for both interventions. Initial old raw gradients are independent of v; clipped old gradients and inherited old updates need not be.\n\n**Exact conclusions:** after the newborn first Adam step,\n\n\\[\n u(\\eta)=-\\eta\\psi_v,\\quad\n (\\psi_v)_a=\\frac{(Mv)_a}{|(Mv)_a|+\\epsilon/\\alpha(v)},\n\\]\n\\[\n \\left.\\frac{d}{d\\eta}L_v(-\\eta\\psi_v)\\right|_{\\eta=0}\n =-F_\\epsilon(v),\\quad\n F_\\epsilon(v)=\\sum_a\\frac{(Mv)_a^2}{|(Mv)_a|+\\epsilon/\\alpha(v)}.\n\\]\n\nThe outgoing first update is zero. For s(v) nonzero entries of Mv,\n\n\\[\n \\|Mv\\|_1-s(v)\\epsilon/\\alpha(v)\n \\le F_\\epsilon(v)\\le\\|Mv\\|_1.\n\\]\n\nHence the coefficient converges to ||Mv||_1 as epsilon decreases to zero, for fixed v and alpha(v)>0. At zero entries the positive-epsilon update is zero. The limiting sign(0)=0 convention is **not** a claim that an actual epsilon=0 Adam update with a zero denominator is defined. At finite epsilon the coefficient is F_epsilon, not exactly the L1 norm. Candidate-dependent clipping remains inside it.\n\nThe already written block corollary uses \\(Q=MV_{\\rm new}^\\top\\) and sums \\(Q_{aj}^2/(|Q_{aj}|+\\epsilon/\\alpha)\\) over all incoming coordinates and new units. This coordinatewise identity does not solve a joint constrained direction-selection problem. The source's unclipped SGD comparison yields ||Mv||²_2, whose fixed-outgoing-norm maximizer is a top right singular direction; that is a different criterion.\n\n**Dependencies:** (G), tanh(0)=0 and tanh'(0)=1; actual append initialization; fresh local age 0→1; first-step bias corrections; chain rule and a scalar fraction identity. Inherited beta values cancel in the fresh-coordinate formula. Do not substitute an inherited global age, a zero-outgoing birth, or a different batch's residual.\n\n",
+  "canonical_source": {
+    "path": "theory_line_20261011/round4/FORMALIZATION_INTERFACE.md",
+    "line_start": 139,
+    "line_end": 183,
+    "sha256": "c522029ddf669f9d84c56838db912bd231ef0bafa111688f465ead8ae55ac773",
+    "anchor": "R04-B1"
+  },
+  "canonical_proof_source": {
+    "path": "theory_line_20261011/round4/research/BIRTH_STEP_GEOMETRY.md",
+    "line_start": 13,
+    "line_end": 76,
+    "sha256": "f9a6f39c586259681092b7ec18ac80eda61c149e29a01cc2b5b16b9e65ac90d3",
+    "anchor": "R04-B1"
+  },
+  "source_proof_verbatim": "## R04-B1: exact first-step update and first-order loss coefficient\n\nLet N>0 examples have augmented input matrix \\(\\bar X=[X,\\mathbf1]\\in\\mathbb R^{N\\times(d+1)}\\), labels y, and fixed old-network logits \\(Z_0\\in\\mathbb R^{N\\times C}\\). Let\n\n\\[\n R_{ik}=\\operatorname{softmax}(Z_{0,i})_k-\\mathbf1\\{y_i=k\\},\n \\qquad M=\\bar X^\\top R/N.\n\\]\n\nAppend one hidden tanh neuron with incoming \\(u\\in\\mathbb R^{d+1}\\), outgoing \\(v\\in\\mathbb R^C\\), and initial u=0. Its logits are\n\n\\[\n Z_i(u)=Z_{0,i}+\\tanh(\\bar x_i^\\top u)v.\n\\]\n\nFix v while considering its first update. The newborn first/second moments and age are zero. Let \\(g=Mv\\) and let \\(\\alpha(v)>0\\) be the global clipping multiplier computed at this initial state. Epsilon \\(\\epsilon>0\\) is fixed. When old parameters are frozen, the first Adam parameter update is exactly\n\n\\[\n u(\\eta)=-\\eta\\psi_v,\n \\qquad (\\psi_v)_a=\n \\frac{g_a}{|g_a|+\\epsilon/\\alpha(v)}. \\tag{B1}\n\\]\n\nThe newborn outgoing update is zero. If \\(L_v(u)\\) is mean CE on these same examples, then\n\n\\[\n \\left.\\frac{d}{d\\eta}L_v(u(\\eta))\\right|_{\\eta=0}\n =-F_\\epsilon(v),\n \\quad\n F_\\epsilon(v)=\\sum_{a=1}^{d+1}\n \\frac{(Mv)_a^2}{|(Mv)_a|+\\epsilon/\\alpha(v)}. \\tag{B2}\n\\]\n\n**Proof.** At u=0, tanh'(0)=1, so the chain rule gives incoming gradient Mv. The outgoing gradient is mean tanh(0)R=0. After clipping, the incoming gradient is alpha(v)g. Because m=v_second=0 and age=0, the first bias-corrected Adam moments are exactly alpha(v)g and alpha(v)^2 g^2, independently of beta1 and beta2. Substitution into Adam yields (B1). The outgoing gradient/moments are zero, so its update vanishes. By the chain rule along the affine path u(eta), the derivative of L_v at eta=0 is \\(-g^\\top\\psi_v\\), proving (B2). □\n\nThere are two explicit clipping conventions for the frozen-old intervention. One may clip only the incoming newborn gradient, giving \\(\\alpha(v)=\\min\\{1,G/\\|Mv\\|\\}\\). Alternatively, compute the learner's complete initial gradient, including the old-coordinate vector \\(g_{\\mathrm{old}}\\), and hold the old parameter update at zero; then\n\n\\[\n \\alpha(v)=\\min\\left\\{1,\n \\frac{G}{\\sqrt{\\|g_{\\mathrm{old}}\\|^2+\\|Mv\\|^2}}\\right\\}. \\tag{B3}\n\\]\n\nThe old initial gradient is independent of v because the added feature is initially zero. Both conventions give (B1)-(B2); they must not be mixed silently. In (B3) the full-gradient zero-norm convention gives alpha=1. The coefficient includes the candidate-specific alpha. Treating alpha as constant across candidates without checking it can change the finite-epsilon ranking.\n\nFor fixed v and positive alpha, put \\(\\tau=\\epsilon/\\alpha\\). For each nonzero g_a,\n\n\\[\n \\frac{g_a^2}{|g_a|+\\tau}\n =|g_a|-\\frac{\\tau|g_a|}{|g_a|+\\tau}.\n\\]\n\nIf s(v) is the number of nonzero incoming gradient coordinates, this gives the quantitative comparison\n\n\\[\n \\|Mv\\|_1-s(v)\\epsilon/\\alpha(v)\n \\le F_\\epsilon(v)\\le\\|Mv\\|_1. \\tag{B4}\n\\]\n\nThus \\(F_\\epsilon(v)\\to\\|Mv\\|_1\\) as epsilon decreases to zero. Zero coordinates contribute exactly zero throughout; the limit uses sign(0)=0 and does not require taking an undefined 0/0 Adam update. With finite positive epsilon, (B2), rather than exactly L1, is the coefficient.\n\nBy comparison, unclipped SGD on u gives first-order loss coefficient \\(\\|Mv\\|_2^2\\), or alpha(v) times that quantity if its step is clipped. Under a fixed Euclidean norm constraint on v, a top right singular vector of M maximizes the unclipped squared-norm coefficient. Adam's (B2) is a different objective. The distinction is a standard consequence of the normalized first Adam step, not a new general optimizer principle.\n\nFor a block of newborn rows arranged as \\(V_{\\rm new}\\in\\mathbb R^{k\\times C}\\), the incoming gradient matrix is \\(Q=MV_{\\rm new}^\\top\\). The exact corresponding coefficient is the sum of \\(Q_{aj}^2/(|Q_{aj}|+\\epsilon/\\alpha)\\) over all a,j, with a common global alpha. The outgoing first updates remain zero. This follows by the same coordinatewise proof; it does not solve the constrained block-direction optimization problem.\n\n",
+  "complete_source_metadata": {
+    "definitions": [
+      "Real mean cross-entropy CE(z,y)=log(sum_k exp(z_k))-z_y, actual tanh logits; augmented coordinate A=I⊕Unit with Xbar=(X,1).",
+      "FrozenBirthLoss.loss is the mean CE of Z0_i+sum_j tanh(Xbar_i·u_j)v_j; Z0 is an arbitrary fixed finite array.",
+      "R_i=softmax(Z0_i)-onehot(Y_i); M_ak=(sum_i Xbar_ia R_ik)/N; g=Mv and block Q_aj=sum_k M_ak V_jk.",
+      "Coordinate-local Adam state starts at newborn u=0,m=0,nu=0,age=0, with first updated age1 and first-step bias corrections.",
+      "phi(tau,g)=g/(abs(g)+tau); score(tau,g)=sum_a g_a^2/(abs(g_a)+tau); supportCount counts only nonzero g entries.",
+      "Explicit implemented clipping convention is the permitted norm floor min(1,kappa/max(norm,delta)), kappa>0,delta>0. Generic fixed-logit formulas accept any initial alpha>0, including the stated incoming-only or complete-gradient convention.",
+      "SGD coefficient is sum_a(Mv)_a^2; topSquared is the proved bounded Rayleigh supremum of the actual Gram operator; gram_eq_transpose identifies that operator with M^T M."
+    ],
+    "hypotheses": [
+      "All arithmetic real; finite input, hidden-unit, class and batch indices; batch and class sets nonempty; labels lie in the class set.",
+      "Arbitrary finite real augmented inputs, arbitrary fixed old logits Z0, arbitrary fixed outgoing vector v or finite newborn block V; newborn incoming parameters, moments and coordinate-local ages zero.",
+      "0<beta1,beta2<1, epsilon>0; positive initial clip multiplier alpha(v), fixed when eta varies, allowed to depend on v; eta>=0 in the source, with derivative at zero and formal path formulas often valid for every real eta.",
+      "Generic loss path freezes old logits/parameters and newborn outgoing values; initial full-gradient clipping may include old coordinates, whose initial raw gradients are independent of newborn v. No premise that their clipped/inherited updates are independent of v.",
+      "For the epsilon limit fix v and alpha(v)>0. Zero incoming coordinates retain the zero update; epsilon=0 is a limit, not an ordinary Adam update with a zero denominator.",
+      "The fixed-norm spectral optimum concerns unclipped SGD. Alpha remains inside clipped SGD and finite-epsilon Adam objectives; no common-alpha-across-candidates premise is silently imposed."
+    ],
+    "quantifiers": "For every finite nonempty batch and class set, every finite augmented-input array, labels, arbitrary fixed Z0 and outgoing v (or finite block V), every permitted beta1,beta2, epsilon>0 and initial alpha(v)>0, the newborn first-step identities, derivative, support-count bounds and epsilon limit hold. Alpha, Z0 and outgoing weights are fixed along eta. For every real scale r and the actual residual moment M there exists a unit greatest-Gram-eigenvalue direction q; every such unit direction attains the SGD coefficient maximum among all v with norm |r|. Zero M and radius zero are included."
+  },
+  "new_source": {
+    "path": "formal_verification_20261011/lean/Project/BirthSGDSpectral.lean",
+    "sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+    "bytes": 11448
+  },
+  "final_source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+  "previous_accepted_partial_declaration_group": [
+    "Project.FrozenBirthLoss.fixed_logits_coefficient",
+    "Project.FrozenBirthLoss.zero_gradient_fresh_adam",
+    "Project.FrozenBirthLoss.zero_logits",
+    "Project.FrozenBirthLoss.zero_inputGradient",
+    "Project.FrozenBirthLoss.mean_inputGradient",
+    "Project.FrozenBirthLoss.fixed_logits_path_derivative",
+    "Project.FrozenBirthLoss.zero_incoming_coordinate",
+    "Project.BirthStep.zero_birth_logits",
+    "Project.BirthStep.zero_birth_input_new",
+    "Project.BirthStep.zero_birth_input_old",
+    "Project.BirthStep.zero_birth_output_new",
+    "Project.BirthStep.zero_birth_output_old",
+    "Project.BirthStep.zero_birth_batch_input",
+    "Project.BirthStep.zero_birth_batch_output",
+    "Project.BirthStep.freshRatio_eq",
+    "Project.BirthStep.freshRatio_clipped",
+    "Project.BirthStep.coefficient_upper",
+    "Project.BirthStep.coefficient_lower",
+    "Project.BirthStep.coefficient_nonneg",
+    "Project.BirthStep.zero_birth_batch_input_old",
+    "Project.BirthStep.zero_birth_batch_output_old",
+    "Project.BirthStep.zero_birth_batch_bias",
+    "Project.BirthStep.zero_birth_squaredNorm",
+    "Project.BirthStep.clipping_pos",
+    "Project.BirthStep.mul_phi",
+    "Project.BirthStep.sum_append_direction",
+    "Project.BirthStep.block_path_hasDerivAt",
+    "Project.BirthStep.birth_loss_coefficient",
+    "Project.BirthStep.freshRatio_adamCoordinate",
+    "Project.BirthStep.score_bounds",
+    "Project.BirthStep.coefficient_limit",
+    "Project.BirthStep.score_limit",
+    "Project.BirthStep.score_epsilon_limit",
+    "Project.BirthStep.newborn_full_batch_first_step"
+  ],
+  "additional_accepted_sharpness_declarations": [],
+  "new_theorem_declarations": [
+    "Project.BirthSGDSpectral.gram_inner",
+    "Project.BirthSGDSpectral.quotient_bddAbove",
+    "Project.BirthSGDSpectral.coefficient_le_top",
+    "Project.BirthSGDSpectral.top_is_eigenvalue",
+    "Project.BirthSGDSpectral.eigenvalue_le_top",
+    "Project.BirthSGDSpectral.top_direction_maximizes",
+    "Project.BirthSGDSpectral.exists_top_direction",
+    "Project.BirthSGDSpectral.newborn_sgd_derivative",
+    "Project.BirthSGDSpectral.coefficient_eq_norm",
+    "Project.BirthSGDSpectral.gram_eq_transpose",
+    "Project.BirthSGDSpectral.matrix_top_direction_maximizes",
+    "Project.BirthSGDSpectral.single_newborn_sgd_derivative",
+    "Project.BirthSGDSpectral.source_sgd_spectral_maximum",
+    "Project.BirthSGDSpectral.fixed_logits_single_sgd_derivative",
+    "Project.BirthSGDSpectral.fixed_logits_sgd_spectral_maximum"
+  ],
+  "complete_declaration_group": [
+    "Project.FrozenBirthLoss.fixed_logits_coefficient",
+    "Project.FrozenBirthLoss.zero_gradient_fresh_adam",
+    "Project.FrozenBirthLoss.zero_logits",
+    "Project.FrozenBirthLoss.zero_inputGradient",
+    "Project.FrozenBirthLoss.mean_inputGradient",
+    "Project.FrozenBirthLoss.fixed_logits_path_derivative",
+    "Project.FrozenBirthLoss.zero_incoming_coordinate",
+    "Project.BirthStep.zero_birth_logits",
+    "Project.BirthStep.zero_birth_input_new",
+    "Project.BirthStep.zero_birth_input_old",
+    "Project.BirthStep.zero_birth_output_new",
+    "Project.BirthStep.zero_birth_output_old",
+    "Project.BirthStep.zero_birth_batch_input",
+    "Project.BirthStep.zero_birth_batch_output",
+    "Project.BirthStep.freshRatio_eq",
+    "Project.BirthStep.freshRatio_clipped",
+    "Project.BirthStep.coefficient_upper",
+    "Project.BirthStep.coefficient_lower",
+    "Project.BirthStep.coefficient_nonneg",
+    "Project.BirthStep.zero_birth_batch_input_old",
+    "Project.BirthStep.zero_birth_batch_output_old",
+    "Project.BirthStep.zero_birth_batch_bias",
+    "Project.BirthStep.zero_birth_squaredNorm",
+    "Project.BirthStep.clipping_pos",
+    "Project.BirthStep.mul_phi",
+    "Project.BirthStep.sum_append_direction",
+    "Project.BirthStep.block_path_hasDerivAt",
+    "Project.BirthStep.birth_loss_coefficient",
+    "Project.BirthStep.freshRatio_adamCoordinate",
+    "Project.BirthStep.score_bounds",
+    "Project.BirthStep.coefficient_limit",
+    "Project.BirthStep.score_limit",
+    "Project.BirthStep.score_epsilon_limit",
+    "Project.BirthStep.newborn_full_batch_first_step",
+    "Project.BirthSGDSpectral.gram_inner",
+    "Project.BirthSGDSpectral.quotient_bddAbove",
+    "Project.BirthSGDSpectral.coefficient_le_top",
+    "Project.BirthSGDSpectral.top_is_eigenvalue",
+    "Project.BirthSGDSpectral.eigenvalue_le_top",
+    "Project.BirthSGDSpectral.top_direction_maximizes",
+    "Project.BirthSGDSpectral.exists_top_direction",
+    "Project.BirthSGDSpectral.newborn_sgd_derivative",
+    "Project.BirthSGDSpectral.coefficient_eq_norm",
+    "Project.BirthSGDSpectral.gram_eq_transpose",
+    "Project.BirthSGDSpectral.matrix_top_direction_maximizes",
+    "Project.BirthSGDSpectral.single_newborn_sgd_derivative",
+    "Project.BirthSGDSpectral.source_sgd_spectral_maximum",
+    "Project.BirthSGDSpectral.fixed_logits_single_sgd_derivative",
+    "Project.BirthSGDSpectral.fixed_logits_sgd_spectral_maximum"
+  ],
+  "complete_declaration_group_count": 49,
+  "new_theorem_count": 15,
+  "new_definition_count_excluded_from_theorem_count": 2,
+  "definition_bindings": [
+    {
+      "declaration": "Project.BirthSGDSpectral.topSquared",
+      "kind": "def",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 20,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.topSquared : {E : Type u_1} →\n  {F : Type u_2} →\n    [inst : NormedAddCommGroup E] →\n      [inst_1 : InnerProductSpace ℝ E] →\n        [inst_2 : NormedAddCommGroup F] → [inst_3 : InnerProductSpace ℝ F] → (E →ₗ[ℝ] F) → ℝ",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.topSquared : {E : Type u_1} →\n  {F : Type u_2} →\n    [inst : NormedAddCommGroup E] →\n      [inst_1 : InnerProductSpace ℝ E] →\n        [inst_2 : NormedAddCommGroup F] → [inst_3 : InnerProductSpace ℝ F] → (E →ₗ[ℝ] F) → ℝ",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.coefficient",
+      "kind": "def",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 120,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.coefficient : {A : Type u_1} →\n  {C : Type u_2} → [Fintype A] → [Fintype C] → Matrix A C ℝ → (C → ℝ) → ℝ",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.coefficient : {A : Type u_1} →\n  {C : Type u_2} → [Fintype A] → [Fintype C] → Matrix A C ℝ → (C → ℝ) → ℝ",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    }
+  ],
+  "theorem_only_evidence": [
+    {
+      "declaration": "Project.FrozenBirthLoss.fixed_logits_coefficient",
+      "module": "Project.FrozenBirthLoss",
+      "source": "lean/Project/FrozenBirthLoss.lean",
+      "line": 70,
+      "statement": "@Project.FrozenBirthLoss.fixed_logits_coefficient : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (Z₀ : B → C → ℝ) (v : K → C → ℝ) (τ : ℝ),\n  HasDerivAt\n    (fun η =>\n      Project.FrozenBirthLoss.loss X Y Z₀\n        (fun j a =>\n          -η * Project.BirthStep.phi τ (Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z₀) v j a))\n        v)\n    (-∑ j, Project.BirthStep.score τ (Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z₀) v j)) 0",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "e1ba6f4f6999f9b5df0441d8cb0ab1e034f6e78905dba631bbb416dcc8ae6cbf",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.FrozenBirthLoss.fixed_logits_coefficient : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (Z₀ : B → C → ℝ) (v : K → C → ℝ) (τ : ℝ),\n  HasDerivAt\n    (fun η =>\n      Project.FrozenBirthLoss.loss X Y Z₀\n        (fun j a =>\n          -η * Project.BirthStep.phi τ (Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z₀) v j a))\n        v)\n    (-∑ j, Project.BirthStep.score τ (Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z₀) v j)) 0",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.FrozenBirthLoss.zero_gradient_fresh_adam",
+      "module": "Project.FrozenBirthLoss",
+      "source": "lean/Project/FrozenBirthLoss.lean",
+      "line": 80,
+      "statement": "Project.FrozenBirthLoss.zero_gradient_fresh_adam : ∀ (η β₁ β₂ ε θ : ℝ),\n  Project.Optimizer.adamCoordinate η β₁ β₂ ε θ 0 0 0 (fun x => 0) 1 = θ",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "e1ba6f4f6999f9b5df0441d8cb0ab1e034f6e78905dba631bbb416dcc8ae6cbf",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "Project.FrozenBirthLoss.zero_gradient_fresh_adam : ∀ (η β₁ β₂ ε θ : ℝ),\n  Project.Optimizer.adamCoordinate η β₁ β₂ ε θ 0 0 0 (fun x => 0) 1 = θ",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.FrozenBirthLoss.zero_logits",
+      "module": "Project.FrozenBirthLoss",
+      "source": "lean/Project/FrozenBirthLoss.lean",
+      "line": 21,
+      "statement": "@Project.FrozenBirthLoss.zero_logits : ∀ {A : Type u_1} {K : Type u_2} {C : Type u_3} [inst : Fintype A]\n  [inst_1 : Fintype K] (x : A → ℝ) (v : K → C → ℝ) (z : C → ℝ),\n  Project.NeuralGradients.logits x (fun x x_1 => 0) v z = z",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "e1ba6f4f6999f9b5df0441d8cb0ab1e034f6e78905dba631bbb416dcc8ae6cbf",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.FrozenBirthLoss.zero_logits : ∀ {A : Type u_1} {K : Type u_2} {C : Type u_3} [inst : Fintype A]\n  [inst_1 : Fintype K] (x : A → ℝ) (v : K → C → ℝ) (z : C → ℝ),\n  Project.NeuralGradients.logits x (fun x x_1 => 0) v z = z",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.FrozenBirthLoss.zero_inputGradient",
+      "module": "Project.FrozenBirthLoss",
+      "source": "lean/Project/FrozenBirthLoss.lean",
+      "line": 27,
+      "statement": "@Project.FrozenBirthLoss.zero_inputGradient : ∀ {A : Type u_1} {K : Type u_2} {C : Type u_3} [inst : Fintype A]\n  [inst_1 : Fintype K] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (x : A → ℝ) (v : K → C → ℝ) (z : C → ℝ) (y : C)\n  (j : K) (a : A),\n  Project.NeuralGradients.inputGradient x (fun x x_1 => 0) v z y j a =\n    (∑ k, Project.NeuralGradients.residual z y k * v j k) * x a",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "e1ba6f4f6999f9b5df0441d8cb0ab1e034f6e78905dba631bbb416dcc8ae6cbf",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.FrozenBirthLoss.zero_inputGradient : ∀ {A : Type u_1} {K : Type u_2} {C : Type u_3} [inst : Fintype A]\n  [inst_1 : Fintype K] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (x : A → ℝ) (v : K → C → ℝ) (z : C → ℝ) (y : C)\n  (j : K) (a : A),\n  Project.NeuralGradients.inputGradient x (fun x x_1 => 0) v z y j a =\n    (∑ k, Project.NeuralGradients.residual z y k * v j k) * x a",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.FrozenBirthLoss.mean_inputGradient",
+      "module": "Project.FrozenBirthLoss",
+      "source": "lean/Project/FrozenBirthLoss.lean",
+      "line": 36,
+      "statement": "@Project.FrozenBirthLoss.mean_inputGradient : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]\n  (X : B → A → ℝ) (Y : B → C) (Z₀ : B → C → ℝ) (v : K → C → ℝ) (j : K) (a : A),\n  (∑ b, Project.NeuralGradients.inputGradient (X b) (fun x x_1 => 0) v (Z₀ b) (Y b) j a) / ↑(Fintype.card B) =\n    Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z₀) v j a",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "e1ba6f4f6999f9b5df0441d8cb0ab1e034f6e78905dba631bbb416dcc8ae6cbf",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.FrozenBirthLoss.mean_inputGradient : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]\n  (X : B → A → ℝ) (Y : B → C) (Z₀ : B → C → ℝ) (v : K → C → ℝ) (j : K) (a : A),\n  (∑ b, Project.NeuralGradients.inputGradient (X b) (fun x x_1 => 0) v (Z₀ b) (Y b) j a) / ↑(Fintype.card B) =\n    Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z₀) v j a",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.FrozenBirthLoss.fixed_logits_path_derivative",
+      "module": "Project.FrozenBirthLoss",
+      "source": "lean/Project/FrozenBirthLoss.lean",
+      "line": 51,
+      "statement": "@Project.FrozenBirthLoss.fixed_logits_path_derivative : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (Z₀ : B → C → ℝ) (v : K → C → ℝ) (ψ : K → A → ℝ),\n  HasDerivAt (fun η => Project.FrozenBirthLoss.loss X Y Z₀ (fun j a => -η * ψ j a) v)\n    (-∑ j, ∑ a, Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z₀) v j a * ψ j a) 0",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "e1ba6f4f6999f9b5df0441d8cb0ab1e034f6e78905dba631bbb416dcc8ae6cbf",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.FrozenBirthLoss.fixed_logits_path_derivative : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (Z₀ : B → C → ℝ) (v : K → C → ℝ) (ψ : K → A → ℝ),\n  HasDerivAt (fun η => Project.FrozenBirthLoss.loss X Y Z₀ (fun j a => -η * ψ j a) v)\n    (-∑ j, ∑ a, Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z₀) v j a * ψ j a) 0",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.FrozenBirthLoss.zero_incoming_coordinate",
+      "module": "Project.FrozenBirthLoss",
+      "source": "lean/Project/FrozenBirthLoss.lean",
+      "line": 85,
+      "statement": "Project.FrozenBirthLoss.zero_incoming_coordinate : ∀ (τ : ℝ), Project.BirthStep.phi τ 0 = 0",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "e1ba6f4f6999f9b5df0441d8cb0ab1e034f6e78905dba631bbb416dcc8ae6cbf",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "Project.FrozenBirthLoss.zero_incoming_coordinate : ∀ (τ : ℝ), Project.BirthStep.phi τ 0 = 0",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.zero_birth_logits",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 17,
+      "statement": "@Project.BirthStep.zero_birth_logits : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4} [inst : Fintype A]\n  [inst_1 : Fintype J] [inst_2 : Fintype K] (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ),\n  Project.NeuralGradients.logits x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v) c =\n    Project.NeuralGradients.logits x u V c",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.zero_birth_logits : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4} [inst : Fintype A]\n  [inst_1 : Fintype J] [inst_2 : Fintype K] (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ),\n  Project.NeuralGradients.logits x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v) c =\n    Project.NeuralGradients.logits x u V c",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.zero_birth_input_new",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 24,
+      "statement": "@Project.BirthStep.zero_birth_input_new : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (x : A → ℝ)\n  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ) (y : C) (j : K) (a : A),\n  Project.NeuralGradients.inputGradient x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v) c\n      y (Sum.inr j) a =\n    (∑ k, Project.NeuralGradients.residual (Project.NeuralGradients.logits x u V c) y k * v j k) * x a",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.zero_birth_input_new : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (x : A → ℝ)\n  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ) (y : C) (j : K) (a : A),\n  Project.NeuralGradients.inputGradient x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v) c\n      y (Sum.inr j) a =\n    (∑ k, Project.NeuralGradients.residual (Project.NeuralGradients.logits x u V c) y k * v j k) * x a",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.zero_birth_input_old",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 34,
+      "statement": "@Project.BirthStep.zero_birth_input_old : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (x : A → ℝ)\n  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ) (y : C) (j : J) (a : A),\n  Project.NeuralGradients.inputGradient x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v) c\n      y (Sum.inl j) a =\n    Project.NeuralGradients.inputGradient x u V c y j a",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.zero_birth_input_old : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (x : A → ℝ)\n  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ) (y : C) (j : J) (a : A),\n  Project.NeuralGradients.inputGradient x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v) c\n      y (Sum.inl j) a =\n    Project.NeuralGradients.inputGradient x u V c y j a",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.zero_birth_output_new",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 44,
+      "statement": "@Project.BirthStep.zero_birth_output_new : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (x : A → ℝ)\n  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ) (y : C) (j : K) (k : C),\n  Project.NeuralGradients.outputGradient x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v)\n      c y (Sum.inr j) k =\n    0",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.zero_birth_output_new : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (x : A → ℝ)\n  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ) (y : C) (j : K) (k : C),\n  Project.NeuralGradients.outputGradient x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v)\n      c y (Sum.inr j) k =\n    0",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.zero_birth_output_old",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 51,
+      "statement": "@Project.BirthStep.zero_birth_output_old : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (x : A → ℝ)\n  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ) (y : C) (j : J) (k : C),\n  Project.NeuralGradients.outputGradient x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v)\n      c y (Sum.inl j) k =\n    Project.NeuralGradients.outputGradient x u V c y j k",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.zero_birth_output_old : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (x : A → ℝ)\n  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ) (y : C) (j : J) (k : C),\n  Project.NeuralGradients.outputGradient x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v)\n      c y (Sum.inl j) k =\n    Project.NeuralGradients.outputGradient x u V c y j k",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.zero_birth_batch_input",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 70,
+      "statement": "@Project.BirthStep.zero_birth_batch_input : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}\n  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)\n  (j : K) (a : A),\n  Project.NeuralGradients.batchInputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n      (Project.BirthStep.appendV V v) c (Sum.inr j) a =\n    Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.zero_birth_batch_input : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}\n  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)\n  (j : K) (a : A),\n  Project.NeuralGradients.batchInputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n      (Project.BirthStep.appendV V v) c (Sum.inr j) a =\n    Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.zero_birth_batch_output",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 85,
+      "statement": "@Project.BirthStep.zero_birth_batch_output : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}\n  {C : Type u_5} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)\n  (j : K) (k : C),\n  Project.NeuralGradients.batchOutputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n      (Project.BirthStep.appendV V v) c (Sum.inr j) k =\n    0",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.zero_birth_batch_output : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}\n  {C : Type u_5} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)\n  (j : K) (k : C),\n  Project.NeuralGradients.batchOutputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n      (Project.BirthStep.appendV V v) c (Sum.inr j) k =\n    0",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.freshRatio_eq",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 96,
+      "statement": "@Project.BirthStep.freshRatio_eq : ∀ {β₁ β₂ ε q : ℝ},\n  β₁ < 1 → β₂ < 1 → Project.BirthStep.freshRatio β₁ β₂ ε q = q / (|q| + ε)",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.freshRatio_eq : ∀ {β₁ β₂ ε q : ℝ},\n  β₁ < 1 → β₂ < 1 → Project.BirthStep.freshRatio β₁ β₂ ε q = q / (|q| + ε)",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.freshRatio_clipped",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 108,
+      "statement": "@Project.BirthStep.freshRatio_clipped : ∀ {β₁ β₂ ε α g : ℝ},\n  β₁ < 1 → β₂ < 1 → 0 < α → Project.BirthStep.freshRatio β₁ β₂ ε (α * g) = Project.BirthStep.phi (ε / α) g",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.freshRatio_clipped : ∀ {β₁ β₂ ε α g : ℝ},\n  β₁ < 1 → β₂ < 1 → 0 < α → Project.BirthStep.freshRatio β₁ β₂ ε (α * g) = Project.BirthStep.phi (ε / α) g",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.coefficient_upper",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 115,
+      "statement": "@Project.BirthStep.coefficient_upper : ∀ {τ g : ℝ}, 0 < τ → g ^ 2 / (|g| + τ) ≤ |g|",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.coefficient_upper : ∀ {τ g : ℝ}, 0 < τ → g ^ 2 / (|g| + τ) ≤ |g|",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "lemma",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.coefficient_lower",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 120,
+      "statement": "@Project.BirthStep.coefficient_lower : ∀ {τ g : ℝ}, 0 < τ → |g| - τ ≤ g ^ 2 / (|g| + τ)",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.coefficient_lower : ∀ {τ g : ℝ}, 0 < τ → |g| - τ ≤ g ^ 2 / (|g| + τ)",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "lemma",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.coefficient_nonneg",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 125,
+      "statement": "@Project.BirthStep.coefficient_nonneg : ∀ {τ g : ℝ}, 0 < τ → 0 ≤ g ^ 2 / (|g| + τ)",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.coefficient_nonneg : ∀ {τ g : ℝ}, 0 < τ → 0 ≤ g ^ 2 / (|g| + τ)",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "lemma",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.zero_birth_batch_input_old",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 129,
+      "statement": "@Project.BirthStep.zero_birth_batch_input_old : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}\n  {C : Type u_5} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)\n  (j : J) (a : A),\n  Project.NeuralGradients.batchInputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n      (Project.BirthStep.appendV V v) c (Sum.inl j) a =\n    Project.NeuralGradients.batchInputGradient X Y u V c j a",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.zero_birth_batch_input_old : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}\n  {C : Type u_5} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)\n  (j : J) (a : A),\n  Project.NeuralGradients.batchInputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n      (Project.BirthStep.appendV V v) c (Sum.inl j) a =\n    Project.NeuralGradients.batchInputGradient X Y u V c j a",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.zero_birth_batch_output_old",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 137,
+      "statement": "@Project.BirthStep.zero_birth_batch_output_old : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}\n  {C : Type u_5} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)\n  (j : J) (k : C),\n  Project.NeuralGradients.batchOutputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n      (Project.BirthStep.appendV V v) c (Sum.inl j) k =\n    Project.NeuralGradients.batchOutputGradient X Y u V c j k",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.zero_birth_batch_output_old : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}\n  {C : Type u_5} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)\n  (j : J) (k : C),\n  Project.NeuralGradients.batchOutputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n      (Project.BirthStep.appendV V v) c (Sum.inl j) k =\n    Project.NeuralGradients.batchOutputGradient X Y u V c j k",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.zero_birth_batch_bias",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 145,
+      "statement": "@Project.BirthStep.zero_birth_batch_bias : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}\n  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ),\n  Project.NeuralGradients.batchBiasGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n      (Project.BirthStep.appendV V v) c =\n    Project.NeuralGradients.batchBiasGradient X Y u V c",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.zero_birth_batch_bias : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}\n  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ),\n  Project.NeuralGradients.batchBiasGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n      (Project.BirthStep.appendV V v) c =\n    Project.NeuralGradients.batchBiasGradient X Y u V c",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.zero_birth_squaredNorm",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 154,
+      "statement": "@Project.BirthStep.zero_birth_squaredNorm : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}\n  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ),\n  Project.DuplicationGradients.squaredNorm\n      (Project.NeuralGradients.batchInputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n        (Project.BirthStep.appendV V v) c)\n      (Project.NeuralGradients.batchOutputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n        (Project.BirthStep.appendV V v) c)\n      (Project.NeuralGradients.batchBiasGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n        (Project.BirthStep.appendV V v) c) =\n    Project.DuplicationGradients.squaredNorm (Project.NeuralGradients.batchInputGradient X Y u V c)\n        (Project.NeuralGradients.batchOutputGradient X Y u V c) (Project.NeuralGradients.batchBiasGradient X Y u V c) +\n      ∑ j, ∑ a, Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a ^ 2",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.zero_birth_squaredNorm : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}\n  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ),\n  Project.DuplicationGradients.squaredNorm\n      (Project.NeuralGradients.batchInputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n        (Project.BirthStep.appendV V v) c)\n      (Project.NeuralGradients.batchOutputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n        (Project.BirthStep.appendV V v) c)\n      (Project.NeuralGradients.batchBiasGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n        (Project.BirthStep.appendV V v) c) =\n    Project.DuplicationGradients.squaredNorm (Project.NeuralGradients.batchInputGradient X Y u V c)\n        (Project.NeuralGradients.batchOutputGradient X Y u V c) (Project.NeuralGradients.batchBiasGradient X Y u V c) +\n      ∑ j, ∑ a, Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a ^ 2",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.clipping_pos",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 174,
+      "statement": "@Project.BirthStep.clipping_pos : ∀ {κ δ n : ℝ}, 0 < κ → 0 < δ → 0 < Project.BirthStep.clipping κ δ n",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.clipping_pos : ∀ {κ δ n : ℝ}, 0 < κ → 0 < δ → 0 < Project.BirthStep.clipping κ δ n",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "lemma",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.mul_phi",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 178,
+      "statement": "Project.BirthStep.mul_phi : ∀ (τ g : ℝ), g * Project.BirthStep.phi τ g = g ^ 2 / (|g| + τ)",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "Project.BirthStep.mul_phi : ∀ (τ g : ℝ), g * Project.BirthStep.phi τ g = g ^ 2 / (|g| + τ)",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "lemma",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.sum_append_direction",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 183,
+      "statement": "@Project.BirthStep.sum_append_direction : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} [inst : Fintype A]\n  [inst_1 : Fintype J] [inst_2 : Fintype K] (g : J ⊕ K → A → ℝ) (ψ : K → A → ℝ),\n  ∑ j, ∑ a, g j a * Sum.elim (fun x => 0) (fun j => -ψ j a) j = -∑ j, ∑ a, g (Sum.inr j) a * ψ j a",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.sum_append_direction : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} [inst : Fintype A]\n  [inst_1 : Fintype J] [inst_2 : Fintype K] (g : J ⊕ K → A → ℝ) (ψ : K → A → ℝ),\n  ∑ j, ∑ a, g j a * Sum.elim (fun x => 0) (fun j => -ψ j a) j = -∑ j, ∑ a, g (Sum.inr j) a * ψ j a",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "lemma",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.block_path_hasDerivAt",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 192,
+      "statement": "@Project.BirthStep.block_path_hasDerivAt : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype K] [inst_5 : Fintype C]\n  [inst_6 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)\n  (ψ : K → A → ℝ),\n  HasDerivAt\n    (fun η =>\n      Project.NeuralGradients.batchLoss X Y (Project.BirthStep.appendU u fun j a => -η * ψ j a)\n        (Project.BirthStep.appendV V v) c)\n    (-∑ j, ∑ a, Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a * ψ j a) 0",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.block_path_hasDerivAt : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype K] [inst_5 : Fintype C]\n  [inst_6 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)\n  (ψ : K → A → ℝ),\n  HasDerivAt\n    (fun η =>\n      Project.NeuralGradients.batchLoss X Y (Project.BirthStep.appendU u fun j a => -η * ψ j a)\n        (Project.BirthStep.appendV V v) c)\n    (-∑ j, ∑ a, Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a * ψ j a) 0",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.birth_loss_coefficient",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 219,
+      "statement": "@Project.BirthStep.birth_loss_coefficient : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype K] [inst_5 : Fintype C]\n  [inst_6 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)\n  (τ : ℝ),\n  HasDerivAt\n    (fun η =>\n      Project.NeuralGradients.batchLoss X Y\n        (Project.BirthStep.appendU u fun j a =>\n          -η * Project.BirthStep.phi τ (Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a))\n        (Project.BirthStep.appendV V v) c)\n    (-∑ j, Project.BirthStep.score τ (Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j)) 0",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.birth_loss_coefficient : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype K] [inst_5 : Fintype C]\n  [inst_6 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)\n  (τ : ℝ),\n  HasDerivAt\n    (fun η =>\n      Project.NeuralGradients.batchLoss X Y\n        (Project.BirthStep.appendU u fun j a =>\n          -η * Project.BirthStep.phi τ (Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a))\n        (Project.BirthStep.appendV V v) c)\n    (-∑ j, Project.BirthStep.score τ (Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j)) 0",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.freshRatio_adamCoordinate",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 231,
+      "statement": "Project.BirthStep.freshRatio_adamCoordinate : ∀ (η β₁ β₂ ε q : ℝ),\n  Project.Optimizer.adamCoordinate η β₁ β₂ ε 0 0 0 0 (fun x => q) 1 = -η * Project.BirthStep.freshRatio β₁ β₂ ε q",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "Project.BirthStep.freshRatio_adamCoordinate : ∀ (η β₁ β₂ ε q : ℝ),\n  Project.Optimizer.adamCoordinate η β₁ β₂ ε 0 0 0 0 (fun x => q) 1 = -η * Project.BirthStep.freshRatio β₁ β₂ ε q",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.score_bounds",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 242,
+      "statement": "@Project.BirthStep.score_bounds : ∀ {I : Type u_1} [inst : Fintype I] (g : I → ℝ) {τ : ℝ},\n  0 < τ →\n    ∑ i, |g i| - ↑(Project.BirthStep.supportCount g) * τ ≤ Project.BirthStep.score τ g ∧\n      Project.BirthStep.score τ g ≤ ∑ i, |g i|",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.score_bounds : ∀ {I : Type u_1} [inst : Fintype I] (g : I → ℝ) {τ : ℝ},\n  0 < τ →\n    ∑ i, |g i| - ↑(Project.BirthStep.supportCount g) * τ ≤ Project.BirthStep.score τ g ∧\n      Project.BirthStep.score τ g ≤ ∑ i, |g i|",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.coefficient_limit",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 260,
+      "statement": "Project.BirthStep.coefficient_limit : ∀ (g : ℝ), Filter.Tendsto (fun τ => g ^ 2 / (|g| + τ)) (nhds 0) (nhds |g|)",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "Project.BirthStep.coefficient_limit : ∀ (g : ℝ), Filter.Tendsto (fun τ => g ^ 2 / (|g| + τ)) (nhds 0) (nhds |g|)",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.score_limit",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 277,
+      "statement": "@Project.BirthStep.score_limit : ∀ {I : Type u_1} [inst : Fintype I] (g : I → ℝ),\n  Filter.Tendsto (fun τ => Project.BirthStep.score τ g) (nhds 0) (nhds (∑ i, |g i|))",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.score_limit : ∀ {I : Type u_1} [inst : Fintype I] (g : I → ℝ),\n  Filter.Tendsto (fun τ => Project.BirthStep.score τ g) (nhds 0) (nhds (∑ i, |g i|))",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.score_epsilon_limit",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 282,
+      "statement": "@Project.BirthStep.score_epsilon_limit : ∀ {I : Type u_1} [inst : Fintype I] (g : I → ℝ) (α : ℝ),\n  Filter.Tendsto (fun ε => Project.BirthStep.score (ε / α) g) (nhds 0) (nhds (∑ i, |g i|))",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.score_epsilon_limit : ∀ {I : Type u_1} [inst : Fintype I] (g : I → ℝ) (α : ℝ),\n  Filter.Tendsto (fun ε => Project.BirthStep.score (ε / α) g) (nhds 0) (nhds (∑ i, |g i|))",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthStep.newborn_full_batch_first_step",
+      "module": "Project.BirthStep",
+      "source": "lean/Project/BirthStep.lean",
+      "line": 289,
+      "statement": "@Project.BirthStep.newborn_full_batch_first_step : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}\n  {C : Type u_5} [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype K]\n  [inst_5 : Fintype C] [inst_6 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)\n  (v : K → C → ℝ) (β₁ β₂ ε κ δ : ℝ),\n  β₁ < 1 →\n    β₂ < 1 →\n      0 < ε →\n        0 < κ →\n          0 < δ →\n            have g := Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v;\n            have oldSquared :=\n              Project.DuplicationGradients.squaredNorm (Project.NeuralGradients.batchInputGradient X Y u V c)\n                (Project.NeuralGradients.batchOutputGradient X Y u V c)\n                (Project.NeuralGradients.batchBiasGradient X Y u V c);\n            have α := Project.BirthStep.clipping κ δ √(oldSquared + ∑ j, ∑ a, g j a ^ 2);\n            (∀ (x : A → ℝ),\n                Project.NeuralGradients.logits x (Project.BirthStep.appendU u fun x x_1 => 0)\n                    (Project.BirthStep.appendV V v) c =\n                  Project.NeuralGradients.logits x u V c) ∧\n              (∀ (j : K) (a : A),\n                  Project.NeuralGradients.batchInputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n                      (Project.BirthStep.appendV V v) c (Sum.inr j) a =\n                    g j a) ∧\n                (∀ (j : K) (k : C),\n                    Project.NeuralGradients.batchOutputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n                        (Project.BirthStep.appendV V v) c (Sum.inr j) k =\n                      0) ∧\n                  0 < α ∧\n                    (∀ (η : ℝ) (j : K) (a : A),\n                        Project.Optimizer.adamCoordinate η β₁ β₂ ε 0 0 0 0 (fun x => α * g j a) 1 =\n                          -η * Project.BirthStep.phi (ε / α) (g j a)) ∧\n                      HasDerivAt\n                          (fun η =>\n                            Project.NeuralGradients.batchLoss X Y\n                              (Project.BirthStep.appendU u fun j a => -η * Project.BirthStep.phi (ε / α) (g j a))\n                              (Project.BirthStep.appendV V v) c)\n                          (-∑ j, Project.BirthStep.score (ε / α) (g j)) 0 ∧\n                        (∀ (j : K),\n                            ∑ a, |g j a| - ↑(Project.BirthStep.supportCount (g j)) * (ε / α) ≤\n                                Project.BirthStep.score (ε / α) (g j) ∧\n                              Project.BirthStep.score (ε / α) (g j) ≤ ∑ a, |g j a|) ∧\n                          ∀ (j : K),\n                            Filter.Tendsto (fun e => Project.BirthStep.score (e / α) (g j)) (nhds 0)\n                              (nhds (∑ a, |g j a|))",
+      "statement_origin": "compiler_exported_type_after_audit",
+      "source_sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "elaborated_type_output": "@Project.BirthStep.newborn_full_batch_first_step : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}\n  {C : Type u_5} [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype K]\n  [inst_5 : Fintype C] [inst_6 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)\n  (v : K → C → ℝ) (β₁ β₂ ε κ δ : ℝ),\n  β₁ < 1 →\n    β₂ < 1 →\n      0 < ε →\n        0 < κ →\n          0 < δ →\n            have g := Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v;\n            have oldSquared :=\n              Project.DuplicationGradients.squaredNorm (Project.NeuralGradients.batchInputGradient X Y u V c)\n                (Project.NeuralGradients.batchOutputGradient X Y u V c)\n                (Project.NeuralGradients.batchBiasGradient X Y u V c);\n            have α := Project.BirthStep.clipping κ δ √(oldSquared + ∑ j, ∑ a, g j a ^ 2);\n            (∀ (x : A → ℝ),\n                Project.NeuralGradients.logits x (Project.BirthStep.appendU u fun x x_1 => 0)\n                    (Project.BirthStep.appendV V v) c =\n                  Project.NeuralGradients.logits x u V c) ∧\n              (∀ (j : K) (a : A),\n                  Project.NeuralGradients.batchInputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n                      (Project.BirthStep.appendV V v) c (Sum.inr j) a =\n                    g j a) ∧\n                (∀ (j : K) (k : C),\n                    Project.NeuralGradients.batchOutputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)\n                        (Project.BirthStep.appendV V v) c (Sum.inr j) k =\n                      0) ∧\n                  0 < α ∧\n                    (∀ (η : ℝ) (j : K) (a : A),\n                        Project.Optimizer.adamCoordinate η β₁ β₂ ε 0 0 0 0 (fun x => α * g j a) 1 =\n                          -η * Project.BirthStep.phi (ε / α) (g j a)) ∧\n                      HasDerivAt\n                          (fun η =>\n                            Project.NeuralGradients.batchLoss X Y\n                              (Project.BirthStep.appendU u fun j a => -η * Project.BirthStep.phi (ε / α) (g j a))\n                              (Project.BirthStep.appendV V v) c)\n                          (-∑ j, Project.BirthStep.score (ε / α) (g j)) 0 ∧\n                        (∀ (j : K),\n                            ∑ a, |g j a| - ↑(Project.BirthStep.supportCount (g j)) * (ε / α) ≤\n                                Project.BirthStep.score (ε / α) (g j) ∧\n                              Project.BirthStep.score (ε / α) (g j) ≤ ∑ a, |g j a|) ∧\n                          ∀ (j : K),\n                            Filter.Tendsto (fun e => Project.BirthStep.score (e / α) (g j)) (nhds 0)\n                              (nhds (∑ a, |g j a|))",
+      "type_log": "round4/audits/integrated_R04_F05_20261013T0820Z/axiom_audit.log",
+      "kind": "theorem",
+      "accepted_checkpoint": "formal_verification_20261011/round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.gram_inner",
+      "kind": "lemma",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 23,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.gram_inner : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] (M : E →ₗ[ℝ] F) (v : E),\n  inner ℝ ((LinearMap.adjoint M ∘ₗ M) v) v = ‖M v‖ ^ 2",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.gram_inner : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] (M : E →ₗ[ℝ] F) (v : E),\n  inner ℝ ((LinearMap.adjoint M ∘ₗ M) v) v = ‖M v‖ ^ 2",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.quotient_bddAbove",
+      "kind": "lemma",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 28,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.quotient_bddAbove : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] (M : E →ₗ[ℝ] F), BddAbove (Set.range fun v => ‖M ↑v‖ ^ 2 / ‖↑v‖ ^ 2)",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.quotient_bddAbove : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] (M : E →ₗ[ℝ] F), BddAbove (Set.range fun v => ‖M ↑v‖ ^ 2 / ‖↑v‖ ^ 2)",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.coefficient_le_top",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 40,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.coefficient_le_top : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] (M : E →ₗ[ℝ] F) (v : E), ‖M v‖ ^ 2 ≤ Project.BirthSGDSpectral.topSquared M * ‖v‖ ^ 2",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.coefficient_le_top : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] (M : E →ₗ[ℝ] F) (v : E), ‖M v‖ ^ 2 ≤ Project.BirthSGDSpectral.topSquared M * ‖v‖ ^ 2",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.top_is_eigenvalue",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 48,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.top_is_eigenvalue : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] [Nontrivial E] (M : E →ₗ[ℝ] F),\n  Module.End.HasEigenvalue (LinearMap.adjoint M ∘ₗ M) (Project.BirthSGDSpectral.topSquared M)",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.top_is_eigenvalue : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] [Nontrivial E] (M : E →ₗ[ℝ] F),\n  Module.End.HasEigenvalue (LinearMap.adjoint M ∘ₗ M) (Project.BirthSGDSpectral.topSquared M)",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.eigenvalue_le_top",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 54,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.eigenvalue_le_top : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] (M : E →ₗ[ℝ] F) (eigenval : ℝ),\n  Module.End.HasEigenvalue (LinearMap.adjoint M ∘ₗ M) eigenval → eigenval ≤ Project.BirthSGDSpectral.topSquared M",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.eigenvalue_le_top : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] (M : E →ₗ[ℝ] F) (eigenval : ℝ),\n  Module.End.HasEigenvalue (LinearMap.adjoint M ∘ₗ M) eigenval → eigenval ≤ Project.BirthSGDSpectral.topSquared M",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.top_direction_maximizes",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 66,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.top_direction_maximizes : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] (M : E →ₗ[ℝ] F) (q : E),\n  ‖q‖ = 1 →\n    (LinearMap.adjoint M ∘ₗ M) q = Project.BirthSGDSpectral.topSquared M • q →\n      ∀ (r : ℝ),\n        ‖M (r • q)‖ ^ 2 = Project.BirthSGDSpectral.topSquared M * r ^ 2 ∧\n          ∀ (v : E), ‖v‖ = |r| → ‖M v‖ ^ 2 ≤ ‖M (r • q)‖ ^ 2",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.top_direction_maximizes : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] (M : E →ₗ[ℝ] F) (q : E),\n  ‖q‖ = 1 →\n    (LinearMap.adjoint M ∘ₗ M) q = Project.BirthSGDSpectral.topSquared M • q →\n      ∀ (r : ℝ),\n        ‖M (r • q)‖ ^ 2 = Project.BirthSGDSpectral.topSquared M * r ^ 2 ∧\n          ∀ (v : E), ‖v‖ = |r| → ‖M v‖ ^ 2 ≤ ‖M (r • q)‖ ^ 2",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.exists_top_direction",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 82,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.exists_top_direction : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] [Nontrivial E] (M : E →ₗ[ℝ] F),\n  ∃ q, ‖q‖ = 1 ∧ (LinearMap.adjoint M ∘ₗ M) q = Project.BirthSGDSpectral.topSquared M • q",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.exists_top_direction : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]\n  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] [Nontrivial E] (M : E →ₗ[ℝ] F),\n  ∃ q, ‖q‖ = 1 ∧ (LinearMap.adjoint M ∘ₗ M) q = Project.BirthSGDSpectral.topSquared M • q",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.newborn_sgd_derivative",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 98,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.newborn_sgd_derivative : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}\n  {C : Type u_5} [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype K]\n  [inst_5 : Fintype C] [inst_6 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)\n  (v : K → C → ℝ) (α : ℝ),\n  HasDerivAt\n    (fun η =>\n      Project.NeuralGradients.batchLoss X Y\n        (Project.BirthStep.appendU u fun j a =>\n          -η * (α * Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a))\n        (Project.BirthStep.appendV V v) c)\n    (-α * ∑ j, ∑ a, Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a ^ 2) 0",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.newborn_sgd_derivative : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}\n  {C : Type u_5} [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype K]\n  [inst_5 : Fintype C] [inst_6 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)\n  (v : K → C → ℝ) (α : ℝ),\n  HasDerivAt\n    (fun η =>\n      Project.NeuralGradients.batchLoss X Y\n        (Project.BirthStep.appendU u fun j a =>\n          -η * (α * Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a))\n        (Project.BirthStep.appendV V v) c)\n    (-α * ∑ j, ∑ a, Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a ^ 2) 0",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.coefficient_eq_norm",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 125,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.coefficient_eq_norm : ∀ {A : Type u_1} {C : Type u_2} [inst : Fintype A] [inst_1 : Fintype C]\n  [inst_2 : DecidableEq C] (M : Matrix A C ℝ) (v : EuclideanSpace ℝ C),\n  Project.BirthSGDSpectral.coefficient M v.ofLp = ‖(Matrix.toEuclideanLin M) v‖ ^ 2",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.coefficient_eq_norm : ∀ {A : Type u_1} {C : Type u_2} [inst : Fintype A] [inst_1 : Fintype C]\n  [inst_2 : DecidableEq C] (M : Matrix A C ℝ) (v : EuclideanSpace ℝ C),\n  Project.BirthSGDSpectral.coefficient M v.ofLp = ‖(Matrix.toEuclideanLin M) v‖ ^ 2",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.gram_eq_transpose",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 131,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.gram_eq_transpose : ∀ {A : Type u_1} {C : Type u_2} [inst : Fintype A] [inst_1 : Fintype C]\n  [inst_2 : DecidableEq C] [DecidableEq A] (M : Matrix A C ℝ),\n  LinearMap.adjoint (Matrix.toEuclideanLin M) ∘ₗ Matrix.toEuclideanLin M = Matrix.toEuclideanLin (M.transpose * M)",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.gram_eq_transpose : ∀ {A : Type u_1} {C : Type u_2} [inst : Fintype A] [inst_1 : Fintype C]\n  [inst_2 : DecidableEq C] [DecidableEq A] (M : Matrix A C ℝ),\n  LinearMap.adjoint (Matrix.toEuclideanLin M) ∘ₗ Matrix.toEuclideanLin M = Matrix.toEuclideanLin (M.transpose * M)",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.matrix_top_direction_maximizes",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 140,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.matrix_top_direction_maximizes : ∀ {A : Type u_1} {C : Type u_2} [inst : Fintype A]\n  [inst_1 : Fintype C] [inst_2 : DecidableEq C] (M : Matrix A C ℝ) (q : EuclideanSpace ℝ C),\n  ‖q‖ = 1 →\n    (LinearMap.adjoint (Matrix.toEuclideanLin M) ∘ₗ Matrix.toEuclideanLin M) q =\n        Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) • q →\n      ∀ (r : ℝ),\n        Project.BirthSGDSpectral.coefficient M (r • q).ofLp =\n            Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) * r ^ 2 ∧\n          ∀ (v : EuclideanSpace ℝ C),\n            ‖v‖ = |r| →\n              Project.BirthSGDSpectral.coefficient M v.ofLp ≤ Project.BirthSGDSpectral.coefficient M (r • q).ofLp",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.matrix_top_direction_maximizes : ∀ {A : Type u_1} {C : Type u_2} [inst : Fintype A]\n  [inst_1 : Fintype C] [inst_2 : DecidableEq C] (M : Matrix A C ℝ) (q : EuclideanSpace ℝ C),\n  ‖q‖ = 1 →\n    (LinearMap.adjoint (Matrix.toEuclideanLin M) ∘ₗ Matrix.toEuclideanLin M) q =\n        Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) • q →\n      ∀ (r : ℝ),\n        Project.BirthSGDSpectral.coefficient M (r • q).ofLp =\n            Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) * r ^ 2 ∧\n          ∀ (v : EuclideanSpace ℝ C),\n            ‖v‖ = |r| →\n              Project.BirthSGDSpectral.coefficient M v.ofLp ≤ Project.BirthSGDSpectral.coefficient M (r • q).ofLp",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.single_newborn_sgd_derivative",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 156,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.single_newborn_sgd_derivative : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c v : C → ℝ) (α : ℝ),\n  HasDerivAt\n    (fun η =>\n      Project.NeuralGradients.batchLoss X Y\n        (Project.BirthStep.appendU u fun x a => -η * (α * ∑ k, Project.BirthStep.residualMoment X Y u V c a k * v k))\n        (Project.BirthStep.appendV V fun x => v) c)\n    (-α * Project.BirthSGDSpectral.coefficient (Project.BirthStep.residualMoment X Y u V c) v) 0",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.single_newborn_sgd_derivative : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c v : C → ℝ) (α : ℝ),\n  HasDerivAt\n    (fun η =>\n      Project.NeuralGradients.batchLoss X Y\n        (Project.BirthStep.appendU u fun x a => -η * (α * ∑ k, Project.BirthStep.residualMoment X Y u V c a k * v k))\n        (Project.BirthStep.appendV V fun x => v) c)\n    (-α * Project.BirthSGDSpectral.coefficient (Project.BirthStep.residualMoment X Y u V c) v) 0",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.source_sgd_spectral_maximum",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 170,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.source_sgd_spectral_maximum : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] [Nonempty C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (r : ℝ),\n  have M := Project.BirthStep.residualMoment X Y u V c;\n  ∃ q,\n    ‖q‖ = 1 ∧\n      (LinearMap.adjoint (Matrix.toEuclideanLin M) ∘ₗ Matrix.toEuclideanLin M) q =\n          Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) • q ∧\n        HasDerivAt\n            (fun η =>\n              Project.NeuralGradients.batchLoss X Y\n                (Project.BirthStep.appendU u fun x a => -η * ∑ k, M a k * (r • q).ofLp k)\n                (Project.BirthStep.appendV V fun x => r • q.ofLp) c)\n            (-(Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) * r ^ 2)) 0 ∧\n          ∀ (v : EuclideanSpace ℝ C),\n            ‖v‖ = |r| →\n              Project.BirthSGDSpectral.coefficient M v.ofLp ≤ Project.BirthSGDSpectral.coefficient M (r • q).ofLp",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.source_sgd_spectral_maximum : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] [Nonempty C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (r : ℝ),\n  have M := Project.BirthStep.residualMoment X Y u V c;\n  ∃ q,\n    ‖q‖ = 1 ∧\n      (LinearMap.adjoint (Matrix.toEuclideanLin M) ∘ₗ Matrix.toEuclideanLin M) q =\n          Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) • q ∧\n        HasDerivAt\n            (fun η =>\n              Project.NeuralGradients.batchLoss X Y\n                (Project.BirthStep.appendU u fun x a => -η * ∑ k, M a k * (r • q).ofLp k)\n                (Project.BirthStep.appendV V fun x => r • q.ofLp) c)\n            (-(Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) * r ^ 2)) 0 ∧\n          ∀ (v : EuclideanSpace ℝ C),\n            ‖v‖ = |r| →\n              Project.BirthSGDSpectral.coefficient M v.ofLp ≤ Project.BirthSGDSpectral.coefficient M (r • q).ofLp",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.fixed_logits_single_sgd_derivative",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 200,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.fixed_logits_single_sgd_derivative : ∀ {B : Type u_1} {A : Type u_2} {C : Type u_3}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (X : B → A → ℝ)\n  (Y : B → C) (Z₀ : B → C → ℝ) (v : C → ℝ) (α : ℝ),\n  HasDerivAt\n    (fun η =>\n      Project.FrozenBirthLoss.loss X Y Z₀ (fun x a => -η * (α * ∑ k, Project.FrozenBirthLoss.moment X Y Z₀ a k * v k))\n        fun x => v)\n    (-α * Project.BirthSGDSpectral.coefficient (Project.FrozenBirthLoss.moment X Y Z₀) v) 0",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.fixed_logits_single_sgd_derivative : ∀ {B : Type u_1} {A : Type u_2} {C : Type u_3}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (X : B → A → ℝ)\n  (Y : B → C) (Z₀ : B → C → ℝ) (v : C → ℝ) (α : ℝ),\n  HasDerivAt\n    (fun η =>\n      Project.FrozenBirthLoss.loss X Y Z₀ (fun x a => -η * (α * ∑ k, Project.FrozenBirthLoss.moment X Y Z₀ a k * v k))\n        fun x => v)\n    (-α * Project.BirthSGDSpectral.coefficient (Project.FrozenBirthLoss.moment X Y Z₀) v) 0",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    },
+    {
+      "declaration": "Project.BirthSGDSpectral.fixed_logits_sgd_spectral_maximum",
+      "kind": "theorem",
+      "module": "Project.BirthSGDSpectral",
+      "source": "lean/Project/BirthSGDSpectral.lean",
+      "line": 220,
+      "source_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "statement": "@Project.BirthSGDSpectral.fixed_logits_sgd_spectral_maximum : ∀ {B : Type u_1} {A : Type u_2} {C : Type u_3}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype C] [inst_4 : DecidableEq C] [Nonempty C]\n  (X : B → A → ℝ) (Y : B → C) (Z₀ : B → C → ℝ) (r : ℝ),\n  have M := Project.FrozenBirthLoss.moment X Y Z₀;\n  ∃ q,\n    ‖q‖ = 1 ∧\n      (LinearMap.adjoint (Matrix.toEuclideanLin M) ∘ₗ Matrix.toEuclideanLin M) q =\n          Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) • q ∧\n        HasDerivAt\n            (fun η =>\n              Project.FrozenBirthLoss.loss X Y Z₀ (fun x a => -η * ∑ k, M a k * (r • q).ofLp k) fun x => r • q.ofLp)\n            (-(Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) * r ^ 2)) 0 ∧\n          ∀ (v : EuclideanSpace ℝ C),\n            ‖v‖ = |r| →\n              Project.BirthSGDSpectral.coefficient M v.ofLp ≤ Project.BirthSGDSpectral.coefficient M (r • q).ofLp",
+      "elaborated_type_output": "@Project.BirthSGDSpectral.fixed_logits_sgd_spectral_maximum : ∀ {B : Type u_1} {A : Type u_2} {C : Type u_3}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype C] [inst_4 : DecidableEq C] [Nonempty C]\n  (X : B → A → ℝ) (Y : B → C) (Z₀ : B → C → ℝ) (r : ℝ),\n  have M := Project.FrozenBirthLoss.moment X Y Z₀;\n  ∃ q,\n    ‖q‖ = 1 ∧\n      (LinearMap.adjoint (Matrix.toEuclideanLin M) ∘ₗ Matrix.toEuclideanLin M) q =\n          Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) • q ∧\n        HasDerivAt\n            (fun η =>\n              Project.FrozenBirthLoss.loss X Y Z₀ (fun x a => -η * ∑ k, M a k * (r • q).ofLp k) fun x => r • q.ofLp)\n            (-(Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) * r ^ 2)) 0 ∧\n          ∀ (v : EuclideanSpace ℝ C),\n            ‖v‖ = |r| →\n              Project.BirthSGDSpectral.coefficient M v.ofLp ≤ Project.BirthSGDSpectral.coefficient M (r • q).ofLp",
+      "statement_origin": "compiler_exported_type_independently_compared_to_raw_log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_audit": "passed",
+      "compilation_status": "passed",
+      "type_log": "round4/recovery_F06/b1/v2/20261013T081429359257Z.log"
+    }
+  ],
+  "clause_mapping": [
+    {
+      "source_clause": "actual arbitrary fixed-logit CE, g=Mv, block path and derivative",
+      "declarations": [
+        "Project.FrozenBirthLoss.zero_logits",
+        "Project.FrozenBirthLoss.zero_inputGradient",
+        "Project.FrozenBirthLoss.mean_inputGradient",
+        "Project.FrozenBirthLoss.fixed_logits_path_derivative",
+        "Project.FrozenBirthLoss.fixed_logits_coefficient"
+      ]
+    },
+    {
+      "source_clause": "fresh zero-state local-age Adam and outgoing-zero first update",
+      "declarations": [
+        "Project.BirthStep.freshRatio_adamCoordinate",
+        "Project.BirthStep.freshRatio_eq",
+        "Project.BirthStep.freshRatio_clipped",
+        "Project.FrozenBirthLoss.zero_gradient_fresh_adam",
+        "Project.FrozenBirthLoss.zero_incoming_coordinate"
+      ]
+    },
+    {
+      "source_clause": "initial actual old/new gradients, full norm and permitted norm-floor clipping",
+      "declarations": [
+        "Project.BirthStep.zero_birth_batch_input_old",
+        "Project.BirthStep.zero_birth_batch_output_old",
+        "Project.BirthStep.zero_birth_batch_bias",
+        "Project.BirthStep.zero_birth_squaredNorm",
+        "Project.BirthStep.clipping_pos",
+        "Project.BirthStep.newborn_full_batch_first_step"
+      ]
+    },
+    {
+      "source_clause": "finite-epsilon support count, upper/lower bounds and limit",
+      "declarations": [
+        "Project.BirthStep.score_bounds",
+        "Project.BirthStep.coefficient_limit",
+        "Project.BirthStep.score_limit",
+        "Project.BirthStep.score_epsilon_limit"
+      ]
+    },
+    {
+      "source_clause": "arbitrary fixed-logit SGD derivative, unclipped and scalar-clipped",
+      "declarations": [
+        "Project.BirthSGDSpectral.fixed_logits_single_sgd_derivative"
+      ]
+    },
+    {
+      "source_clause": "actual squared norm and M transpose M model bridge",
+      "declarations": [
+        "Project.BirthSGDSpectral.coefficient_eq_norm",
+        "Project.BirthSGDSpectral.gram_eq_transpose"
+      ]
+    },
+    {
+      "source_clause": "noncircular top eigenvalue existence, greatestness and any top direction",
+      "declarations": [
+        "Project.BirthSGDSpectral.quotient_bddAbove",
+        "Project.BirthSGDSpectral.top_is_eigenvalue",
+        "Project.BirthSGDSpectral.eigenvalue_le_top",
+        "Project.BirthSGDSpectral.exists_top_direction",
+        "Project.BirthSGDSpectral.matrix_top_direction_maximizes"
+      ]
+    },
+    {
+      "source_clause": "full-domain fixed outgoing norm SGD optimum with actual CE derivative",
+      "declarations": [
+        "Project.BirthSGDSpectral.fixed_logits_sgd_spectral_maximum"
+      ]
+    }
+  ],
+  "full_review": {
+    "path": "formal_verification_20261011/round4/recovery_F06/source_review/proof_fidelity/B1_FULL_FIDELITY.md",
+    "sha256": "1abcd0bedc923eb6936f99bde7b2f3762ed36c3e3a80cf2c64b48baf85ea02f0",
+    "bytes": 8845
+  },
+  "strict_compile": {
+    "path": "formal_verification_20261011/round4/recovery_F06/b1/v2/20261013T081358660121Z.json",
+    "sha256": "0e6b14aa8ba4dc236bc61e60ad6e38ffe6b95baa3f6afe4bbfa4aa672de83790",
+    "bytes": 875,
+    "receipt": {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-DwarningAsError=true",
+        "-o",
+        "../round4/recovery_F06/b1/v2/BirthSGDSpectral.olean",
+        "Project/BirthSGDSpectral.lean"
+      ],
+      "cwd": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean",
+      "exit_code": 0,
+      "elapsed_seconds": 14.797490583994659,
+      "utc": "20261013T081358660121Z",
+      "lean_threads": 1,
+      "assigned_compiler_slot": 2,
+      "log": "20261013T081358660121Z.log",
+      "input_source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthSGDSpectral.lean",
+      "input_sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "input_unchanged": true
+    },
+    "raw_log": {
+      "path": "formal_verification_20261011/round4/recovery_F06/b1/v2/20261013T081358660121Z.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "type_axiom_export": {
+    "path": "formal_verification_20261011/round4/recovery_F06/b1/v2/20261013T081429359257Z.json",
+    "sha256": "6c6ce79a8ace15109179fcf46e7197b6d64ea86f5a6dcb1cb416df8e4b631f7e",
+    "bytes": 816,
+    "receipt": {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-DwarningAsError=true",
+        "../round4/recovery_F06/b1/v2/Audit.lean"
+      ],
+      "cwd": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean",
+      "exit_code": 0,
+      "elapsed_seconds": 9.81661354098469,
+      "utc": "20261013T081429359257Z",
+      "lean_threads": 1,
+      "assigned_compiler_slot": 2,
+      "log": "20261013T081429359257Z.log",
+      "input_source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/round4/recovery_F06/b1/v2/Audit.lean",
+      "input_sha256": "11036557d484efc770cadf368951de4f67a3012616db08627baae50b185c2690",
+      "input_unchanged": true
+    },
+    "raw_log": {
+      "path": "formal_verification_20261011/round4/recovery_F06/b1/v2/20261013T081429359257Z.log",
+      "sha256": "6464f577a9dff9ae7d66f2b379eb4e4e0aa060ea36954c36b72609def5ea7475",
+      "bytes": 10777
+    },
+    "audit_source": {
+      "path": "formal_verification_20261011/round4/recovery_F06/b1/v2/Audit.lean",
+      "sha256": "11036557d484efc770cadf368951de4f67a3012616db08627baae50b185c2690",
+      "bytes": 13443
+    },
+    "exact_source_prefix_independently_checked": true
+  },
+  "dependency_checks": [
+    {
+      "path": "formal_verification_20261011/lean/Project/BirthSGDSpectral.lean",
+      "sha256": "7d183ff0c1fcc797a6bdb7105ab095d6ef2e940781dc334799ed76b73a3a9488",
+      "bytes": 11448,
+      "matches_declared": true,
+      "unchanged_accepted_source": false
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/BirthStep.lean",
+      "sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a",
+      "bytes": 15868,
+      "matches_declared": true,
+      "unchanged_accepted_source": true
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/DuplicationGradients.lean",
+      "sha256": "ba4d8d9c377f61887dc144eb869195a85c7f850fc47b82805112a3526289d4a7",
+      "bytes": 7889,
+      "matches_declared": true,
+      "unchanged_accepted_source": true
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/NeuralGradients.lean",
+      "sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+      "bytes": 9902,
+      "matches_declared": true,
+      "unchanged_accepted_source": true
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/OptimizerCoupledLoss.lean",
+      "sha256": "6b386f805c11ed996fc2434f3eaa171618bbd1b4411140dcd5f5a97cc9041b0f",
+      "bytes": 14987,
+      "matches_declared": true,
+      "unchanged_accepted_source": true
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/OptimizerCoupling.lean",
+      "sha256": "780f223f4cb2537bfdecfea477017dba179210b9b990f1a4094f12b742b806c8",
+      "bytes": 25754,
+      "matches_declared": true,
+      "unchanged_accepted_source": true
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/OptimizerFullTheorem.lean",
+      "sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+      "bytes": 17962,
+      "matches_declared": true,
+      "unchanged_accepted_source": true
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/OptimizerReachability.lean",
+      "sha256": "db493158ec63e9066e0696310678d0b52c79622dcb43bbefe63ddeaf3ba9eee9",
+      "bytes": 6685,
+      "matches_declared": true,
+      "unchanged_accepted_source": true
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/OptimizerMoments.lean",
+      "sha256": "2b1d626f8695cabb578a91e6da0d24eed16f178b618494df05091da730debdc7",
+      "bytes": 7312,
+      "matches_declared": true,
+      "unchanged_accepted_source": true
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/OptimizerLossBoxes.lean",
+      "sha256": "c22d516164bef96877428ccfe258fa48548dbb8b356a6444292c85c9623a4650",
+      "bytes": 10212,
+      "matches_declared": true,
+      "unchanged_accepted_source": true
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/StructuralNetwork.lean",
+      "sha256": "b464a76f3d44d18d9ef3eb9000a56ed56f3b12ee6c22760e0426965db49ae54a",
+      "bytes": 4130,
+      "matches_declared": true,
+      "unchanged_accepted_source": true
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/FrozenBirthLoss.lean",
+      "sha256": "e1ba6f4f6999f9b5df0441d8cb0ab1e034f6e78905dba631bbb416dcc8ae6cbf",
+      "bytes": 3976,
+      "matches_declared": true,
+      "unchanged_accepted_source": true
+    }
+  ],
+  "independent_findings": [
+    "The complete original domain, definitions and quantifier order were reviewed together with old accepted components and the final actual exported types.",
+    "The full combined declaration group discharges the literal source claim and its explicit mathematical dependencies without assuming a desired smoothness or maximizing conclusion.",
+    "All old theorem evidence is hash-identical to the accepted checkpoint; every new actual export uses only foundational propext, Classical.choice and Quot.sound.",
+    "V1 loss wrapper domain was too narrow. V2 fixed_logits_single_sgd_derivative and fixed_logits_sgd_spectral_maximum directly quantify arbitrary Z0 and close that gap. All Adam, local-age, clipping, zero-coordinate, support-count, epsilon-limit and block clauses remain in the completion group."
+  ],
+  "recommendation": "Promote this one unchanged original source record only after the owner completes the listed unified validation and immutable checkpoint requirements.",
+  "status_change_applied": false,
+  "proof_credit_applied": 0
+}

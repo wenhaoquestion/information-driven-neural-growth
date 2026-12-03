@@ -1,0 +1,110 @@
+@Project.Structural.Spectrum.block_factorization : ∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι]
+  [inst_1 : Fintype κ] [inst_2 : DecidableEq ι] [inst_3 : DecidableEq κ] (c : ℝ),
+  Project.Structural.Spectrum.blockGram c =
+    Project.Structural.Spectrum.leftFactor * Project.Structural.Spectrum.rightFactor c - (Matrix.scalar (ι ⊕ κ)) (-1)
+'Project.Structural.Spectrum.block_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.reversed_factors : ∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ]
+  (c : ℝ),
+  Project.Structural.Spectrum.rightFactor c * Project.Structural.Spectrum.leftFactor =
+    !![0, c * ↑(Fintype.card κ); c * ↑(Fintype.card ι), 0]
+'Project.Structural.Spectrum.reversed_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.small_charpoly : ∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ]
+  (c : ℝ),
+  !![0, c * ↑(Fintype.card κ); c * ↑(Fintype.card ι), 0].charpoly =
+    Polynomial.X ^ 2 - Polynomial.C (c ^ 2 * ↑(Fintype.card ι) * ↑(Fintype.card κ))
+'Project.Structural.Spectrum.small_charpoly' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.block_charpoly : ∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ]
+  [inst_2 : DecidableEq ι] [inst_3 : DecidableEq κ] (c : ℝ),
+  2 ≤ Fintype.card ι + Fintype.card κ →
+    (Project.Structural.Spectrum.blockGram c).charpoly =
+      (Polynomial.X - 1) ^ (Fintype.card ι + Fintype.card κ - 2) *
+        ((Polynomial.X - 1) ^ 2 - Polynomial.C (c ^ 2 * ↑(Fintype.card ι) * ↑(Fintype.card κ)))
+'Project.Structural.Spectrum.block_charpoly' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.block_charpoly_factored : ∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι]
+  [inst_1 : Fintype κ] [inst_2 : DecidableEq ι] [inst_3 : DecidableEq κ] (c : ℝ),
+  2 ≤ Fintype.card ι + Fintype.card κ →
+    (Project.Structural.Spectrum.blockGram c).charpoly =
+      (Polynomial.X - Polynomial.C 1) ^ (Fintype.card ι + Fintype.card κ - 2) *
+          (Polynomial.X - Polynomial.C (1 - √(c ^ 2 * ↑(Fintype.card ι) * ↑(Fintype.card κ)))) *
+        (Polynomial.X - Polynomial.C (1 + √(c ^ 2 * ↑(Fintype.card ι) * ↑(Fintype.card κ))))
+'Project.Structural.Spectrum.block_charpoly_factored' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.block_roots : ∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ]
+  [inst_2 : DecidableEq ι] [inst_3 : DecidableEq κ] (c : ℝ),
+  2 ≤ Fintype.card ι + Fintype.card κ →
+    (Project.Structural.Spectrum.blockGram c).charpoly.roots =
+      (Fintype.card ι + Fintype.card κ - 2) • {1} + {1 - √(c ^ 2 * ↑(Fintype.card ι) * ↑(Fintype.card κ))} +
+        {1 + √(c ^ 2 * ↑(Fintype.card ι) * ↑(Fintype.card κ))}
+'Project.Structural.Spectrum.block_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.selectedGram_eq_block : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+        Project.Structural.Spectrum.selectedGram A P =
+          Project.Structural.Spectrum.blockGram (Project.Structural.Geometry.scale m n)⁻¹
+'Project.Structural.Spectrum.selectedGram_eq_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.cross_square : ∀ {m n : ℕ} (a p : ℕ),
+  (Project.Structural.Geometry.scale m n)⁻¹ ^ 2 * ↑a * ↑p = ↑a * ↑p / (↑m * ↑n)
+'Project.Structural.Spectrum.cross_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.selectedGram_charpoly : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+        A.Nonempty →
+          P.Nonempty →
+            (Project.Structural.Spectrum.selectedGram A P).charpoly =
+              (Polynomial.X - Polynomial.C 1) ^ (A.card + P.card - 2) *
+                  (Polynomial.X - Polynomial.C (1 - √(↑A.card * ↑P.card / (↑m * ↑n)))) *
+                (Polynomial.X - Polynomial.C (1 + √(↑A.card * ↑P.card / (↑m * ↑n))))
+'Project.Structural.Spectrum.selectedGram_charpoly' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.selectedGram_roots : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+        A.Nonempty →
+          P.Nonempty →
+            (Project.Structural.Spectrum.selectedGram A P).charpoly.roots =
+              (A.card + P.card - 2) • {1} + {1 - √(↑A.card * ↑P.card / (↑m * ↑n))} +
+                {1 + √(↑A.card * ↑P.card / (↑m * ↑n))}
+'Project.Structural.Spectrum.selectedGram_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.selectedGram_pure : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)), A = ∅ ∨ P = ∅ → Project.Structural.Spectrum.selectedGram A P = 1
+'Project.Structural.Spectrum.selectedGram_pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.selectedGram_pure_roots : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+        A = ∅ ∨ P = ∅ → (Project.Structural.Spectrum.selectedGram A P).charpoly.roots = (A.card + P.card) • {1}
+'Project.Structural.Spectrum.selectedGram_pure_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.selectedGram_hasEigenvalue_iff : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+        A.Nonempty →
+          P.Nonempty →
+            ∀ (μ : ℝ),
+              Module.End.HasEigenvalue (Project.Structural.Spectrum.selectedGram A P).mulVecLin μ ↔
+                μ = 1 ∧ 2 < A.card + P.card ∨
+                  μ = 1 - √(↑A.card * ↑P.card / (↑m * ↑n)) ∨ μ = 1 + √(↑A.card * ↑P.card / (↑m * ↑n))
+'Project.Structural.Spectrum.selectedGram_hasEigenvalue_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.full_union_roots : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      (Project.Structural.Spectrum.selectedGram Finset.univ Finset.univ).charpoly.roots = (m + n - 2) • {1} + {0} + {2}
+'Project.Structural.Spectrum.full_union_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Spectrum.mixed_support_risk_and_spectrum : ∀ {m n : ℕ},
+  2 ≤ n →
+    n < m →
+      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+        (∃ c d,
+            Project.Structural.Geometry.unitEnergy A P c d = Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card ∧
+              ∀ (c' : Fin m → ℝ) (d' : Fin n → ℝ),
+                Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card ≤ Project.Structural.Geometry.unitEnergy A P c' d') ∧
+          (A.Nonempty →
+              P.Nonempty →
+                (Project.Structural.Spectrum.selectedGram A P).charpoly.roots =
+                  (A.card + P.card - 2) • {1} + {1 - √(↑A.card * ↑P.card / (↑m * ↑n))} +
+                    {1 + √(↑A.card * ↑P.card / (↑m * ↑n))}) ∧
+            (A = ∅ ∨ P = ∅ → Project.Structural.Spectrum.selectedGram A P = 1)
+'Project.Structural.Spectrum.mixed_support_risk_and_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]

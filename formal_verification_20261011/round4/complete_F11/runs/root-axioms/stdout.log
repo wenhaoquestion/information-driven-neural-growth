@@ -1,0 +1,1078 @@
+Project.GaugeTranslationBasic.shiftCoordinate : ℝ →
+  Project.DuplicationConjugacy.Coordinate → Project.DuplicationConjugacy.Coordinate
+'Project.GaugeTranslationBasic.shiftCoordinate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationBasic.shiftCoordinate : ℝ →
+  Project.DuplicationConjugacy.Coordinate → Project.DuplicationConjugacy.Coordinate :=
+fun a s => { parameter := HAdd.hAdd.{0, 0, 0} s.parameter a, first := s.first, second := s.second, age := s.age }
+@Project.GaugeTranslationBasic.translate.{u_1, u_2,
+    u_3} : {A : Type u_1} →
+  {J : Type u_2} →
+    {C : Type u_3} →
+      (J → ℝ) →
+        Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C →
+          Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C
+'Project.GaugeTranslationBasic.translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} : {A : Type u_1} →
+  {J : Type u_2} →
+    {C : Type u_3} →
+      (J → ℝ) →
+        Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C →
+          Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C :=
+fun {A} {J} {C} a s =>
+  Project.DuplicationConjugacy.State.mk.{u_1, u_2, u_3} (Project.DuplicationConjugacy.State.incoming.{u_1, u_2, u_3} s)
+    (fun j k =>
+      Project.GaugeTranslationBasic.shiftCoordinate (a j)
+        (Project.DuplicationConjugacy.State.outgoing.{u_1, u_2, u_3} s j k))
+    (Project.DuplicationConjugacy.State.bias.{u_1, u_2, u_3} s)
+    (Project.DuplicationConjugacy.State.clock.{u_1, u_2, u_3} s)
+@Project.GaugeTranslationGradient.logitShift.{u_1,
+    u_2} : {A : Type u_1} → {J : Type u_2} → [Fintype.{u_1} A] → [Fintype.{u_2} J] → (A → ℝ) → (J → A → ℝ) → (J → ℝ) → ℝ
+'Project.GaugeTranslationGradient.logitShift' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationGradient.logitShift.{u_1, u_2} : {A : Type u_1} →
+  {J : Type u_2} → [Fintype.{u_1} A] → [Fintype.{u_2} J] → (A → ℝ) → (J → A → ℝ) → (J → ℝ) → ℝ :=
+fun {A} {J} [Fintype.{u_1} A] [Fintype.{u_2} J] x u a =>
+  ∑ j, HMul.hMul.{0, 0, 0} (Project.NeuralGradients.activation.{u_1} x (u j)) (a j)
+@Project.GaugeTranslationGradient.logits_translate.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (a : J → ℝ),
+  Eq.{u_3 + 1} (Project.NeuralGradients.logits.{u_1, u_2, u_3} x u (fun j k => HAdd.hAdd.{0, 0, 0} (V j k) (a j)) c)
+    fun k =>
+    HAdd.hAdd.{0, 0, 0} (Project.NeuralGradients.logits.{u_1, u_2, u_3} x u V c k)
+      (Project.GaugeTranslationGradient.logitShift.{u_1, u_2} x u a)
+'Project.GaugeTranslationGradient.logits_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationGradient.softmax_add.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] (z : C → ℝ) (t : ℝ)
+  (k : C),
+  Eq.{1} (Project.NeuralGradients.softmax.{u_1} (fun l => HAdd.hAdd.{0, 0, 0} (z l) t) k)
+    (Project.NeuralGradients.softmax.{u_1} z k)
+'Project.GaugeTranslationGradient.softmax_add' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationGradient.crossEntropy_add.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] (z : C → ℝ) (y : C)
+  (t : ℝ),
+  Eq.{1} (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HAdd.hAdd.{0, 0, 0} (z k) t) y)
+    (Project.NeuralGradients.crossEntropy.{u_1} z y)
+'Project.GaugeTranslationGradient.crossEntropy_add' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationGradient.residual_add.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [inst_1 : DecidableEq.{u_1 + 1} C] (z : C → ℝ) (y k : C) (t : ℝ),
+  Eq.{1} (Project.NeuralGradients.residual.{u_1} (fun l => HAdd.hAdd.{0, 0, 0} (z l) t) y k)
+    (Project.NeuralGradients.residual.{u_1} z y k)
+'Project.GaugeTranslationGradient.residual_add' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationGradient.residual_sum_zero.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [inst_1 : DecidableEq.{u_1 + 1} C] (z : C → ℝ) (y : C), Eq.{1} (∑ k, Project.NeuralGradients.residual.{u_1} z y k) 0
+'Project.GaugeTranslationGradient.residual_sum_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationGradient.maxLogit.{u_1} : {C : Type u_1} →
+  [Fintype.{u_1} C] → [Nonempty.{u_1 + 1} C] → (C → ℝ) → ℝ
+'Project.GaugeTranslationGradient.maxLogit' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationGradient.maxLogit.{u_1} : {C : Type u_1} →
+  [Fintype.{u_1} C] → [Nonempty.{u_1 + 1} C] → (C → ℝ) → ℝ :=
+fun {C} [Fintype.{u_1} C] [Nonempty.{u_1 + 1} C] z => Finset.sup'.{0, u_1} Finset.univ.{u_1} ⋯ z
+@Project.GaugeTranslationGradient.centeredLogits.{u_1} : {C : Type u_1} →
+  [Fintype.{u_1} C] → [Nonempty.{u_1 + 1} C] → (C → ℝ) → C → ℝ
+'Project.GaugeTranslationGradient.centeredLogits' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationGradient.centeredLogits.{u_1} : {C : Type u_1} →
+  [Fintype.{u_1} C] → [Nonempty.{u_1 + 1} C] → (C → ℝ) → C → ℝ :=
+fun {C} [Fintype.{u_1} C] [Nonempty.{u_1 + 1} C] z k =>
+  HSub.hSub.{0, 0, 0} (z k) (Project.GaugeTranslationGradient.maxLogit.{u_1} z)
+@Project.GaugeTranslationGradient.maxLogit_add.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [inst_1 : Nonempty.{u_1 + 1} C] (z : C → ℝ) (t : ℝ),
+  Eq.{1} (Project.GaugeTranslationGradient.maxLogit.{u_1} fun k => HAdd.hAdd.{0, 0, 0} (z k) t)
+    (HAdd.hAdd.{0, 0, 0} (Project.GaugeTranslationGradient.maxLogit.{u_1} z) t)
+'Project.GaugeTranslationGradient.maxLogit_add' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationGradient.centeredLogits_add.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [inst_1 : Nonempty.{u_1 + 1} C] (z : C → ℝ) (t : ℝ),
+  Eq.{u_1 + 1} (Project.GaugeTranslationGradient.centeredLogits.{u_1} fun k => HAdd.hAdd.{0, 0, 0} (z k) t)
+    (Project.GaugeTranslationGradient.centeredLogits.{u_1} z)
+'Project.GaugeTranslationGradient.centeredLogits_add' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationGradient.stable_softmax_eq.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [inst_1 : Nonempty.{u_1 + 1} C] (z : C → ℝ) (k : C),
+  Eq.{1} (Project.NeuralGradients.softmax.{u_1} (Project.GaugeTranslationGradient.centeredLogits.{u_1} z) k)
+    (Project.NeuralGradients.softmax.{u_1} z k)
+'Project.GaugeTranslationGradient.stable_softmax_eq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationGradient.stable_crossEntropy_eq.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [inst_1 : Nonempty.{u_1 + 1} C] (z : C → ℝ) (y : C),
+  Eq.{1} (Project.NeuralGradients.crossEntropy.{u_1} (Project.GaugeTranslationGradient.centeredLogits.{u_1} z) y)
+    (Project.NeuralGradients.crossEntropy.{u_1} z y)
+'Project.GaugeTranslationGradient.stable_crossEntropy_eq' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.maximizers.{u_1} : {C : Type u_1} → (C → ℝ) → Set.{u_1} C
+'Project.GaugeTranslationGradient.maximizers' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationGradient.maximizers.{u_1} : {C : Type u_1} → (C → ℝ) → Set.{u_1} C :=
+fun {C} z => Set.ofPred.{u_1} fun k => ∀ (l : C), LE.le.{0} (z l) (z k)
+@Project.GaugeTranslationGradient.maximizers_add.{u_1} : ∀ {C : Type u_1} (z : C → ℝ) (t : ℝ),
+  Eq.{u_1 + 1} (Project.GaugeTranslationGradient.maximizers.{u_1} fun k => HAdd.hAdd.{0, 0, 0} (z k) t)
+    (Project.GaugeTranslationGradient.maximizers.{u_1} z)
+'Project.GaugeTranslationGradient.maximizers_add' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationGradient.tie_selection_add.{u_1} : ∀ {C : Type u_1} (pick : Set.{u_1} C → C) (z : C → ℝ)
+  (t : ℝ),
+  Eq.{u_1 + 1} (pick (Project.GaugeTranslationGradient.maximizers.{u_1} fun k => HAdd.hAdd.{0, 0, 0} (z k) t))
+    (pick (Project.GaugeTranslationGradient.maximizers.{u_1} z))
+'Project.GaugeTranslationGradient.tie_selection_add' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationGradient.inputGradient_translate.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)
+  (a : J → ℝ) (y : C) (j : J) (b : A),
+  Eq.{1}
+    (Project.NeuralGradients.inputGradient.{u_1, u_2, u_3} x u (fun j k => HAdd.hAdd.{0, 0, 0} (V j k) (a j)) c y j b)
+    (Project.NeuralGradients.inputGradient.{u_1, u_2, u_3} x u V c y j b)
+'Project.GaugeTranslationGradient.inputGradient_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.outputGradient_translate.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)
+  (a : J → ℝ) (y : C) (j : J) (k : C),
+  Eq.{1}
+    (Project.NeuralGradients.outputGradient.{u_1, u_2, u_3} x u (fun j k => HAdd.hAdd.{0, 0, 0} (V j k) (a j)) c y j k)
+    (Project.NeuralGradients.outputGradient.{u_1, u_2, u_3} x u V c y j k)
+'Project.GaugeTranslationGradient.outputGradient_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.biasGradient_translate.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)
+  (a : J → ℝ) (y k : C),
+  Eq.{1}
+    (Project.NeuralGradients.residual.{u_3}
+      (Project.NeuralGradients.logits.{u_1, u_2, u_3} x u (fun j k => HAdd.hAdd.{0, 0, 0} (V j k) (a j)) c) y k)
+    (Project.NeuralGradients.residual.{u_3} (Project.NeuralGradients.logits.{u_1, u_2, u_3} x u V c) y k)
+'Project.GaugeTranslationGradient.biasGradient_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.batchLoss_translate.{u_1, u_2, u_3,
+    u_4} : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4} [inst : Fintype.{u_1} B]
+  [inst_1 : Fintype.{u_2} A] [inst_2 : Fintype.{u_3} J] [inst_3 : Fintype.{u_4} C] (X : B → A → ℝ) (Y : B → C)
+  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (a : J → ℝ),
+  Eq.{1} (Project.NeuralGradients.batchLoss.{u_1, u_2, u_3, u_4} X Y u (fun j k => HAdd.hAdd.{0, 0, 0} (V j k) (a j)) c)
+    (Project.NeuralGradients.batchLoss.{u_1, u_2, u_3, u_4} X Y u V c)
+'Project.GaugeTranslationGradient.batchLoss_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.batchInputGradient_translate.{u_1, u_2, u_3,
+    u_4} : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4} [inst : Fintype.{u_1} B]
+  [inst_1 : Fintype.{u_2} A] [inst_2 : Fintype.{u_3} J] [inst_3 : Fintype.{u_4} C] [inst_4 : DecidableEq.{u_4 + 1} C]
+  (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (a : J → ℝ) (j : J) (b : A),
+  Eq.{1}
+    (Project.NeuralGradients.batchInputGradient.{u_1, u_2, u_3, u_4} X Y u
+      (fun j k => HAdd.hAdd.{0, 0, 0} (V j k) (a j)) c j b)
+    (Project.NeuralGradients.batchInputGradient.{u_1, u_2, u_3, u_4} X Y u V c j b)
+'Project.GaugeTranslationGradient.batchInputGradient_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.batchOutputGradient_translate.{u_1, u_2, u_3,
+    u_4} : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4} [inst : Fintype.{u_1} B]
+  [inst_1 : Fintype.{u_2} A] [inst_2 : Fintype.{u_3} J] [inst_3 : Fintype.{u_4} C] [inst_4 : DecidableEq.{u_4 + 1} C]
+  (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (a : J → ℝ) (j : J) (k : C),
+  Eq.{1}
+    (Project.NeuralGradients.batchOutputGradient.{u_1, u_2, u_3, u_4} X Y u
+      (fun j k => HAdd.hAdd.{0, 0, 0} (V j k) (a j)) c j k)
+    (Project.NeuralGradients.batchOutputGradient.{u_1, u_2, u_3, u_4} X Y u V c j k)
+'Project.GaugeTranslationGradient.batchOutputGradient_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.batchBiasGradient_translate.{u_1, u_2, u_3,
+    u_4} : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4} [inst : Fintype.{u_1} B]
+  [inst_1 : Fintype.{u_2} A] [inst_2 : Fintype.{u_3} J] [inst_3 : Fintype.{u_4} C] [inst_4 : DecidableEq.{u_4 + 1} C]
+  (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (a : J → ℝ) (k : C),
+  Eq.{1}
+    (Project.NeuralGradients.batchBiasGradient.{u_1, u_2, u_3, u_4} X Y u (fun j k => HAdd.hAdd.{0, 0, 0} (V j k) (a j))
+      c k)
+    (Project.NeuralGradients.batchBiasGradient.{u_1, u_2, u_3, u_4} X Y u V c k)
+'Project.GaugeTranslationGradient.batchBiasGradient_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.stateLogits_translate.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  (a : J → ℝ) (s : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C) (x : A → ℝ),
+  Eq.{u_3 + 1}
+    (Project.DuplicationConjugacy.stateLogits.{u_1, u_2, u_3}
+      (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a s) x)
+    fun k =>
+    HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.stateLogits.{u_1, u_2, u_3} s x k)
+      (Project.GaugeTranslationGradient.logitShift.{u_1, u_2} x
+        (Project.DuplicationConjugacy.incomingParameters.{u_1, u_2, u_3} s) a)
+'Project.GaugeTranslationGradient.stateLogits_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.evaluationCE_translate.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] (a : J → ℝ) (s : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C)
+  (B : Project.DuplicationConjugacy.Batch.{u_1, u_3} A C),
+  Eq.{1}
+    (Project.DuplicationConjugacy.evaluationCE.{u_1, u_2, u_3}
+      (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a s) B)
+    (Project.DuplicationConjugacy.evaluationCE.{u_1, u_2, u_3} s B)
+'Project.GaugeTranslationGradient.evaluationCE_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.rawGradient_translate.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (a : J → ℝ)
+  (B : Project.DuplicationConjugacy.Batch.{u_1, u_3} A C)
+  (s : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C),
+  Eq.{max (max (u_1 + 1) (u_2 + 1)) (u_3 + 1)}
+    (Project.DuplicationConjugacy.rawGradient.{u_1, u_2, u_3} B
+      (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a s))
+    (Project.DuplicationConjugacy.rawGradient.{u_1, u_2, u_3} B s)
+'Project.GaugeTranslationGradient.rawGradient_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.rawGradient_norm_translate.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (a : J → ℝ)
+  (B : Project.DuplicationConjugacy.Batch.{u_1, u_3} A C)
+  (s : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C),
+  Eq.{1}
+    (Project.DuplicationConjugacy.norm.{u_1, u_2, u_3}
+      (Project.DuplicationConjugacy.rawGradient.{u_1, u_2, u_3} B
+        (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a s)))
+    (Project.DuplicationConjugacy.norm.{u_1, u_2, u_3} (Project.DuplicationConjugacy.rawGradient.{u_1, u_2, u_3} B s))
+'Project.GaugeTranslationGradient.rawGradient_norm_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.clippedGradient_translate.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (factor : ℝ → ℝ) (a : J → ℝ)
+  (B : Project.DuplicationConjugacy.Batch.{u_1, u_3} A C)
+  (s : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C),
+  Eq.{max (max (u_1 + 1) (u_2 + 1)) (u_3 + 1)}
+    (Project.DuplicationConjugacy.clippedGradient.{u_1, u_2, u_3} factor
+      (Project.DuplicationConjugacy.rawGradient.{u_1, u_2, u_3} B
+        (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a s)))
+    (Project.DuplicationConjugacy.clippedGradient.{u_1, u_2, u_3} factor
+      (Project.DuplicationConjugacy.rawGradient.{u_1, u_2, u_3} B s))
+'Project.GaugeTranslationGradient.clippedGradient_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationGradient.rawGradient_is_meanCE_derivative.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (B : Project.DuplicationConjugacy.Batch.{u_1, u_3} A C)
+  (s : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C) (du : J → A → ℝ) (dV : J → C → ℝ) (dc : C → ℝ),
+  HasDerivAt.{0, 0}
+    (fun t =>
+      Project.NeuralGradients.batchLoss.{0, u_1, u_2, u_3} (Project.DuplicationConjugacy.Batch.inputs.{u_1, u_3} B)
+        (Project.DuplicationConjugacy.Batch.labels.{u_1, u_3} B)
+        (fun j b =>
+          HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.incoming.{u_1, u_2, u_3} s j b).parameter
+            (HMul.hMul.{0, 0, 0} t (du j b)))
+        (fun j k =>
+          HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.outgoing.{u_1, u_2, u_3} s j k).parameter
+            (HMul.hMul.{0, 0, 0} t (dV j k)))
+        fun k =>
+        HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.bias.{u_1, u_2, u_3} s k).parameter
+          (HMul.hMul.{0, 0, 0} t (dc k)))
+    (HAdd.hAdd.{0, 0, 0}
+      (HAdd.hAdd.{0, 0, 0}
+        (∑ j,
+          ∑ b,
+            HMul.hMul.{0, 0, 0}
+              (Project.DuplicationConjugacy.Gradient.incoming.{u_1, u_2, u_3}
+                (Project.DuplicationConjugacy.rawGradient.{u_1, u_2, u_3} B s) j b)
+              (du j b))
+        (∑ j,
+          ∑ k,
+            HMul.hMul.{0, 0, 0}
+              (Project.DuplicationConjugacy.Gradient.outgoing.{u_1, u_2, u_3}
+                (Project.DuplicationConjugacy.rawGradient.{u_1, u_2, u_3} B s) j k)
+              (dV j k)))
+      (∑ k,
+        HMul.hMul.{0, 0, 0}
+          (Project.DuplicationConjugacy.Gradient.bias.{u_1, u_2, u_3}
+            (Project.DuplicationConjugacy.rawGradient.{u_1, u_2, u_3} B s) k)
+          (dc k)))
+    0
+'Project.GaugeTranslationGradient.rawGradient_is_meanCE_derivative' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.GaugeTranslationAdam.shifted_optimizer_fields : ∀ (a : ℝ) (s : Project.DuplicationConjugacy.Coordinate),
+  Eq.{1} (Project.GaugeTranslationBasic.shiftCoordinate a s).first s.first ∧
+    Eq.{1} (Project.GaugeTranslationBasic.shiftCoordinate a s).second s.second ∧
+      Eq.{1} (Project.GaugeTranslationBasic.shiftCoordinate a s).age s.age
+'Project.GaugeTranslationAdam.shifted_optimizer_fields' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.GaugeTranslationAdam.nextFirst_shift : ∀ (β q a : ℝ) (s : Project.DuplicationConjugacy.Coordinate),
+  Eq.{1} (Project.DuplicationConjugacy.nextFirst β q (Project.GaugeTranslationBasic.shiftCoordinate a s))
+    (Project.DuplicationConjugacy.nextFirst β q s)
+'Project.GaugeTranslationAdam.nextFirst_shift' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.GaugeTranslationAdam.nextSecond_shift : ∀ (β q a : ℝ) (s : Project.DuplicationConjugacy.Coordinate),
+  Eq.{1} (Project.DuplicationConjugacy.nextSecond β q (Project.GaugeTranslationBasic.shiftCoordinate a s))
+    (Project.DuplicationConjugacy.nextSecond β q s)
+'Project.GaugeTranslationAdam.nextSecond_shift' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.GaugeTranslationAdam.denominator_shift : ∀ (β ε q a : ℝ) (s : Project.DuplicationConjugacy.Coordinate),
+  Eq.{1} (Project.DuplicationConjugacy.denominator β ε q (Project.GaugeTranslationBasic.shiftCoordinate a s))
+    (Project.DuplicationConjugacy.denominator β ε q s)
+'Project.GaugeTranslationAdam.denominator_shift' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.GaugeTranslationAdam.coordinateStep_shift : ∀ (β₁ β₂ ε η q a : ℝ) (s : Project.DuplicationConjugacy.Coordinate),
+  Eq.{1} (Project.DuplicationConjugacy.coordinateStep β₁ β₂ ε η q (Project.GaugeTranslationBasic.shiftCoordinate a s))
+    (Project.GaugeTranslationBasic.shiftCoordinate a (Project.DuplicationConjugacy.coordinateStep β₁ β₂ ε η q s))
+'Project.GaugeTranslationAdam.coordinateStep_shift' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationAdam.applyGradient_translate.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} (β₁ β₂ ε η : ℝ) (a : J → ℝ)
+  (S : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C)
+  (q : Project.DuplicationConjugacy.Gradient.{u_1, u_2, u_3} A J C),
+  Eq.{max (max (u_1 + 1) (u_2 + 1)) (u_3 + 1)}
+    (Project.DuplicationConjugacy.applyGradient.{u_1, u_2, u_3} β₁ β₂ ε η
+      (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a S) q)
+    (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a
+      (Project.DuplicationConjugacy.applyGradient.{u_1, u_2, u_3} β₁ β₂ ε η S q))
+'Project.GaugeTranslationAdam.applyGradient_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationAdam.ValidAges.{u_1, u_2,
+    u_3} : {A : Type u_1} →
+  {J : Type u_2} → {C : Type u_3} → Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C → Prop
+'Project.GaugeTranslationAdam.ValidAges' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationAdam.ValidAges.{u_1, u_2, u_3} : {A : Type u_1} →
+  {J : Type u_2} → {C : Type u_3} → Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C → Prop :=
+fun {A} {J} {C} S =>
+  (∀ (j : J) (i : A),
+      LE.le.{0} (Project.DuplicationConjugacy.State.incoming.{u_1, u_2, u_3} S j i).age
+        (Project.DuplicationConjugacy.State.clock.{u_1, u_2, u_3} S)) ∧
+    (∀ (j : J) (k : C),
+        LE.le.{0} (Project.DuplicationConjugacy.State.outgoing.{u_1, u_2, u_3} S j k).age
+          (Project.DuplicationConjugacy.State.clock.{u_1, u_2, u_3} S)) ∧
+      ∀ (k : C),
+        LE.le.{0} (Project.DuplicationConjugacy.State.bias.{u_1, u_2, u_3} S k).age
+          (Project.DuplicationConjugacy.State.clock.{u_1, u_2, u_3} S)
+@Project.GaugeTranslationAdam.translate_valid_ages.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} (a : J → ℝ)
+  (S : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C),
+  Project.GaugeTranslationAdam.ValidAges.{u_1, u_2, u_3} (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a S) ↔
+    Project.GaugeTranslationAdam.ValidAges.{u_1, u_2, u_3} S
+'Project.GaugeTranslationAdam.translate_valid_ages' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationAdam.translate_variance.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} (a : J → ℝ)
+  (S : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C),
+  Project.DuplicationConjugacy.NonnegativeVariance.{u_1, u_2, u_3}
+      (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a S) ↔
+    Project.DuplicationConjugacy.NonnegativeVariance.{u_1, u_2, u_3} S
+'Project.GaugeTranslationAdam.translate_variance' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationAdam.applyGradient_valid_ages.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} (β₁ β₂ ε η : ℝ)
+  (S : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C)
+  (q : Project.DuplicationConjugacy.Gradient.{u_1, u_2, u_3} A J C),
+  Project.GaugeTranslationAdam.ValidAges.{u_1, u_2, u_3} S →
+    Project.GaugeTranslationAdam.ValidAges.{u_1, u_2, u_3}
+      (Project.DuplicationConjugacy.applyGradient.{u_1, u_2, u_3} β₁ β₂ ε η S q)
+'Project.GaugeTranslationAdam.applyGradient_valid_ages' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationAdam.bias_correction_positive : ∀ {β : ℝ},
+  LE.le.{0} 0 β →
+    LT.lt.{0} β 1 →
+      ∀ (s : Project.DuplicationConjugacy.Coordinate),
+        LT.lt.{0} 0 (HSub.hSub.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} β (HAdd.hAdd.{0, 0, 0} s.age 1)))
+'Project.GaugeTranslationAdam.bias_correction_positive' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationAdam.coordinate_real_domain : ∀ {β₁ β₂ ε : ℝ},
+  LE.le.{0} 0 β₁ →
+    LT.lt.{0} β₁ 1 →
+      LE.le.{0} 0 β₂ →
+        LT.lt.{0} β₂ 1 →
+          LT.lt.{0} 0 ε →
+            ∀ (q : ℝ) (s : Project.DuplicationConjugacy.Coordinate),
+              LE.le.{0} 0 s.second →
+                LT.lt.{0} 0 (HSub.hSub.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} β₁ (HAdd.hAdd.{0, 0, 0} s.age 1))) ∧
+                  LT.lt.{0} 0 (HSub.hSub.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} β₂ (HAdd.hAdd.{0, 0, 0} s.age 1))) ∧
+                    LE.le.{0} 0
+                        (HDiv.hDiv.{0, 0, 0} (Project.DuplicationConjugacy.nextSecond β₂ q s)
+                          (HSub.hSub.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} β₂ (HAdd.hAdd.{0, 0, 0} s.age 1)))) ∧
+                      LT.lt.{0} 0 (Project.DuplicationConjugacy.denominator β₂ ε q s)
+'Project.GaugeTranslationAdam.coordinate_real_domain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationAdam.train_clock.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (β₁ β₂ ε : ℝ) (η : ℕ → ℝ) (factor : ℝ → ℝ)
+  (B : ℕ → Project.DuplicationConjugacy.Batch.{u_1, u_3} A C)
+  (S : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C) (t : ℕ),
+  Eq.{1}
+    (Project.DuplicationConjugacy.State.clock.{u_1, u_2, u_3}
+      (Project.DuplicationConjugacy.train.{u_1, u_2, u_3} β₁ β₂ ε η factor B S t))
+    (HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.clock.{u_1, u_2, u_3} S) t)
+'Project.GaugeTranslationAdam.train_clock' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationAdam.train_valid_ages.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (β₁ β₂ ε : ℝ) (η : ℕ → ℝ) (factor : ℝ → ℝ)
+  (B : ℕ → Project.DuplicationConjugacy.Batch.{u_1, u_3} A C)
+  (S : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C),
+  Project.GaugeTranslationAdam.ValidAges.{u_1, u_2, u_3} S →
+    ∀ (t : ℕ),
+      Project.GaugeTranslationAdam.ValidAges.{u_1, u_2, u_3}
+        (Project.DuplicationConjugacy.train.{u_1, u_2, u_3} β₁ β₂ ε η factor B S t)
+'Project.GaugeTranslationAdam.train_valid_ages' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationAdam.train_counter_bound.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (β₁ β₂ ε : ℝ) (η : ℕ → ℝ) (factor : ℝ → ℝ)
+  (B : ℕ → Project.DuplicationConjugacy.Batch.{u_1, u_3} A C)
+  (S : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C) (K t limit : ℕ),
+  LE.le.{0} (HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.clock.{u_1, u_2, u_3} S) K) limit →
+    LE.le.{0} t K →
+      LE.le.{0}
+        (Project.DuplicationConjugacy.State.clock.{u_1, u_2, u_3}
+          (Project.DuplicationConjugacy.train.{u_1, u_2, u_3} β₁ β₂ ε η factor B S t))
+        limit
+'Project.GaugeTranslationAdam.train_counter_bound' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.GaugeTranslationAdam.floor_clipping_domain : ∀ (G δ N : ℝ),
+  LT.lt.{0} 0 G →
+    LT.lt.{0} 0 δ →
+      LT.lt.{0} 0 (max.{0} N δ) ∧
+        LT.lt.{0} 0 (Project.DuplicationConjugacy.floorClipFactor G δ N) ∧
+          LE.le.{0} (Project.DuplicationConjugacy.floorClipFactor G δ N) 1
+'Project.GaugeTranslationAdam.floor_clipping_domain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationAdam.train_step_domain.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] {β₂ ε : ℝ},
+  LE.le.{0} 0 β₂ →
+    LE.le.{0} β₂ 1 →
+      LT.lt.{0} 0 ε →
+        ∀ (β₁ : ℝ) (η : ℕ → ℝ) (factor : ℝ → ℝ) (B : ℕ → Project.DuplicationConjugacy.Batch.{u_1, u_3} A C)
+          (S : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C),
+          Project.DuplicationConjugacy.NonnegativeVariance.{u_1, u_2, u_3} S →
+            Project.GaugeTranslationAdam.ValidAges.{u_1, u_2, u_3} S →
+              ∀ (t : ℕ),
+                Project.DuplicationConjugacy.NonnegativeVariance.{u_1, u_2, u_3}
+                    (Project.DuplicationConjugacy.train.{u_1, u_2, u_3} β₁ β₂ ε η factor B S t) ∧
+                  Project.GaugeTranslationAdam.ValidAges.{u_1, u_2, u_3}
+                      (Project.DuplicationConjugacy.train.{u_1, u_2, u_3} β₁ β₂ ε η factor B S t) ∧
+                    Project.DuplicationConjugacy.PositiveDenominators.{u_1, u_2, u_3} β₂ ε
+                      (Project.DuplicationConjugacy.train.{u_1, u_2, u_3} β₁ β₂ ε η factor B S t)
+                      (Project.DuplicationConjugacy.clippedGradient.{u_1, u_2, u_3} factor
+                        (Project.DuplicationConjugacy.rawGradient.{u_1, u_2, u_3} (B t)
+                          (Project.DuplicationConjugacy.train.{u_1, u_2, u_3} β₁ β₂ ε η factor B S t)))
+'Project.GaugeTranslationAdam.train_step_domain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationAdam.update_translate.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (β₁ β₂ ε η : ℝ) (factor : ℝ → ℝ) (a : J → ℝ)
+  (B : Project.DuplicationConjugacy.Batch.{u_1, u_3} A C)
+  (S : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C),
+  Eq.{max (max (u_1 + 1) (u_2 + 1)) (u_3 + 1)}
+    (Project.DuplicationConjugacy.update.{u_1, u_2, u_3} β₁ β₂ ε η factor B
+      (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a S))
+    (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a
+      (Project.DuplicationConjugacy.update.{u_1, u_2, u_3} β₁ β₂ ε η factor B S))
+'Project.GaugeTranslationAdam.update_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationAdam.train_translate.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (β₁ β₂ ε : ℝ) (η : ℕ → ℝ) (factor : ℝ → ℝ) (a : J → ℝ)
+  (B : ℕ → Project.DuplicationConjugacy.Batch.{u_1, u_3} A C)
+  (S : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C) (t : ℕ),
+  Eq.{max (max (u_1 + 1) (u_2 + 1)) (u_3 + 1)}
+    (Project.DuplicationConjugacy.train.{u_1, u_2, u_3} β₁ β₂ ε η factor B
+      (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a S) t)
+    (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a
+      (Project.DuplicationConjugacy.train.{u_1, u_2, u_3} β₁ β₂ ε η factor B S t))
+'Project.GaugeTranslationAdam.train_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationAdam.trained_rawGradient_equal.{u_1, u_2,
+    u_3} : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype.{u_1} A] [inst_1 : Fintype.{u_2} J]
+  [inst_2 : Fintype.{u_3} C] [inst_3 : DecidableEq.{u_3 + 1} C] (β₁ β₂ ε : ℝ) (η : ℕ → ℝ) (factor : ℝ → ℝ) (a : J → ℝ)
+  (B : ℕ → Project.DuplicationConjugacy.Batch.{u_1, u_3} A C)
+  (S : Project.DuplicationConjugacy.State.{u_1, u_2, u_3} A J C) (t : ℕ)
+  (E : Project.DuplicationConjugacy.Batch.{u_1, u_3} A C),
+  Eq.{max (max (u_1 + 1) (u_2 + 1)) (u_3 + 1)}
+    (Project.DuplicationConjugacy.rawGradient.{u_1, u_2, u_3} E
+      (Project.DuplicationConjugacy.train.{u_1, u_2, u_3} β₁ β₂ ε η factor B
+        (Project.GaugeTranslationBasic.translate.{u_1, u_2, u_3} a S) t))
+    (Project.DuplicationConjugacy.rawGradient.{u_1, u_2, u_3} E
+      (Project.DuplicationConjugacy.train.{u_1, u_2, u_3} β₁ β₂ ε η factor B S t))
+'Project.GaugeTranslationAdam.trained_rawGradient_equal' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.GaugeTranslationSource.SourceBatch : ℕ → Type
+'Project.GaugeTranslationSource.SourceBatch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@[reducible] def Project.GaugeTranslationSource.SourceBatch : ℕ → Type :=
+fun d => Project.DuplicationConjugacy.Batch.{0, 0} (Fin d) (Fin 6)
+@Project.GaugeTranslationSource.liftBatch : {d : ℕ} →
+  Project.GaugeTranslationSource.SourceBatch d →
+    Project.DuplicationConjugacy.Batch.{0, 0} (Sum.{0, 0} (Fin d) Unit) (Fin 6)
+'Project.GaugeTranslationSource.liftBatch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.liftBatch : {d : ℕ} →
+  Project.GaugeTranslationSource.SourceBatch d →
+    Project.DuplicationConjugacy.Batch.{0, 0} (Sum.{0, 0} (Fin d) Unit) (Fin 6) :=
+fun {d} B =>
+  Project.DuplicationConjugacy.Batch.mk.{0, 0} (Project.DuplicationConjugacy.Batch.size.{0, 0} B) ⋯
+    (fun i => Project.NeuralGradients.augment.{0} (Project.DuplicationConjugacy.Batch.inputs.{0, 0} B i))
+    (Project.DuplicationConjugacy.Batch.labels.{0, 0} B)
+@Project.GaugeTranslationSource.rowTranslate : {d h : ℕ} →
+  (Fin h → ℝ) → Project.GaugeTranslationSource.SourceState d h → Project.GaugeTranslationSource.SourceState d h
+'Project.GaugeTranslationSource.rowTranslate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.rowTranslate : {d h : ℕ} →
+  (Fin h → ℝ) → Project.GaugeTranslationSource.SourceState d h → Project.GaugeTranslationSource.SourceState d h :=
+fun {d h} a S =>
+  { core := Project.GaugeTranslationBasic.translate.{0, 0, 0} a S.core, ids := S.ids, born := S.born,
+    nextId := S.nextId }
+@Project.GaugeTranslationSource.W : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → Fin d → Fin h → ℝ
+'Project.GaugeTranslationSource.W' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.W : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → Fin d → Fin h → ℝ :=
+fun {d h} S i j => (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} S.core j (Sum.inl.{0, 0} i)).parameter
+@Project.GaugeTranslationSource.hiddenBias : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → Fin h → ℝ
+'Project.GaugeTranslationSource.hiddenBias' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.hiddenBias : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Fin h → ℝ :=
+fun {d h} S j => (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} S.core j (Sum.inr.{0, 0} ())).parameter
+@Project.GaugeTranslationSource.incoming_parameter_bridge : ∀ {d h : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d h),
+  Eq.{1} (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core)
+    (Project.NeuralGradients.augmentWeights.{0, 0} (Project.GaugeTranslationSource.W S)
+      (Project.GaugeTranslationSource.hiddenBias S))
+'Project.GaugeTranslationSource.incoming_parameter_bridge' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationSource.explicit_tanh_logits : ∀ {d h : ℕ} (S : Project.GaugeTranslationSource.SourceState d h)
+  (x : Fin d → ℝ),
+  Eq.{1} (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x))
+    (Project.Optimizer.networkLogits.{0, 0, 0} x (Project.GaugeTranslationSource.W S)
+      (Project.GaugeTranslationSource.hiddenBias S) (Project.DuplicationConjugacy.outgoingParameters.{0, 0, 0} S.core)
+      (Project.DuplicationConjugacy.biasParameters.{0, 0, 0} S.core))
+'Project.GaugeTranslationSource.explicit_tanh_logits' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationSource.four_block_squared_norm : ∀ {d h : ℕ}
+  (g : Project.DuplicationConjugacy.Gradient.{0, 0, 0} (Sum.{0, 0} (Fin d) Unit) (Fin h) (Fin 6)),
+  Eq.{1}
+    (Project.DuplicationGradients.squaredNorm.{0, 0, 0} (Project.DuplicationConjugacy.Gradient.incoming.{0, 0, 0} g)
+      (Project.DuplicationConjugacy.Gradient.outgoing.{0, 0, 0} g)
+      (Project.DuplicationConjugacy.Gradient.bias.{0, 0, 0} g))
+    (HAdd.hAdd.{0, 0, 0}
+      (HAdd.hAdd.{0, 0, 0}
+        (HAdd.hAdd.{0, 0, 0}
+          (∑ i,
+            ∑ j,
+              HPow.hPow.{0, 0, 0} (Project.DuplicationConjugacy.Gradient.incoming.{0, 0, 0} g j (Sum.inl.{0, 0} i)) 2)
+          (∑ j,
+            HPow.hPow.{0, 0, 0} (Project.DuplicationConjugacy.Gradient.incoming.{0, 0, 0} g j (Sum.inr.{0, 0} ())) 2))
+        (∑ j, ∑ k, HPow.hPow.{0, 0, 0} (Project.DuplicationConjugacy.Gradient.outgoing.{0, 0, 0} g j k) 2))
+      (∑ k, HPow.hPow.{0, 0, 0} (Project.DuplicationConjugacy.Gradient.bias.{0, 0, 0} g k) 2))
+'Project.GaugeTranslationSource.four_block_squared_norm' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationSource.NaturalValid : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → Prop
+'Project.GaugeTranslationSource.NaturalValid' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.NaturalValid : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → Prop :=
+fun {d h} S =>
+  LT.lt.{0} 0 d ∧
+    LT.lt.{0} 0 h ∧
+      Project.DuplicationConjugacy.NonnegativeVariance.{0, 0, 0} S.core ∧
+        Project.GaugeTranslationAdam.ValidAges.{0, 0, 0} S.core ∧
+          Function.Injective.{1, 1} S.ids ∧ ∀ (j : Fin h), LT.lt.{0} (S.ids j) S.nextId
+Project.GaugeTranslationSource.int64Max : ℕ
+'Project.GaugeTranslationSource.int64Max' depends on axioms: [propext]
+def Project.GaugeTranslationSource.int64Max : ℕ :=
+HSub.hSub.{0, 0, 0} (HPow.hPow.{0, 0, 0} 2 63) 1
+@Project.GaugeTranslationSource.SourceValid : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → Prop
+'Project.GaugeTranslationSource.SourceValid' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.SourceValid : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → Prop :=
+fun {d h} S =>
+  Project.GaugeTranslationSource.NaturalValid S ∧
+    LE.le.{0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) Project.GaugeTranslationSource.int64Max ∧
+      LE.le.{0} S.nextId Project.GaugeTranslationSource.int64Max ∧
+        ∀ (j : Fin h), LE.le.{0} (S.born j) Project.GaugeTranslationSource.int64Max
+Project.GaugeTranslationSource.sourceFactor : ℝ → ℝ
+'Project.GaugeTranslationSource.sourceFactor' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.sourceFactor : ℝ → ℝ :=
+fun N => Project.DuplicationConjugacy.floorClipFactor 5 (HDiv.hDiv.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} 10 300)) N
+Project.GaugeTranslationSource.source_floor_positive : LT.lt.{0} 0 (HDiv.hDiv.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} 10 300))
+'Project.GaugeTranslationSource.source_floor_positive' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.GaugeTranslationSource.source_clipping_denominator_positive : ∀ (N : ℝ),
+  LT.lt.{0} 0 (max.{0} N (HDiv.hDiv.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} 10 300)))
+'Project.GaugeTranslationSource.source_clipping_denominator_positive' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationSource.sourceStep : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceBatch d →
+    Project.GaugeTranslationSource.SourceState d h → Project.GaugeTranslationSource.SourceState d h
+'Project.GaugeTranslationSource.sourceStep' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.sourceStep : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceBatch d →
+    Project.GaugeTranslationSource.SourceState d h → Project.GaugeTranslationSource.SourceState d h :=
+fun {d h} B S =>
+  {
+    core :=
+      Project.DuplicationConjugacy.update.{0, 0, 0} (9 / 10) (999 / 1000) (1 / 100000000) (3 / 1000)
+        Project.GaugeTranslationSource.sourceFactor (Project.GaugeTranslationSource.liftBatch B) S.core,
+    ids := S.ids, born := S.born, nextId := S.nextId }
+@Project.GaugeTranslationSource.sourceTrain : {d h : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    Project.GaugeTranslationSource.SourceState d h → ℕ → Project.GaugeTranslationSource.SourceState d h
+'Project.GaugeTranslationSource.sourceTrain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.sourceTrain : {d h : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    Project.GaugeTranslationSource.SourceState d h → ℕ → Project.GaugeTranslationSource.SourceState d h :=
+fun {d h} B S x => Nat.brecOn.{1} x (Project.GaugeTranslationSource.sourceTrain._f B S)
+@Project.GaugeTranslationSource.sourceTrain_core : ∀ {d h : ℕ} (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d h) (t : ℕ),
+  Eq.{1} (Project.GaugeTranslationSource.sourceTrain B S t).core
+    (Project.DuplicationConjugacy.train.{0, 0, 0} (9 / 10) (999 / 1000) (1 / 100000000) (fun x => 3 / 1000)
+      Project.GaugeTranslationSource.sourceFactor (fun n => Project.GaugeTranslationSource.liftBatch (B n)) S.core t)
+'Project.GaugeTranslationSource.sourceTrain_core' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationSource.sourceTrain_metadata : ∀ {d h : ℕ}
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d) (S : Project.GaugeTranslationSource.SourceState d h) (t : ℕ),
+  Eq.{1} (Project.GaugeTranslationSource.sourceTrain B S t).ids S.ids ∧
+    Eq.{1} (Project.GaugeTranslationSource.sourceTrain B S t).born S.born ∧
+      Eq.{1} (Project.GaugeTranslationSource.sourceTrain B S t).nextId S.nextId ∧
+        Eq.{1}
+          (Project.DuplicationConjugacy.State.clock.{0, 0, 0} (Project.GaugeTranslationSource.sourceTrain B S t).core)
+          (HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) t)
+'Project.GaugeTranslationSource.sourceTrain_metadata' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationSource.rowTranslate_natural_valid : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d h),
+  Project.GaugeTranslationSource.NaturalValid (Project.GaugeTranslationSource.rowTranslate a S) ↔
+    Project.GaugeTranslationSource.NaturalValid S
+'Project.GaugeTranslationSource.rowTranslate_natural_valid' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationSource.rowTranslate_source_valid : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d h),
+  Project.GaugeTranslationSource.SourceValid (Project.GaugeTranslationSource.rowTranslate a S) ↔
+    Project.GaugeTranslationSource.SourceValid S
+'Project.GaugeTranslationSource.rowTranslate_source_valid' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationSource.sourceTrain_natural_valid : ∀ {d h : ℕ}
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d) (S : Project.GaugeTranslationSource.SourceState d h),
+  Project.GaugeTranslationSource.NaturalValid S →
+    ∀ (t : ℕ), Project.GaugeTranslationSource.NaturalValid (Project.GaugeTranslationSource.sourceTrain B S t)
+'Project.GaugeTranslationSource.sourceTrain_natural_valid' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationSource.sourceTrain_source_valid : ∀ {d h : ℕ}
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d) (S : Project.GaugeTranslationSource.SourceState d h),
+  Project.GaugeTranslationSource.SourceValid S →
+    ∀ (K t : ℕ),
+      LE.le.{0} (HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) K)
+          Project.GaugeTranslationSource.int64Max →
+        LE.le.{0} t K → Project.GaugeTranslationSource.SourceValid (Project.GaugeTranslationSource.sourceTrain B S t)
+'Project.GaugeTranslationSource.sourceTrain_source_valid' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationSource.sourceTrain_next_step_admitted : ∀ {d h : ℕ}
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d) (S : Project.GaugeTranslationSource.SourceState d h) (K t : ℕ),
+  LE.le.{0} (HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) K)
+      Project.GaugeTranslationSource.int64Max →
+    LT.lt.{0} t K →
+      LT.lt.{0}
+        (Project.DuplicationConjugacy.State.clock.{0, 0, 0} (Project.GaugeTranslationSource.sourceTrain B S t).core)
+        Project.GaugeTranslationSource.int64Max
+'Project.GaugeTranslationSource.sourceTrain_next_step_admitted' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.GaugeTranslationSource.maximalIndices : (Fin 6 → ℝ) → Finset.{0} (Fin 6)
+'Project.GaugeTranslationSource.maximalIndices' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.maximalIndices : (Fin 6 → ℝ) → Finset.{0} (Fin 6) :=
+fun z => {k | ∀ (l : Fin 6), LE.le.{0} (z l) (z k)}
+Project.GaugeTranslationSource.maximalIndices_nonempty : ∀ (z : Fin 6 → ℝ),
+  Finset.Nonempty.{0} (Project.GaugeTranslationSource.maximalIndices z)
+'Project.GaugeTranslationSource.maximalIndices_nonempty' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.GaugeTranslationSource.firstArgmax : (Fin 6 → ℝ) → Fin 6
+'Project.GaugeTranslationSource.firstArgmax' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.firstArgmax : (Fin 6 → ℝ) → Fin 6 :=
+fun z => Finset.min'.{0} (Project.GaugeTranslationSource.maximalIndices z) ⋯
+Project.GaugeTranslationSource.firstArgmax_spec : ∀ (z : Fin 6 → ℝ),
+  (∀ (k : Fin 6), LE.le.{0} (z k) (z (Project.GaugeTranslationSource.firstArgmax z))) ∧
+    ∀ (k : Fin 6), (∀ (l : Fin 6), LE.le.{0} (z l) (z k)) → LE.le.{0} (Project.GaugeTranslationSource.firstArgmax z) k
+'Project.GaugeTranslationSource.firstArgmax_spec' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.GaugeTranslationSource.maximalIndices_add : ∀ (z : Fin 6 → ℝ) (a : ℝ),
+  Eq.{1} (Project.GaugeTranslationSource.maximalIndices fun k => HAdd.hAdd.{0, 0, 0} (z k) a)
+    (Project.GaugeTranslationSource.maximalIndices z)
+'Project.GaugeTranslationSource.maximalIndices_add' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.GaugeTranslationSource.firstArgmax_add : ∀ (z : Fin 6 → ℝ) (a : ℝ),
+  Eq.{1} (Project.GaugeTranslationSource.firstArgmax fun k => HAdd.hAdd.{0, 0, 0} (z k) a)
+    (Project.GaugeTranslationSource.firstArgmax z)
+'Project.GaugeTranslationSource.firstArgmax_add' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationSource.source_forward_observations : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d h) (x : Fin d → ℝ) (y : Fin 6),
+  Eq.{1}
+      (Project.GaugeTranslationGradient.centeredLogits.{0}
+        (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.GaugeTranslationSource.rowTranslate a S).core
+          (Project.NeuralGradients.augment.{0} x)))
+      (Project.GaugeTranslationGradient.centeredLogits.{0}
+        (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x))) ∧
+    (∀ (k : Fin 6),
+        Eq.{1}
+          (Project.NeuralGradients.softmax.{0}
+            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.GaugeTranslationSource.rowTranslate a S).core
+              (Project.NeuralGradients.augment.{0} x))
+            k)
+          (Project.NeuralGradients.softmax.{0}
+            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x)) k)) ∧
+      Eq.{1}
+          (Project.NeuralGradients.crossEntropy.{0}
+            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.GaugeTranslationSource.rowTranslate a S).core
+              (Project.NeuralGradients.augment.{0} x))
+            y)
+          (Project.NeuralGradients.crossEntropy.{0}
+            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x)) y) ∧
+        Eq.{1}
+          (Project.GaugeTranslationSource.firstArgmax
+            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.GaugeTranslationSource.rowTranslate a S).core
+              (Project.NeuralGradients.augment.{0} x)))
+          (Project.GaugeTranslationSource.firstArgmax
+            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x)))
+'Project.GaugeTranslationSource.source_forward_observations' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationSource.source_mean_CE : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d h) (B : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1}
+    (Project.DuplicationConjugacy.evaluationCE.{0, 0, 0} (Project.GaugeTranslationSource.rowTranslate a S).core
+      (Project.GaugeTranslationSource.liftBatch B))
+    (Project.DuplicationConjugacy.evaluationCE.{0, 0, 0} S.core (Project.GaugeTranslationSource.liftBatch B))
+'Project.GaugeTranslationSource.source_mean_CE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationSource.source_all_gradients : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (B : Project.GaugeTranslationSource.SourceBatch d) (S : Project.GaugeTranslationSource.SourceState d h),
+  Eq.{1}
+    (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} (Project.GaugeTranslationSource.liftBatch B)
+      (Project.GaugeTranslationSource.rowTranslate a S).core)
+    (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} (Project.GaugeTranslationSource.liftBatch B) S.core)
+'Project.GaugeTranslationSource.source_all_gradients' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationSource.source_norm_and_clipping : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (B : Project.GaugeTranslationSource.SourceBatch d) (S : Project.GaugeTranslationSource.SourceState d h),
+  Eq.{1}
+      (Project.DuplicationConjugacy.norm.{0, 0, 0}
+        (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} (Project.GaugeTranslationSource.liftBatch B)
+          (Project.GaugeTranslationSource.rowTranslate a S).core))
+      (Project.DuplicationConjugacy.norm.{0, 0, 0}
+        (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} (Project.GaugeTranslationSource.liftBatch B) S.core)) ∧
+    Eq.{1}
+        (Project.GaugeTranslationSource.sourceFactor
+          (Project.DuplicationConjugacy.norm.{0, 0, 0}
+            (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} (Project.GaugeTranslationSource.liftBatch B)
+              (Project.GaugeTranslationSource.rowTranslate a S).core)))
+        (Project.GaugeTranslationSource.sourceFactor
+          (Project.DuplicationConjugacy.norm.{0, 0, 0}
+            (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} (Project.GaugeTranslationSource.liftBatch B) S.core))) ∧
+      Eq.{1}
+        (Project.DuplicationConjugacy.clippedGradient.{0, 0, 0} Project.GaugeTranslationSource.sourceFactor
+          (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} (Project.GaugeTranslationSource.liftBatch B)
+            (Project.GaugeTranslationSource.rowTranslate a S).core))
+        (Project.DuplicationConjugacy.clippedGradient.{0, 0, 0} Project.GaugeTranslationSource.sourceFactor
+          (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} (Project.GaugeTranslationSource.liftBatch B) S.core))
+'Project.GaugeTranslationSource.source_norm_and_clipping' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationSource.sourceStep_rowTranslate : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (B : Project.GaugeTranslationSource.SourceBatch d) (S : Project.GaugeTranslationSource.SourceState d h),
+  Eq.{1} (Project.GaugeTranslationSource.sourceStep B (Project.GaugeTranslationSource.rowTranslate a S))
+    (Project.GaugeTranslationSource.rowTranslate a (Project.GaugeTranslationSource.sourceStep B S))
+'Project.GaugeTranslationSource.sourceStep_rowTranslate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationSource.sourceTrain_rowTranslate : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d) (S : Project.GaugeTranslationSource.SourceState d h) (t : ℕ),
+  Eq.{1} (Project.GaugeTranslationSource.sourceTrain B (Project.GaugeTranslationSource.rowTranslate a S) t)
+    (Project.GaugeTranslationSource.rowTranslate a (Project.GaugeTranslationSource.sourceTrain B S t))
+'Project.GaugeTranslationSource.sourceTrain_rowTranslate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.GaugeTranslationSource.coordinateMemory : Project.DuplicationConjugacy.Coordinate →
+  Prod.{0, 0} ℝ (Prod.{0, 0} ℝ ℕ)
+'Project.GaugeTranslationSource.coordinateMemory' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.coordinateMemory : Project.DuplicationConjugacy.Coordinate →
+  Prod.{0, 0} ℝ (Prod.{0, 0} ℝ ℕ) :=
+fun s => Prod.mk.{0, 0} s.first (Prod.mk.{0, 0} s.second s.age)
+@Project.GaugeTranslationSource.SameMemory : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Project.GaugeTranslationSource.SourceState d h → Prop
+'Project.GaugeTranslationSource.SameMemory' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.SameMemory : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Project.GaugeTranslationSource.SourceState d h → Prop :=
+fun {d h} S T =>
+  (∀ (j : Fin h) (i : Sum.{0, 0} (Fin d) Unit),
+      Eq.{1}
+        (Project.GaugeTranslationSource.coordinateMemory
+          (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} S.core j i))
+        (Project.GaugeTranslationSource.coordinateMemory
+          (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} T.core j i))) ∧
+    (∀ (j : Fin h) (k : Fin 6),
+        Eq.{1}
+          (Project.GaugeTranslationSource.coordinateMemory
+            (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core j k))
+          (Project.GaugeTranslationSource.coordinateMemory
+            (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} T.core j k))) ∧
+      ∀ (k : Fin 6),
+        Eq.{1}
+          (Project.GaugeTranslationSource.coordinateMemory (Project.DuplicationConjugacy.State.bias.{0, 0, 0} S.core k))
+          (Project.GaugeTranslationSource.coordinateMemory (Project.DuplicationConjugacy.State.bias.{0, 0, 0} T.core k))
+@Project.GaugeTranslationSource.SameMetadata : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Project.GaugeTranslationSource.SourceState d h → Prop
+'Project.GaugeTranslationSource.SameMetadata' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.SameMetadata : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Project.GaugeTranslationSource.SourceState d h → Prop :=
+fun {d h} S T =>
+  Eq.{1} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core)
+      (Project.DuplicationConjugacy.State.clock.{0, 0, 0} T.core) ∧
+    Eq.{1} S.ids T.ids ∧ Eq.{1} S.born T.born ∧ Eq.{1} S.nextId T.nextId
+@Project.GaugeTranslationSource.rowTranslate_memory_metadata : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d h),
+  Project.GaugeTranslationSource.SameMemory (Project.GaugeTranslationSource.rowTranslate a S) S ∧
+    Project.GaugeTranslationSource.SameMetadata (Project.GaugeTranslationSource.rowTranslate a S) S
+'Project.GaugeTranslationSource.rowTranslate_memory_metadata' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.GaugeTranslationSource.CoordinateDomain : ℝ → Project.DuplicationConjugacy.Coordinate → Prop
+'Project.GaugeTranslationSource.CoordinateDomain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.CoordinateDomain : ℝ → Project.DuplicationConjugacy.Coordinate → Prop :=
+fun q s =>
+  LT.lt.{0} 0 (HSub.hSub.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} (9 / 10) (HAdd.hAdd.{0, 0, 0} s.age 1))) ∧
+    LT.lt.{0} 0 (HSub.hSub.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} (999 / 1000) (HAdd.hAdd.{0, 0, 0} s.age 1))) ∧
+      LE.le.{0} 0
+          (HDiv.hDiv.{0, 0, 0} (Project.DuplicationConjugacy.nextSecond (999 / 1000) q s)
+            (HSub.hSub.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} (999 / 1000) (HAdd.hAdd.{0, 0, 0} s.age 1)))) ∧
+        LT.lt.{0} 0 (Project.DuplicationConjugacy.denominator (999 / 1000) (1 / 100000000) q s)
+Project.GaugeTranslationSource.source_coordinate_domain : ∀ (q : ℝ) (s : Project.DuplicationConjugacy.Coordinate),
+  LE.le.{0} 0 s.second → Project.GaugeTranslationSource.CoordinateDomain q s
+'Project.GaugeTranslationSource.source_coordinate_domain' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.GaugeTranslationSource.StepDomain : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceBatch d → Project.GaugeTranslationSource.SourceState d h → Prop
+'Project.GaugeTranslationSource.StepDomain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeTranslationSource.StepDomain : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceBatch d → Project.GaugeTranslationSource.SourceState d h → Prop :=
+fun {d h} B S =>
+  have q :=
+    Project.DuplicationConjugacy.clippedGradient.{0, 0, 0} Project.GaugeTranslationSource.sourceFactor
+      (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} (Project.GaugeTranslationSource.liftBatch B) S.core);
+  (∀ (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} B)),
+      LT.lt.{0} 0
+        (∑ k,
+          Real.exp
+            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core
+              (Project.NeuralGradients.augment.{0} (Project.DuplicationConjugacy.Batch.inputs.{0, 0} B i)) k))) ∧
+    LT.lt.{0} 0
+        (max.{0}
+          (Project.DuplicationConjugacy.norm.{0, 0, 0}
+            (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} (Project.GaugeTranslationSource.liftBatch B) S.core))
+          (HDiv.hDiv.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} 10 300))) ∧
+      (∀ (j : Fin h) (i : Sum.{0, 0} (Fin d) Unit),
+          Project.GaugeTranslationSource.CoordinateDomain
+            (Project.DuplicationConjugacy.Gradient.incoming.{0, 0, 0} q j i)
+            (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} S.core j i)) ∧
+        (∀ (j : Fin h) (k : Fin 6),
+            Project.GaugeTranslationSource.CoordinateDomain
+              (Project.DuplicationConjugacy.Gradient.outgoing.{0, 0, 0} q j k)
+              (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core j k)) ∧
+          ∀ (k : Fin 6),
+            Project.GaugeTranslationSource.CoordinateDomain (Project.DuplicationConjugacy.Gradient.bias.{0, 0, 0} q k)
+              (Project.DuplicationConjugacy.State.bias.{0, 0, 0} S.core k)
+@Project.GaugeTranslationSource.source_step_domain : ∀ {d h : ℕ} (B : Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d h),
+  Project.DuplicationConjugacy.NonnegativeVariance.{0, 0, 0} S.core → Project.GaugeTranslationSource.StepDomain B S
+'Project.GaugeTranslationSource.source_step_domain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationSource.dg1_finite_natural : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d) (S : Project.GaugeTranslationSource.SourceState d h),
+  Project.GaugeTranslationSource.NaturalValid S →
+    ∀ (t : ℕ),
+      Eq.{1} (Project.GaugeTranslationSource.sourceTrain B (Project.GaugeTranslationSource.rowTranslate a S) t)
+          (Project.GaugeTranslationSource.rowTranslate a (Project.GaugeTranslationSource.sourceTrain B S t)) ∧
+        Project.GaugeTranslationSource.NaturalValid (Project.GaugeTranslationSource.sourceTrain B S t) ∧
+          Project.GaugeTranslationSource.NaturalValid
+              (Project.GaugeTranslationSource.sourceTrain B (Project.GaugeTranslationSource.rowTranslate a S) t) ∧
+            Project.GaugeTranslationSource.SameMemory
+                (Project.GaugeTranslationSource.sourceTrain B (Project.GaugeTranslationSource.rowTranslate a S) t)
+                (Project.GaugeTranslationSource.sourceTrain B S t) ∧
+              Project.GaugeTranslationSource.SameMetadata
+                  (Project.GaugeTranslationSource.sourceTrain B (Project.GaugeTranslationSource.rowTranslate a S) t)
+                  (Project.GaugeTranslationSource.sourceTrain B S t) ∧
+                Project.GaugeTranslationSource.StepDomain (B t) (Project.GaugeTranslationSource.sourceTrain B S t) ∧
+                  Project.GaugeTranslationSource.StepDomain (B t)
+                    (Project.GaugeTranslationSource.sourceTrain B (Project.GaugeTranslationSource.rowTranslate a S) t)
+'Project.GaugeTranslationSource.dg1_finite_natural' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.GaugeTranslationSource.dg1_finite_source : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d) (S : Project.GaugeTranslationSource.SourceState d h),
+  Project.GaugeTranslationSource.SourceValid S →
+    ∀ (K : ℕ),
+      LE.le.{0} (HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) K)
+          Project.GaugeTranslationSource.int64Max →
+        ∀ (t : ℕ),
+          LE.le.{0} t K →
+            Eq.{1} (Project.GaugeTranslationSource.sourceTrain B (Project.GaugeTranslationSource.rowTranslate a S) t)
+                (Project.GaugeTranslationSource.rowTranslate a (Project.GaugeTranslationSource.sourceTrain B S t)) ∧
+              Project.GaugeTranslationSource.SourceValid (Project.GaugeTranslationSource.sourceTrain B S t) ∧
+                Project.GaugeTranslationSource.SourceValid
+                    (Project.GaugeTranslationSource.sourceTrain B (Project.GaugeTranslationSource.rowTranslate a S) t) ∧
+                  Project.GaugeTranslationSource.SameMemory
+                      (Project.GaugeTranslationSource.sourceTrain B (Project.GaugeTranslationSource.rowTranslate a S) t)
+                      (Project.GaugeTranslationSource.sourceTrain B S t) ∧
+                    Project.GaugeTranslationSource.SameMetadata
+                      (Project.GaugeTranslationSource.sourceTrain B (Project.GaugeTranslationSource.rowTranslate a S) t)
+                      (Project.GaugeTranslationSource.sourceTrain B S t)
+'Project.GaugeTranslationSource.dg1_finite_source' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.GaugeTranslationSource.SourceState : ℕ → ℕ → Type
+'Project.GaugeTranslationSource.SourceState' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+structure Project.GaugeTranslationSource.SourceState (d h : ℕ) : Type
+number of parameters: 2
+fields:
+  Project.GaugeTranslationSource.SourceState.core : Project.DuplicationConjugacy.State.{0, 0, 0}
+      (Sum.{0, 0} (Fin d) Unit) (Fin h) (Fin 6)
+  Project.GaugeTranslationSource.SourceState.ids : Fin h → ℕ
+  Project.GaugeTranslationSource.SourceState.born : Fin h → ℕ
+  Project.GaugeTranslationSource.SourceState.nextId : ℕ
+constructor:
+  Project.GaugeTranslationSource.SourceState.mk {d h : ℕ}
+    (core : Project.DuplicationConjugacy.State.{0, 0, 0} (Sum.{0, 0} (Fin d) Unit) (Fin h) (Fin 6))
+    (ids born : Fin h → ℕ) (nextId : ℕ) : Project.GaugeTranslationSource.SourceState d h
+@Project.GaugeTranslationSource.SourceState.mk : {d h : ℕ} →
+  Project.DuplicationConjugacy.State.{0, 0, 0} (Sum.{0, 0} (Fin d) Unit) (Fin h) (Fin 6) →
+    (Fin h → ℕ) → (Fin h → ℕ) → ℕ → Project.GaugeTranslationSource.SourceState d h
+'Project.GaugeTranslationSource.SourceState.mk' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+constructor Project.GaugeTranslationSource.SourceState.mk : {d h : ℕ} →
+  Project.DuplicationConjugacy.State.{0, 0, 0} (Sum.{0, 0} (Fin d) Unit) (Fin h) (Fin 6) →
+    (Fin h → ℕ) → (Fin h → ℕ) → ℕ → Project.GaugeTranslationSource.SourceState d h
+@Project.GaugeTranslationSource.SourceState.core : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h →
+    Project.DuplicationConjugacy.State.{0, 0, 0} (Sum.{0, 0} (Fin d) Unit) (Fin h) (Fin 6)
+'Project.GaugeTranslationSource.SourceState.core' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@[reducible] def Project.GaugeTranslationSource.SourceState.core : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h →
+    Project.DuplicationConjugacy.State.{0, 0, 0} (Sum.{0, 0} (Fin d) Unit) (Fin h) (Fin 6) :=
+fun d h self => self.1
+@Project.GaugeTranslationSource.SourceState.ids : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → Fin h → ℕ
+'Project.GaugeTranslationSource.SourceState.ids' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@[reducible] def Project.GaugeTranslationSource.SourceState.ids : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Fin h → ℕ :=
+fun d h self => self.2
+@Project.GaugeTranslationSource.SourceState.born : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Fin h → ℕ
+'Project.GaugeTranslationSource.SourceState.born' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@[reducible] def Project.GaugeTranslationSource.SourceState.born : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Fin h → ℕ :=
+fun d h self => self.3
+@Project.GaugeTranslationSource.SourceState.nextId : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → ℕ
+'Project.GaugeTranslationSource.SourceState.nextId' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@[reducible] def Project.GaugeTranslationSource.SourceState.nextId : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → ℕ :=
+fun d h self => self.4
+@Project.GaugeTranslationSource.SourceState.ext : ∀ {d h : ℕ} {x y : Project.GaugeTranslationSource.SourceState d h},
+  Eq.{1} x.core y.core → Eq.{1} x.ids y.ids → Eq.{1} x.born y.born → Eq.{1} x.nextId y.nextId → Eq.{1} x y
+'Project.GaugeTranslationSource.SourceState.ext' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+protected theorem Project.GaugeTranslationSource.SourceState.ext : ∀ {d h : ℕ}
+  {x y : Project.GaugeTranslationSource.SourceState d h},
+  Eq.{1} x.core y.core → Eq.{1} x.ids y.ids → Eq.{1} x.born y.born → Eq.{1} x.nextId y.nextId → Eq.{1} x y :=
+fun {d h} {h_1} =>
+  match h_1 with
+  | { core := core, ids := ids, born := born, nextId := nextId } => fun {h_2} =>
+    match h_2 with
+    | { core := core_1, ids := ids_1, born := born_1, nextId := nextId_1 } => fun core_2 ids_2 born_2 nextId_2 =>
+      Eq.casesOn.{0, 1} (motive := fun a x =>
+        Eq.{1} { core := core_1, ids := ids_1, born := born_1, nextId := nextId_1 }.core a →
+          HEq.{0} core_2 x →
+            Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }
+              { core := core_1, ids := ids_1, born := born_1, nextId := nextId_1 })
+        core_2
+        (fun h_3 =>
+          Eq.ndrec.{0, 1} (motive := fun core_3 =>
+            ∀
+              (core_4 :
+                Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }.core
+                  { core := core_3, ids := ids_1, born := born_1, nextId := nextId_1 }.core),
+              Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }.ids
+                  { core := core_3, ids := ids_1, born := born_1, nextId := nextId_1 }.ids →
+                Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }.born
+                    { core := core_3, ids := ids_1, born := born_1, nextId := nextId_1 }.born →
+                  Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }.nextId
+                      { core := core_3, ids := ids_1, born := born_1, nextId := nextId_1 }.nextId →
+                    HEq.{0} core_4 (Eq.refl.{1} { core := core, ids := ids, born := born, nextId := nextId }.core) →
+                      Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }
+                        { core := core_3, ids := ids_1, born := born_1, nextId := nextId_1 })
+            (fun core_3 ids_3 born_3 nextId_3 h_4 =>
+              Eq.casesOn.{0, 1} (motive := fun a x =>
+                Eq.{1} { core := core, ids := ids_1, born := born_1, nextId := nextId_1 }.ids a →
+                  HEq.{0} ids_3 x →
+                    Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }
+                      { core := core, ids := ids_1, born := born_1, nextId := nextId_1 })
+                ids_3
+                (fun h_5 =>
+                  Eq.ndrec.{0, 1} (motive := fun ids_4 =>
+                    ∀
+                      (ids_5 :
+                        Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }.ids
+                          { core := core, ids := ids_4, born := born_1, nextId := nextId_1 }.ids),
+                      Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }.born
+                          { core := core, ids := ids_4, born := born_1, nextId := nextId_1 }.born →
+                        Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }.nextId
+                            { core := core, ids := ids_4, born := born_1, nextId := nextId_1 }.nextId →
+                          HEq.{0} ids_5 (Eq.refl.{1} { core := core, ids := ids, born := born, nextId := nextId }.ids) →
+                            Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }
+                              { core := core, ids := ids_4, born := born_1, nextId := nextId_1 })
+                    (fun ids_4 born_4 nextId_4 h_6 =>
+                      Eq.casesOn.{0, 1} (motive := fun a x =>
+                        Eq.{1} { core := core, ids := ids, born := born_1, nextId := nextId_1 }.born a →
+                          HEq.{0} born_4 x →
+                            Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }
+                              { core := core, ids := ids, born := born_1, nextId := nextId_1 })
+                        born_4
+                        (fun h_7 =>
+                          Eq.ndrec.{0, 1} (motive := fun born_5 =>
+                            ∀
+                              (born_6 :
+                                Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }.born
+                                  { core := core, ids := ids, born := born_5, nextId := nextId_1 }.born),
+                              Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }.nextId
+                                  { core := core, ids := ids, born := born_5, nextId := nextId_1 }.nextId →
+                                HEq.{0} born_6
+                                    (Eq.refl.{1} { core := core, ids := ids, born := born, nextId := nextId }.born) →
+                                  Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }
+                                    { core := core, ids := ids, born := born_5, nextId := nextId_1 })
+                            (fun born_5 nextId_5 h_8 =>
+                              Eq.casesOn.{0, 1} (motive := fun a x =>
+                                Eq.{1} { core := core, ids := ids, born := born, nextId := nextId_1 }.nextId a →
+                                  HEq.{0} nextId_5 x →
+                                    Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }
+                                      { core := core, ids := ids, born := born, nextId := nextId_1 })
+                                nextId_5
+                                (fun h_9 =>
+                                  Eq.ndrec.{0, 1} (motive := fun nextId_6 =>
+                                    ∀
+                                      (nextId_7 :
+                                        Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }.nextId
+                                          { core := core, ids := ids, born := born, nextId := nextId_6 }.nextId),
+                                      HEq.{0} nextId_7
+                                          (Eq.refl.{1}
+                                            { core := core, ids := ids, born := born, nextId := nextId }.nextId) →
+                                        Eq.{1} { core := core, ids := ids, born := born, nextId := nextId }
+                                          { core := core, ids := ids, born := born, nextId := nextId_6 })
+                                    (fun nextId_6 h_10 =>
+                                      Eq.refl.{1} { core := core, ids := ids, born := born, nextId := nextId })
+                                    (Eq.symm.{1} h_9) nextId_5)
+                                (Eq.refl.{1} { core := core, ids := ids, born := born, nextId := nextId_1 }.nextId)
+                                (HEq.refl.{0} nextId_5))
+                            (Eq.symm.{1} h_7) born_4 nextId_4)
+                        (Eq.refl.{1} { core := core, ids := ids, born := born_1, nextId := nextId_1 }.born)
+                        (HEq.refl.{0} born_4))
+                    (Eq.symm.{1} h_5) ids_3 born_3 nextId_3)
+                (Eq.refl.{1} { core := core, ids := ids_1, born := born_1, nextId := nextId_1 }.ids)
+                (HEq.refl.{0} ids_3))
+            (Eq.symm.{1} h_3) core_2 ids_2 born_2 nextId_2)
+        (Eq.refl.{1} { core := core_1, ids := ids_1, born := born_1, nextId := nextId_1 }.core) (HEq.refl.{0} core_2)
+@Project.GaugeTranslationSource.SourceState.ext_iff : ∀ {d h : ℕ}
+  {x y : Project.GaugeTranslationSource.SourceState d h},
+  Eq.{1} x y ↔ Eq.{1} x.core y.core ∧ Eq.{1} x.ids y.ids ∧ Eq.{1} x.born y.born ∧ Eq.{1} x.nextId y.nextId
+'Project.GaugeTranslationSource.SourceState.ext_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+protected theorem Project.GaugeTranslationSource.SourceState.ext_iff : ∀ {d h : ℕ}
+  {x y : Project.GaugeTranslationSource.SourceState d h},
+  Eq.{1} x y ↔ Eq.{1} x.core y.core ∧ Eq.{1} x.ids y.ids ∧ Eq.{1} x.born y.born ∧ Eq.{1} x.nextId y.nextId :=
+fun {d h} {x y} =>
+  {
+    mp := fun h_1 =>
+      Eq.casesOn.{0, 1} (motive := fun a t =>
+        Eq.{1} y a →
+          HEq.{0} h_1 t → Eq.{1} x.core y.core ∧ Eq.{1} x.ids y.ids ∧ Eq.{1} x.born y.born ∧ Eq.{1} x.nextId y.nextId)
+        h_1
+        (fun h_2 =>
+          Eq.ndrec.{0, 1} (motive := fun {y} =>
+            ∀ (h_3 : Eq.{1} x y),
+              HEq.{0} h_3 (Eq.refl.{1} x) →
+                Eq.{1} x.core y.core ∧ Eq.{1} x.ids y.ids ∧ Eq.{1} x.born y.born ∧ Eq.{1} x.nextId y.nextId)
+            (fun h_3 h_4 => ⟨Eq.refl.{1} x.core, ⟨Eq.refl.{1} x.ids, ⟨Eq.refl.{1} x.born, Eq.refl.{1} x.nextId⟩⟩⟩)
+            (Eq.symm.{1} h_2) h_1)
+        (Eq.refl.{1} y) (HEq.refl.{0} h_1),
+    mpr := fun a =>
+      And.casesOn.{0} (motive := fun t => Eq.{0} a t → Eq.{1} x y) a
+        (fun left right h_1 =>
+          And.casesOn.{0} (motive := fun t => Eq.{0} right t → Eq.{1} x y) right
+            (fun left_1 right_1 h_2 =>
+              And.casesOn.{0} (motive := fun t => Eq.{0} right_1 t → Eq.{1} x y) right_1
+                (fun left_2 right h_3 => Project.GaugeTranslationSource.SourceState.ext left left_1 left_2 right)
+                (Eq.refl.{0} right_1))
+            (Eq.refl.{0} right))
+        (Eq.refl.{0} a) }

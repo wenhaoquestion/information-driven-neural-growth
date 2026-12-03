@@ -1,0 +1,108 @@
+{
+  "charge_method": "Four initial read-only source commands charged one second each plus six canonical leased commands charged two seconds each, including one failed AST scan and this final metadata readback. Total 16 of 90 authorized command seconds. No project/NumPy import, data, process probe, test or target execution by this implementation agent.",
+  "cleanup": [
+    "Lease retains one start-derived absolute deadline. Every wait has timeout, final KILL reap uses remaining time, and exceptions after spawn trigger bounded cleanup.",
+    "Spawn attempted without a returned handle records unknown; direct-child reap is separate from descendant session clearance. Target phase still closes only on the exact outer cleanup receipt.",
+    "Observer exception cleanup signals only its direct child and uses the admitted original cleanup deadline; C/G retain group ownership."
+  ],
+  "cleanup_test_interface": {
+    "coordination_access_on_import_or_helper_call": false,
+    "deadline": "original absolute time.monotonic() cutoff in seconds",
+    "expired_cutoff": "Nonblocking; unknown retained if reap unavailable, not fabricated when child already reaped",
+    "function": "cleanup_child(proc, deadline, record)",
+    "module": "command_lease.py",
+    "proc": "Popen handle created with start_new_session=True, or None",
+    "record": "mutable dictionary; child_spawn_attempted=True when spawn was attempted",
+    "return": "None; inspect record and proc.returncode",
+    "source_sha256": "755d54fa1964b1f8abee6194b8db4d04fff550921acd04581bd4140dbc49ef11",
+    "waits": "TERM <= min(1 second, remaining); KILL <= remaining; no deadline reset"
+  },
+  "conservative_command_seconds_charged": 16,
+  "data_reads": false,
+  "execution_admission_granted": false,
+  "interface": {
+    "entry_stub": "revisions/bootstrap_r2/ENTRY_STUB.py.txt",
+    "function": "bootstrap_runtime(admission_path, admission_sha256) -> runtime_contract module",
+    "numeric_argv": [
+      "runtime",
+      "-I",
+      "-S",
+      "-B",
+      "real_worker.py",
+      "{admission_path}",
+      "{admission_sha256}"
+    ],
+    "order": "Copy exact stub into N/audit startup. Call before all project imports, then rc.load_admission. Apply validated import_paths and install_for_numeric at actual numeric boundary. No ordinary initial import of the bootstrap helper."
+  },
+  "preserved": [
+    "fixed single slot and permanent outer CLAIM before bootstrap",
+    "STOP/control checks",
+    "total lease/work/cleanup deadlines",
+    "complete source/admission review validation",
+    "sequential worker/audit and fixed phase ownership"
+  ],
+  "project_or_numpy_imports": false,
+  "retained_failed_checks": [
+    {
+      "check": "AST bounded diagnostic scan",
+      "finding": "outer control exception branch still used str(exc)",
+      "resolution": "replaced by rc.error_summary and reran AST-only checks",
+      "target_retry": false
+    }
+  ],
+  "schema": "E15-bootstrap-r2-source-implementation-v1",
+  "scope": [
+    "F21-LC01",
+    "F21-LC02",
+    "F21-LC04",
+    "T-E15-OPEN04 numeric_exit schema",
+    "bounded exception summaries",
+    "reviewed runtime-dependency manifest integration"
+  ],
+  "source_bindings": {
+    "bootstrap_verified.py": {
+      "bytes": 4893,
+      "sha256": "e1c714286a3395de1fa90931816dbc86d1eca4078a11fb2ca6e5355c92d72cb5"
+    },
+    "command_lease.py": {
+      "bytes": 10910,
+      "sha256": "755d54fa1964b1f8abee6194b8db4d04fff550921acd04581bd4140dbc49ef11"
+    },
+    "launcher.py": {
+      "bytes": 15233,
+      "sha256": "ccf2ce2c7d7903478e98de6499336d6e9664963613bea07e3ca3ebd7c300a24a"
+    },
+    "observer.py": {
+      "bytes": 13925,
+      "sha256": "8a25b4ba4f1fcb418dfa0265c36293979192f241b24fdf3c21fe8fe1b22b1b3d"
+    },
+    "outer.py": {
+      "bytes": 17417,
+      "sha256": "9df92f6362e2a8856f31838b35c2b6c0b6dff760406507cb1e66dfd6cdd3f519"
+    },
+    "runtime_contract.py": {
+      "bytes": 18904,
+      "sha256": "346ade7599307fe90ce8f9cf146b725cab7b9d2ceb2717e0cee80de7743f8898"
+    },
+    "startup_env.py": {
+      "bytes": 3082,
+      "sha256": "0683417d683711eaf66de61393ff6368b2f44043cec353951addcd3c40571217"
+    }
+  },
+  "target_executed": false,
+  "tests_executed": false,
+  "trust_boundary": [
+    "Interpreter, stdlib, canonical command lease and direct CLI script are cooperative immutable-startup assumptions. Subsequent file hashes do not self-attest bytes already executed.",
+    "All subsequent project bootstrap modules, including verified_imports itself, compile and execute the exact bytes whose hash was checked under the CLI admission/spec anchor.",
+    "Cached project modules must be checked bootstrap objects or carry the installed VerifiedLoader origin/hash. This is not hostile same-user or forged-memory protection.",
+    "Bounded user-space waits are not a proof of OS kill completion, bounded filesystem/fsync latency, or global OS thread adherence. Unknown child/descendant state remains failure."
+  ],
+  "unchanged_verified_imports_sha256": "3a1fabe637b08953c24d92481258b5a607093e431b9d8da3279316616f01c67f",
+  "verification": [
+    "seven Python files AST parsed without imports",
+    "all explicit .wait calls have timeout keywords",
+    "no str(exc) or repr(exc) calls in owned runtime chain",
+    "three bootstrap stub copies exactly match retained interface",
+    "verified_imports LC03 file unchanged"
+  ]
+}

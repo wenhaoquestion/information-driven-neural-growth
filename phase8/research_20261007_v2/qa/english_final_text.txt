@@ -1,0 +1,2120 @@
+       Polynomial Curvature and Weight Dependence in Optimal
+                       Cardinality Hierarchies
+
+                                               Wenyu Huang
+                                     University of California San Diego
+
+                                                Phase 8 v2
+                                              7 October 2026
+
+    Status. Originality has not been established. The proofs have undergone internal independent review,
+    which is not external peer review. Classical tools and prior project results are identified explicitly.
+    This manuscript makes no publication-priority claim.
+
+                                                  Abstract
+          We study the excess Jensen risk caused by requiring finite representations at different output
+      capacities to form a hierarchy. Three degree regimes emerge for nonnegative polynomial curvature
+      of degree at most r. For four equal source masses, the optimal deterministic and stochastic two-
+      /three-output worst-case prices have sharp order Θ(r/ log r), uniformly over posterior spacing; a
+      fixed interior quartet gives the matching lower order. Allowing the four masses and posterior gaps
+      to vary with degree produces prices Ω(r2 /(log r)2 ), whereas the general two-capacity upper bound
+      remains O(r2 ). For arbitrary finite source counts and positive weights, we prove a simultaneous
+      all-capacity upper bound O(r2 log(r + 2)), improving the earlier coarse O(r4 ) estimate. The proof
+      compares each Roriented
+                         √ ′′ Bregman divergence with squared distance in the classical curvature
+      coordinate h =       φ , using degree-uniform constants, and then applies an established hierarchy
+      theorem. The weighted four-state witnesses also give an all-capacity lower bound. We retain
+      fixed-generator sufficient conditions, including finite-order curvature zeros and analyticity across
+      the closed interval, and give reproducible numerical diagnostics with explicit small-denominator
+      and stochastic-certification limits. The localization, Markov, curvature-coordinate, and hierarchy-
+      transfer tools are classical; no priority claim, optimal unrestricted-weight order, nonvanishing
+      absolute excess loss, or neural-training guarantee is asserted.
+
+
+1    The question and the boundaries of the results
+A flat representation with output capacity k partitions a finite source into at most k cells. Under a
+strictly proper binary loss, its excess Bayes risk is a scalar Jensen distortion. Separately optimal
+representations can be incompatible: a three-cell optimum need not refine a two-cell optimum.
+The hierarchy price asks how much multiplicative excess distortion is necessary when the smaller
+representation must be obtained by coarsening the larger one.
+    We distinguish a fixed generator from a degree-indexed class of generators, and fixed positive
+weights from weights allowed to degenerate with degree. For four equal masses, both deterministic
+and stochastic degree envelopes have sharp order Θ(r/ log r). The upper bound permits arbitrary
+posterior spacing, while a fixed equally spaced interior quartet supplies the lower order. Every fixed
+positive four-state weight vector has the same order, with constants depending on its weight ratio,
+by a routine comparison of nonnegative weighted Bregman sums.
+
+                                                       1
+Curvature and cardinality hierarchies                                                            Phase 8 v2
+
+
+    The weight-uniform problem is different. Section 13 constructs four-state instances of curvature
+degree r = 2n with inner masses d2n , where dn = (4 log n/n)2 , whose deterministic and stochastic
+prices are Ω(r2 /(log r)2 ). Their posterior gaps vary as well, so this construction does not isolate
+the effect of masses alone. It rules out an absolute-constant extension of the equal-mass O(r/ log r)
+theorem to arbitrary positive weights. The remaining two-capacity upper bound is O(r2 ).
+    For one hierarchy covering all capacities, arbitrary positive weights, and arbitrary finite source
+counts, Section 11 proves the uniform bound
+
+                                 256r2 Kr ,      Kr = 2 log(64r2 ) + 41 .
+
+It improves the earlier O(r4 ) estimate by comparing each oriented divergence with squared distance
+in the classical curvature coordinate. The four-state weighted lower bound embeds in the all-capacity
+problem, but leaves its optimal degree order open.
+
+ Curvature and weight regime    Source and hierarchy scope                  Proved consequence
+ Degree at most r; equal        Four states; arbitrary posterior spacing;   Both prices have envelope
+ masses                         capacities two and three                    Θ(r/ log r)
+ Degree r = 4n; equal masses    One fixed interior quartet; varying         Sequence prices
+                                generators                                  ∼ r/(128 log r) and
+                                                                            ∼ r/(256 log r)
+ Degree at most r; fixed        Four states; capacities two and three       Θp (r/ log r) by weight
+ positive weights                                                           comparison
+ Degree at most r; arbitrary    Four states; capacities two and three       Lower Ω(r2 /(log r)2 ); upper
+ positive weights                                                           1 + 128r2
+ Degree at most r; arbitrary    Arbitrary finite source; all capacities     Upper 256r2 Kr ; lower
+ positive weights                                                           Ω(r2 /(log r)2 )
+ Finitely many finite-order     One fixed generator; arbitrary positive     At most 32Cφ /cφ
+ curvature zeros                weights and finite source; all capacities
+ Adjacent-interval mass         Fixed constant A; arbitrary finite          At most 4Q(1 + Q),
+ comparison                     positive weights; all capacities            Q = 4(A + 1)2
+ Monotone curvature             Every source mass at least α; all           At most 32/α
+                                capacities
+ Positive interior curvature;   Fixed C 2 generator; four equal masses;     Finite supremum over
+ eventual endpoint              capacities two and three                    posterior locations
+ monotonicity
+
+Table 1: Claim domains. Prices refer to excess distortion. Ratio statements use positive flat denom-
+inators; all-capacity upper bounds also handle zero optima through cost inequalities. Deterministic
+upper bounds also bound stochastic price. r always denotes curvature degree.
+
+    The earlier Phase 7 working paper [11, Section 4] constructs one smooth generator with positive
+interior curvature, bounded curvature, and finite endpoint slopes whose four-equal-mass price
+diverges along a sequence of posterior configurations. It places successively weaker curvature gadgets
+at scales accumulating at the endpoints. That fixed smooth obstruction is prior project work.
+Sections 4–7 give sufficient conditions that preclude it and necessary endpoint conditions for it;
+these do not form a complete classification.
+    The proofs combine established hierarchy transfer with scalar curvature estimates. The coordinate
+h, Markov’s inequality, Chebyshev growth and needles, outer Fejér–Riesz factorization, and random-
+table revelation have classical or prior-project antecedents. The quantitative comparisons and
+
+                                                     2
+Curvature and cardinality hierarchies                                                                                     Phase 8 v2
+
+
+hierarchy consequences are proved here with their exact domains; Section 16 records attribution
+and access limits. The numerical section checks finite examples and reports absolute denominator
+scales. It does not replace any proof or certify a global stochastic optimum by numerical search.
+
+
+2    Distortion and hierarchy definitions
+Let X take values in {1, . . . , N } with pi > 0 and i pi = 1. Let xi ∈ [0, 1] be scalar posteriors,
+                                                                  P
+
+interpreted as P(Y = 1 | X = i) when a binary target is supplied. Unless stated otherwise,
+φ : [0, 1] → R is continuously differentiable and strictly convex. For curvature statements it is C 2 ,
+and g = φ′′ ≥ 0.
+    Define the oriented Bregman divergence
+
+                                     Bφ (x, y) = φ(x) − φ(y) − φ′ (y)(x − y).                                                    (1)
+
+For a partition P , put
+                                                                                                     P
+                                                                                                          i∈C pi xi
+                           X                  X                              X
+            Dφ (P ) =           pi φ(xi ) −         pC φ(mC ),        pC =         pi ,       mC =                    .          (2)
+                            i                 C∈P                            i∈C
+                                                                                                           pC
+
+For a single cell, Dφ (C) means its contribution to this sum, with the original, unnormalized source
+weights. The flat optimum OPTk is the minimum of Dφ (P ) over partitions with at most k cells.
+Refinement never increases distortion. Exact cell counts can be supplied by splitting cells when
+k ≤ N.
+    A deterministic hierarchy H = (Hk )N   k=1 has Hk+1 refining Hk and |Hk | ≤ k. Its price is the
+smallest c satisfying Dφ (Hk ) ≤ c OPTk at every capacity. This cost-inequality definition also handles
+zero optima. When ratios are used, only capacities with OPTk > 0 are included, with the additional
+requirement of zero hierarchical cost at a zero optimum. A two-level hierarchy with capacities k < ℓ
+is defined in the same way using just those levels. For four source states with positive weights, write
+                                                                 Dφ (H2 ) Dφ (H3 )
+                                                                                         
+                                   ρφ,det = min max                      ,         ,                                             (3)
+                                               H3 ⪰H2            OPT2      OPT3
+where H3 ⪰ H2 denotes refinement, and both denominators are positive.
+   For a channel X → Z, define
+                                                                                     
+                                       Dφ (Z) = Eφ(xX ) − Eφ E[xX | Z] .                                                         (4)
+
+A stochastic two-level hierarchy is a degradation chain X → Zℓ → Zk with the indicated output
+budgets. Its price ρφ,stoch is the infimum of the corresponding maximum ratio. No public random-
+ization variable is supplied to the predictor. In the binary interpretation, one can append Y − X
+to the chain. A stochastic all-capacity hierarchy is a chain X → ZN → ZN −1 → · · · → Z1 with
+|Zk | ≤ k and the same cost-inequality convention at zero optima. Every deterministic hierarchy is
+admissible in the corresponding stochastic model.
+Lemma 2.1 (Integral and centroid identities). For u < v,
+                    Z v                                                                              Z v
+      Bφ (v, u) =         (v − t)g(t) dt,                                          Bφ (u, v) =             (t − u)g(t) dt,       (5)
+                     u                                                                                u
+                                                            Z v
+      Sφ (u, v) := Bφ (u, v) + Bφ (v, u) = (v − u)                g(t) dt.                                                       (6)
+                                                             u
+
+
+                                                             3
+Curvature and cardinality hierarchies                                                        Phase 8 v2
+
+
+For every cell C and center q ∈ [0, 1],
+                                 X
+                                      pi Bφ (xi , q) = Dφ (C) + pC Bφ (mC , q).                      (7)
+                                i∈C
+
+In particular, the ordinary weighted arithmetic mean mC minimizes the left side.
+
+Proof. Integrating φ′′ twice gives (5), and addition gives (6). Expanding (1), subtracting the
+expression centered at mC , and using i∈C pi (xi − mC ) = 0 gives (7). Strict convexity makes its
+                                       P
+
+final term nonnegative, with equality precisely when q = mC .
+
+Lemma 2.2 (Stochastic flat optima). For every output budget k, the infimum of (4) over all
+channels with at most k outputs equals OPTk .
+
+Proof. Any stochastic encoder can be generated by a random function table U , independent of X:
+for each possible input draw its output according to that row of the channel, and reveal only the
+output corresponding to the realized input. Conditional on U , the encoder is deterministic with at
+most k outputs. Conditional Jensen gives
+
+                                    Eφ(E[xX | Z]) ≤ Eφ(E[xX | Z, U ]),
+
+so Dφ (Z) ≥ EU Dφ (Z | U ) ≥ OPTk . Conversely, a deterministic flat minimizer is a channel. Thus
+randomization does not change the flat denominators used throughout this paper.
+
+    The Bregman centroid interpretation is classical [3]. Proper-loss interpretations are also classical
+[7, 21]. Positive rescaling of φ scales all distortions and leaves every price unchanged; adding an
+affine function leaves every distortion unchanged.
+
+Theorem 2.3 (Polynomial degree regimes). Let the nonnegative nonzero polynomial curvature have
+degree at most r.
+
+  (i) For four equal masses, the deterministic and stochastic two-/three-output worst-case prices
+      are Θ(r/ log r) as r → ∞, uniformly over posterior locations.
+
+ (ii) For four arbitrary positive masses, there are absolute constants c > 0 and r0 such that their
+      envelopes satisfy
+
+                                   r2
+                            c            ≤ Cbrstoch ≤ Cbrdet ≤ 1 + 128r2      (r ≥ r0 ).
+                                (log r)2
+
+ (iii) For arbitrary finite source counts and positive weights, a single deterministic hierarchy has
+       factor at most 256r2 Kr at every capacity, where Kr = 2 log(64r2 ) + 1/4 for r ≥ 1. The same
+       upper bound holds stochastically. The worst-case all-capacity prices in both models are at least
+       cr2 /(log r)2 for large r. Constant curvature admits factor 32.
+
+All degree envelopes allow the generator to vary. In (ii) and the all-capacity lower bound, weights
+and posterior gaps may also vary. No sharp order is asserted for these broader regimes.
+
+Proof. Part (i) combines Theorems 10.1 and 12.1. Part (ii) combines Theorems 8.2 and 13.2.
+Theorem 11.2 proves the upper bound in (iii), and Corollary 13.3 embeds the four-state witnesses at
+all capacities.
+
+                                                       4
+Curvature and cardinality hierarchies                                                                     Phase 8 v2
+
+
+3    Transferring flat approximations to a hierarchy
+We use the following established augmentation principle. It is the framework of Lin, Nagarajan,
+Rajaraman, and Williamson [15], checked through the primary restatement in Großwendt [9,
+Theorem 2.11, p. 29]; the original Lin full text was not accessible for this review. Its parameter
+names vary between sources; here they are fixed by the displayed inequality.
+Theorem 3.1 (Classical augmentation principle). Suppose a refinement-monotone clustering cost
+has the following property: for each partition P and each smaller desired capacity k, a coarsening
+P ′ with at most k cells satisfies
+                                   D(P ′ ) ≤ γD(P ) + δ OPTk ,                γ, δ ≥ 1.                          (8)
+Then there exists a hierarchy at all capacities with approximation factor at most 4γδ.
+
+    This theorem is invoked as a published ingredient, not proved or claimed as a new result here.
+Hierarchical location and clustering approximations have an extensive prior literature, including
+Plaxton [19] and Arutyunova and Röglin [2]. The factor-32 squared-Euclidean application is recorded
+in [9, Lemma 2.13, pp. 30–31; Theorem 1.2, p. 32]. We give the short positive-real-weight extension
+needed below.
+Lemma 3.2 (Weighted Hilbert-space transfer). For any finite collection of points in a real Hilbert
+space, with arbitrary positive weights, an all-capacity squared-distance hierarchy exists with factor at
+most 32.
+
+Proof. Let M be one cell of a fine partition, with total weight W and centroid m. Let c1 , . . . , ck
+be target centers, and assign each point xi to a closest center ca(i) . The elementary inequality
+∥u + v∥2 ≤ 2∥u∥2 + 2∥v∥2 gives
+                                                X
+                    W min ∥m − cj ∥2 ≤               pi ∥m − ca(i) ∥2
+                         j
+                                               i∈M
+                                                  X                           X
+                                             ≤2         pi ∥m − xi ∥2 + 2           pi ∥xi − ca(i) ∥2 .
+                                                  i∈M                         i∈M
+                                    2
+                     i∈M pi ∥xi − m∥ , the squared-distance centroid identity yields
+                   P
+Writing V (M ) =
+                                 X                                      X
+                        min            pi ∥xi − cj ∥2 ≤ 3V (M ) + 2           pi ∥xi − ca(i) ∥2 .
+                             j
+                                 i∈M                                    i∈M
+
+Assign each fine cell to its minimizing target center and merge all cells assigned to the same center.
+Optimizing the centroid of each merged cell only decreases cost. Summing and weakening 3V (M ) to
+4V (M ) proves (8) with (γ, δ) = (4, 2) when the target partition is flat optimal. Theorem 3.1 gives
+32. Every calculation occurs in the finite-dimensional affine span of the input points, so the same
+proof applies in a Hilbert space. No rationality or replication assumption on the weights is used.
+
+    A second transfer exploits the Bregman centroid identity directly.
+Proposition 3.3 (An oriented three-point sufficient condition). Suppose that, for some Q ≥ 1 and
+every x, u, v ∈ [0, 1],
+                             Bφ (u, v) ≤ Q{Bφ (x, u) + Bφ (x, v)}.                            (9)
+Then all capacities admit a deterministic hierarchy of factor at most 4Q(1 + Q). For any two
+capacities k < ℓ, a hierarchy exists with price at most 1 + 2Q, for arbitrary finite positive source
+weights. These are also stochastic upper bounds.
+
+                                                            5
+Curvature and cardinality hierarchies                                                          Phase 8 v2
+
+
+Proof. Let P be the fine partition and O a target partition with at most k cells and centroids
+q1 , . . . , qk . For each fine cell C, choose a target centroid minimizing Bφ (mC , qj ). Let q(i) be the
+centroid assigned to input i by O. Then
+                                               X
+                     pC min Bφ (mC , qj ) ≤         pi Bφ (mC , q(i))
+                          j
+                                              i∈C
+                                                 X
+                                            ≤Q         pi {Bφ (xi , mC ) + Bφ (xi , q(i))}.
+                                                 i∈C
+
+Merge fine cells assigned to the same target centroid. By (7), evaluating at that target centroid and
+then optimizing the merged centroid gives
+                                   Dφ (P ′ ) ≤ (1 + Q)Dφ (P ) + QDφ (O).                             (10)
+Theorem 3.1 gives the all-capacity bound. For two capacities, choose P flat optimal at ℓ and O
+flat optimal at k. Since OPTℓ ≤ OPTk , the coarse ratio is at most 1 + 2Q, and the fine ratio
+is one. Deterministic hierarchies are stochastic admissible, and Lemma 2.2 identifies their flat
+denominators.
+
+
+4    Finite-order curvature zeros and analytic generators
+A positive lower bound on g immediately compares Bφ with squared Euclidean distance in the
+original posterior coordinate. The next result permits curvature to vanish at finitely many points.
+The relevant coordinate is instead the integral of the square root of curvature.
+Theorem 4.1 (Finite-order curvature comparison). Assume g ≥ 0 is continuous on [0, 1], is positive
+except at finitely many points z, and at each zero satisfies
+                                     cz |t − z|mz ≤ g(t) ≤ Cz |t − z|mz                              (11)
+on a sufficiently small available one-sided or two-sided neighborhood, where 0 < cz ≤ Cz < ∞ and
+mz ≥ 0. Put                                     Z q        x
+                                            h(x) =             g(t) dt.
+                                                       0
+There are constants 0 < cφ ≤ Cφ < ∞, depending on this fixed generator, such that
+                              cφ |h(x) − h(y)|2 ≤ Bφ (x, y) ≤ Cφ |h(x) − h(y)|2                      (12)
+for every x, y ∈ [0, 1]. Every finite source with arbitrary positive weights admits an all-capacity
+deterministic hierarchy of factor at most 32Cφ /cφ . The same bound holds for stochastic price.
+
+Proof. The map h is continuous and strictly increasing. Away from the diagonal x = y, the
+numerator and denominator of Bφ (x, y)/|h(x) − h(y)|2 are continuous and positive. Their ratio
+is therefore bounded above and away from zero on compact subsets avoiding the diagonal. Near
+a point where g > 0, its uniform continuity and (5) imply that this ratio tends to 1/2 as both
+arguments approach that point.
+    It remains to control both orientations near a zero z. Suppose x < y and their interval is
+contained in the neighborhood in (11). Set L = y − x and a = (z − x)/L. The substitution
+t = x + Ls shows that the model for Bφ (y, x)/|h(y) − h(x)|2 is
+                                                R1
+                                                  (1 − s)|s − a|m ds
+                                      Rm (a) = 0R                 2 .                              (13)
+                                                   1         m/2 ds
+                                                  0  |s − a|
+
+                                                        6
+Curvature and cardinality hierarchies                                                                          Phase 8 v2
+
+
+The actual ratio Bφ (y, x)/|h(y) − h(x)|2 lies between (cz /Cz )Rmz (a) and (Cz /cz )Rmz (a). For
+Bφ (x, y) replace 1 − s by s. Each model ratio is continuous and strictly positive for every finite
+real a. Dividing its numerator and denominator by |a|m shows that it tends to 1/2 as a → ±∞.
+It consequently has a positive infimum and a finite supremum over all a ∈ R. A finite cover of
+the diagonal by the positive-curvature and zero neighborhoods, combined with the off-diagonal
+compactness argument, proves (12).
+    For a cell C, minimize (12) after summing with weights pi . Since h([0, 1]) is an interval containing
+all transformed data, its weighted arithmetic mean belongs to that interval. Hence
+                                                                                       P
+                                                                                           i∈C pi h(xi )
+                       X                            X
+                                             2                             2
+                 min         pi |h(xi ) − h(q)| =         pi |h(xi ) − hC | ,   hC =                       .
+                  q
+                       i∈C                          i∈C
+                                                                                              pC
+
+The centroid identity then gives cφ Vh (P ) ≤ Dφ (P ) ≤ Cφ Vh (P ) for every partition. Notice that
+this argument minimizes over the center before comparing; it does not assert h(mC ) = hC . Apply
+Lemma 3.2 to the transformed points and compare the flat minima. This gives the claimed hierarchy
+factor.
+
+Corollary 4.2 (Analyticity on a neighborhood of the closed interval). If φ is strictly convex on
+[0, 1] and real analytic on an open neighborhood of [0, 1], the conclusion of Theorem 4.1 holds.
+
+Proof. The analytic function g = φ′′ is nonnegative on [0, 1] and not identically zero. Its zeros in
+this compact interval are finite; otherwise an accumulation point in the analytic neighborhood would
+force it to vanish identically. The first nonzero Taylor coefficient at each zero supplies the two-sided
+bounds (11) on the available neighborhood. Interior orders are even; an endpoint order need not be
+even when only the interval side is considered.
+
+    For example, φ(x) = (x − 1/2)4 has an interior curvature zero and still satisfies the theorem. The
+corollary is a fixed-generator statement. It gives neither a uniform constant over analytic generators
+nor a conclusion from analyticity only on (0, 1).
+    The Hessian-root coordinate has antecedents in Bregman and geodesic geometry. Gzyl [10, Section
+6] gives related one-sided comparisons under additional sign and nondegeneracy conditions. Original-
+coordinate µ-similarity and approximate Bregman triangle inequalities appear in Ackermann and
+Blömer [1, Definition 2.2 and Lemma 2.2]. Neither antecedent should be read as directly supplying
+the finite-order two-sided statement above.
+
+
+5    Adjacent curvature masses and a direct nesting bound
+             R
+Let µ(I) = I g(t) dt. We use an explicit adjacent-interval formulation rather than an unstated
+convention for a doubling constant.
+
+Theorem 5.1 (Adjacent-interval comparison). Suppose adjacent equal-length intervals contained in
+[0, 1] satisfy
+                                         µ([a, a + s])
+                                A−1 ≤                     ≤A                                (14)
+                                       µ([a + s, a + 2s])
+for some fixed A ≥ 1 and every s > 0 with [a, a + 2s] ⊂ [0, 1]. Then (9) holds with Q = 4(A + 1)2 .
+All capacities admit hierarchy price at most 4Q(1 + Q), independently of the number of source states
+and their positive weights.
+
+
+                                                             7
+Curvature and cardinality hierarchies                                                           Phase 8 v2
+
+
+Proof. For an interval I = [u, v] of length L, either oriented integral in (5) is at most Lµ(I) = Sφ (u, v).
+The half of I on which the relevant linear kernel is at least L/2 has mass at least µ(I)/(A + 1). Thus
+
+                                    Sφ (u, v)
+                                              ≤ Bφ (u, v) ≤ Sφ (u, v).                                 (15)
+                                    2(A + 1)
+If an anchor x is between u and v, denote the longer adjacent subinterval by I and the shorter by J.
+The subinterval of I adjacent to J and of length |J| has mass at least µ(J)/A. Hence µ(J) ≤ Aµ(I),
+and
+
+                               Sφ (u, v) = (|I| + |J|)(µ(I) + µ(J))
+                                        ≤ 2(A + 1)|I|µ(I)
+                                        ≤ 2(A + 1){Sφ (x, u) + Sφ (x, v)}.
+
+An endpoint anchor follows by continuity. For an anchor outside [u, v], interval containment gives
+the same inequality with constant one. Combining this comparison with (15) proves (9) with
+Q = 4(A + 1)2 . Proposition 3.3 completes the proof.
+
+     In one dimension, adjacent-interval comparability is a standard doubling or quasisymmetry
+condition. Connections between doubling curvature measures, convex sections, and Bregman-type
+quasi-distances appear in the convex-section and Monge–Ampère literature [4, 16]. The proof above
+is included to fix the orientations and constants needed for hierarchy transfer. No necessity assertion
+is being made.
+
+
+6    Monotone curvature without doubling
+The next argument permits arbitrarily flat curvature but uses a lower bound on each individual
+source mass.
+Theorem 6.1 (A minimum-mass bound). Suppose g ≥ 0 is continuous and monotone on the
+posterior interval. If every source mass satisfies pi ≥ α > 0, there is an all-capacity hierarchy of
+factor at most 32/α. The same conclusion holds if g is a sum of a nonnegative increasing continuous
+function and a nonnegative decreasing continuous function. In particular, it holds when g first
+decreases to one minimum and then increases.
+
+Proof. It suffices initially to consider increasing curvature on [0, 1]. Its Stieltjes measure ν = dg is
+finite and positive. Integrating twice shows that, up to an affine function,
+                                                       Z 1
+                                          g(0) 2 1
+                                 φ(x) =       x +            (x − s)2+ ν( ds).                         (16)
+                                           2      2      0
+
+For ψs (x) = (x−s)2+ /2, work with the conditional distribution within one cell and write Y = (X −s)+ .
+Its conditional Jensen cost is
+                                          1
+                                     Js = {EY 2 − (EX − s)2+ }.
+                                          2
+Since (EX − s)+ ≤ EY , one has Js ≥ Var(Y )/2. If every cell value is at least s, equality holds.
+Otherwise a source value with Y = 0 has conditional mass at least α: conditioning divides its
+original mass by a number no greater than one. Cauchy–Schwarz restricted to positive Y gives
+
+                              (EY )2 ≤ (1 − α)EY 2 ,          Var(Y ) ≥ αEY 2 .
+
+                                                     8
+Curvature and cardinality hierarchies                                                     Phase 8 v2
+
+
+Consequently Js ≤ EY 2 /2 ≤ Var(Y )/(2α).
+   Define the Hilbert-space feature map
+                                   q                          
+                                        g(0)x, (x − s)+ s∈[0,1] ∈ R ⊕ L2 (ν).
+                                                        
+                          H(x) =
+
+Integrate the preceding inequalities in (16), include the exact quadratic term, and multiply each
+conditional cost by its cell mass. This gives, for every partition,
+                                     1                      1
+                                       VH (P ) ≤ Dφ (P ) ≤    VH (P ).
+                                     2                     2α
+Lemma 3.2 therefore gives 32/α.
+   For decreasing g, reflect the posterior coordinate and use (s − x)+ . Nonnegative sums are
+handled by the direct sum of the two Hilbert feature spaces. If g decreases up to c and increases
+thereafter, write                                    
+                          g(x) = g(min{x, c}) − g(c) + g(max{x, c}).
+The first summand is nonnegative and decreasing; the second is nonnegative and increasing. This
+proves the last assertion.
+
+Proposition 6.2 (An infinitely flat non-doubling example). Set g(0) = 0 and g(x) = e−1/x for
+x > 0, and obtain φ by integrating twice. Its curvature is smooth, strictly positive in the interior,
+increasing, and infinitely flat at zero. Its curvature measure fails (14), but its four-equal-mass
+all-capacity hierarchy price is at most 128.
+
+Proof. The standard smooth extension of e−1/x at zero has all derivatives zero there, and its
+derivative is positive for x > 0. For r > 0 sufficiently small,
+                                                                         r
+                     µ([0, r]) ≤ re−1/r ,    µ([r, 2r]) ≥ µ([3r/2, 2r]) ≥ e−2/(3r) .
+                                                                         2
+
+Their ratio is at least 12 e1/(3r) and diverges as r ↓ 0. Nevertheless Theorem 6.1 applies with
+α = 1/4.
+
+   Thus doubling is not necessary for bounded price on four equal masses. This example establishes
+no bound independent of α and is not asserted to be symmetric.
+
+
+7    Endpoint regularity and fixed-generator divergence
+The preceding minimum-mass result combines with compactness to localize a possible four-state
+obstruction.
+
+Theorem 7.1 (Eventual endpoint monotonicity). Let φ ∈ C 2 [0, 1] satisfy g = φ′′ > 0 on (0, 1).
+Suppose g is monotone on a neighborhood of zero and on a neighborhood of one, with either direction
+allowed at either endpoint. The supremum of the deterministic two- and three-output hierarchy
+price over four equally weighted posterior locations, with positive flat denominators, is finite. The
+stochastic supremum is finite as well.
+
+
+
+
+                                                    9
+Curvature and cardinality hierarchies                                                        Phase 8 v2
+
+
+Proof. Suppose there is a sequence of sorted four-tuples with deterministic price tending to infinity.
+Extract a subsequence whose four coordinates converge. All partition costs are uniformly bounded
+because φ is continuous on a compact interval. Choosing a flat-optimal three-cell partition and any
+two-cell coarsening shows that divergence forces OPT2 → 0.
+    There are finitely many two-cell partitions, and each cost is continuous in the four coordinates.
+Strict convexity implies that a zero-cost cell contains only equal posterior values. A limiting zero-cost
+two-cell partition therefore shows that the limiting tuple has at most two distinct values.
+    If there are exactly two distinct limiting values, partition the source indices into the two
+corresponding groups. This is the unique zero-cost two-cell partition at the limit; every other
+two-cell partition crosses the groups and has positive limiting cost. The separated partition is
+consequently uniquely flat optimal at capacity two for all sufficiently late terms. At least one group
+contains a pair, whose cost tends to zero. Every cross-group pair has positive limiting cost. Thus
+every optimal three-cell partition eventually merges a within-group pair and refines the flat two-cell
+optimum. The hierarchy price is then one, a contradiction.
+    If the limiting tuple has a single value in (0, 1), curvature is bounded above and below by positive
+constants on a small neighborhood of that value. The resulting squared-distance comparison and
+Lemma 3.2 bound the hierarchy prices uniformly. If the limiting value is an endpoint, all four points
+eventually lie in its monotonicity neighborhood, where Theorem 6.1 gives the bound 128. These
+cases exhaust the possible limits, contradicting divergence.
+
+Corollary 7.2 (A necessary endpoint condition). Suppose φ ∈ C ∞ [0, 1] and g = φ′′ > 0 on (0, 1).
+If its four-equal-mass deterministic hierarchy price is unbounded, then there is an endpoint e ∈ {0, 1}
+such that
+                                    g(e) = g ′ (e) = g ′′ (e) = · · · = 0,
+and g is nonmonotone on every one-sided neighborhood of e. The same necessary condition holds if
+the stochastic price is unbounded.
+
+Proof. Apply the compactness argument in Theorem 7.1 to a divergent sequence. Its only possible
+limiting configuration is one common endpoint. Positive curvature there would give a local quadratic
+comparison; monotonicity on any one-sided neighborhood would give the minimum-mass bound.
+Thus g(e) = 0 and eventual monotonicity fails at this endpoint.
+    If a derivative of g at e were nonzero, choose the least order m ≥ 1 with this property. Taylor
+expansion on the interval side gives a nonzero leading term of order m for g, and a fixed-sign leading
+term of order m − 1 for g ′ . Hence g would be monotone sufficiently near e, a contradiction. Finally,
+stochastic price is no larger than deterministic price, so stochastic divergence implies deterministic
+divergence.
+
+    The endpoint features in Corollary 7.2 are jointly insufficient. For example, set
+
+                                        ge(x) = e−1/x 2 + sin(x−3 )
+                                                                   
+                         ge(0) = 0,                                    (x > 0).
+
+This curvature is smooth and infinitely flat at zero, is positive in the interior, and is nonmonotone
+on every neighborhood of zero. Its derivative is negative at x = (2πn)−1/3 and positive at
+x = ((2n + 1)π)−1/3 for large n. Nevertheless g0 ≤ ge ≤ 3g0 , where g0 = e−1/x . The integral formula
+(5), followed by minimization over centers, compares every partition cost within a factor of three.
+The 128 all-capacity bound for g0 therefore transfers to 384 for ge on four equal masses.
+    These conditions are necessary, not sufficient and not a classification. For merely C 2 generators,
+the curvature need not be differentiable; the appropriate conclusion is failure of eventual monotonicity,
+
+                                                   10
+Curvature and cardinality hierarchies                                                        Phase 8 v2
+
+
+rather than a count of differentiable turning points. The infinitely flat monotone example in
+Proposition 6.2 also shows why flatness alone does not establish an obstruction.
+
+
+8    Polynomial curvature and general degree bounds
+Let r ≥ 1 and suppose g = φ′′ is a nonnegative nonzero polynomial of degree at most r on [0, 1].
+Such a curvature yields a strictly convex generator because it cannot vanish on any interval. The
+generator degree is at most r + 2; throughout, r counts curvature degree.
+                                                                                                   R
+Lemma 8.1 (A Markov mass estimate). Let I = [u, v], L = v − u > 0, M = maxI g, and µ = I g.
+Then
+                         8r2 µ                          Lµ
+                                   Z
+                   M≤          ,      |t − a|g(t) dt ≥       (a ∈ I).                 (17)
+                          L         I                  64r2
+
+Proof. Classical Markov’s inequality [22], rescaled from [−1, 1] to I, gives ∥g ′ ∥∞ ≤ 2r2 M/L. At a
+maximizer, at least one direction remains in I for a distance L/(4r2 ). On that segment g ≥ M/2,
+so integration gives the first bound.
+    Put s = L/(32r2 ). The mass of the set {t ∈ I : |t − a| < s} is at most 2sM ≤ µ/2. At least half
+the total mass is therefore at distance at least s from a. Its contribution to the first moment is at
+least sµ/2, proving the second bound.
+
+Theorem 8.2 (A degree-dependent two-level bound). For nonnegative nonzero polynomial curvature
+of degree at most r ≥ 1, (9) holds with Q = 64r2 . Every finite source with arbitrary positive weights
+admits a deterministic hierarchy for any two prescribed capacities with price at most 1 + 128r2 . The
+same argument gives the coarse all-capacity factor 4Q(1 + Q) = O(r4 ), which is superseded in degree
+order by Theorem 11.2. These bounds also hold for stochastic hierarchy price.
+
+Proof. For u < v and a ∈ [u, v], the exact integral identities give
+                                                              Z v
+                                Bφ (a, u) + Bφ (a, v) =             |t − a|g(t) dt.
+                                                               u
+
+Either oriented divergence between u and v is at most (v − u) uv g. Lemma 8.1 proves (9) with
+                                                                                 R
+
+Q = 64r2 for an interior anchor. If a is outside [u, v], projecting it onto this interval decreases both
+anchor divergences, because
+                              ∂
+                                 Bφ (a, c) = φ′ (a) − φ′ (c),            c ∈ {u, v}.
+                              ∂a
+Thus (9) holds for every anchor. Proposition 3.3 gives the stated bounds.
+
+   Constant curvature, r = 0, is ordinary quadratic distortion and is handled by Lemma 3.2, rather
+than by division by r in the preceding estimates.
+   Define the two- and three-output degree envelopes
+
+                                 Crdet =      sup              sup            ρφ,det ,             (18)
+                                            0̸≡φ′′ ≥0 x1 ,x2 ,x3 ,x4 ∈[0,1]
+                                           deg(φ′′ )≤r OPT2 ,OPT3 >0
+
+                               Crstoch =      sup              sup            ρφ,stoch ,
+                                            0̸≡φ′′ ≥0 x1 ,x2 ,x3 ,x4 ∈[0,1]
+                                           deg(φ′′ )≤r OPT2 ,OPT3 >0
+
+
+
+                                                        11
+Curvature and cardinality hierarchies                                                              Phase 8 v2
+
+
+with equal source masses in these definitions. Theorem 8.2 applies in the broader setting of arbitrary
+source counts, weights, and pairs of capacities. For these four-equal-mass envelopes, the next two
+sections give successively an elementary explicit bound and the sharp asymptotic order:
+                                                                       r+1
+                                                                                           
+                          Crstoch ≤ Crdet ≤ min       384r + 1728, C                                     (19)
+                                                                     log(r + 2)
+
+for an absolute constant C. The elementary bound is retained as an explicit baseline and to record
+the compatible-optimizer geometry used in the sharp proof.
+
+
+9    A linear degree bound for four equal masses
+For exactly four source atoms of mass 1/4, the hierarchy geometry gives a sharper bound than the
+general three-point estimate. The argument is uniform over the spacing of the posterior locations,
+including configurations approaching each other or the endpoints.
+
+Theorem 9.1 (Four-state linear degree bound). Let g = φ′′ be a nonnegative nonzero polynomial
+of degree at most r ≥ 1 on [0, 1]. For any four equally weighted posterior locations with positive flat
+two- and three-cell distortions,
+
+                            ρφ,stoch ≤ ρφ,det ≤ 192(2r + 9) = 384r + 1728.                               (20)
+
+Thus the degree envelopes in (18) satisfy the same bound. This theorem does not assert a linear-degree
+bound for arbitrary source weights or source counts.
+
+Proof. Positive OPT3 means the four locations are distinct. Affinely normalize their own hull to
+[−1, 1], writing the sorted values as
+
+                                        t1 = −1 < t2 < t3 < t4 = 1.
+
+This changes neither curvature degree nor price. Let g now denote the transformed curvature and
+set                                       Z       1
+                   w(t) = 1 − |t|,        µw =        w(t)g(t) dt > 0,             Lr = 2r + 9.
+                                                 −1
+
+    Polynomial concentration. The function F (θ) = g(cos θ) sin4 θ is a nonnegative trigonometric
+polynomial of degree at most r + 4. Each Fourier coefficient has modulus at most its constant
+coefficient c0 , because F ≥ 0. Summing the at most 2(r + 4) + 1 = Lr coefficients gives F (θ) ≤ Lr c0 .
+A change of variables and (1 − t2 )3/2 ≤ 2w(t) give
+                                 Z π                  Z 1
+                             1                    1                                       2
+                        c0 =           F (θ) dθ =           g(t)(1 − t2 )3/2 dt ≤           µw .
+                             π    0               π    −1                                 π
+
+Since (1 − t2 )2 ≥ w(t)2 , we obtain, for −1 < t < 1,
+
+                                                             L r µw
+                                             w(t)g(t) ≤             .                                    (21)
+                                                             w(t)
+
+    Set η = 1/(16Lr ). Exclude the two neighborhoods
+
+                              Is = {t : |t − s| ≤ ηw(s)},               s ∈ {t2 , t3 }.
+
+                                                       12
+Curvature and cardinality hierarchies                                                        Phase 8 v2
+
+
+Each lies inside the hull. Since w is 1-Lipschitz, w(t) ≥ (1−η)w(s) on Is . By (21), each neighborhood
+has weighted curvature mass at most 2ηLr µw /(1 − η). Their union therefore has mass at most
+                                              4ηLr     1
+                                                   µw < µw .
+                                              1−η      2
+This conclusion remains valid if the neighborhoods overlap. Outside the union, h = |t − s| ≥ ηw(s)
+and w(t) ≤ w(s) + h imply
+                                            η
+                                 |t − s| ≥     w(t),     s = t2 , t3 .                        (22)
+                                           1+η
+The distances to the outer endpoints are both at least w(t).
+   Jensen kernels. For a pair u < v of mass 1/4 each, its Jensen gap has curvature kernel
+                                             1
+                                 Kuv (t) =     min{t − u, v − t} 1[u,v] (t).                       (23)
+                                             4
+This follows by evaluating the gap for (x − t)+ and integrating against g(t) dt. The three adjacent
+pair kernels have disjoint interiors, and their sum is one fourth of the distance to the nearest quartet
+node. Denote their costs by P12 , P23 , P34 and their sum by S. Equations (22)–(23) and the retained
+weighted mass give
+                                                ηµw         µw
+                                         S≥            ≥        .                                   (24)
+                                              8(1 + η)    256Lr
+   A triple J of equal-weight source points has kernel
+                                             1X               3
+                                 KJ (t) =          (ti − t)+ − (tJ − t)+ .
+                                             4 i∈J            4
+
+It is nonnegative by Jensen, vanishes at both hull endpoints, and has piecewise derivative of
+magnitude at most 1/2. Indeed, its derivative away from knots is the difference of the counts of
+points and mean above t, with coefficients 1/4 and 3/4; below all three points and above all three
+it is zero, and between them its magnitude is at most 2/4. It follows that KJ (t) ≤ w(t)/2. In
+particular,
+                                        T123 , T234 ≤ µw /2.                                  (25)
+Moreover a triple Jensen gap dominates any constituent pair gap: group that pair first, then apply
+the weighted Jensen decomposition to its mean and the remaining point. Applying this fact to
+the hinge generator (x − t)+ proves pointwise kernel domination. Since adjacent pair kernels have
+disjoint interiors,
+                             T123 ≥ P12 + P23 ,    T234 ≥ P23 + P34 .                         (26)
+     Compatible optimizer choices. Flat-optimal scalar Bregman partitions can be chosen contiguous.
+For fixed ordered centers a < b, the difference Bφ (x, a) − Bφ (x, b) is affine in x with positive slope
+φ′ (b) − φ′ (a). Nearest-center assignments can therefore be chosen in contiguous sorted order, with
+boundary ties resolved consistently. Updating centers to cell means cannot increase cost. If fewer
+than the required number of cells remain, splitting a nonconstant cell strictly decreases cost; distinct
+inputs and strict convexity rule out an underfilled optimum here. This proves existence of contiguous
+flat optima, without claiming that every optimizer is contiguous.
+     A three-cell contiguous optimum merges a cheapest adjacent pair. The three contiguous two-cell
+candidates have costs T234 , P12 + P34 , and T123 . If P12 is a cheapest pair, its only incompatible
+candidate is the split 1 | 234. By (26),
+
+                                    T234 ≥ P23 + P34 ≥ P12 + P34 ,
+
+                                                     13
+Curvature and cardinality hierarchies                                                       Phase 8 v2
+
+
+so a compatible coarse optimum can be chosen. The case of P34 is its reflection. If P23 is a cheapest
+pair and either triple split is optimal, it too admits a compatible optimum.
+    The sole remaining conflict has fine pair 23 and coarse split 12 | 34. Since P23 ≤ min(P12 , P34 ),
+its flat coarse denominator satisfies
+                                                    2     µw
+                                  OPT2 = P12 + P34 ≥ S ≥       .
+                                                    3    384Lr
+Keep the flat-optimal middle pair at the fine level and coarsen it to either adjacent triple. By (25),
+the coarse ratio is at most 192Lr and the fine ratio is one. All ties are covered by these choices
+or permit compatible flat optima. This proves the deterministic bound, and the stochastic bound
+follows by admissibility.
+
+Corollary 9.2 (Equal spacing). If the four equally weighted posteriors are equally spaced, the upper
+bound in (20) improves to 96(2r + 9) = 192r + 864.
+
+Proof. After affine normalization the inner points are ±1/3. The Fourier estimate above implies
+g(t) ≤ 4Lr µw for |t| ≤ 1/2, since (1 − t2 )2 ≥ 9/16 there. Exclude ordinary radius η = 1/(32Lr )
+neighborhoods of the two inner points. They lie in [−1/2, 1/2] and their total weighted curvature
+mass is at most 4η · 4Lr µw = µw /2. Outside them the adjacent-kernel sum is at least ηw/4, which
+again yields S ≥ µw /(256Lr ). For equal spacing a one-outer-point triple has mean at its middle
+point, so its kernel is at most w/4. Replace (25) by T123 , T234 ≤ µw /4 in the same conflict analysis
+to obtain 96Lr .
+
+
+10     The sharp logarithmic degree bound for four equal masses
+The linear upper bound can be sharpened by using both competing hierarchy choices. The resulting
+bound is uniform even when the posterior gaps degenerate.
+
+Theorem 10.1 (Sharp degree order for four equal masses). There is an absolute constant C such
+that, for every r ≥ 1, every nonnegative nonzero polynomial curvature g = φ′′ of degree at most r,
+and every four distinct equally weighted posterior locations,
+                                                              r+1
+                                    ρφ,stoch ≤ ρφ,det ≤ C              .
+                                                            log(r + 2)
+
+Consequently, together with the fixed-quartet lower construction in Theorem 12.1,
+
+                      Crdet = Θ(r/ log r),      Crstoch = Θ(r/ log r)      (r → ∞).
+
+The upper bound allows arbitrary posterior spacing; the lower bound already holds for one fixed
+equally spaced quartet. This is an asymptotic-order result, with no claim of optimal leading constants
+or historical novelty.
+
+Proof. Write R = ρφ,det . The compatible-optimizer argument of Theorem 9.1 shows that either
+R = 1, or the only relevant conflict is the flat fine pair BC against the flat coarse split AB | CD,
+with A < B < C < D. Put
+
+                           q = PBC ,         Q = PAB + PCD ,        T = TABC .
+
+
+
+                                                    14
+Curvature and cardinality hierarchies                                                                             Phase 8 v2
+
+
+The hierarchy keeping the optimal coarse split and its better outer fine pair has price
+min(PAB , PCD )/q. The hierarchy keeping the optimal fine pair and its better adjacent triple has
+price min(TABC , TBCD )/Q. Therefore
+                                      min(PAB , PCD )                       min(TABC , TBCD )
+                              R≤                      ,            R≤                         .
+                                            q                                     Q
+These are merely admissible candidates: no exact Pareto-frontier assertion, or exclusion of a
+noncontiguous improvement, is needed. In particular,
+                                              T                                     2T
+                                       q≤        ,       S := PAB + PBC ≤              .                                (27)
+                                              R2                                    R
+   Affinely normalize the triple hull [A, C] to [−1, 1], writing B = b ∈ (−1, 1). The fourth point
+need not remain in this interval; it is not used in the polynomial estimates below. Set
+                                                        p                                         Z 1
+         w(t) = 1 − |t|,        wb = w(b),       s=       1 − b2 ,     θb = arccos b,      µ=           w(t)g(t) dt.
+                                                                                                   −1
+
+The triple kernel dominates the endpoint-pair kernel w/4, and is at most w/2 because it vanishes at
+both endpoints and has piecewise slope of magnitude at most 1/2. Hence
+                                  w(t)              w(t)
+                                       ≤ KABC (t) ≤      ,                    2T ≤ µ ≤ 4T.                              (28)
+                                   4                 2
+The two adjacent-pair kernels sum to
+                                                     1
+                                                       min{w(t), |t − b|}.
+                                                     4
+   A peak near the inner knot. Assume R ≥ 4096, and put
+                                          64  1
+                                   ε=        ≤ ,              I = {t : |t − b| ≤ εwb }.
+                                          R   64
+Outside I, the 1-Lipschitz property of w gives |t − b| ≥ εw(t)/(1 + ε). Thus
+                                                       4(1 + ε)    8(1 + ε)T  T
+                                  Z
+                                              wg ≤              S≤           ≤ .
+                                   [−1,1]\I                ε          Rε      4
+                  R
+It follows that       I wg ≥ T , so some t0 ∈ I satisfies w(t0 )g(t0 ) ≥ T /(2εwb ). Define
+
+                           F (θ) = g(cos θ) sin4 θ,           n = r + 4,           θ0 = arccos t0 .
+
+This is a nonnegative trigonometric polynomial of degree at most n. Since (1 − t2 )2 ≥ w(t)2 ,
+                                                                     T
+                                                        F (θ0 ) ≥       .                                               (29)
+                                                                     4ε
+Put h = εs and a = 1 − h. Along the interval between b and t0 , |(1 − t2 ) − s2 | ≤ 2εwb ≤ 2εs2 .
+Consequently,
+                              |θ0 − θb | ≤ 2h,   sin θ0 ≤ 2s.                               (30)
+Let ν be the Poisson probability measure centered at aeiθ0 :
+                                                       dθ                           1 − a2
+                            dν(θ) = Pa (θ − θ0 )          ,      Pa (u) =                        .
+                                                       2π                      1 − 2a cos u + a2
+
+                                                              15
+Curvature and cardinality hierarchies                                                                Phase 8 v2
+
+
+   A spacing-uniform Poisson average. For circular distance d = dist(u, 2πZ) ∈ [0, π], the facts
+a ≥ 63/64 and 1 − cos u ≥ 2d2 /π 2 imply
+                                                                 8h
+                                                 Pa (u) ≤              .
+                                                             h2 + d2
+For θ ∈ [0, π], either circular distance from θ to θ0 or to −θ0 satisfies sin θ ≤ sin θ0 + d ≤ 2s + d.
+Therefore
+                                                   16hs      8hd     20
+                              Pa (θ ± θ0 ) sin θ ≤ 2    2
+                                                          + 2    2
+                                                                   ≤ .
+                                                  h +d     h +d       ε
+Using evenness of F , changing variables t = cos θ, and noting (1 − t2 )3/2 /w(t) ≤ 2 sin θ, we obtain
+                                 1 1
+                     Z                 Z
+                         F dν =       [Pa (θ − θ0 ) + Pa (θ + θ0 )]g(t)(1 − t2 )3/2 dt
+                                2π −1
+                                80µ    64T
+                              ≤     ≤       .                                                              (31)
+                                2πε     ε
+Here θ = arccos t. This estimate avoids any need to compare the unweighted angular mass of F to
+the mass near b when b approaches an endpoint.
+   An inward arc with little curvature. Consider
+
+                                               J = [θb − 5h, θb − 4h].
+
+It lies in (0, π), since s ≤ θb and 5ε < 1. The sine function is 1-Lipschitz, so on J, and on the
+interval joining it to θb ,
+                                    (1 − 5ε)s ≤ sin θ ≤ (1 + 5ε)s.
+For t = cos θ on this arc, this gives
+
+               3εwb ≤ 3εs2 ≤ t − b ≤ 6εs2 ≤ 12εwb ,                   1 − t ≥ (1 − 12ε)wb ≥ 3εwb .
+
+The BC pair kernel is therefore at least 3εwb /4. Using s2 /wb ≤ 2,
+                                                                               64s
+                                  Z                      Z
+                                      F (θ) dθ ≤ 8s3               g(t) dt ≤       q.
+                                  J                        cos J                3ε
+Since Pa ≤ 2/h, (27) yields
+                                                         64q     T
+                                        Z
+                                               F dν ≤       2
+                                                              ≤      ≤ T.                                  (32)
+                                           J            3πε     192π
+Write α = ν(J). By (30), |θ − θ0 | ≤ 7h on J. The denominator of Pa is then at most 50h2 , whereas
+its numerator is at least h. Because |J| = h,
+                                                          1
+                                                 α≥          =: α0 .                                       (33)
+                                                        100π
+    Outer factorization forces the logarithm. The classical Fejér–Riesz theorem supplies an algebraic
+polynomial p of degree at most n, with no zeros in the open unit disk, such that F (θ) = |p(eiθ )|2 ;
+see [6, Introduction]. Unit-circle zeros are allowed. For |z| = 1 and any root ζ with |ζ| ≥ 1,
+
+                    |az − ζ|2 − a2 |z − ζ|2 = (1 − a) (1 + a)|ζ|2 − 2a Re(zζ) ≥ 0.
+                                                                                       
+
+
+Multiplication over the roots proves |p(aeiθ0 )| ≥ an |p(eiθ0 )|. The Poisson formula for log |p| therefore
+gives                                                       Z
+                                      log F (θ0 ) + 2n log a ≤         log F dν.                           (34)
+
+
+                                                          16
+Curvature and cardinality hierarchies                                                                Phase 8 v2
+
+
+For completeness, the formula can be checked factor by factor. For a root strictly outside the disk,
+log |z − ζ| is harmonic on a neighborhood of the closed disk. For a unit-circle root, replace ζ by
+(1 + η)ζ and let η ↓ 0. The boundary logarithms converge in L1 : locally they are bounded below
+by the integrable logarithm of the unit-circle distance and above by a fixed constant. The Poisson
+kernel at the fixed interior point is bounded, so its integrals converge as well. Thus boundary zeros
+do not add any correction to the formula.
+    Apply Jensen’s inequality separately on J and its complement. From (31)–(33) and the binary
+entropy bound,
+                                                     T                 64T
+                             Z
+                                 log F dν ≤ α log      + (1 − α) log
+                                                     α               (1 − α)ε
+                                                   T
+                                           ≤ log     + α0 log ε + log 128.
+                                                   ε
+Combining with (29) and (34), then using − log(1 − h) ≤ 2h ≤ 2ε, yields the explicit inequality
+                                        1     1                            64
+                     4(r + 4)ε ≥           log − log 512,           ε=        ,   R ≥ 4096.                   (35)
+                                      100π    ε                            R
+Equivalently, with absolute constants K = 64 · 512100π and A = 25600π,
+
+                                          R log(R/K) ≤ A(r + 4).
+
+For R ≥ max(4096, K 2 ) this gives R log R ≤ 2A(r + 4) and hence R = O(r/ log r); the remaining
+                                                                                           √
+fixed thresholds are absorbed into a universal constant. More explicitly, split into R ≤ r + 4
+and its complement, on which log R ≥ 12 log(r + 4). The stochastic upper bound follows from
+deterministic admissibility, and the Chebyshev family in Theorem 12.1 supplies both matching lower
+orders.
+
+
+11     A uniform all-capacity bound for polynomial curvature
+Let φ ∈ C 2 ([0, 1]) have nonnegative, nonzero polynomial curvature g = φ′′ of degree at most an
+integer r ≥ 1, and write
+                                                                Z xq
+                                  ′                                                                      1
+     Bφ (x, y) = φ(x) − φ(y) − φ (y)(x − y),           h(x) =          g(t) dt,       Kr = 2 log(64r2 ) + .
+                                                                0                                        4
+The degree parameter counts curvature degree, not generator degree. Since a nonzero polynomial
+cannot vanish on any interval, h is continuous and strictly increasing, and φ is strictly convex.
+Lemma 11.1 (Polynomial curvature-coordinate comparison). For every x, y ∈ [0, 1] and both orders
+of the arguments,
+                          1
+                            |h(x) − h(y)|2 ≤ Bφ (x, y) ≤ 8r2 |h(x) − h(y)|2 .                 (36)
+                        Kr
+The constants are uniform over the polynomial coefficients and over the location and length of the
+interval between x and y.
+
+Proof. The assertion is immediate for x = y. Fix u < v, and put L = v − u, µ = uv g(t) dt, and
+                                                                                                R
+
+M = max[u,v] g. Both µ and M are positive. The Markov mass estimates used here are
+
+                              8r2 µ
+                                           Z v
+                                                                     Lµ
+                        M≤          ,            |t − a|g(t) dt ≥            (a ∈ [u, v]).                    (37)
+                               L            u                       64r2
+
+                                                       17
+Curvature and cardinality hierarchies                                                                                        Phase 8 v2
+
+
+For completeness, Markov’s classical polynomial inequality [22], rescaled to [u, v], gives ∥g ′ ∥∞ ≤
+2r2 M/L. From a maximizer there is an available one-sided segment of length L/(4r2 ), on which
+g ≥ M/2. Integration gives the first estimate. For any a ∈ [u, v], the mass in {t ∈ [u, v] : |t − a| <
+L/(32r2 )} is at most LM/(16r2 ) ≤ µ/2. The complementary mass gives the second estimate.
+    The two divergence orientations are
+                                     Z v                                                Z v
+                     Bφ (v, u) =             (v − t)g(t) dt,            Bφ (u, v) =             (t − u)g(t) dt.
+                                         u                                               u
+
+Fix either of these values and denote it by B. Measure the coordinate s ∈ [0, L] from the endpoint
+where its linear kernel vanishes, and denote the resulting curvature by ge(s). Explicitly, ge(s) = g(v −s)
+for Bφ (v, u), and ge(s) = g(u + s) for Bφ (u, v). Then
+                               Z L                                                      Z Lq
+                          B=            sge(s) ds,           A := h(v) − h(u) =                      ge(s) ds.
+                                0                                                           0
+
+Taking a to be the zero-kernel endpoint in (37) gives
+
+                                          Lµ                                       512r4 B
+                                              ≤ B ≤ Lµ,                  M≤                .                                       (38)
+                                         64r2                                        L2
+
+    Set δ = L/(64r2 ) ∈ (0, L) and split A = A0 + A1 at s = δ. The short endpoint contribution
+satisfies                                           !2
+                                       Z δq
+                                                               B
+                                A20 =       ge(s) ds ≤ δ 2 M ≤ .
+                                        0                      8
+Weighted Cauchy–Schwarz gives
+                                                     !2                        ! Z      !
+                        Z Lq                                     Z L               L ds
+                                             −1/2
+             A21 =             sge(s) s             ds       ≤         sge(s) ds                       ≤ B log(64r2 ).
+                          δ                                       δ                     δ       s
+
+Therefore A2 ≤ 2A20 + 2A21 ≤ Kr B, which proves the left inequality in (36).
+                           p            √
+   For the other direction, g(t) ≥ g(t)/ M implies
+
+                                                                 µ2  Lµ
+                                                         A2 ≥       ≥ 2.
+                                                                 M   8r
+Together with B ≤ Lµ, this proves B ≤ 8r2 A2 . Every estimate applies to either orientation,
+completing the proof.
+
+Theorem 11.2 (Polynomial all-capacity hierarchy bound). Let x1 , . . . , xN ∈ [0, 1] have arbitrary
+positive weights p1 , . . . , pN , and let φ satisfy the preceding assumptions. For a partition P of
+{1, . . . , N } define
+                  X                            1 X                                   X X                                 
+           pC =         pi ,    mC =                 p i xi ,          Dφ (P ) =                    pi φ(xi ) − φ(mC ) .
+                  i∈C
+                                              pC i∈C                                 C∈P i∈C
+
+Let OPTφ,k be the minimum of this cost over partitions with at most k cells. There is one
+deterministic hierarchy (Hk )N
+                             k=1 , with Hk+1 refining Hk and |Hk | ≤ k, such that
+
+                                                        1
+                                                                
+                                    2                    2
+              Dφ (Hk ) ≤ 256r             2 log(64r ) +   OPTφ,k                    for every k ∈ {1, . . . , N }.                 (39)
+                                                        4
+
+                                                                 18
+Curvature and cardinality hierarchies                                                                Phase 8 v2
+
+
+In particular the all-capacity factor is O(r2 log(r + 2)), uniformly in source size, positive weights,
+and posterior locations. The statement includes capacities with zero flat optimum. For normalized
+weights and the usual channel interpretation of distortion, the same bound holds for stochastic
+all-capacity hierarchy price.
+    If r = 0, positive constant curvature gives an all-capacity factor at most 32.
+
+Proof. Put yi = h(xi ). For each cell C, the Bregman centroid identity gives
+                                                              X
+                                       Dφ (C) = min                 pi Bφ (xi , q),                        (40)
+                                                    q∈[0,1]
+                                                              i∈C
+
+because the expression on the right before minimization equals Dφ (C) + pC Bφ (mC , q). Define the
+transformed squared-distance cost
+                                      X X                                           1 X
+                         Vh (P ) =              pi (yi − y C )2 ,         yC =            p i yi .
+                                      C∈P i∈C
+                                                                                   pC i∈C
+
+The image h([0, 1]) is an interval. It contains every y C , so
+                                      X                                X
+                             min            pi |h(xi ) − h(q)|2 =            pi (yi − y C )2 .
+                            q∈[0,1]
+                                      i∈C                              i∈C
+
+Sum (36) with weights pi , minimize over q in each cell, and use (40). This gives for every partition
+                                      1
+                                         Vh (P ) ≤ Dφ (P ) ≤ 8r2 Vh (P ).                                  (41)
+                                      Kr
+This step does not require, and does not assert, h(mC ) = y C .
+    Write OPTh,k = min|P |≤k Vh (P ). The established weighted squared-distance hierarchy theorem
+supplies one hierarchy with Vh (Hk ) ≤ 32 OPTh,k at every capacity. This is the positive-real-
+weight Hilbert-space transfer stated earlier; its unweighted squared-Euclidean ingredient is recorded
+in [9, Lemma 2.13 and Theorem 1.2] within the classical hierarchy framework [15]. From (41),
+OPTh,k ≤ Kr OPTφ,k . Consequently
+
+                     Dφ (Hk ) ≤ 8r2 Vh (Hk ) ≤ 256r2 OPTh,k ≤ 256r2 Kr OPTφ,k ,
+
+as required. These are cost inequalities, so a zero optimum also forces zero hierarchical cost; no
+division by an optimum is used.
+    For completeness, the stochastic flat optimum with output budget k equals the deterministic
+flat optimum. Indeed, realize a channel by a random deterministic function table U independent of
+the input. Given U , there are at most k outputs. Conditional Jensen gives
+
+                                   Eφ(E[xX | Z]) ≤ Eφ(E[xX | Z, U ]),
+
+so the channel distortion is at least the average deterministic distortion conditioned on U , and
+hence at least OPTφ,k . Conversely any deterministic flat partition is a channel. The constructed
+deterministic hierarchy is itself a stochastic degradation chain at all capacities, giving the stochastic
+upper bound with the same denominators.
+    Finally, if g ≡ a > 0 then Bφ (x, y) = a(x − y)2 /2, so every partition cost is exactly a/2 times
+ordinary squared-distance cost. The factor-32 theorem applies directly, with no division by r.
+
+
+                                                          19
+Curvature and cardinality hierarchies                                                                            Phase 8 v2
+
+
+Scope and provenance. R The   √ ′′comparison is a uniform quantitative specialization of the classical
+curvature coordinate h =        φ , which has antecedents in separable Bregman geometry [8, 10].
+Its proof combines Markov’s inequality, an endpoint cutoff, and weighted Cauchy–Schwarz with
+an established hierarchy transfer. No historical-priority claim is made. The result improves the
+previously stated O(r4 ) all-capacity upper bound for arbitrary finite sources and positive weights.
+It does not improve the separate O(r2 ) bound for two prescribed capacities, prove a matching
+all-capacity lower bound, or determine the exact optimal all-capacity order. The lower construction
+in Section 13 shows that a quadratic degree order up to logarithmic factors is unavoidable, but
+does not show that the logarithm in this upper bound is necessary. It makes no higher-dimensional
+curvature assertion and gives an existence guarantee rather than a new efficient optimization
+algorithm.
+
+
+12      A polynomial lower construction at fixed posteriors
+We now construct a varying family of polynomial generators with large hierarchy price. The four
+posterior locations and all source masses remain fixed. The squared-Chebyshev interior needle is
+a classical localization device: Kroó and Szabados [13, Proposition 1 and its proof] use the same
+algebraic construction, up to scaling and normalization, with width proportional to log n/n. All tail
+and approximation estimates required here are proved directly below. The reference hinge gadget,
+its Pareto calculation, and its stochastic comparison come from Phase 7 [11, Section 4]. All required
+calculations are given below.
+
+12.1     A polynomial kernel with small tail
+Let Tn be the Chebyshev polynomial of the first kind. For integer n ≥ 1 and 0 < ε ≤ 1/16, define
+                                               !2
+                                   ε2 − s 2
+              pn,ε (s) = Tn     1+                  ,                            |s| ≤ 4,                              (42)
+                                      16
+                          Z 4
+                                                                                         pn,ε (s)
+                 Zn,ε =         pn,ε (s) ds,                             κn,ε (s) =                 (|s| ≤ 4),
+                           −4                                                             Zn,ε
+
+and set κn,ε = 0 outside [−4, 4]. This is an even probability density with mean zero. The cutoff
+density need not be smooth at ±4; every later evaluation occurs strictly inside its support.
+    For ε ≤ |s| ≤ 4, the argument of Tn lies in [ε2 /16, 1], so pn,ε (s) ≤ 1. For |s| ≤ ε/2, the argument
+is at least 1 + 3ε2 /64. The standard Chebyshev representation [18, Eq. 18.5.1] gives
+                                                                                     
+                                     Tn (1 + u) = cosh n arcosh(1 + u) .
+                                      √                                   √
+For 0 ≤ u ≤ 1, the inequality cosh( u) ≤ 1 + u implies arcosh(1 + u) ≥ u. One way to verify
+the former is to compare its power series: j≥1 uj /(2j)! ≤ u(cosh 1 − 1) ≤ u. Consequently, with
+                                            P
+    √
+c = 3/4,
+                                                                 ε
+                         pn,ε (s) ≥ 14 ecnε (|s| ≤ ε/2),  Zn,ε ≥ ecnε .                     (43)
+                                                                 4
+     Define the smoothed hinge
+                                                    Z 4
+                                        H(t) =               (t − s)+ κn,ε (s) ds.
+                                                        −4
+
+
+
+                                                               20
+Curvature and cardinality hierarchies                                                       Phase 8 v2
+
+
+Symmetry and meanR zero imply H(−t) = H(t) − t. For t ≥ ε, the difference H(t) − t is a tail
+integral bounded by ε4 sκ(s) ds. Reflection gives the same bound for t ≤ −ε. Hence
+
+                                              8
+                       0 ≤ H(t) − t+ ≤            ≤ 32ε−1 e−cnε =: δn,ε ,        |t| ≥ ε.         (44)
+                                             Zn,ε
+
+The constant 8 uses ε4 s ds ≤ 8 and the tail bound p ≤ 1.
+                      R
+
+   Choose, for all sufficiently large n,
+                                                    16 log n  1
+                                             εn =            ≤ .                                  (45)
+                                                        n     16
+Then                                                              √
+                                                       2n1−4 3
+                                  δn := 32ε−1
+                                           n e
+                                               −cnεn
+                                                     =         = o(ε3n ).                         (46)
+                                                        log n
+Here and below logarithms are natural.
+
+12.2    Polynomial curvature on the required interval
+Using the hinge H with parameters n, εn , put
+
+                          Fn (z) = H(−z − εn ) + H(z − 1 − εn ) + 4ε2n (z − 1/2)2 .               (47)
+
+Reflection z 7→ 1 − z exchanges the two hinge terms, so Fn is symmetric about 1/2. For z ∈
+[−3/2, 5/2], both shifted arguments lie strictly inside (−4, 4). On this interval,
+
+                            Fn′′ (z) = κn,εn (−z − εn ) + κn,εn (z − 1 − εn ) + 8ε2n .            (48)
+
+Each kernel summand is polynomial there. Each summand has even degree 4n and a positive leading
+coefficient, so the two leading terms do not cancel. Thus Fn′′ has degree exactly 4n and is strictly
+positive, while Fn restricted to this interval has degree exactly 4n + 2.
+   For intermediate calculations take the four real locations
+
+                    (zA , zC , zD , zB ) = (−1, 0, 1, 2),       pA = pC = pD = pB = 41 .
+
+They will be affinely transformed to binary posteriors in Section 12.6. The comparison generator is
+the nonsmooth function
+
+                           Fε0 (z) = (−z − ε)+ + (z − 1 − ε)+ + 4ε2 (z − 1/2)2 .                  (49)
+
+Every nonempty deterministic subset mean belongs to
+
+                                 E = {−1, −1/2, 0, 1/3, 1/2, 2/3, 1, 3/2, 2}.                     (50)
+
+All are at least ε from both hinge locations −ε and 1 + ε when ε ≤ 1/16. Therefore (44) gives
+
+                                    |Fn (z) − Fε0n (z)| ≤ 2δn         (z ∈ E).
+
+Every deterministic partition distortion differs from its reference value by at most 4δn : the input
+and cell-mean weights each sum to one.
+
+
+                                                       21
+Curvature and cardinality hierarchies                                                                Phase 8 v2
+
+
+12.3    Reference cell costs and all deterministic alternatives
+The following calculation is reproduced from [11, Lemma 4.2]; its role here is to identify which costs
+survive polynomial approximation.
+    Write a, b, s, q, t, u for the costs of a near pair AC or DB, a far pair AD or CB, the middle
+pair CD, the outer pair AB, a triple with one outer point, and a triple with both outer points,
+respectively. These costs include the original source weights 1/4. Then
+
+                          ε ε2                                                     ε2
+                         a= + ,                                                 s=    ,                    (51)
+                          4    2                                                   2
+                          1−ε                                                      1−ε 9 2
+                     b=t=       + 2ε2 ,                                         q=      + ε ,
+                            4                                                        2   2
+                          1 − ε 14 2
+                       u=       + ε .
+                            2      3
+To verify the hinge contributions, put Vε (z) = (−z − ε)+ + (z − 1 − ε)+ . Its values at the four inputs
+are (1 − ε, 0, 0, 1 − ε). A near pair has mean −1/2 or 3/2 and hinge cost
+
+                                          1−ε 1                1     ε
+                                                                        
+                                             −                   −ε = .
+                                           4   2               2     4
+
+The middle-pair mean is 1/2 and its hinge cost is zero. A far pair or one-outer-point triple has
+mean zero or one, giving hinge cost (1 − ε)/4. The outer pair has mean 1/2 and a two-outer-point
+triple has mean 1/3 or 2/3; both have hinge cost (1 − ε)/2.
+     The quadratic part contributes 4ε2 times the weighted within-cell variance. For cell types
+a, b, s, q, t, u, these variances are respectively
+                                        1       1       1          9     1     7
+                                          ,       ,       ,          ,     ,     .
+                                        8       2       8          8     2     6
+For example, the near pair has two deviations ±1/2, each of weight 1/4, giving 1/8; the triple ACB
+has mean 1/3 and weighted variance 14 {(−4/3)2 + (−1/3)2 + (5/3)2 } = 7/6. Combining hinge and
+quadratic terms proves (51).
+   There are exactly seven two-cell partitions. Their costs are
+
+                                  2a,     2b,         q + s,        t,   t,    u,    u.
+
+There are six three-cell partitions, obtained by merging one pair; their costs are a, a, b, b, s, q. For
+0 < ε ≤ 1/16,
+                     s < a < b,       q > a,    2a < t,    t < q + s, t < u.
+Thus the unique flat optima are AC | DB and A | CD | B, of costs 2a and s. If the fine partition
+merges CD, the possible compatible coarse costs are t, t, q + s, so its best ratio vector is (β, 1) with
+β = t/(2a). If the fine partition merges a near pair, the coarse optimum is available, giving (1, α)
+with α = a/s. Every other fine pair costs at least a, so its vector is coordinatewise at least (1, α).
+Therefore both Pareto alternatives are attained and
+                                                               1                     1 − ε + 8ε2
+                        ρ0det = min{α, β},             α=         + 1,         β=                .         (52)
+                                                               2ε                      2ε + 4ε2
+
+In fact α − β = (5ε − 4ε2 )/(2ε + 4ε2 ) > 0.
+
+
+                                                              22
+Curvature and cardinality hierarchies                                                            Phase 8 v2
+
+
+   For the polynomial generator, denote the corresponding costs by an , bn , sn , qn , tn , un . Symmetry
+preserves equality of reflected cells. Each cost changes by O(δn ), and the strict inequalities above
+persist for large n. Equality bn = tn need not persist, and is not used: it suffices that both remain
+above the near-pair and two-cell optimum thresholds. The flat costs are 2an and sn , and the
+cheapest coarse extension of the middle pair has cost tn . Consequently
+                                                                 an             tn
+                          ρdet,n = min{αn , βn },         αn =      ,   βn =       .                   (53)
+                                                                 sn            2an
+Since an ∼ εn /4, sn ∼ ε2n /2, and tn ∼ 1/4, both alternatives are asymptotic to 1/(2εn ). Hence
+                                                    1        n
+                                        ρdet,n ∼       =          .                                    (54)
+                                                   2εn   32 log n
+
+12.4    Stochastic lower bound without public randomization
+Consider any stochastic chain with fine output budget three and coarse budget two. Sample
+independently a function table for the fine encoder and a function table for the coarsener, both
+independent of the source, and denote the pair of tables by U . Conditional on U , both representations
+are deterministic and nested. The same conditional Jensen argument as in Lemma 2.2 gives, for
+k = 2, 3,
+                                    DFn (Zk ) ≥ EU DFn (Zk | U ).                                  (55)
+A table that uses fewer than the specified budgets can be refined to exactly three and two cells
+without increasing either cost. First split its fine cells to three while keeping each inside its original
+coarse cell. If the coarse partition has one cell, group the three fine cells into two nonempty coarse
+cells. If it already has two, retain it. Thus some distribution on exact deterministic hierarchies has
+coordinate costs no larger than the stochastic chain.
+    The deterministic Pareto alternatives in (53) bound the expected ratio vector below by a convex
+combination of (1, αn ) and (βn , 1). If the mixture weight on the first is λ, its coordinates are
+
+                                   λ + (1 − λ)βn ,        λαn + 1 − λ.
+
+The minimum of their maximum occurs when they are equal, at λ = (βn − 1)/(αn + βn − 2).
+Therefore
+                                              (αn − 1)(βn − 1)     1
+                               ρstoch,n ≥ 1 +                  ∼      .                           (56)
+                                                 αn + βn − 2      4εn
+Revealing the tables is only a device for proving a lower bound; the admissible predictor is not given
+them. The argument also does not approximate arbitrary stochastic posterior means near the hinge
+locations. It uses only deterministic conditional-table means in (50).
+
+12.5    An explicit stochastic channel and matching leading term
+The channel from [11, Lemma 4.3] supplies a matching upper bound. Use fine outputs 0, m, 1 with
+                                                 (
+                                                    m with probability 1/2,
+               A 7→ 0,      C 7→ m,       D 7→                                         B 7→ 1.
+                                                    1 with probability 1/2,
+
+Coarsen by merging outputs 0, m. The fine cells have masses 1/4, 3/8, 3/8 and means −1, 1/3, 5/3.
+The coarse cells have masses 5/8, 3/8 and means −1/5, 5/3. All these means are at least ε from the
+hinges for ε ≤ 1/16.
+
+                                                     23
+Curvature and cardinality hierarchies                                                        Phase 8 v2
+
+
+   For the reference generator, the fine singleton contributes zero. The middle fine cell has zero
+hinge contribution, while the right cell has hinge cost
+                                          1−ε 3             2     ε
+                                                                
+                                             −                −ε = .
+                                           4   8            3     8
+Their respective weighted variances are
+               1             1            1                  1             1             1
+                 (0 − 1/3)2 + (1 − 1/3)2 = ,                   (1 − 5/3)2 + (2 − 5/3)2 = .
+               4             8            12                 8             4            12
+At the coarse level, the left hinge cost is
+                                        1−ε 5         1     1 3ε
+                                                            
+                                           −            −ε = + ,
+                                         4   8        5     8 8
+and the right hinge cost is ε/8. The left weighted variance is
+                            1              1        1            7
+                              (−1 + 1/5)2 + (1/5)2 + (1 + 1/5)2 = .
+                            4              4        8            20
+Adding the right variance 1/12 gives 13/30. Thus direct calculation yields
+                                                     ε 2 2
+                                         DFε0 (Z3 ) = + ε ,                                        (57)
+                                                     8 3
+                                                     1 ε 26
+                                         DFε0 (Z2 ) = + + ε2 .
+                                                     8 2 15
+The approximation at these finitely many means changes each numerator by at most 4δn . The flat
+denominators are sn = ε2n /2 + O(δn ) and 2an = εn /2 + ε2n + O(δn ). By (46), the resulting ratio
+perturbations are O(δn /ε3n ) = o(1). Both ratios in this channel have leading term 1/(4εn ). With
+(56), this proves
+                                                  1        n
+                                      ρstoch,n ∼     =          .                              (58)
+                                                 4εn   64 log n
+
+12.6    Fixed binary posteriors and bounded proper losses
+Set z = 4x − 3/2. The four source locations become the fixed interior posteriors
+
+                                (xA , xC , xD , xB ) = (1/8, 3/8, 5/8, 7/8).                       (59)
+
+Let Mn = maxz∈[−3/2,5/2] Fn′′ (z) > 0 and define
+
+                                                      Fn (4x − 3/2)
+                                          φn (x) =                  ,                              (60)
+                                                          16Mn
+subtracting a constant if desired so that φn (1/2) = 0. This is a symmetric polynomial of degree
+exactly 4n + 2, with 0 < φ′′n ≤ 1 on [0, 1] and finite endpoint slopes. The affine change of posterior
+coordinate and positive scaling multiply every hierarchy and flat cost by the same positive factor,
+so the prices are unchanged.
+    To realize the Jensen distortion as excess Bayes risk, put hn (q) = φn (0) − φn (q) and define
+
+                                    ℓn (q, 1) = hn (q) + (1 − q)h′n (q),                           (61)
+                                    ℓn (q, 0) = hn (q) − qh′n (q).
+
+
+                                                        24
+Curvature and cardinality hierarchies                                                             Phase 8 v2
+
+
+For a Bernoulli parameter x, the expected loss at q is hn (q)+(x−q)h′n (q); subtracting its value hn (x)
+at q = x gives Bφn (x, q). Strict convexity therefore proves strict propriety. Since symmetry gives
+φn (0) = φn (1), supporting-line inequalities at zero and one imply that both losses are nonnegative.
+Their derivatives are
+
+                         ∂q ℓn (q, 1) = −(1 − q)φ′′n (q),             ∂q ℓn (q, 0) = qφ′′n (q).
+                                                1
+Their maximum equals −φ′n (0) = φ′n (1) = 1/2      φ′′n (t) dt ≤ 1/2. Hence these are smooth strictly
+                                                      R
+
+proper losses bounded in [0, 1/2]. The joint binary-target law has full support because each source
+mass is positive and every posterior in (59) lies strictly between zero and one.
+
+Theorem 12.1 (Polynomial lower family). There exists a sequence of symmetric polynomial
+generators φn with curvature degree exactly r = 4n, 0 < φ′′n ≤ 1, and bounded smooth strictly proper
+binary losses, such that at the four equally weighted fixed posteriors (59),
+                                             r                                     r
+                             ρφn ,det ∼             ,            ρφn ,stoch ∼             .             (62)
+                                          128 log r                             256 log r
+
+Consequently Crdet and Crstoch , as well as the corresponding fixed-quartet envelopes, are Ω(r/ log r)
+for all sufficiently large degree limits r.
+
+Proof. Equations (54), (58), and (60) prove the asymptotics when r = 4n, since log(r/4)/ log r → 1.
+For the degree-at-most-r envelope take n = ⌊r/4⌋. This proves the lower order for every sufficiently
+large r, not only a subsequence.
+
+    The generator changes with n. Every individual φn is analytic and satisfies Corollary 4.2; there is
+no contradiction between a finite bound for each fixed polynomial and growth over a degree-indexed
+class. The construction concerns excess-risk ratios and does not establish a nonvanishing absolute
+excess loss or a large total-risk hierarchy price.
+
+
+13     A weight-degenerate obstruction to the four-state logarithmic
+       bound
+The equal-mass hypothesis in the sharp four-state degree theorem cannot be removed with an
+absolute constant. This section constructs four-state sources with vanishing inner masses and shows
+that their deterministic and stochastic prices grow at least as r2 /(log r)2 . The construction also
+permits all posteriors to lie in [1/4, 3/4]. It does not determine the optimal degree order when
+weights are unrestricted.
+
+13.1    Fixed weights: a routine comparison consequence
+For clarity, write Dp for distortion with source probabilities p, keeping the locations and generator
+fixed. If p, q are positive probability vectors and ℓqi ≤ pi ≤ uqi for every i, then, for every fixed
+partition or channel W ,
+                                    ℓDq (W ) ≤ Dp (W ) ≤ uDq (W ).                                (63)
+Indeed, the centroid identity represents channel distortion as
+                                                      X
+                                 Dp (W ) = min              pi W (z | i)Bφ (xi , cz ).
+                                              (cz )
+                                                      i,z
+
+
+                                                            25
+Curvature and cardinality hierarchies                                                                       Phase 8 v2
+
+
+The summands are nonnegative, so compare the weights before minimizing over centers. The same
+proof covers deterministic partitions. Comparing flat minima and then infima over admissible
+hierarchies gives, in either the deterministic or stochastic model,
+                                                      ℓ          u
+                                                        ρq ≤ ρp ≤ ρq .
+                                                      u          ℓ
+In particular, relative to four equal masses, ℓ = 4 mini pi and u = 4 maxi pi . Thus every fixed positive
+four-state probability vector has degree envelope Θp (r/ log r), directly from the equal-mass theorem
+and its lower family. This is a variational comparison consequence, not a separate localization
+theorem. It says nothing uniform when the smallest mass tends to zero with degree.
+
+13.2    Two-level random-table rounding
+We record the elementary rounding observation used below, without claiming it as a new random-
+ization principle.
+
+Lemma 13.1 (Two-level deterministic comparison). For any finite source, strictly convex generator,
+and two output capacities with positive flat distortions,
+                                            1
+                                            2 ρφ,det ≤ ρφ,stoch ≤ ρφ,det .
+
+Proof. For a stochastic degradation chain, sample independent deterministic function tables for its
+encoder and coarsener, independently of the source, and call the pair of tables U . Conditional on U
+the two representations form an admissible deterministic hierarchy. Revealing U can only reduce
+Jensen distortion, so at each of the two levels k,
+
+                                             D(Zk ) ≥ EU D(Zk | U ).
+
+Let R be the price of this particular stochastic chain. The expected sum of the two deterministic
+conditional ratios is at most 2R. At least one table therefore has sum at most 2R, and its
+maximum ratio is no larger than its sum. Consequently ρφ,det ≤ 2R; take the infimum over chains.
+Deterministic chains are themselves admissible stochastic chains, proving the other direction. No
+public random seed is available to the actual predictor; revealing the tables is used only in this
+proof.
+
+13.3    An endpoint-localized polynomial curvature
+The only approximation ingredient needed is elementary external growth of Chebyshev polynomials.
+It is a classical polynomial localization mechanism; the identity Tn (cosh v) = cosh(nv) is recorded
+in [18, Eq. 18.5.1]. None of that polynomial technology is claimed as original here.
+    For an integer n sufficiently large, put
+                           2                                      2              Z 1
+                 4 log n                              2t − 1 − d                              pn (t)
+                                                 
+  d = dn =                      ,   pn (t) = Tn                         ,   Zn =         pn (t) dt,  .κn (t) =
+                    n                                    1−d         0                         Zn
+                                                                                                   (64)
+Here κn denotes its polynomial on the whole real line, although its normalization and probability-
+mass estimates refer only to [0, 1]. Its degree is 2n and it is nonnegative everywhere. For t ∈ [d, 1]
+the argument of Tn belongs to [−1, 1], so pn (t) ≤ 1. On [0, d/2] the absolute value of that argument
+                                                                   √                      √
+is at least 1 + d/(1 − d) ≥ 1 + d. For 0 ≤ v ≤ 1, arcosh(1 + v) ≥ v: for example, cosh( v) ≤ 1 + v
+
+                                                             26
+Curvature and cardinality hierarchies                                                                          Phase 8 v2
+
+
+follows by its power series. Using the parity of Tn and the hyperbolic identity therefore gives, for
+d ≤ 1/4,
+                                        √                         d √
+                         pn (t) ≥ 14 e2n d (0 ≤ t ≤ d/2),    Zn ≥ e2n d .
+                                                                  8
+Consequently
+                    Z 1                                            √            1
+                          κn (t) dt ≤ τn ,     τn := 8d−1 e−2n d =                     = o(d3 ).                      (65)
+                      d                                                   2n6 (log n)2
+The normalized maximum also satisfies
+
+                                                 max κn ≤ 32n2 .                                                      (66)
+                                                  [0,1]
+
+For completeness, the rescaled classical Markov inequality [22] gives ∥κ′n ∥∞ ≤ 2(2n)2 M when
+M = ∥κn ∥∞ . From a maximizer, one direction
+                                       R1
+                                             remains in [0, 1] for length 1/(4(2n)2 ), throughout
+which κn ≥ M/2. Integrating and using 0 κn = 1 yields M ≤ 8(2n)2 .
+   Define
+
+              gn (t) = κn (t) + κn (1 − t) + d2 ,          φ′′n = gn ,     φ′n (1/2) = φn (1/2) = 0.                  (67)
+
+This curvature is strictly positive on the whole real line and symmetric about 1/2. Its degree is
+exactly r = 2n: both squared-polynomial terms have positive leading coefficient of the same even
+degree. The generator is a symmetric strictly convex polynomial of degree 2n + 2.
+
+13.4     All deterministic hierarchies are expensive
+Take the sorted source locations and probabilities
+
+ (xA , xB , xC , xD ) = (0, 2d, 1 − 2d, 1),      (pA , pB , pC , pD ) = (a, b, b, a),        b = d2 ,      a = 12 − b. (68)
+
+For all sufficiently large n, these are distinct and all weights are positive. Every distortion and flat
+denominator below uses these original weights, with no conditional renormalization of a cell.
+   For a pair u < v of respective weights pu , pv , its exact Jensen curvature kernel is
+
+                                  Kuv (t) = min{pu (t − u), pv (v − t)} 1[u,v] (t).                                   (69)
+
+For an arbitrary cell S, the kernel is
+                            X                                                     Z
+                 KS (t) =         pi (xi − t)+ − pS (mS − t)+ ,          D(S) =         KS (t)gn (t) dt.
+                            i∈S
+
+These formulas follow by writing a twice differentiable convex generator, up to an affine term, as an
+integral of (x − t)+ against its curvature.
+    Set
+
+        P = D(AB) = D(CD),               q = D(BC),         T = D(ABC) = D(BCD),                 J = D(AD).
+
+The equalities use reflection symmetry. Since 128n2 b = 128n2 d2 → 0, equations (65)–(66) imply,
+eventually,                              Z
+                          I = [4b, d] ̸= ∅,             κn (t) dt ≥ 1 − τn − 128n2 b ≥ 12 .                           (70)
+                                                    I
+
+
+                                                           27
+Curvature and cardinality hierarchies                                                        Phase 8 v2
+
+
+We may also assume d ≤ 1/16 and τn ≤ d2 /2.
+    The pair AB has mean 4bd. Thus on I, which lies above that mean, KAB (t) = b(2d − t) ≥ bd.
+Conversely KAB ≤ 2bd everywhere. On [0, 2d], the reflected needle contributes at most τn to the
+integrated curvature, since 1 − 2d ≥ d. Hence
+                                        Z 2d
+                                               gn ≤ 1 + τn + 2d3 ≤ 2.
+                                         0
+
+Together with (70), this proves
+                                          bd
+                                              ≤ P ≤ 4bd.                                   (71)
+                                           2
+For the middle pair, KBC ≤ b/2. The two needles contribute at most 2τn on [2d, 1 − 2d], and the
+constant curvature contributes at most d2 . Therefore
+                                             b
+                                   0 < q ≤ (2τn + d2 ) ≤ bd2 .                             (72)
+                                             2
+The triple ABC has mean b/(1/2 + b) ≤ 2b. For t ∈ I this mean lies below t, while both inner
+locations lie above t, so
+                       KABC (t) = b(2d − t) + b(1 − 2d − t) = b(1 − 2t) ≥ b/2.
+The outer pair has kernel KAD (t) = a min(t, 1 − t). On I this is at least 4ab ≥ b, because a ≥ 1/4.
+Thus
+                                     T ≥ b/4,       J ≥ b/2.                                    (73)
+    We now cover all deterministic hierarchy choices, including noncontiguous ones. A hierarchy
+with fewer than the allowed numbers of cells can be refined to exactly three fine cells and two coarse
+cells without increasing either cost: split fine cells within their current coarse cells, then split the
+coarse level if necessary by grouping the three fine cells. Every exact three-cell partition of four
+states merges one pair. Besides BC, each pair has cost at least P . This is immediate for AB, CD;
+the pair AC has the same endpoint weights as AB and a more distant right endpoint, so its kernel
+dominates KAB pointwise, and BD is its reflection. Finally, J ≥ b/2 ≥ P by (71) and d ≤ 1/16.
+    If the fine pair is not BC, then OPT3 ≤ q gives fine-level ratio at least P/q ≥ 1/(2d). If the
+fine pair is BC, its exact two-cell coarsenings are ABC | D, A | BCD, and AD | BC. By (73) each
+costs at least b/4. Since the available coarse split AB | CD gives OPT2 ≤ 2P ≤ 8bd, this hierarchy
+has coarse-level ratio at least 1/(32d). These two cases prove
+                                                 1                             1
+                                 ρφn ,det ≥         ,        ρφn ,stoch ≥         ,                (74)
+                                               32dn                          64dn
+the second inequality following from Lemma 13.1. Notice that this proof needs neither exact flat
+optimizer identification nor an assertion that contiguous deterministic hierarchies exhaust the
+optimum.
+Theorem 13.2 (Failure of a weight-uniform four-state logarithmic bound). Let Cbrdet and Cbrstoch
+denote the two/three-output four-state degree envelopes in which all positive source weights are
+allowed. There is an absolute c > 0 such that, for all sufficiently large r,
+                                                                   r2
+                                        Cbrdet ≥ Cbrstoch ≥ c            .
+                                                                (log r)2
+Consequently no absolute-constant O(r/ log r) bound holds in this weighted four-state setting. The
+witnesses can have all posteriors in [1/4, 3/4] and polynomial generators inducing smooth strictly
+proper losses bounded in [0, 1/2].
+
+                                                        28
+Curvature and cardinality hierarchies                                                                Phase 8 v2
+
+
+Proof. Equations (64) and (74) give the claim at degrees r = 2n, since 1/dn = n2 /(16(log n)2 ). For
+a degree-at-most-r envelope take n = ⌊r/2⌋.
+   To put all posteriors in the stated interior interval, use y = 1/4 + x/2. The four locations become
+(1/4, 1/4 + d, 3/4 − d, 3/4). Let Mn = maxt∈[−1/2,3/2] gn (t) and set
+                                                         φn (2y − 1/2)
+                                             φen (y) =                 .
+                                                              4Mn
+The fact that gn is a sum of squares plus d2 on the whole real line ensures 0 < φe′′n ≤ 1 on [0, 1].
+This affine coordinate change and positive rescaling preserve every price and curvature degree. The
+generator remains symmetric about 1/2. Put h(y) = φen (0) − φen (y) and define
+                       ℓ(y, 1) = h(y) + (1 − y)h′ (y),           ℓ(y, 0) = h(y) − yh′ (y).
+Expected regret is Bφen , so the loss is strictly proper. Symmetry and the supporting-line inequalities
+make both losses nonnegative; their derivatives
+                                              R1
+                                                       are −(1 − y)φe′′n (y) and y φe′′n (y), respectively. Their
+                          ′          ′              ′′
+common maximum is φen (1) = −φen (0) = 1/2 φen ≤ 1/2.
+
+What is and is not settled. Combining this lower bound with the existing arbitrary-weight
+two-level upper theorem leaves
+                                         r2
+                                  c            ≤ Cbrstoch ≤ Cbrdet ≤ 1 + 128r2 .
+                                      (log r)2
+The squared-logarithm gap is unresolved here. In the witnesses, mini pi = d2n = 256(log n)4 /n4 ,
+so this result does not contradict fixed-weight Θp (r/ log r) behavior and does not give a sharp
+joint minimum-mass/degree envelope. The generators, weights, and posterior gaps all vary with
+n. The construction supplies an excess-risk ratio lower bound; normalization does not preserve a
+nonvanishing absolute excess loss. The elementary external-Chebyshev localization and Markov
+inequality are classical. The weighted hierarchy obstruction is the quantitative assertion proved here;
+the polynomial technique is classical, and no historical-priority claim follows from this derivation.
+Corollary 13.3 (Embedding the weighted obstruction at all capacities). The worst-case all-capacity
+deterministic and stochastic degree envelopes over arbitrary finite sources and positive weights are
+both Ω(r2 /(log r)2 ).
+
+Proof. A full hierarchy on four states restricts to a two-/three-output hierarchy, so its price is at
+least the corresponding two-level optimum. Conversely, any two-level deterministic hierarchy or
+stochastic degradation chain extends by Z4 = X and a constant Z1 . The one-output cost equals its
+flat optimum, while the four-output cost and optimum are both zero. These added levels increase no
+price. Thus the four-state all-capacity and two-level optimal prices coincide. Theorem 13.2 supplies
+the witnesses, and the envelope over arbitrary finite sources includes them.
+
+
+14     Finite-instance experiments and numerical limits
+The companion computation tests the finite behavior of the two polynomial constructions, including
+cases where localization is too weak to resemble the asymptotic hinge model. It is an adaptive
+construction study, not a statistical experiment or a search over all generators. The complete
+specification, sources, raw vectors, crosschecks, retained failures, and results are supplied under
+research/experiments/; the tables below come from results/endpoint_polynomial.csv and
+results/finite_degree.csv in that directory.
+
+                                                          29
+Curvature and cardinality hierarchies                                                       Phase 8 v2
+
+
+14.1    Exact combinatorics and numerically evaluated costs
+For each four-state instance we enumerate all seven two-cell partitions, all six three-cell partitions,
+and all eighteen exact nested pairs, including noncontiguous choices. Each cell retains its original
+source masses. Costs are integrated as nonnegative piecewise-linear Jensen kernels against curvature,
+avoiding subtraction of nearly equal generator values. A Gauss–Legendre rule of order 2n + 2 for
+the degree-4n interior family, or n + 2 for the degree-2n endpoint family, integrates each polynomial
+kernel segment exactly in exact arithmetic. This degree count does not certify floating-point error.
+    We therefore compare independent quadrature orders and, at selected degrees, analytic an-
+tiderivatives evaluated at arbitrary precision. The largest observed relative cell discrepancies were
+3.66 × 10−15 for the interior family at n = 4, 16, 64 against 150-decimal-digit arithmetic, and
+4.28 × 10−12 for the higher-order quadrature checks at n = 256, 2048, 8192. For the endpoint family,
+the 350-decimal-digit analytic check at n = 128 differed by at most 1.33 × 10−14 across all eleven
+nonsingleton cells; the two-order checks across all seven sampled endpoint instances differed by at
+most 2.03 × 10−11 . These are observed agreement figures, not interval-arithmetic certificates or
+confidence intervals. Decimal outputs are rounded accordingly.
+    For each instance the convex hull of the eighteen deterministic ratio vectors gives a lower bound
+on stochastic price by random-table revelation. The minimum of the maximum coordinate over this
+hull is computed from its vertices and segments. The upper bound is the smaller of an evaluated
+explicit feasible channel and the deterministic optimum, itself feasible stochastically. Thus the bound
+constructions are rigorous, whereas the reported numerical endpoints inherit numerical integration
+error. A convex mixture is never identified with an admissible channel, and no global stochastic
+numerical optimum is claimed. As implementation checks, thirty random feasible channels for an
+interior instance and twenty-four for two endpoint instances respected these bounds; their transition
+matrices and seeds are retained in the raw record.
+    An initial endpoint run using whole-interval normalization quadrature failed its crosscheck
+at n = 8192, with discrepancy 3.65 × 10−6 . Splitting the narrow curvature region at d/4 and d,
+together with cell-kernel breakpoints, reduced the final maximum to 2.03 × 10−11 . The rejected run
+remains in the logs. An independent initial JSON serialization failure was repaired and rerun; it
+affected metadata output rather than a cost identity. Production floating-point calculations evaluate
+Chebyshev expressions directly and do not expand high-degree monomial coefficients.
+
+14.2    The unequal-weight endpoint family
+Table 2 uses exactly the curvature and source in (67)–(68). Across these seven instances, the
+enumerated flat two-cell optimum is AB | CD, and the three-cell optimum is A | BC | D. The
+deterministic hierarchy also supplies the best evaluated stochastic upper bound; the earlier explicit
+channel is much worse here, with price about 205244 at r = 16384.
+   The last instance therefore has a numerically evaluated stochastic bracket [12586.6, 12984.7].
+The scaled deterministic price is near 1/4 over the larger sampled degrees, but this is not a
+proved asymptotic constant. Nor do these samples verify all the crude sufficient inequalities in the
+asymptotic proof: the estimate 128n2 d2n in (70) can exceed 1/2 at the sampled n ≤ 8192, even while
+actual costs exhibit the reported behavior. The theorem is justified by its limit argument, not by
+these finite checks.
+   For absolute scale, the numerical implementation divides curvature by the analytic upper bound
+
+                                  Mb = 2 max pn /Zn + d2n ≥ max gn .
+                                          [0,1]              [0,1]
+
+
+                                                  30
+Curvature and cardinality hierarchies                                                                                                                                                                                                    Phase 8 v2
+
+
+
+                                                 Curvature degree r = 2n                                                     Deterministic price               Stochastic lower                                        dn ρdet
+                                                                                        256                                                 5.27864                                                       5.23321   0.121358
+                                                                                        512                                                 24.5986                                                       24.1088   0.184663
+                                                                                       1024                                                 94.5602                                                       92.0520   0.224608
+                                                                                       2048                                                 330.330                                                       320.652   0.242169
+                                                                                       4096                                                 1121.11                                                       1087.17   0.248625
+                                                                                       8192                                                 3800.43                                                       3684.21   0.250753
+                                                                                      16384                                                 12984.7                                                       12586.6   0.251368
+
+Table 2: Numerically evaluated endpoint instances. The stochastic upper bound is the deterministic
+column; the lower column is the deterministic convex-hull bound. No exact stochastic optimum or
+limiting constant is inferred from these samples.
+
+
+This gives 0 < gn /Mb ≤ 1 and preserves all prices. At r = 16384 the normalized flat denominators
+are
+                     OPT2 = 3.84307 × 10−21 ,       OPT3 = 4.68112 × 10−27 .
+The large relative price accompanies very small absolute excess distortions. These values apply to
+the displayed source including endpoints 0, 1. They are not the normalized absolute costs of the
+affinely moved full-support construction in Theorem 13.2, which requires controlling the polynomial
+outside the original source hull as well. Figure 1 makes the relative/absolute distinction visible.
+
+                                                                     Endpoint polynomial construction: finite verification, not a neural training result
+                                           Unequal source weights                                                               Finite-degree scaling check                                                         Normalization: 0 < φ″ ≤ 1
+                                    Deterministic optimum                                                                                                                                                                                       Flat OPT₂
+                              104   Stochastic convex lower bound                                                                                                                                         10−9                                  Flat OPT₃
+                                    Numerical lower–upper bracket                                                     0.25
+                                                                                                                                                                                                          10−12
+
+
+
+
+Excess-risk hierarchy price                                                             Price × spacing parameter δ                                                          Absolute excess distortion
+                                                                                                                      0.20
+                              103
+                                                                                                                                                                                                          10−15
+                                                                                                                      0.15
+                                                                                                                                                                                                          10−18
+                              102
+                                                                                                                      0.10
+                                                                                                                                                                                                          10−21
+                                                                                                                      0.05                          Deterministic                                         10−24
+                              101                                                                                                                   Stochastic lower bound
+                                                                                                                                                    1/4 reference
+                                                                                                                      0.00                                                                                10−27
+                                              103                            104                                                    103                         104                                                    103                      104
+                                             Curvature degree r = 2n                                                               Curvature degree r = 2n                                                            Curvature degree r = 2n
+
+                                                               Seven constructed instances; all 18 deterministic hierarchies enumerated. Bounds use numerical costs, not interval arithmetic.
+                                                                                        δ = (4 log n / n)²; points (0, 2δ, 1−2δ, 1); masses (1/2−δ², δ², δ², 1/2−δ²).
+
+
+
+
+Figure 1: Endpoint family: numerical prices, prices multiplied by dn (denoted δ in the plot),
+and normalized flat denominators. The 1/4 line is a visual reference, not a theorem. All eighteen
+deterministic choices are enumerated; floating-point costs are independently crosschecked as described
+in the text.
+
+
+14.3                                Equal-mass controls and failed over-localization
+The original interior sequence uses εn = 16 log n/n and requires εn ≤ 1/16. The first integer n ≥ 2
+meeting that condition is 1938, corresponding to curvature degree 7752. Table 3 reports the three
+sampled admissible members of that sequence.
+
+
+
+                                                                                                                                         31
+Curvature and cardinality hierarchies                                                                                                                                                 Phase 8 v2
+
+
+
+                                                     r = 4n                     εn       Deterministic                           Stochastic bracket             n/(32 log n)
+                                                        8192        0.0595673                      7.26645                        [4.58790, 5.53026]                      8.39386
+                                                       16384        0.0324913                      14.1023                        [8.07689, 9.02771]                      15.3887
+                                                       32768        0.0175994                      27.0290                        [14.5837, 15.5383]                      28.4100
+
+Table 3: Original equal-mass interior sequence. The last column is its proved deterministic leading
+term, not a finite-degree equality. Stochastic brackets use the convex lower construction and an
+explicit feasible channel.
+
+
+    The full twenty-eight-case width scan includes distinct control families. At fixed ε = 1/16, price
+is 1 at r = 64, 1.00544 at r = 128, and approaches 6.88889 at the larger sampled degrees. Increasing
+degree with fixed width therefore does not reproduce the diverging sequence. At n = 8192, width
+εn /4 gives price 112.170, whereas the narrower width εn /8 gives only 2.12227 despite a hinge-
+reference prediction of 225.795. Finite-degree leakage defeats the excessively narrow construction.
+These controls are different generators, not lower-degree members of the original sequence. A
+separate twenty-four-case spacing/weight screen contains many compatible instances of price one;
+small inner weights alone need not create a conflict for a fixed curvature.
+
+                                         Equal masses: width matters at finite degree                                                     Original v1 sequence: three admissible points
+                                      0.125 × εᵥ₁                                                                                       Deterministic optimum
+                                102   0.25 × εᵥ₁                                                                                 30     Stochastic lower bound
+                                      0.5 × εᵥ₁                                                                                         Feasible stochastic upper bound
+                                      εᵥ₁ = 16 log n / n                                                                                Leading n / (32 log n)
+                                      Fixed ε = 1/16                                                                             25
+
+
+
+
+Deterministic hierarchy price
+                                                                                                                                 20
+
+
+                                                                                                               Hierarchy price
+                                101                                                                                              15
+
+                                                                                                                                 10
+
+                                                                                                                                  5
+
+                                100
+                                                                                                                                  0
+                                      102                        103                        104                                        10000         15000       20000        25000   30000
+                                                           Curvature degree r = 4n                                                                        Curvature degree r = 4n
+
+                                                    28 specified degree/width combinations; only ε ≤ 1/16 shown. These sampled curves are not optimized degree envelopes.
+                                                       The v1 sequence first meets ε ≤ 1/16 at n = 1938 (r = 7752). Smaller-width controls are distinct generator families.
+
+
+Figure 2: Equal-mass finite-degree controls. The plotted curves are sampled families, not optimized
+envelopes. The right panel uses only the three admissible sampled members of the original interior
+sequence.
+
+   The uniform upper proof has intentionally loose constants: log K = log 64 + 100π log 512 ≈
+1963.986364 in (35). These experiments cannot certify its practical threshold or either envelope’s
+optimal leading constant. They also do not numerically test the arbitrary-source all-capacity
+theorem.
+
+
+
+
+                                                                                                             32
+Curvature and cardinality hierarchies                                                         Phase 8 v2
+
+
+14.4    Reproduction and the representation-learning interface
+The companion script research/experiments/code/reproduce.sh reruns the computations using
+an already available Python environment; no installation or training is performed. The actual
+environment was Python 3.12.14 with NumPy 2.3.5, SciPy 1.18.1, mpmath, and Matplotlib 3.11.2.
+Configuration files and logs preserve seeds, commands, environment versions, and source hashes.
+Calculations used one main process and one-thread BLAS/OpenMP caps; the successful recorded
+numerical phases took about 31.5 seconds in total, excluding startup and figure rendering. This is
+an execution record rather than a performance benchmark.
+    The connection to representation learning requires a specified finite state representation, source
+masses, Bernoulli posteriors, decoder, and coarsening relation. If neuron growth is modeled as
+splitting cells of an existing partition, the oracle Jensen costs quantify the price of retaining that
+partition across capacities. Counting neurons does not itself supply this finite-output model, and a
+learned predictor need not achieve the oracle costs. Neither these calculations nor the hierarchy
+theorems imply that a neuron-splitting rule improves training or population risk. A separate learning
+experiment would need an explicit optimization and decoder model, statistical error control, and a
+data-access and memory budget.
+
+
+15     Degree regimes and remaining questions
+The degree-uniform problem separates into the scopes stated in Theorem 2.3. For equal four-state
+masses,
+                                  r                           r
+                              c       ≤ Crstoch ≤ Crdet ≤ C       ,                         (75)
+                                log r                       log r
+with absolute constants for sufficiently large r. Arbitrarily degenerating posterior gaps are allowed in
+the upper bound, while the fixed quartet (1/8, 3/8, 5/8, 7/8) attains the lower order. The constructed
+deterministic and stochastic sequence constants differ by a factor of two; this does not determine the
+leading constants or their ratio for the separate worst-case envelopes. The explicit Fourier estimates
+384r + 1728 and 192r + 864 remain useful finite-degree bounds.
+    Allowing arbitrary positive weights changes the order that is possible. Writing Cbr for the
+four-state two-/three-output envelope gives
+
+                                         r2
+                                  c            ≤ Cbrstoch ≤ Cbrdet ≤ 1 + 128r2 .
+                                      (log r)2
+
+The squared-logarithm gap remains unresolved. Fixed positive weights retain Θp (r/ log r) by
+comparison, whereas the endpoint witnesses have smallest mass 256(log n)4 /n4 and changing
+posterior gaps. A sharp joint degree/minimum-mass bound, and a separation of weight degeneration
+from location degeneration, remain open.
+   Let Adet
+          r and Ar
+                   stoch be the corresponding all-capacity envelopes over all finite sources and positive
+
+weights. The full four-state witnesses and the uniform curvature-coordinate comparison yield
+
+                                r2       stoch    det        2           2     1
+                                                                                 
+                         c            ≤ Ar     ≤ Ar   ≤ 256r   2 log(64r   ) + 4   .
+                             (log r)2
+
+This improves the coarse O(r4 ) all-capacity bound to O(r2 log r). It leaves a logarithmic-cube gap
+between the displayed lower and upper orders, and does not establish that the upper logarithm
+is necessary. The coordinate and squared-distance transfer are established tools; the relevant
+
+                                                        33
+Curvature and cardinality hierarchies                                                       Phase 8 v2
+
+
+quantitative step is the degree-only comparison for each oriented divergence, including curvatures
+with zeros.
+    Fixed-generator regularity is a separate issue. Finite-order curvature zeros, including analyticity
+across the closed interval, give a finite all-capacity bound independent of source size and positive
+weights. Monotone curvature gives a bound depending on the smallest source mass even with infinite-
+order endpoint flatness. For smooth curvature positive in the interior, four-equal-mass divergence
+requires an endpoint that is infinitely flat and persistently nonmonotone. Those conditions are
+jointly insufficient, so a necessary-and-sufficient characterization remains open.
+    These are optimal excess-distortion existence statements. They do not guarantee the output of
+greedy agglomeration or a neural training procedure. Bounded proper-loss normalization preserves
+price ratios, while absolute distortions can become very small. Connecting the present results to
+learned representations requires additional statistical and optimization analysis; the experiments
+supply numerical checks of finite scalar instances only.
+
+
+16     Provenance and verification boundaries
+Established hierarchy and loss tools. The hierarchy-transfer theorem is established work of
+Lin et al. [15], checked here through the primary restatement in Großwendt’s thesis [9, Theorem
+2.11] and the later treatment in Arutyunova and Röglin [2]. The original Lin article’s bibliographic
+record and author-hosted pointer were verified, but its full text could not be obtained; the author-
+hosted PDF returned an access error. The theorem is therefore invoked through Großwendt’s
+inspected restatement, without pretending to have checked the original proof. The positive-real-
+weight Euclidean augmentation calculation is given in Lemma 3.2, rather than inferred by integer
+replication. Bregman centroids and proper-loss representations have the antecedents cited in
+Section 2.
+
+                                                                         R√
+Geometric and polynomial antecedents. The coordinate h =                    φ′′ is established in the
+geometry of separable Bregman divergences [8, 10]. Original-coordinate similarity [1], approximate
+Bregman symmetry for power-type examples [12], and doubling or engulfing geometry [4, 16] give
+related sufficient-condition tools. They do not by themselves supply all the finite-order, endpoint,
+and hierarchy assertions proved here. Markov’s inequality [22], Chebyshev identities [18], and
+positive-polynomial concentration are classical. For example, Levin and Lubinsky [14, Theorem
+1.3] give interior L1 evaluation estimates through Christoffel functions, while Raikov and Beltukov
+[20] analyze localized positive polynomial kernels. The proof of Theorem 9.1 uses an elementary
+Fourier-coefficient estimate so that the needed concentration bound and its endpoint dependence
+are explicit. The sharper Theorem 10.1 uses the classical outer Fejér–Riesz factorization as stated
+by Dritschel and Woerdeman [6, Introduction]; its radial estimate and Poisson argument, including
+boundary zeros, are justified in the proof. The squared-Chebyshev kernel in (42) has a direct
+antecedent in Kroó and Szabados [13, Proposition 1], who also choose logarithmic-over-degree width.
+We use this source to credit the needle construction and prove all normalization and tail estimates
+required here independently.
+    The endpoint construction in Section 13 uses classical external-Chebyshev growth, a different
+localization scale from the interior squared needle. Endpoint/interior localization distinctions are
+classical; see Totik [24, Section 4] for background. We prove the particular normalization and tail
+bounds directly, and do not import a stronger endpoint profile from that survey. Section 11 uses
+the established coordinate h but proves a uniform comparison for each oriented divergence. The
+
+
+                                                  34
+Curvature and cardinality hierarchies                                                       Phase 8 v2
+
+
+familiar inequality |h(v) − h(u)|2 ≤ (v − u) uv g controls the symmetrized divergence and follows
+                                              R
+
+by Cauchy–Schwarz; see also [25, Section 5, Proposition 8]. It does not alone give the oriented
+logarithmic comparison. Gzyl’s comparison theorem requires additional smoothness, nondegeneracy,
+and sign hypotheses, which are not silently imposed on arbitrary polynomial curvature with zeros.
+
+Prior project construction. The fixed smooth obstruction, the hinge reference costs, the
+deterministic Pareto alternatives, the random-function-table stochastic lower comparison, and the
+explicit stochastic channel come from the supplied Phase 7 working paper [11, Section 4]. They are
+reproduced here where needed. Qualitative unboundedness over the union of polynomial degrees
+already follows from that obstruction and positive polynomial approximation of curvature: for
+each fixed smooth instance, sufficiently accurate approximation preserves its positive-denominator
+hierarchy ratios. The present construction supplies a quantitative relation between degree and price,
+fixed interior posterior locations, and deterministic and stochastic asymptotics. Combined with the
+uniform upper theorem, it determines the sharp degree order in the four-equal-mass setting; this
+mathematical statement does not by itself establish historical novelty.
+
+Related clustering and refinement formulations. Agglomerative hierarchies for Bregman
+costs have been studied, including the merge-cost formulation of Telgarsky and Dasgupta [23]. Their
+greedy tree construction and the simultaneous-capacity comparison with separately optimal flat
+solutions studied here are distinct criteria. Successive refinement of the information bottleneck
+[5] and logarithmic-loss source coding [17] concern related compatibility questions. Their mutual-
+information or asymptotic rate-distortion constraints differ from the finite output-cardinality and
+multiplicative excess-risk criterion here. Their results are not used as hierarchy-price bounds in this
+paper.
+
+Status. The mathematical results have undergone internal independent checking, including
+separate checks of the two extension proofs, together with a bounded primary-literature audit.
+Neither is external peer review or a certification of novelty. The bounded source review did not
+identify a theorem with the same quantitative scope as the degree envelopes and oriented polynomial
+comparison stated here; that observation does not establish priority or an exhaustive literature
+result. A publication-level novelty assessment would require further citation-chain review, including
+inspection of the original Lin article. The equal-mass degree order is settled within the stated model.
+The broader weighted and all-capacity orders, optimal leading constants, and a complete regularity
+characterization remain unresolved.
+
+
+References
+ [1] Marcel R. Ackermann and Johannes Blömer. Coresets and Approximate Clustering for Bregman Diver-
+     gences. Revised manuscript, 2009; proceedings version in the Twentieth Annual ACM–SIAM Symposium
+     on Discrete Algorithms. https://cs.uni-paderborn.de/fileadmin/informatik/fg/cuk/Forschun
+     g/Publikationen/CoresetsAndApproximateClusteringForBregmanDivergences.pdf.
+
+ [2] Anna Arutyunova and Heiko Röglin. The price of hierarchical clustering. Algorithmica 87 (2025),
+     1420–1452. https://doi.org/10.1007/s00453-025-01327-7.
+
+ [3] Arindam Banerjee, Srujana Merugu, Inderjit S. Dhillon, and Joydeep Ghosh. Clustering with Bregman
+     divergences. Journal of Machine Learning Research 6 (2005), 1705–1749. https://www.jmlr.org/pap
+     ers/volume6/banerjee05b/banerjee05b.pdf.
+
+
+                                                  35
+Curvature and cardinality hierarchies                                                             Phase 8 v2
+
+
+ [4] A. Calogero and R. Pini. The engulfing property for sections of convex functions on the Heisenberg
+     group and the associated quasi-distance. Journal of Geometric Analysis, online publication, 2021.
+     https://doi.org/10.1007/s12220-021-00648-7.
+
+ [5] Hippolyte Charvin, Nicola Catenacci Volpi, and Daniel Polani. Exact and soft successive refinement of
+     the information bottleneck. Entropy 25 (2023), 1355. https://doi.org/10.3390/e25091355.
+
+ [6] Michael A. Dritschel and Hugo J. Woerdeman. Outer Factorizations in One and Several Variables.
+     Preprint, 2004, arXiv:math/0403099; Introduction for the classical scalar theorem. https://arxiv.or
+     g/abs/math/0403099.
+
+ [7] Tilmann Gneiting and Adrian E. Raftery. Strictly proper scoring rules, prediction, and estimation.
+     Journal of the American Statistical Association 102(477) (2007), 359–378. https://doi.org/10.1198/
+     016214506000001437.
+
+ [8] Erika Gomes-Gonçalves, Henryk Gzyl, and Frank Nielsen. Geometry and Clustering with Metrics Derived
+     from Separable Bregman Divergences. Preprint, 2018, arXiv:1810.10770. https://arxiv.org/abs/1810
+     .10770.
+
+ [9] Anna-Klara Großwendt. Theoretical Analysis of Hierarchical Clustering and the Shadow Vertex Algorithm.
+     Doctoral thesis, University of Bonn, 2020. https://d-nb.info/121830152X/34.
+
+[10] Henryk Gzyl. From Generalized Arithmetic Means to Geodesics to Hamilton Dynamics to Bregman
+     Divergences. Preprint, 2020, arXiv:2007.15473. https://arxiv.org/abs/2007.15473.
+
+[11] Wenyu Huang. Exact Residual-Query Memory and Smooth-Loss Hierarchy Limits. Unpublished Phase 7
+     working paper, University of California San Diego, 2026. Supplied project manuscript; Section 4.
+
+[12] Stefan Kindermann. A note on the approximate symmetry of Bregman distances. Journal of Convex
+     Analysis 26(3) (2019), 991–999. https://arxiv.org/abs/1808.06790.
+
+[13] András Kroó and József Szabados. Polynomial inequalities with asymmetric weights. Jaén Journal on
+     Approximation 10 (2018), 81–100. Repository manuscript, Proposition 1 and its proof; construction
+     attribution only, with the estimates needed here proved independently. https://real.mtak.hu/10240
+     4/1/asym.new.pdf.
+
+[14] Eli Levin and Doron S. Lubinsky. Lp Christoffel functions, Lp universality, and Paley–Wiener spaces.
+     Journal d’Analyse Mathématique 125 (2015), 243–283. https://doi.org/10.1007/s11854-015-000
+     8-2.
+
+[15] Guolong Lin, Chandrashekhar Nagarajan, Rajmohan Rajaraman, and David P. Williamson. A general
+     approach for incremental approximation and hierarchical clustering. SIAM Journal on Computing 39(8)
+     (2010), 3633–3669. https://doi.org/10.1137/070698257.
+
+[16] Diego Maldonado and Colin Williams. Geometric Characterizations of Hölder-continuous Quasi-distances
+     and Applications. Author-hosted revised manuscript. https://www.math.ksu.edu/~dmaldona/papers
+     /Holder_quasi_distances_revised.pdf.
+
+[17] Albert No. Universality of logarithmic loss in successive refinement. Entropy 21(2) (2019), 158. https:
+     //doi.org/10.3390/e21020158.
+
+[18] National Institute of Standards and Technology. Digital Library of Mathematical Functions. Section
+     18.5, explicit representations of classical orthogonal polynomials, especially Eq. 18.5.1. https://dlmf.n
+     ist.gov/18.5.
+
+[19] C. Greg Plaxton. Approximation algorithms for hierarchical location problems. Journal of Computer
+     and System Sciences 72(3) (2006), 425–443. https://www.cs.utexas.edu/~plaxton/pubs/2006/jcs
+     s.pdf.
+
+
+                                                     36
+Curvature and cardinality hierarchies                                                            Phase 8 v2
+
+
+[20] I. O. Raikov and Y. M. Beltukov. The kernel polynomial method based on Jacobi polynomials. Applied
+     Mathematics and Computation 490 (2025), 129207. https://arxiv.org/abs/2407.03328.
+
+[21] Mark D. Reid and Robert C. Williamson. Information, divergence and risk for binary experiments.
+     Journal of Machine Learning Research 12 (2011), 731–817. https://www.jmlr.org/papers/volume12
+     /reid11a/reid11a.pdf.
+
+[22] A. Shadrin. Twelve Proofs of the Markov Inequality. Author-hosted exposition. https://www.damtp.ca
+     m.ac.uk/user/na/people/Alexei/papers/markov.pdf.
+
+[23] Matus Telgarsky and Sanjoy Dasgupta. Agglomerative Bregman clustering. In Proceedings of the 29th
+     International Conference on Machine Learning, 2012. Proposition 3.8 and Section 6 of the author
+     manuscript. https://cseweb.ucsd.edu/~dasgupta/papers/relabreg.pdf.
+
+[24] Vilmos Totik. Fast decreasing and orthogonal polynomials. Contemporary Mathematics 578 (2012),
+     241–254. Author survey, Section 4, Theorem 4.1; the underlying Totik–Varga original was not separately
+     inspected. https://www.math.u-szeged.hu/pot/4madridpaper.pdf.
+
+[25] Frank Nielsen. Approximation and bounding techniques for the Fisher–Rao distances between parametric
+     statistical models. Handbook of Statistics 51 (2024), 67–116. Inspected arXiv version 4, 7 January 2025,
+     Section 5, Proposition 8. https://arxiv.org/pdf/2403.10089v4.
+
+
+
+
+                                                    37
+

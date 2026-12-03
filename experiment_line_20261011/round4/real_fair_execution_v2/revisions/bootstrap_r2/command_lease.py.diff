@@ -1,0 +1,115 @@
+--- before/command_lease.py
++++ after/command_lease.py
+@@ -42,6 +42,44 @@
+     fd = os.open(path.parent, os.O_RDONLY)
+     try: os.fsync(fd)
+     finally: os.close(fd)
++
++def error_summary(exc, limit=2048):
++    """Bound an existing text argument without invoking exception __str__/repr."""
++    limit=max(0,min(6144,limit))
++    try:
++        label=type.__getattribute__(type(exc),'__name__')[:96]
++        args=BaseException.args.__get__(exc,type(exc))
++        detail=args[0][:limit] if type(args) is tuple and args and type(args[0]) is str else ''
++        return (label+(': '+detail if detail else ''))[:limit]
++    except BaseException:
++        return 'Exception'[:limit]
++
++
++def cleanup_child(proc, deadline, record):
++    """No new interval, no unbounded wait, no descendant-clearance inference."""
++    record['cleanup_deadline_monotonic_ns']=int(deadline*1000000000)
++    record['cleanup_signals']=[]
++    if proc is None:
++        record['child_cleanup_unknown']=bool(record.get('child_spawn_attempted'))
++        record['child_handle_unavailable']=bool(record.get('child_spawn_attempted'))
++        return
++    try:
++        if proc.poll() is None:
++            try:os.killpg(proc.pid,signal.SIGTERM);record['cleanup_signals'].append('TERM')
++            except ProcessLookupError:pass
++            try:proc.wait(timeout=max(0,min(1,deadline-time.monotonic())))
++            except subprocess.TimeoutExpired:
++                # The unreaped child anchors its process-group ID until this
++                # final group signal. No group action after a successful wait.
++                try:os.killpg(proc.pid,signal.SIGKILL);record['cleanup_signals'].append('KILL')
++                except ProcessLookupError:pass
++                proc.wait(timeout=max(0,deadline-time.monotonic()))
++    except BaseException as exc:
++        record['child_cleanup_error']=error_summary(exc,512)
++    record['child_cleanup_unknown']=proc.returncode is None
++    record['unreaped_at_absolute_deadline']=proc.returncode is None
++    record['cleanup_is_not_descendant_session_clearance']=True
++
+ 
+ def main():
+     ap = argparse.ArgumentParser()
+@@ -96,26 +134,39 @@
+                              'preparation_commands_blocked': True, 'start_monotonic_ns': record['start_monotonic_ns'], 'at_unix': time.time()})
+     proc = None
+     code = 125
++    deadline = start + args.seconds
++    work_deadline = deadline - 2
++    interrupted = [None]
++    previous = {}
+     try:
++        for sig in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP):
++            previous[sig]=signal.signal(sig,lambda n,f:interrupted.__setitem__(0,n))
+         live()
++        if time.monotonic()>=work_deadline:raise RuntimeError('lease startup exhausted work interval')
+         env = dict(os.environ)
+         env.update({k: '1' for k in ENV_KEYS})
+         env['E15_COMMAND_LEASE_ID'] = token
++        record['child_spawn_attempted']=True
+         proc = subprocess.Popen(argv, env=env, start_new_session=True)
+         record['child_pid'] = proc.pid
+         publish(record_path, record)
+-        try:
+-            code = proc.wait(timeout=max(.01, args.seconds - (time.monotonic() - start) - 2))
+-        except subprocess.TimeoutExpired:
+-            record['timeout'] = True
+-            os.killpg(proc.pid, signal.SIGTERM)
+-            try: proc.wait(timeout=1)
+-            except subprocess.TimeoutExpired:
+-                os.killpg(proc.pid, signal.SIGKILL); proc.wait()
+-            code = 124
++        while True:
++            live()
++            if interrupted[0] is not None:raise InterruptedError('command lease interrupted')
++            remaining=work_deadline-time.monotonic()
++            if remaining<=0:
++                record['timeout']=True;code=124;break
++            try:
++                code=proc.wait(timeout=min(.1,remaining));break
++            except subprocess.TimeoutExpired:pass
++    except BaseException as exc:
++        record['command_exception']=error_summary(exc,512)
++        record['interrupted_signal']=interrupted[0]
++        code=125
+     finally:
++        cleanup_child(proc,deadline,record)
+         record.update({'returncode': code, 'elapsed_seconds': time.monotonic() - start,
+-                       'end_unix': time.time(), 'child_reaped': proc is None or proc.poll() is not None})
++                       'end_unix': time.time(), 'child_reaped': (not record.get('child_spawn_attempted',False)) if proc is None else proc.returncode is not None})
+         record['conservative_command_charge_seconds'] = math.ceil(record['elapsed_seconds']) + 1
+         publish(record_path, record)
+         if args.phase == 'target':
+@@ -142,7 +193,8 @@
+                            and receipt.get('direct_child_reaped') is True
+                            and receipt.get('exit_notification_seen') is True
+                            and receipt.get('session_clear_before_reap') is True
+-                           and receipt.get('unknown_residual') is False)
++                           and receipt.get('unknown_residual') is False
++                           and record['child_reaped'] is True and record['child_cleanup_unknown'] is False)
+                 record['outer_cleanup_receipt_sha256'] = hashlib.sha256(receipt_raw).hexdigest()
+             except Exception as exc:
+                 record['cleanup_evidence_error'] = type(exc).__name__
+@@ -153,6 +205,7 @@
+                                  'preparation_commands_blocked': True,
+                                  'session_clearance': cleared,
+                                  'unknown_process_residual_requires_safe_reconciliation': not cleared})
++        for sig,handler in previous.items():signal.signal(sig,handler)
+         for _, handle in slots: handle.close()
+         gate.close()
+     return code

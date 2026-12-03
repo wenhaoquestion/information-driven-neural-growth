@@ -1,0 +1,362 @@
+@Project.OrdinaryDuplicationWitness.tanh_positive : ∀ {x : ℝ}, 0 < x → 0 < Real.tanh x
+'Project.OrdinaryDuplicationWitness.tanh_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.hidden_bounds : 0 < Project.OrdinaryDuplicationWitness.hidden ∧
+  Project.OrdinaryDuplicationWitness.hidden < 1 ∧
+    0 < 1 - Project.OrdinaryDuplicationWitness.hidden ^ 2 ∧ 1 - Project.OrdinaryDuplicationWitness.hidden ^ 2 ≤ 1
+'Project.OrdinaryDuplicationWitness.hidden_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.residualSize_bounds : 0 < Project.OrdinaryDuplicationWitness.residualSize ∧
+  Project.OrdinaryDuplicationWitness.residualSize < 1
+'Project.OrdinaryDuplicationWitness.residualSize_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.incomingSize_bounds : 0 < Project.OrdinaryDuplicationWitness.incomingSize ∧
+  Project.OrdinaryDuplicationWitness.incomingSize < 1
+'Project.OrdinaryDuplicationWitness.incomingSize_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrdinaryDuplicationWitness.fresh_parameter : ∀ {β₁ β₂ : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      ∀ (ε η q p : ℝ),
+        (Project.DuplicationConjugacy.coordinateStep β₁ β₂ ε η q
+              (Project.OrdinaryDuplicationWitness.fresh p)).parameter =
+          p - η * q / (|q| + ε)
+'Project.OrdinaryDuplicationWitness.fresh_parameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrdinaryDuplicationWitness.fresh_denominator : ∀ {β : ℝ},
+  β < 1 →
+    ∀ (ε q p : ℝ), Project.DuplicationConjugacy.denominator β ε q (Project.OrdinaryDuplicationWitness.fresh p) = |q| + ε
+'Project.OrdinaryDuplicationWitness.fresh_denominator' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrdinaryDuplicationWitness.fresh_step_negative : ∀ {β₁ β₂ q : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      q < 0 →
+        ∀ (η p : ℝ),
+          (Project.DuplicationConjugacy.coordinateStep β₁ β₂ 0 η q
+                (Project.OrdinaryDuplicationWitness.fresh p)).parameter =
+            p + η
+'Project.OrdinaryDuplicationWitness.fresh_step_negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrdinaryDuplicationWitness.fresh_step_positive : ∀ {β₁ β₂ q : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      0 < q →
+        ∀ (η p : ℝ),
+          (Project.DuplicationConjugacy.coordinateStep β₁ β₂ 0 η q
+                (Project.OrdinaryDuplicationWitness.fresh p)).parameter =
+            p - η
+'Project.OrdinaryDuplicationWitness.fresh_step_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.signed_exp_sum : ∀ (a : ℝ),
+  ∑ k, Real.exp (Project.OrdinaryDuplicationWitness.signed a k) = Real.exp a + Real.exp (-a)
+'Project.OrdinaryDuplicationWitness.signed_exp_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.signed_softmax_one : ∀ (a : ℝ),
+  Project.NeuralGradients.softmax (Project.OrdinaryDuplicationWitness.signed a) 1 = 1 / (1 + Real.exp (2 * a))
+'Project.OrdinaryDuplicationWitness.signed_softmax_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.signed_residual : ∀ (a : ℝ),
+  Project.NeuralGradients.residual (Project.OrdinaryDuplicationWitness.signed a) 0 =
+    Project.OrdinaryDuplicationWitness.signed (-(1 / (1 + Real.exp (2 * a))))
+'Project.OrdinaryDuplicationWitness.signed_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.initial_logits : Project.DuplicationConjugacy.stateLogits
+    Project.OrdinaryDuplicationWitness.initial Project.OrdinaryDuplicationWitness.input =
+  Project.OrdinaryDuplicationWitness.signed (Project.OrdinaryDuplicationWitness.hidden / 10)
+'Project.OrdinaryDuplicationWitness.initial_logits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.initial_activation : ∀ (j : Unit),
+  Project.NeuralGradients.activation Project.OrdinaryDuplicationWitness.input
+      (Project.DuplicationConjugacy.incomingParameters Project.OrdinaryDuplicationWitness.initial j) =
+    Project.OrdinaryDuplicationWitness.hidden
+'Project.OrdinaryDuplicationWitness.initial_activation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.initial_rawGradient : Project.DuplicationConjugacy.rawGradient
+    Project.OrdinaryDuplicationWitness.batch Project.OrdinaryDuplicationWitness.initial =
+  { incoming := fun x x_1 => -Project.OrdinaryDuplicationWitness.incomingSize,
+    outgoing := fun x k =>
+      Project.OrdinaryDuplicationWitness.signed
+        (-Project.OrdinaryDuplicationWitness.hidden * Project.OrdinaryDuplicationWitness.residualSize) k,
+    bias := Project.OrdinaryDuplicationWitness.signed (-Project.OrdinaryDuplicationWitness.residualSize) }
+'Project.OrdinaryDuplicationWitness.initial_rawGradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.duplicate_rawGradient : Project.DuplicationConjugacy.rawGradient
+    Project.OrdinaryDuplicationWitness.batch
+    (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+      Project.OrdinaryDuplicationWitness.initial) =
+  { incoming := fun x x_1 => -Project.OrdinaryDuplicationWitness.incomingSize / 2,
+    outgoing := fun x k =>
+      Project.OrdinaryDuplicationWitness.signed
+        (-Project.OrdinaryDuplicationWitness.hidden * Project.OrdinaryDuplicationWitness.residualSize) k,
+    bias := Project.OrdinaryDuplicationWitness.signed (-Project.OrdinaryDuplicationWitness.residualSize) }
+'Project.OrdinaryDuplicationWitness.duplicate_rawGradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.gradient_sizes_below_one : Project.OrdinaryDuplicationWitness.incomingSize ^ 2 < 1 ∧
+  (Project.OrdinaryDuplicationWitness.hidden * Project.OrdinaryDuplicationWitness.residualSize) ^ 2 < 1 ∧
+    Project.OrdinaryDuplicationWitness.residualSize ^ 2 < 1
+'Project.OrdinaryDuplicationWitness.gradient_sizes_below_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.ordinary_squared_norms : Project.DuplicationGradients.squaredNorm
+      (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+          Project.OrdinaryDuplicationWitness.initial).incoming
+      (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+          Project.OrdinaryDuplicationWitness.initial).outgoing
+      (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+          Project.OrdinaryDuplicationWitness.initial).bias =
+    2 * Project.OrdinaryDuplicationWitness.incomingSize ^ 2 +
+        2 * (Project.OrdinaryDuplicationWitness.hidden * Project.OrdinaryDuplicationWitness.residualSize) ^ 2 +
+      2 * Project.OrdinaryDuplicationWitness.residualSize ^ 2 ∧
+  Project.DuplicationGradients.squaredNorm
+      (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+          (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+            Project.OrdinaryDuplicationWitness.initial)).incoming
+      (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+          (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+            Project.OrdinaryDuplicationWitness.initial)).outgoing
+      (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+          (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+            Project.OrdinaryDuplicationWitness.initial)).bias =
+    Project.OrdinaryDuplicationWitness.incomingSize ^ 2 +
+        4 * (Project.OrdinaryDuplicationWitness.hidden * Project.OrdinaryDuplicationWitness.residualSize) ^ 2 +
+      2 * Project.OrdinaryDuplicationWitness.residualSize ^ 2
+'Project.OrdinaryDuplicationWitness.ordinary_squared_norms' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.ordinary_norms_below_five : Project.DuplicationConjugacy.norm
+      (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+        Project.OrdinaryDuplicationWitness.initial) <
+    5 ∧
+  Project.DuplicationConjugacy.norm
+      (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+        (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+          Project.OrdinaryDuplicationWitness.initial)) <
+    5
+'Project.OrdinaryDuplicationWitness.ordinary_norms_below_five' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.OrdinaryDuplicationWitness.clippedGradient_inactive : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] (g : Project.DuplicationConjugacy.Gradient A J C)
+  {G : ℝ},
+  Project.DuplicationConjugacy.norm g ≤ G →
+    Project.DuplicationConjugacy.clippedGradient (Project.DuplicationConjugacy.clipFactor G) g = g
+'Project.OrdinaryDuplicationWitness.clippedGradient_inactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.clipping_inactive : Project.DuplicationConjugacy.clippedGradient
+      (Project.DuplicationConjugacy.clipFactor 5)
+      (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+        Project.OrdinaryDuplicationWitness.initial) =
+    Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+      Project.OrdinaryDuplicationWitness.initial ∧
+  Project.DuplicationConjugacy.clippedGradient (Project.DuplicationConjugacy.clipFactor 5)
+      (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+        (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+          Project.OrdinaryDuplicationWitness.initial)) =
+    Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+      (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+        Project.OrdinaryDuplicationWitness.initial)
+'Project.OrdinaryDuplicationWitness.clipping_inactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.all_gradients_nonzero : Project.OrdinaryDuplicationWitness.AllCoordinatesNonzero
+    (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+      Project.OrdinaryDuplicationWitness.initial) ∧
+  Project.OrdinaryDuplicationWitness.AllCoordinatesNonzero
+    (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+      (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+        Project.OrdinaryDuplicationWitness.initial))
+'Project.OrdinaryDuplicationWitness.all_gradients_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.inputCopy_fresh : ∀ (r p : ℝ),
+  Project.DuplicationConjugacy.inputCopy r (Project.OrdinaryDuplicationWitness.fresh p) =
+    Project.OrdinaryDuplicationWitness.fresh p
+'Project.OrdinaryDuplicationWitness.inputCopy_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.outputCopy_fresh : ∀ (r p : ℝ),
+  Project.DuplicationConjugacy.outputCopy r (Project.OrdinaryDuplicationWitness.fresh p) =
+    Project.OrdinaryDuplicationWitness.fresh (p / r)
+'Project.OrdinaryDuplicationWitness.outputCopy_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrdinaryDuplicationWitness.original_parameters : ∀ {β₁ β₂ : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      ∀ (η : ℝ),
+        (∀ (j : Unit) (a : Fin 2),
+            Project.DuplicationConjugacy.incomingParameters (Project.OrdinaryDuplicationWitness.originalAfter β₁ β₂ η) j
+                a =
+              (if a = 0 then 1 else 0) + η) ∧
+          (∀ (j : Unit),
+              Project.DuplicationConjugacy.outgoingParameters (Project.OrdinaryDuplicationWitness.originalAfter β₁ β₂ η)
+                  j =
+                Project.OrdinaryDuplicationWitness.signed (1 / 10 + η)) ∧
+            Project.DuplicationConjugacy.biasParameters (Project.OrdinaryDuplicationWitness.originalAfter β₁ β₂ η) =
+              Project.OrdinaryDuplicationWitness.signed η
+'Project.OrdinaryDuplicationWitness.original_parameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrdinaryDuplicationWitness.duplicate_parameters : ∀ {β₁ β₂ : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      ∀ (η : ℝ),
+        (∀ (j : Project.DuplicationGradients.Copies Project.OrdinaryDuplicationWitness.replication) (a : Fin 2),
+            Project.DuplicationConjugacy.incomingParameters (Project.OrdinaryDuplicationWitness.duplicateAfter β₁ β₂ η)
+                j a =
+              (if a = 0 then 1 else 0) + η) ∧
+          (∀ (j : Project.DuplicationGradients.Copies Project.OrdinaryDuplicationWitness.replication),
+              Project.DuplicationConjugacy.outgoingParameters
+                  (Project.OrdinaryDuplicationWitness.duplicateAfter β₁ β₂ η) j =
+                Project.OrdinaryDuplicationWitness.signed (1 / 20 + η)) ∧
+            Project.DuplicationConjugacy.biasParameters (Project.OrdinaryDuplicationWitness.duplicateAfter β₁ β₂ η) =
+              Project.OrdinaryDuplicationWitness.signed η
+'Project.OrdinaryDuplicationWitness.duplicate_parameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrdinaryDuplicationWitness.positive_updated_denominators : ∀ {β₂ : ℝ},
+  β₂ < 1 →
+    Project.DuplicationConjugacy.PositiveDenominators β₂ 0 Project.OrdinaryDuplicationWitness.initial
+        (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+          Project.OrdinaryDuplicationWitness.initial) ∧
+      Project.DuplicationConjugacy.PositiveDenominators β₂ 0
+        (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+          Project.OrdinaryDuplicationWitness.initial)
+        (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+          (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+            Project.OrdinaryDuplicationWitness.initial))
+'Project.OrdinaryDuplicationWitness.positive_updated_denominators' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.OrdinaryDuplicationWitness.symmetric_logits : ∀ {J : Type u_1} [inst : Fintype J] (η v c : ℝ),
+  Project.NeuralGradients.logits Project.OrdinaryDuplicationWitness.input (fun x a => (if a = 0 then 1 else 0) + η)
+      (fun x => Project.OrdinaryDuplicationWitness.signed v) (Project.OrdinaryDuplicationWitness.signed c) =
+    Project.OrdinaryDuplicationWitness.signed (↑(Fintype.card J) * Real.tanh (1 + 2 * η) * v + c)
+'Project.OrdinaryDuplicationWitness.symmetric_logits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrdinaryDuplicationWitness.updated_logits : ∀ {β₁ β₂ : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      ∀ (η : ℝ),
+        Project.DuplicationConjugacy.stateLogits (Project.OrdinaryDuplicationWitness.originalAfter β₁ β₂ η)
+              Project.OrdinaryDuplicationWitness.input =
+            Project.OrdinaryDuplicationWitness.signed (Real.tanh (1 + 2 * η) * (1 / 10 + η) + η) ∧
+          Project.DuplicationConjugacy.stateLogits (Project.OrdinaryDuplicationWitness.duplicateAfter β₁ β₂ η)
+              Project.OrdinaryDuplicationWitness.input =
+            Project.OrdinaryDuplicationWitness.signed (Real.tanh (1 + 2 * η) * (1 / 10 + 2 * η) + η)
+'Project.OrdinaryDuplicationWitness.updated_logits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrdinaryDuplicationWitness.exact_logit_departure : ∀ {β₁ β₂ η : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      0 < η →
+        Project.DuplicationConjugacy.stateLogits (Project.OrdinaryDuplicationWitness.duplicateAfter β₁ β₂ η)
+                Project.OrdinaryDuplicationWitness.input 0 -
+              Project.DuplicationConjugacy.stateLogits (Project.OrdinaryDuplicationWitness.originalAfter β₁ β₂ η)
+                Project.OrdinaryDuplicationWitness.input 0 =
+            η * Real.tanh (1 + 2 * η) ∧
+          Project.DuplicationConjugacy.stateLogits (Project.OrdinaryDuplicationWitness.duplicateAfter β₁ β₂ η)
+                  Project.OrdinaryDuplicationWitness.input 1 -
+                Project.DuplicationConjugacy.stateLogits (Project.OrdinaryDuplicationWitness.originalAfter β₁ β₂ η)
+                  Project.OrdinaryDuplicationWitness.input 1 =
+              -η * Real.tanh (1 + 2 * η) ∧
+            0 < η * Real.tanh (1 + 2 * η)
+'Project.OrdinaryDuplicationWitness.exact_logit_departure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrdinaryDuplicationWitness.signed_crossEntropy : ∀ (a : ℝ),
+  Project.NeuralGradients.crossEntropy (Project.OrdinaryDuplicationWitness.signed a) 0 =
+    Real.log (1 + Real.exp (-2 * a))
+'Project.OrdinaryDuplicationWitness.signed_crossEntropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrdinaryDuplicationWitness.binary_observation_strict : ∀ {a b : ℝ},
+  a < b →
+    Project.NeuralGradients.softmax (Project.OrdinaryDuplicationWitness.signed a) 0 <
+        Project.NeuralGradients.softmax (Project.OrdinaryDuplicationWitness.signed b) 0 ∧
+      Project.NeuralGradients.crossEntropy (Project.OrdinaryDuplicationWitness.signed b) 0 <
+        Project.NeuralGradients.crossEntropy (Project.OrdinaryDuplicationWitness.signed a) 0
+'Project.OrdinaryDuplicationWitness.binary_observation_strict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.OrdinaryDuplicationWitness.singleton_evaluation : ∀ {J : Type u_1} [inst : Fintype J]
+  (S : Project.DuplicationConjugacy.State (Fin 2) J (Fin 2)),
+  Project.DuplicationConjugacy.evaluationCE S Project.OrdinaryDuplicationWitness.batch =
+    Project.NeuralGradients.crossEntropy
+      (Project.DuplicationConjugacy.stateLogits S Project.OrdinaryDuplicationWitness.input) 0
+'Project.OrdinaryDuplicationWitness.singleton_evaluation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrdinaryDuplicationWitness.probability_loss_departure : ∀ {β₁ β₂ η : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      0 < η →
+        Project.NeuralGradients.softmax
+              (Project.DuplicationConjugacy.stateLogits (Project.OrdinaryDuplicationWitness.originalAfter β₁ β₂ η)
+                Project.OrdinaryDuplicationWitness.input)
+              0 <
+            Project.NeuralGradients.softmax
+              (Project.DuplicationConjugacy.stateLogits (Project.OrdinaryDuplicationWitness.duplicateAfter β₁ β₂ η)
+                Project.OrdinaryDuplicationWitness.input)
+              0 ∧
+          Project.DuplicationConjugacy.evaluationCE (Project.OrdinaryDuplicationWitness.duplicateAfter β₁ β₂ η)
+              Project.OrdinaryDuplicationWitness.batch <
+            Project.DuplicationConjugacy.evaluationCE (Project.OrdinaryDuplicationWitness.originalAfter β₁ β₂ η)
+              Project.OrdinaryDuplicationWitness.batch
+'Project.OrdinaryDuplicationWitness.probability_loss_departure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.OrdinaryDuplicationWitness.ordinary_duplication_counterexample : ∀ {β₁ β₂ η : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          0 < η →
+            (∀ (x : Fin 2 → ℝ),
+                Project.DuplicationConjugacy.stateLogits
+                    (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+                      Project.OrdinaryDuplicationWitness.initial)
+                    x =
+                  Project.DuplicationConjugacy.stateLogits Project.OrdinaryDuplicationWitness.initial x) ∧
+              (Project.OrdinaryDuplicationWitness.AllCoordinatesNonzero
+                    (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+                      Project.OrdinaryDuplicationWitness.initial) ∧
+                  Project.OrdinaryDuplicationWitness.AllCoordinatesNonzero
+                    (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+                      (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+                        Project.OrdinaryDuplicationWitness.initial))) ∧
+                (Project.DuplicationConjugacy.norm
+                        (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+                          Project.OrdinaryDuplicationWitness.initial) <
+                      5 ∧
+                    Project.DuplicationConjugacy.norm
+                        (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+                          (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+                            Project.OrdinaryDuplicationWitness.initial)) <
+                      5) ∧
+                  (Project.DuplicationConjugacy.PositiveDenominators β₂ 0 Project.OrdinaryDuplicationWitness.initial
+                        (Project.DuplicationConjugacy.clippedGradient (Project.DuplicationConjugacy.clipFactor 5)
+                          (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+                            Project.OrdinaryDuplicationWitness.initial)) ∧
+                      Project.DuplicationConjugacy.PositiveDenominators β₂ 0
+                        (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+                          Project.OrdinaryDuplicationWitness.initial)
+                        (Project.DuplicationConjugacy.clippedGradient (Project.DuplicationConjugacy.clipFactor 5)
+                          (Project.DuplicationConjugacy.rawGradient Project.OrdinaryDuplicationWitness.batch
+                            (Project.DuplicationConjugacy.embed Project.OrdinaryDuplicationWitness.replication
+                              Project.OrdinaryDuplicationWitness.initial)))) ∧
+                    Project.DuplicationConjugacy.stateLogits (Project.OrdinaryDuplicationWitness.duplicateAfter β₁ β₂ η)
+                            Project.OrdinaryDuplicationWitness.input 0 -
+                          Project.DuplicationConjugacy.stateLogits
+                            (Project.OrdinaryDuplicationWitness.originalAfter β₁ β₂ η)
+                            Project.OrdinaryDuplicationWitness.input 0 =
+                        η * Real.tanh (1 + 2 * η) ∧
+                      Project.DuplicationConjugacy.stateLogits
+                              (Project.OrdinaryDuplicationWitness.duplicateAfter β₁ β₂ η)
+                              Project.OrdinaryDuplicationWitness.input 1 -
+                            Project.DuplicationConjugacy.stateLogits
+                              (Project.OrdinaryDuplicationWitness.originalAfter β₁ β₂ η)
+                              Project.OrdinaryDuplicationWitness.input 1 =
+                          -η * Real.tanh (1 + 2 * η) ∧
+                        0 < η * Real.tanh (1 + 2 * η) ∧
+                          Project.NeuralGradients.softmax
+                                (Project.DuplicationConjugacy.stateLogits
+                                  (Project.OrdinaryDuplicationWitness.originalAfter β₁ β₂ η)
+                                  Project.OrdinaryDuplicationWitness.input)
+                                0 <
+                              Project.NeuralGradients.softmax
+                                (Project.DuplicationConjugacy.stateLogits
+                                  (Project.OrdinaryDuplicationWitness.duplicateAfter β₁ β₂ η)
+                                  Project.OrdinaryDuplicationWitness.input)
+                                0 ∧
+                            Project.DuplicationConjugacy.evaluationCE
+                                (Project.OrdinaryDuplicationWitness.duplicateAfter β₁ β₂ η)
+                                Project.OrdinaryDuplicationWitness.batch <
+                              Project.DuplicationConjugacy.evaluationCE
+                                (Project.OrdinaryDuplicationWitness.originalAfter β₁ β₂ η)
+                                Project.OrdinaryDuplicationWitness.batch
+'Project.OrdinaryDuplicationWitness.ordinary_duplication_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.OrdinaryDuplicationWitness.finite_epsilon_incoming_obstruction : ∀ {β₁ β₂ ε η r g : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      0 < ε →
+        0 < η →
+          1 < r →
+            g ≠ 0 →
+              ∀ (p : ℝ),
+                (Project.DuplicationConjugacy.coordinateStep β₁ β₂ ε η g
+                        (Project.OrdinaryDuplicationWitness.fresh p)).parameter =
+                    p - η * g / (|g| + ε) ∧
+                  (Project.DuplicationConjugacy.coordinateStep β₁ β₂ ε η (g / r)
+                          (Project.OrdinaryDuplicationWitness.fresh p)).parameter =
+                      p - η * g / (|g| + r * ε) ∧
+                    (Project.DuplicationConjugacy.coordinateStep β₁ β₂ ε η g
+                          (Project.OrdinaryDuplicationWitness.fresh p)).parameter ≠
+                      (Project.DuplicationConjugacy.coordinateStep β₁ β₂ ε η (g / r)
+                          (Project.OrdinaryDuplicationWitness.fresh p)).parameter
+'Project.OrdinaryDuplicationWitness.finite_epsilon_incoming_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

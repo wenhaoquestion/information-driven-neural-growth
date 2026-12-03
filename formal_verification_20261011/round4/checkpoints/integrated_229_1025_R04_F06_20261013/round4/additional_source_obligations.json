@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "semantic_denominator_complete": false,
+  "obligations": [
+    {
+      "id": "SRC-R04-B1-sgd-spectral-comparison",
+      "classification": "independent_source_assertion_pending_global_dedup",
+      "source": {
+        "path": "theory_line_20261011/round4/research/BIRTH_STEP_GEOMETRY.md",
+        "sha256": "f9a6f39c586259681092b7ec18ac80eda61c149e29a01cc2b5b16b9e65ac90d3",
+        "line_start": 73,
+        "line_end": 73
+      },
+      "original_passage": "By comparison, unclipped SGD on u gives first-order loss coefficient \\(\\|Mv\\|_2^2\\), or alpha(v) times that quantity if its step is clipped. Under a fixed Euclidean norm constraint on v, a top right singular vector of M maximizes the unclipped squared-norm coefficient. Adam's (B2) is a different objective. The distinction is a standard consequence of the normalized first Adam step, not a new general optimizer principle.",
+      "hypotheses": "Fixed true residual moment matrixM, single newborn outgoing vectorv of prescribed Euclidean norm; frozen-old path, unclipped SGD (or explicitly candidate-dependent clipping).",
+      "source_parent_context": [
+        "F09-round4-B1"
+      ],
+      "lean_disposition": {
+        "status": "partial_component_only",
+        "declarations": [
+          "Project.FrozenBirthLoss.fixed_logits_path_derivative"
+        ],
+        "proved_scope": "Actual directional derivative gives -sum g² by choosingpsi=g, or-alpha sumg² if clipped.",
+        "pending_scope": "Fixed-norm spectral variational maximizer and explicit specialization are not exported proofs."
+      },
+      "paper_disposition": {
+        "status": "source_comparison_preserved_not_kernel_certified",
+        "note": "Separate comparison prose does not change B1 exact Adam statement scope."
+      },
+      "reviewed_utc": "2026-10-13T05:28:05.004832+00:00"
+    },
+    {
+      "id": "SRC-R04-C3-inherited-clipping-ratio",
+      "classification": "independent_source_assertion_pending_global_dedup",
+      "source": {
+        "path": "theory_line_20261011/round4/research/OPTIMIZER_CONJUGACY_PROOF.md",
+        "sha256": "db2e21f0b136cee7b253df8bccf3e594f2660229504110de16fa8320ac3d5827",
+        "line_start": 209,
+        "line_end": 209
+      },
+      "original_passage": "These differ when epsilon>0. Using epsilon/r restores equality. Likewise, with arbitrary inherited moments, changing the clipping multiplier generally changes the ratio of the current contribution to the inherited contribution; first-step scale cancellation is not a general optimizer invariance.",
+      "hypotheses": "Arbitrary inherited first/second moments with valid denominator; changed clipping multiplier; exact quantifiers/general counterexample still to be specified.",
+      "source_parent_context": [
+        "F09-round4-C3"
+      ],
+      "lean_disposition": {
+        "status": "not_formalized_as_a_separate_general_statement",
+        "reason": "Fresh-state scale cancellation and C3 explicit witness do not establish arbitrary inherited-moment clipping behavior."
+      },
+      "paper_disposition": {
+        "status": "source_scope_observation_not_kernel_certified"
+      },
+      "reviewed_utc": "2026-10-13T05:31:18.321625+00:00"
+    },
+    {
+      "id": "SRC-R04-B2-full-hessian",
+      "classification": "derived_source_obligation",
+      "source": {
+        "path": "theory_line_20261011/round4/research/BIRTH_STEP_GEOMETRY.md",
+        "sha256": "f9a6f39c586259681092b7ec18ac80eda61c149e29a01cc2b5b16b9e65ac90d3",
+        "line_start": 97,
+        "line_end": 102
+      },
+      "original_passage": "**Proof.** For one example, abbreviate a=bar x^T u, h=tanh(a), p=softmax(Z_0+hv), and delta=p-e_y. The scalar coefficient multiplying \\(\\bar x\\bar x^\\top\\) in its Hessian with respect to u is\n\n\\[\n (h')^2v^\\top[\\operatorname{diag}(p)-pp^\\top]v\n +h''\\delta^\\top v.\n\\]",
+      "scoped_statement": "The actual Hessian in incoming vectoru equals the displayed scalar coefficient times augmentedx outerproduct augmentedx; the finite batch Hessian is its average.",
+      "hypotheses": "Finite valid classes and actual frozen-old single-unit tanh/CE model; augmented input finite real vector, fixed outgoingv.",
+      "source_parent_context": [
+        "F09-round4-B2"
+      ],
+      "lean_disposition": {
+        "status": "source_proof_component_pending",
+        "declarations": [
+          "Project.FrozenBirthRemainder.tanhLoss_second_deriv"
+        ],
+        "reason": "Scalar composed-loss second derivative is proved in FrozenBirthRemainder; no exported full multivariate Hessian matrix identification.",
+        "parent_closure_does_not_close_component": true
+      },
+      "paper_disposition": {
+        "status": "source_proof_assertion_retained_not_kernel_certified"
+      },
+      "reviewed_utc": "2026-10-13T05:38:27.643196+00:00"
+    },
+    {
+      "id": "SRC-R04-B2-tanh-supremum-attainment",
+      "classification": "derived_source_obligation",
+      "source": {
+        "path": "theory_line_20261011/round4/research/BIRTH_STEP_GEOMETRY.md",
+        "sha256": "f9a6f39c586259681092b7ec18ac80eda61c149e29a01cc2b5b16b9e65ac90d3",
+        "line_start": 104,
+        "line_end": 104
+      },
+      "original_passage": "The quadratic form is the variance of values v_k under p. Writing m=min v and M=max v, the pointwise inequality \\((v_k-m)(M-v_k)\\ge0\\), followed by expectation, bounds this variance by \\((M-E_pv)(E_pv-m)\\le(M-m)^2/4\\). Also \\(|\\delta^\\top v|=|E_pv-v_y|\\le D(v)\\), \\(|h'|\\le1\\), and \\(\\sup|h''|=4/(3\\sqrt3)\\): with t=tanh(a), maximize \\(2|t|(1-t^2)\\) over |t|≤1. Therefore the absolute Hessian coefficient is at most \\(D(v)^2/4+4D(v)/(3\\sqrt3)\\). The operator norm of \\(\\bar x\\bar x^\\top\\) is \\(\\|\\bar x\\|^2\\). Averaging bounds the CE Hessian operator norm by H(v) at every u. The integral Taylor remainder along the fixed segment from 0 to -eta psi_v proves (B5). □",
+      "scoped_statement": "The global supremum of abs(tanh second derivative) equals4/(3sqrt3), with equality at a real input whose abs(tanh)=1/sqrt3.",
+      "hypotheses": "Finite valid classes and actual frozen-old single-unit tanh/CE model; augmented input finite real vector, fixed outgoingv.",
+      "source_parent_context": [
+        "F09-round4-B2"
+      ],
+      "lean_disposition": {
+        "status": "source_proof_component_pending",
+        "declarations": [
+          "Project.SoftmaxCurvature.tanh_second_bound"
+        ],
+        "reason": "SoftmaxCurvature.tanh_second_bound proves the upper bound only; no attainment witness or least-upper-bound equality exported.",
+        "parent_closure_does_not_close_component": true
+      },
+      "paper_disposition": {
+        "status": "source_proof_assertion_retained_not_kernel_certified"
+      },
+      "reviewed_utc": "2026-10-13T05:38:27.643196+00:00"
+    },
+    {
+      "id": "SRC-R04-B2-rank-one-operator-norm",
+      "classification": "derived_source_obligation",
+      "source": {
+        "path": "theory_line_20261011/round4/research/BIRTH_STEP_GEOMETRY.md",
+        "sha256": "f9a6f39c586259681092b7ec18ac80eda61c149e29a01cc2b5b16b9e65ac90d3",
+        "line_start": 104,
+        "line_end": 104
+      },
+      "original_passage": "The quadratic form is the variance of values v_k under p. Writing m=min v and M=max v, the pointwise inequality \\((v_k-m)(M-v_k)\\ge0\\), followed by expectation, bounds this variance by \\((M-E_pv)(E_pv-m)\\le(M-m)^2/4\\). Also \\(|\\delta^\\top v|=|E_pv-v_y|\\le D(v)\\), \\(|h'|\\le1\\), and \\(\\sup|h''|=4/(3\\sqrt3)\\): with t=tanh(a), maximize \\(2|t|(1-t^2)\\) over |t|≤1. Therefore the absolute Hessian coefficient is at most \\(D(v)^2/4+4D(v)/(3\\sqrt3)\\). The operator norm of \\(\\bar x\\bar x^\\top\\) is \\(\\|\\bar x\\|^2\\). Averaging bounds the CE Hessian operator norm by H(v) at every u. The integral Taylor remainder along the fixed segment from 0 to -eta psi_v proves (B5). □",
+      "scoped_statement": "Euclidean operator norm of x outerproductx equals squared Euclidean normx, includingx0; averaging actual Hessians gives globalbatchoperatorboundH(v).",
+      "hypotheses": "Finite valid classes and actual frozen-old single-unit tanh/CE model; augmented input finite real vector, fixed outgoingv.",
+      "source_parent_context": [
+        "F09-round4-B2"
+      ],
+      "lean_disposition": {
+        "status": "source_proof_component_pending",
+        "declarations": [],
+        "reason": "Finite Cauchy-Schwarz suffices for the alternative directional remainder, but does not on its own export source full operator-norm identity or full-Hessian average bound.",
+        "parent_closure_does_not_close_component": true
+      },
+      "paper_disposition": {
+        "status": "source_proof_assertion_retained_not_kernel_certified"
+      },
+      "reviewed_utc": "2026-10-13T05:38:27.643196+00:00"
+    }
+  ]
+}

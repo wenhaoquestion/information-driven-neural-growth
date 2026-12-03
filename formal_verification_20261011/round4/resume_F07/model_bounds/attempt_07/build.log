@@ -1,0 +1,76 @@
+Project.BirthWitnessModel.oldState : Project.DuplicationConjugacy.State (Fin 3) Unit (Fin 3)
+'Project.BirthWitnessModel.oldState' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessModel.oldState : Project.DuplicationConjugacy.State (Fin 3) Unit (Fin 3) :=
+{ incoming := fun x x_1 => Project.OrdinaryDuplicationWitness.fresh 0,
+  outgoing := fun x k => Project.OrdinaryDuplicationWitness.fresh (Project.BirthWitnessGeometry.q₀ k),
+  bias := fun x => Project.OrdinaryDuplicationWitness.fresh 0, clock := 0 }
+Project.BirthWitnessModel.outgoing (v : Fin 3 → ℝ) : Fin 2 → Fin 3 → ℝ
+'Project.BirthWitnessModel.outgoing' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessModel.outgoing : (Fin 3 → ℝ) → Fin 2 → Fin 3 → ℝ :=
+fun v => ![Project.BirthWitnessGeometry.q₀, v]
+Project.BirthWitnessModel.initial (v : Fin 3 → ℝ) : Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3)
+'Project.BirthWitnessModel.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessModel.initial : (Fin 3 → ℝ) → Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3) :=
+fun v =>
+  { incoming := fun x x_1 => Project.OrdinaryDuplicationWitness.fresh 0,
+    outgoing := fun j k => Project.OrdinaryDuplicationWitness.fresh (Project.BirthWitnessModel.outgoing v j k),
+    bias := fun x => Project.OrdinaryDuplicationWitness.fresh 0, clock := 0 }
+Project.BirthWitnessModel.batch : Project.DuplicationConjugacy.Batch (Fin 3) (Fin 3)
+'Project.BirthWitnessModel.batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessModel.batch : Project.DuplicationConjugacy.Batch (Fin 3) (Fin 3) :=
+{ size := 3, positive := Project.BirthWitnessModel.batch._proof_1, inputs := Project.BirthWitnessGeometry.inputs,
+  labels := Project.BirthWitnessGeometry.labels }
+Project.BirthWitnessModel.expectedGradient (v : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.Gradient (Fin 3) (Fin 2) (Fin 3)
+'Project.BirthWitnessModel.expectedGradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessModel.expectedGradient : (Fin 3 → ℝ) →
+  Project.DuplicationConjugacy.Gradient (Fin 3) (Fin 2) (Fin 3) :=
+fun v =>
+  { incoming := ![fun x => 0, Project.BirthWitnessGeometry.gradient v], outgoing := fun x x_1 => 0, bias := fun x => 0 }
+Project.BirthWitnessModel.after (β₁ β₂ ε η : ℝ) (v : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3)
+'Project.BirthWitnessModel.after' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessModel.after : ℝ →
+  ℝ → ℝ → ℝ → (Fin 3 → ℝ) → Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3) :=
+fun β₁ β₂ ε η v =>
+  Project.DuplicationConjugacy.update β₁ β₂ ε η (Project.DuplicationConjugacy.clipFactor 5)
+    Project.BirthWitnessModel.batch (Project.BirthWitnessModel.initial v)
+Project.BirthWitnessModel.sourceProposalScale : ℝ
+'Project.BirthWitnessModel.sourceProposalScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessModel.sourceProposalScale : ℝ :=
+min 2 (max (1 / 20) √(Project.BirthWitnessGeometry.normSq Project.BirthWitnessGeometry.q₀))
+Project.BirthWitnessModel.sourceNormFloor : ℝ
+'Project.BirthWitnessModel.sourceNormFloor' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessModel.sourceNormFloor : ℝ :=
+1 / 10 ^ 300
+Project.BirthWitnessModel.floorAfter (β₁ β₂ ε η : ℝ) (v : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3)
+'Project.BirthWitnessModel.floorAfter' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessModel.floorAfter : ℝ →
+  ℝ → ℝ → ℝ → (Fin 3 → ℝ) → Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3) :=
+fun β₁ β₂ ε η v =>
+  Project.DuplicationConjugacy.update β₁ β₂ ε η
+    (Project.DuplicationConjugacy.floorClipFactor 5 Project.BirthWitnessModel.sourceNormFloor)
+    Project.BirthWitnessModel.batch (Project.BirthWitnessModel.initial v)
+Project.BirthWitnessBounds.epsilon : ℝ
+'Project.BirthWitnessBounds.epsilon' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessBounds.epsilon : ℝ :=
+1 / 100000000
+Project.BirthWitnessBounds.rate : ℝ
+'Project.BirthWitnessBounds.rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessBounds.rate : ℝ :=
+3 / 1000
+Project.BirthWitnessBounds.updateVector (v : Fin 3 → ℝ) (a : Fin 3) : ℝ
+'Project.BirthWitnessBounds.updateVector' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessBounds.updateVector : (Fin 3 → ℝ) → Fin 3 → ℝ :=
+fun v a => Project.BirthStep.phi Project.BirthWitnessBounds.epsilon (Project.BirthWitnessGeometry.gradient v a)
+Project.BirthWitnessBounds.width (v : Fin 3 → ℝ) : ℝ
+'Project.BirthWitnessBounds.width' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessBounds.width : (Fin 3 → ℝ) → ℝ :=
+fun v => v 0 - v 1
+Project.BirthWitnessBounds.sourceAfter (v : Fin 3 → ℝ) : Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3)
+'Project.BirthWitnessBounds.sourceAfter' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Project.BirthWitnessBounds.sourceAfter : (Fin 3 → ℝ) → Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3) :=
+fun v =>
+  Project.BirthWitnessModel.floorAfter (9 / 10) (999 / 1000) Project.BirthWitnessBounds.epsilon
+    Project.BirthWitnessBounds.rate v

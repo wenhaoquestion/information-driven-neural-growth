@@ -1,0 +1,227 @@
+@Project.BirthStep.zero_birth_logits : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4} [inst : Fintype A]
+  [inst_1 : Fintype J] [inst_2 : Fintype K] (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ),
+  Project.NeuralGradients.logits x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v) c =
+    Project.NeuralGradients.logits x u V c
+'Project.BirthStep.zero_birth_logits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.zero_birth_input_new : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (x : A → ℝ)
+  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ) (y : C) (j : K) (a : A),
+  Project.NeuralGradients.inputGradient x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v) c
+      y (Sum.inr j) a =
+    (∑ k, Project.NeuralGradients.residual (Project.NeuralGradients.logits x u V c) y k * v j k) * x a
+'Project.BirthStep.zero_birth_input_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.zero_birth_input_old : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (x : A → ℝ)
+  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ) (y : C) (j : J) (a : A),
+  Project.NeuralGradients.inputGradient x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v) c
+      y (Sum.inl j) a =
+    Project.NeuralGradients.inputGradient x u V c y j a
+'Project.BirthStep.zero_birth_input_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.zero_birth_output_new : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (x : A → ℝ)
+  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ) (y : C) (j : K) (k : C),
+  Project.NeuralGradients.outputGradient x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v)
+      c y (Sum.inr j) k =
+    0
+'Project.BirthStep.zero_birth_output_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.zero_birth_output_old : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (x : A → ℝ)
+  (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ) (y : C) (j : J) (k : C),
+  Project.NeuralGradients.outputGradient x (Project.BirthStep.appendU u fun x x_1 => 0) (Project.BirthStep.appendV V v)
+      c y (Sum.inl j) k =
+    Project.NeuralGradients.outputGradient x u V c y j k
+'Project.BirthStep.zero_birth_output_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.zero_birth_batch_input : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}
+  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]
+  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)
+  (j : K) (a : A),
+  Project.NeuralGradients.batchInputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)
+      (Project.BirthStep.appendV V v) c (Sum.inr j) a =
+    Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a
+'Project.BirthStep.zero_birth_batch_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.zero_birth_batch_output : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}
+  {C : Type u_5} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]
+  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)
+  (j : K) (k : C),
+  Project.NeuralGradients.batchOutputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)
+      (Project.BirthStep.appendV V v) c (Sum.inr j) k =
+    0
+'Project.BirthStep.zero_birth_batch_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.freshRatio_eq : ∀ {β₁ β₂ ε q : ℝ},
+  β₁ < 1 → β₂ < 1 → Project.BirthStep.freshRatio β₁ β₂ ε q = q / (|q| + ε)
+'Project.BirthStep.freshRatio_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.freshRatio_clipped : ∀ {β₁ β₂ ε α g : ℝ},
+  β₁ < 1 → β₂ < 1 → 0 < α → Project.BirthStep.freshRatio β₁ β₂ ε (α * g) = Project.BirthStep.phi (ε / α) g
+'Project.BirthStep.freshRatio_clipped' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.coefficient_upper : ∀ {τ g : ℝ}, 0 < τ → g ^ 2 / (|g| + τ) ≤ |g|
+'Project.BirthStep.coefficient_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.coefficient_lower : ∀ {τ g : ℝ}, 0 < τ → |g| - τ ≤ g ^ 2 / (|g| + τ)
+'Project.BirthStep.coefficient_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.coefficient_nonneg : ∀ {τ g : ℝ}, 0 < τ → 0 ≤ g ^ 2 / (|g| + τ)
+'Project.BirthStep.coefficient_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.zero_birth_batch_input_old : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}
+  {C : Type u_5} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]
+  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)
+  (j : J) (a : A),
+  Project.NeuralGradients.batchInputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)
+      (Project.BirthStep.appendV V v) c (Sum.inl j) a =
+    Project.NeuralGradients.batchInputGradient X Y u V c j a
+'Project.BirthStep.zero_birth_batch_input_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.zero_birth_batch_output_old : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}
+  {C : Type u_5} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]
+  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)
+  (j : J) (k : C),
+  Project.NeuralGradients.batchOutputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)
+      (Project.BirthStep.appendV V v) c (Sum.inl j) k =
+    Project.NeuralGradients.batchOutputGradient X Y u V c j k
+'Project.BirthStep.zero_birth_batch_output_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.zero_birth_batch_bias : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}
+  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]
+  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ),
+  Project.NeuralGradients.batchBiasGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)
+      (Project.BirthStep.appendV V v) c =
+    Project.NeuralGradients.batchBiasGradient X Y u V c
+'Project.BirthStep.zero_birth_batch_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.zero_birth_squaredNorm : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}
+  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype K] [inst_4 : Fintype C]
+  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ),
+  Project.DuplicationGradients.squaredNorm
+      (Project.NeuralGradients.batchInputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)
+        (Project.BirthStep.appendV V v) c)
+      (Project.NeuralGradients.batchOutputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)
+        (Project.BirthStep.appendV V v) c)
+      (Project.NeuralGradients.batchBiasGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)
+        (Project.BirthStep.appendV V v) c) =
+    Project.DuplicationGradients.squaredNorm (Project.NeuralGradients.batchInputGradient X Y u V c)
+        (Project.NeuralGradients.batchOutputGradient X Y u V c) (Project.NeuralGradients.batchBiasGradient X Y u V c) +
+      ∑ j, ∑ a, Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a ^ 2
+'Project.BirthStep.zero_birth_squaredNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.clipping_pos : ∀ {κ δ n : ℝ}, 0 < κ → 0 < δ → 0 < Project.BirthStep.clipping κ δ n
+'Project.BirthStep.clipping_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthStep.mul_phi : ∀ (τ g : ℝ), g * Project.BirthStep.phi τ g = g ^ 2 / (|g| + τ)
+'Project.BirthStep.mul_phi' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.sum_append_direction : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype J] [inst_2 : Fintype K] (g : J ⊕ K → A → ℝ) (ψ : K → A → ℝ),
+  ∑ j, ∑ a, g j a * Sum.elim (fun x => 0) (fun j => -ψ j a) j = -∑ j, ∑ a, g (Sum.inr j) a * ψ j a
+'Project.BirthStep.sum_append_direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.block_path_hasDerivAt : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}
+  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype K] [inst_5 : Fintype C]
+  [inst_6 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)
+  (ψ : K → A → ℝ),
+  HasDerivAt
+    (fun η =>
+      Project.NeuralGradients.batchLoss X Y (Project.BirthStep.appendU u fun j a => -η * ψ j a)
+        (Project.BirthStep.appendV V v) c)
+    (-∑ j, ∑ a, Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a * ψ j a) 0
+'Project.BirthStep.block_path_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.birth_loss_coefficient : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4} {C : Type u_5}
+  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype K] [inst_5 : Fintype C]
+  [inst_6 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (v : K → C → ℝ)
+  (τ : ℝ),
+  HasDerivAt
+    (fun η =>
+      Project.NeuralGradients.batchLoss X Y
+        (Project.BirthStep.appendU u fun j a =>
+          -η * Project.BirthStep.phi τ (Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a))
+        (Project.BirthStep.appendV V v) c)
+    (-∑ j, Project.BirthStep.score τ (Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j)) 0
+'Project.BirthStep.birth_loss_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthStep.freshRatio_adamCoordinate : ∀ (η β₁ β₂ ε q : ℝ),
+  Project.Optimizer.adamCoordinate η β₁ β₂ ε 0 0 0 0 (fun x => q) 1 = -η * Project.BirthStep.freshRatio β₁ β₂ ε q
+'Project.BirthStep.freshRatio_adamCoordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.score_bounds : ∀ {I : Type u_1} [inst : Fintype I] (g : I → ℝ) {τ : ℝ},
+  0 < τ →
+    ∑ i, |g i| - ↑(Project.BirthStep.supportCount g) * τ ≤ Project.BirthStep.score τ g ∧
+      Project.BirthStep.score τ g ≤ ∑ i, |g i|
+'Project.BirthStep.score_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthStep.coefficient_limit : ∀ (g : ℝ), Filter.Tendsto (fun τ => g ^ 2 / (|g| + τ)) (nhds 0) (nhds |g|)
+'Project.BirthStep.coefficient_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.score_limit : ∀ {I : Type u_1} [inst : Fintype I] (g : I → ℝ),
+  Filter.Tendsto (fun τ => Project.BirthStep.score τ g) (nhds 0) (nhds (∑ i, |g i|))
+'Project.BirthStep.score_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.score_epsilon_limit : ∀ {I : Type u_1} [inst : Fintype I] (g : I → ℝ) (α : ℝ),
+  Filter.Tendsto (fun ε => Project.BirthStep.score (ε / α) g) (nhds 0) (nhds (∑ i, |g i|))
+'Project.BirthStep.score_epsilon_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthStep.newborn_full_batch_first_step : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}
+  {C : Type u_5} [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype K]
+  [inst_5 : Fintype C] [inst_6 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)
+  (v : K → C → ℝ) (β₁ β₂ ε κ δ : ℝ),
+  β₁ < 1 →
+    β₂ < 1 →
+      0 < ε →
+        0 < κ →
+          0 < δ →
+            have g := Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v;
+            have oldSquared :=
+              Project.DuplicationGradients.squaredNorm (Project.NeuralGradients.batchInputGradient X Y u V c)
+                (Project.NeuralGradients.batchOutputGradient X Y u V c)
+                (Project.NeuralGradients.batchBiasGradient X Y u V c);
+            have α := Project.BirthStep.clipping κ δ √(oldSquared + ∑ j, ∑ a, g j a ^ 2);
+            (∀ (x : A → ℝ),
+                Project.NeuralGradients.logits x (Project.BirthStep.appendU u fun x x_1 => 0)
+                    (Project.BirthStep.appendV V v) c =
+                  Project.NeuralGradients.logits x u V c) ∧
+              (∀ (j : K) (a : A),
+                  Project.NeuralGradients.batchInputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)
+                      (Project.BirthStep.appendV V v) c (Sum.inr j) a =
+                    g j a) ∧
+                (∀ (j : K) (k : C),
+                    Project.NeuralGradients.batchOutputGradient X Y (Project.BirthStep.appendU u fun x x_1 => 0)
+                        (Project.BirthStep.appendV V v) c (Sum.inr j) k =
+                      0) ∧
+                  0 < α ∧
+                    (∀ (η : ℝ) (j : K) (a : A),
+                        Project.Optimizer.adamCoordinate η β₁ β₂ ε 0 0 0 0 (fun x => α * g j a) 1 =
+                          -η * Project.BirthStep.phi (ε / α) (g j a)) ∧
+                      HasDerivAt
+                          (fun η =>
+                            Project.NeuralGradients.batchLoss X Y
+                              (Project.BirthStep.appendU u fun j a => -η * Project.BirthStep.phi (ε / α) (g j a))
+                              (Project.BirthStep.appendV V v) c)
+                          (-∑ j, Project.BirthStep.score (ε / α) (g j)) 0 ∧
+                        (∀ (j : K),
+                            ∑ a, |g j a| - ↑(Project.BirthStep.supportCount (g j)) * (ε / α) ≤
+                                Project.BirthStep.score (ε / α) (g j) ∧
+                              Project.BirthStep.score (ε / α) (g j) ≤ ∑ a, |g j a|) ∧
+                          ∀ (j : K),
+                            Filter.Tendsto (fun e => Project.BirthStep.score (e / α) (g j)) (nhds 0)
+                              (nhds (∑ a, |g j a|))
+'Project.BirthStep.newborn_full_batch_first_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FrozenBirthLoss.zero_logits : ∀ {A : Type u_1} {K : Type u_2} {C : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype K] (x : A → ℝ) (v : K → C → ℝ) (z : C → ℝ),
+  Project.NeuralGradients.logits x (fun x x_1 => 0) v z = z
+'Project.FrozenBirthLoss.zero_logits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FrozenBirthLoss.zero_inputGradient : ∀ {A : Type u_1} {K : Type u_2} {C : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype K] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (x : A → ℝ) (v : K → C → ℝ) (z : C → ℝ) (y : C)
+  (j : K) (a : A),
+  Project.NeuralGradients.inputGradient x (fun x x_1 => 0) v z y j a =
+    (∑ k, Project.NeuralGradients.residual z y k * v j k) * x a
+'Project.FrozenBirthLoss.zero_inputGradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FrozenBirthLoss.mean_inputGradient : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]
+  (X : B → A → ℝ) (Y : B → C) (Z₀ : B → C → ℝ) (v : K → C → ℝ) (j : K) (a : A),
+  (∑ b, Project.NeuralGradients.inputGradient (X b) (fun x x_1 => 0) v (Z₀ b) (Y b) j a) / ↑(Fintype.card B) =
+    Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z₀) v j a
+'Project.FrozenBirthLoss.mean_inputGradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FrozenBirthLoss.fixed_logits_path_derivative : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype K] [inst_4 : Fintype C]
+  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (Z₀ : B → C → ℝ) (v : K → C → ℝ) (ψ : K → A → ℝ),
+  HasDerivAt (fun η => Project.FrozenBirthLoss.loss X Y Z₀ (fun j a => -η * ψ j a) v)
+    (-∑ j, ∑ a, Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z₀) v j a * ψ j a) 0
+'Project.FrozenBirthLoss.fixed_logits_path_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FrozenBirthLoss.fixed_logits_coefficient : ∀ {B : Type u_1} {A : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype K] [inst_4 : Fintype C]
+  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (Z₀ : B → C → ℝ) (v : K → C → ℝ) (τ : ℝ),
+  HasDerivAt
+    (fun η =>
+      Project.FrozenBirthLoss.loss X Y Z₀
+        (fun j a =>
+          -η * Project.BirthStep.phi τ (Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z₀) v j a))
+        v)
+    (-∑ j, Project.BirthStep.score τ (Project.BirthStep.incoming (Project.FrozenBirthLoss.moment X Y Z₀) v j)) 0
+'Project.FrozenBirthLoss.fixed_logits_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FrozenBirthLoss.zero_gradient_fresh_adam : ∀ (η β₁ β₂ ε θ : ℝ),
+  Project.Optimizer.adamCoordinate η β₁ β₂ ε θ 0 0 0 (fun x => 0) 1 = θ
+'Project.FrozenBirthLoss.zero_gradient_fresh_adam' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FrozenBirthLoss.zero_incoming_coordinate : ∀ (τ : ℝ), Project.BirthStep.phi τ 0 = 0
+'Project.FrozenBirthLoss.zero_incoming_coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]

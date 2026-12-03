@@ -1,0 +1,1307 @@
+{
+  "schema_version": 1,
+  "proposal_only": true,
+  "sources": [
+    {
+      "path": "phase5/manuscript/moment_experiments.tex",
+      "sha256": "95217db4500330c84cd5e66494aa14b01556a5973f281e53612fbd8a795e84f9",
+      "line_count": 88,
+      "read_scope": "Every original line read, including protocol, model, formulas, empirical values, includes and explicit scientific limitations; no execution or raw-data access.",
+      "exact_byte_paths": [
+        {
+          "path": "phase5/manuscript/moment_experiments.tex",
+          "sha256": "95217db4500330c84cd5e66494aa14b01556a5973f281e53612fbd8a795e84f9",
+          "mapping": "exact_bytes_same_group"
+        }
+      ],
+      "segments": [
+        {
+          "lines": [
+            1,
+            14
+          ],
+          "original_passage": "\\section{Reproducible diagnostics of the exact mechanism}\n\\label{sec:moment-experiments}\nThe estimator study was specified in\n\\texttt{research/MOMENT\\_DIAGNOSTIC\\_PROTOCOL.md} before execution. It has\n64 paired independent seeds, two noise levels, dimension eight, and eight\nfresh batches of 512 observations. For each seed the unknown teacher is a\nrandom rotation of $\\operatorname{diag}(1,.3,0,\\ldots,0)$. The four\nestimators see the same chronological observations: pooled raw moment;\nfresh-residual full-matrix correction; rank-two-truncated correction; and\nlifted least squares. The rank-two arm is explicitly privileged by knowing\nthe teacher rank. Lifted least squares retains the normal-equation Gram and\nright-hand side in 36-dimensional symmetric coordinates. It is a competent\nlarger-state control, not an equal-storage comparator.\n\n",
+          "passage_sha256": "e7332e9c012673e3b37316b986b74491db15807c2be0d7d583ebc40fbcf4aabe",
+          "id": "SRC-F05-F11-moment-protocol",
+          "title": "Paired chronological estimator diagnostic and unequal prior/state controls",
+          "classification": "empirical_protocol",
+          "dependencies": [
+            "SRC-F05-quadratic-model"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "64 paired seeds, two noise levels, dimension8 and eight fresh512 batches; known-rank and lifted-LS advantages must remain explicit.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-quadratic-model": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            15,
+            26
+          ],
+          "original_passage": "The raw archive contains all 128 input/label arrays and every stage's four\nmatrix estimates, yielding 1,024 stage records. An independent reconstruction\nrecomputed all four estimators, risks, moment expectations and false-birth\nincreases; maximum estimate discrepancy was $1.78\\times10^{-15}$ and\nmaximum risk discrepancy $3.56\\times10^{-15}$. Separate five-point tensor\nGauss--Hermite integration verifies the polynomial identities for 20 matrices\nin dimensions one through four. At five nodes per coordinate it integrates\nthese degree-eight polynomials exactly in ideal arithmetic; floating-point\nagreement is a check rather than the proof. Tied signs, all-zero spectra,\nstrict-threshold equality and the invalid same-block conditioning example\nwere also checked.\n\n",
+          "passage_sha256": "ab53ab82c1d670d235fe05668364b078e85bc0b622b75a5fe51a8b05fe906f46",
+          "id": "SRC-F05-F11-moment-checks",
+          "title": "Reported archival reconstruction and quadrature checks",
+          "classification": "empirical_check_not_proof",
+          "dependencies": [
+            "F05-theory-thm-quadratic-geometry",
+            "F05-theory-thm-residual-variance",
+            "F05-theory-rem-adaptive-counterexample"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "The reported discrepancies, degree-eight quadrature and edge checks are source assertions, not rerun or independently validated in F11. Floating-point agreement is not a proof.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "F05-theory-thm-quadratic-geometry": "source_definition_or_component_dependency_no_proof_transfer",
+            "F05-theory-thm-residual-variance": "source_definition_or_component_dependency_no_proof_transfer",
+            "F05-theory-rem-adaptive-counterexample": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            27,
+            37
+          ],
+          "original_passage": "\\begin{table}[t]\n\\centering\\small\n\\input{moment_table.tex}\n\\caption{Mean excess squared prediction risk after 4,096 labels over 64\nindependent seeds. These are estimator diagnostics, not trained-factor\nneural trajectories. Full intervals and raw outcomes are in\n\\texttt{results/moments/findings.json}. The last two rows have explicitly\ndifferent prior information or retained-state requirements.}\n\\label{tab:moments}\n\\end{table}\n\n",
+          "passage_sha256": "6b5a9a3fc4b607f4e4989aa94b6902964705969f15e98cc952a4c10c171a66a7",
+          "id": "SRC-F05-F11-moment-table",
+          "title": "Final excess prediction-risk table contract",
+          "classification": "include_contract",
+          "dependencies": [
+            "SRC-F05-F11-moment-protocol"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "After4096 labels; estimator diagnostics, not trained-factor trajectories. Last two rows have privileged prior or larger state.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-moment-protocol": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            38,
+            44
+          ],
+          "original_passage": "The noiseless fresh correction removes much of the raw estimator's\nsignal-induced error. This supports the mechanism, but not a novel\nstatistical advantage: ordinary lifted least squares solves this small\nwell-specified regression essentially to machine precision. Under noise it\nalso has lower risk. Beating the raw moment alone therefore would be a weak\nalgorithmic comparison.\n\n",
+          "passage_sha256": "2a631b46c6073e4a6320d365f4c457982cc8db504576a0133025cf1ff9bc28e2",
+          "id": "SRC-F05-F11-moment-ls-control",
+          "title": "Lifted least squares prevents raw-only novelty attribution",
+          "classification": "empirical_interpretation",
+          "dependencies": [
+            "SRC-F05-F11-moment-table"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Fresh correction versus raw moment is insufficient to establish a novel statistical advantage.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-moment-table": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            45,
+            52
+          ],
+          "original_passage": "At the exact noiseless teacher, every tested stale-summary birth increases\ntrue risk; the smallest recorded increase is $.004771$. This evaluates the\noracle checkpoint in the negative theorem, not an implemented learner\nsecretly receiving the teacher. Its purpose is to falsify the claim that\n$S_n-B$ equals finite-sample residual correlation. A valid uncertainty gate\ncould reject these proposals. Safe rejection, however, would not prove that\na useful next feature had been discovered.\n\n",
+          "passage_sha256": "aa7c6c47d45600f3def18d365c278ea68cbf6bc98c2f40b717fcda143c22089c",
+          "id": "SRC-F05-F11-moment-false-birth",
+          "title": "Stale birth at privileged exact-fit teacher checkpoint",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "F05-theory-thm-false-growth"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Minimum recorded increase .004771 is a historical diagnostic; exact teacher is used only for this oracle checkpoint. A valid gate may reject but rejection does not discover a useful feature.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "F05-theory-thm-false-growth": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            53,
+            63
+          ],
+          "original_passage": "The exact expected final raw risk is $.041567$ without label noise, whereas\nthe 64-run mean is $.037405$ with descriptive $t$ interval\n$[.034092,.040718]$. The expectation lies outside this particular interval.\nWe preserve that discrepancy: the statistic has a heavy-tailed polynomial\nGaussian distribution, and a nominal finite-replicate $t$ interval is not an\nexact confidence procedure for its mean. Independent exact quadrature and\nraw reconstruction support the identity; simulations neither replace its\nproof nor guarantee nominal interval coverage. The analogous noisy mean\nuses paired inputs and is not an independent replication of this\nfluctuation. No additional seeds were selected to improve the agreement.\n\n",
+          "passage_sha256": "91e0b481cde4a55b399b6a03eeb56fe63efb61fef50c80cc6dd5acc44a9fe671",
+          "id": "SRC-F05-F11-moment-interval-caveat",
+          "title": "Expected raw risk outside nominal finite-seed interval",
+          "classification": "empirical_limitation",
+          "dependencies": [
+            "F05-theory-thm-residual-variance"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Preserve .041567 expectation, .037405 mean and [.034092,.040718] interval. Heavy-tailed polynomial statistic; descriptive t coverage is not exact. Noisy arm shares inputs; no extra seeds selected.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "F05-theory-thm-residual-variance": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            64,
+            70
+          ],
+          "original_passage": "The conditional width theorem is also not automatically a useful\nfinite-sample selector. Here $V=85.13$ without noise. At $n=4096$ and\n$\\delta=.05$, the crude valid radius is $b=\\sqrt{V/(n\\delta)}\\approx.645$;\nits threshold $2b$ exceeds the largest teacher eigenvalue one. A conservative\nbound can reject nearly all growth despite an easy learnable problem. This\nseparates an existence/validity calculation from useful selection power.\n\n",
+          "passage_sha256": "72b654734fcca5eec6d7a52987ecfb9c9b54faa008780f43dd57c1f557aaef39",
+          "id": "SRC-F05-F11-moment-selection-power",
+          "title": "Crude valid radius can reject useful growth",
+          "classification": "empirical_limitation",
+          "dependencies": [
+            "F05-theory-thm-threshold-oracle",
+            "SRC-F05-quadratic-known-variance-radius"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "V=85.13,n4096,delta.05,b~.645;2b exceeds teacher eigenvalue1. Conditional validity does not establish useful power.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "F05-theory-thm-threshold-oracle": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F05-quadratic-known-variance-radius": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            71,
+            80
+          ],
+          "original_passage": "\\begin{figure}[t]\n\\centering\\includegraphics[width=\\linewidth]{moment_diagnostics.pdf}\n\\caption{Saved estimator diagnostics. Shading is a descriptive 95\\%\n$t$ interval across 64 runs. Left and center compare chronological estimators;\nthe essentially zero noiseless lifted-LS endpoint is annotated instead of\nstretching the log axis. Right evaluates the \\emph{privileged exact-fit}\ncheckpoint and compares the harmful stale-birth increase with its proved\nexpectation lower bound. It is not a trained-method trajectory.}\n\\end{figure}\n\n",
+          "passage_sha256": "7b725f6a1d262ac210141bb674ee287fd0e6104b6c82941d28385f46757386cd",
+          "id": "SRC-F05-F11-moment-figure",
+          "title": "Saved diagnostics and privileged-checkpoint figure interpretation",
+          "classification": "figure_contract",
+          "dependencies": [
+            "SRC-F05-F11-moment-interval-caveat",
+            "SRC-F05-F11-moment-false-birth"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Shading is descriptive95% t across64 runs; false-birth panel is not a trained trajectory. Figure binary not read or regenerated.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-moment-interval-caveat": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F05-F11-moment-false-birth": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            81,
+            88
+          ],
+          "original_passage": "The simulator retains the entire generated archive for auditing, including\nall arms and teacher matrices. Named array sizes are not total persistent\nor peak memory measurements. An independent reviewer caught an ambiguous\nmetadata field; the originally executed source and metadata are preserved,\nand \\texttt{ACCOUNTING\\_CORRECTION.md} states the correction. The numerical\ncode and outputs did not change. No memory superiority is inferred from\nthis diagnostic. The separate neural studies count learner arrays and\nsample accesses under their own explicit interfaces.\n",
+          "passage_sha256": "d1dcb5d8f1a4b49ca74eaacabace025ae23e6a229f09caa263e704a3258e4eb6",
+          "id": "SRC-F05-F11-moment-memory",
+          "title": "Array metadata correction and excluded total-memory claim",
+          "classification": "empirical_limitation",
+          "dependencies": [
+            "SRC-F05-F11-moment-protocol"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Full archive, all arms and teachers retained by simulator. Named arrays are not persistent/peak memory; historical accounting correction did not change numerical code/outcomes. No memory superiority inferred.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-moment-protocol": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        }
+      ],
+      "source_record_credit": 0,
+      "proof_credit": 0
+    },
+    {
+      "path": "phase5/manuscript/experiments.tex",
+      "sha256": "236d24beb8faacab1501d744de44e16374102c3edfa2fa3b9e913e743a257a7c",
+      "line_count": 194,
+      "read_scope": "Every original line read, including protocol, model, formulas, empirical values, includes and explicit scientific limitations; no execution or raw-data access.",
+      "exact_byte_paths": [
+        {
+          "path": "phase5/manuscript/experiments.tex",
+          "sha256": "236d24beb8faacab1501d744de44e16374102c3edfa2fa3b9e913e743a257a7c",
+          "mapping": "exact_bytes_same_group"
+        }
+      ],
+      "segments": [
+        {
+          "lines": [
+            1,
+            11
+          ],
+          "original_passage": "\\section{A controlled learner with discovered quadratic directions}\n\\label{sec:experiments}\n\nWe next ask whether the distinction between raw target moments and residual\nmoments improves an actual trained learner. This study implements the\nmechanisms as conventional ingredients; it is not a new spectral algorithm.\nNo candidate receives a teacher direction. The principal negative result is\nthat a better initial direction need not retain its advantage after fully\ntrainable refitting, and an apparent final-risk benefit is sensitive to a\nsimple replay control.\n\n",
+          "passage_sha256": "6dc72962eb269e656e2709c6b578ced891fb27f2edfde1bc148196e3b7ab2603",
+          "id": "SRC-F05-F11-experiment-scope",
+          "title": "Conventional trained quadratic learner and negative attribution goal",
+          "classification": "scope",
+          "dependencies": [],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "No teacher directions; better initial directions may lose advantage after refitting. No new spectral algorithm claimed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {}
+        },
+        {
+          "lines": [
+            12,
+            22
+          ],
+          "original_passage": "\\subsection{Frozen populations, data access and optimization}\nAll inputs have distribution $N(0,I_{12})$. Two quadratic conditional means\nare $q_A(x)=x^\\top A x-\\operatorname{tr}(A)$, with nonzero eigenvalues\n$(.8,.45)$ and $(.65,-.5,.3,-.2)$, respectively. The first has no observation\nnoise; the second has independent Gaussian noise with standard deviation\n$.3$. A null task has mean zero and noise standard deviation $.5$.\nThe nonlinear task uses a hidden orthogonal rotation $z=U^\\top x$ and mean\n$.8\\tanh(1.5z_1)\\tanh(1.5z_2)+.4\\sin z_3$, with noise standard deviation\n$.2$. Task rotations are fixed independently of run seeds and hidden from\nall learners. All labels, teacher parameters and evaluator inputs are saved.\n\n",
+          "passage_sha256": "3fdfd20cbb72f3763db0b90a47072d2933d41270089a3a424abfbe5290ea9feb",
+          "id": "SRC-F05-F11-experiment-populations",
+          "title": "Four frozen tasks and hidden rotations",
+          "classification": "empirical_protocol",
+          "dependencies": [
+            "SRC-F05-quadratic-model"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Gaussian dimension12; rank2 noiseless, indefinite noise.3,null noise.5, nonlinear noise.2. Stored evaluator fields are not granted to learners.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-quadratic-model": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            23,
+            37
+          ],
+          "original_passage": "The learned model is\n\\[\n f_{W,a,c}(x)=c+\\sum_{j=1}^k a_j\\{(w_j^\\top x)^2-\\|w_j\\|^2\\}.\n\\]\nEvery hidden vector, output coefficient and intercept trains. Initial\nvectors are normalized Gaussian draws and initial coefficients have standard\ndeviation $.01$. Seven arrivals each reveal 1,024 labels. The current block\nand an old reservoir form the fitting pool; the block enters the reservoir\nonly after fitting. Thus all 7,168 labels arrive at the same times, with no\nfuture data granted to the fixed comparator. Growing arms start at width\none and receive six scheduled additions, ending at seven. This design isolates\ndiscovered directions; it does not claim autonomous width selection or safe\nrejection. New coefficients start at zero, preserving the current prediction\nbefore ordinary, potentially risk-increasing training.\n\n",
+          "passage_sha256": "5e1e6f152d36367f24e391b3b2f5e79e149851ce0867d54ebd15606ee437de4e",
+          "id": "SRC-F05-F11-experiment-model",
+          "title": "Centered quadratic model and scheduled width-one-to-seven growth",
+          "classification": "model_and_empirical_protocol",
+          "dependencies": [
+            "F05-theory-thm-quadratic-geometry"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All parameters train; seven1024-label arrivals; old reservoir update after fitting. New zero coefficients preserve predictions before ordinary training. No autonomous width selection or safe rejection.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "F05-theory-thm-quadratic-geometry": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            38,
+            49
+          ],
+          "original_passage": "Seven arms compare: historical-moment eigenbirth, old-reservoir residual\n eigenbirth, fresh-block residual eigenbirth, four learned residual probes,\nrandom growth with reservoirs of 128 and 138 examples, and a fixed width-seven\nonline learner with 138-example replay. The historical arm stores 128 examples\nand $S_n=n^{-1}\\sum_i y_i(x_ix_i^\\top-I)/2$, and selects the eigenvector of\nlargest absolute eigenvalue of $S_n-B$, where $B=\\sum_j a_jw_jw_j^\\top$.\nResidual eigenbirth instead forms\n$\\{\\overline{(y-f)x x^\\top}-\\overline{(y-f)}I\\}/2$ on its permitted\nold reservoir or current block. It therefore includes the current intercept\nterm. The zero-intercept theoretical variance formulas are not claimed as\nexact variance identities for every fitted checkpoint.\n\n",
+          "passage_sha256": "e6117f8184f4d56f0ce332baefa66505a500ddf185bb0405535d3d6d0e4d308c",
+          "id": "SRC-F05-F11-experiment-arms",
+          "title": "Historical versus residual moments and seven controls",
+          "classification": "empirical_protocol",
+          "dependencies": [
+            "SRC-F05-quadratic-empirical-operator",
+            "SRC-F05-F11-experiment-model"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Historical S_n-B; residual matrix includes current intercept. Zero-intercept variance identities are not asserted for all fitted checkpoints.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-quadratic-empirical-operator": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F05-F11-experiment-model": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            50,
+            56
+          ],
+          "original_passage": "Learned probes maximize squared empirical residual covariance divided by\ncandidate second moment plus $.001$, with twenty steps and four random\nstarts. This is an established residual-feature objective. Directions are\nselected from observations and then all network parameters are refitted.\nRandom additions use the same type of ordinary initial direction. The fixed\nlearner knows the prescribed capacity cap, not the teacher rank.\n\n",
+          "passage_sha256": "5ba2ccf08e7f0b289456f9835964251bd93549325564b9bc64a34846f3180ffd",
+          "id": "SRC-F05-F11-experiment-probes",
+          "title": "Learned residual probes and fixed-cap comparator knowledge",
+          "classification": "empirical_protocol",
+          "dependencies": [
+            "SRC-F05-F11-experiment-arms"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "20 steps4 starts, squared residual covariance / second moment+.001. Conventional residual-feature objective; fixed learner knows capacity cap not teacher rank.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-arms": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            57,
+            66
+          ],
+          "original_passage": "Each arrival permits two million arithmetic-proxy units, including moment\naccumulation, candidate passes, eigendecomposition and fitting. Saved search\nwork becomes additional training. Full-gradient work is charged at\n$3dk+4k+3$ per example; matrix and probe calculations have separate explicit\ncharges in the runner. This is not matched hardware FLOPs. Persistent Adam\nuses learning rate $.015$, minibatches of at most 128, coefficients\n$(.9,.999)$, denominator constant $10^{-8}$, and gradient clipping at norm\n20. New-unit optimizer moments are zero; existing optimizer state persists.\nNo hyperparameter was changed using development evaluator outcomes.\n\n",
+          "passage_sha256": "219db00331b791476cc85a869953fd20c06bcc656c81dd1439d9c9c8512f9f0a",
+          "id": "SRC-F05-F11-experiment-optimization",
+          "title": "Arithmetic proxy and persistent clipped Adam interface",
+          "classification": "empirical_protocol",
+          "dependencies": [
+            "SRC-F05-F11-experiment-model"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "2million proxy units/arrival; saved search work goes to fitting. lr.015,batch<=128,beta(.9,.999),eps1e-8,clip20. Not hardware FLOPs; old moments persist,new momentszero. No F11 execution.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-model": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            67,
+            77
+          ],
+          "original_passage": "Four development seeds on two tasks checked execution. The source,\nconfirmation configuration and protocol were frozen at 05:40:48 UTC on\n20 September 2026, before seeds 820000--820011. The resulting 48 paired\nconfigurations comprise 336 trajectories and 2,352 primary events, completed\nin 21.47 seconds using two CPU workers. Quadratic-task risks are evaluated\nexactly as $2\\|B-A\\|_F^2+c^2+\\sigma^2$; nonlinear-task risk uses 32,768\nindependent evaluator inputs per seed and integrates label noise. Every\ntrajectory is finalized before its evaluation. All reported intervals are\ndescriptive 95\\% Student-$t$ intervals across twelve independent seeds,\nwithout multiplicity adjustment.\n\n",
+          "passage_sha256": "e6c91b2f1eff4345d3f7efb3819f2cc15a5ec39e956f50e933d1384f9912f73f",
+          "id": "SRC-F05-F11-experiment-execution",
+          "title": "Frozen confirmation and descriptive inference design",
+          "classification": "empirical_protocol",
+          "dependencies": [
+            "F05-theory-thm-quadratic-geometry"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Source reports48 paired configurations,336 trajectories,2352events,21.47s/two workers; exact quadratic risks,32768-input nonlinear evaluator; all trajectories finalized before evaluation.12 seeds,unadjusted descriptive95%t intervals.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "F05-theory-thm-quadratic-geometry": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            78,
+            89
+          ],
+          "original_passage": "\\subsection{Final risks and a failed attribution}\n\\begin{table}[tb]\n\\centering\\small\n\\input{quadratic_table.tex}\n\\caption{Mean final population MSE, generated from the frozen raw results.\nAll methods finish at width seven. The rank-two task is noiseless; the other\nquadratic noise floors are $.25$ and $.09$. Nonlinear risks here use the\nprespecified Monte Carlo evaluator. Full intervals and every paired contrast\nare supplied as CSV.}\n\\label{tab:quadratic-results}\n\\end{table}\n\n",
+          "passage_sha256": "9d2b6ca63b4195968fcf8c6021dcf14b1f9d3a2042225cbf1d064498c78406d0",
+          "id": "SRC-F05-F11-experiment-table",
+          "title": "Four-task final MSE table include",
+          "classification": "include_contract",
+          "dependencies": [
+            "SRC-F05-F11-experiment-execution"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All width7; quadratic noise floors0,.25,.09; nonlinear risks Monte Carlo. Table generated from frozen results is a source assertion, not rerun.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-execution": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            90,
+            109
+          ],
+          "original_passage": "On the indefinite task, historical moments appear favorable against fresh\nresiduals: their paired final-risk difference is $-.005366$, with interval\n$[-.008879,-.001853]$. Their difference from the 138-example random-growth\narm is $-.005141\\;[-.008227,-.002055]$. Those comparisons alone would support\nan overly strong interpretation. The 128-example random-growth arm also\nbeats the 138-example arm by $-.005038\\;[-.007834,-.002243]$, while its mean\nrisk is $.097090$, almost the same as historical moments at $.096987$.\nTheir exploratory paired historical-minus-random-128 difference is\n$-.000103\\;[-.001961,.001756]$.\nThe near memory-matched contrast therefore does not isolate useful historical\ninformation. Independent code review found a concrete batching confound:\nthe 128-example reservoir creates a 1,152-row fitting pool, divisible by the\n128-row minibatch size; the 138-example reservoir creates 1,162 rows and an\nadditional ten-row tail batch every epoch. The two random arms therefore\nperform 975 versus 1,034 Adam updates despite the same 124,285 fit-example\naccesses. Changes in update count, gradient noise and replay sample accompany\nthe storage change. These results must not be interpreted as evidence that\nmore memory harms learning. A separately frozen full-minibatch follow-up\nbelow tests this identified confound.\n\n",
+          "passage_sha256": "07f88f31f746223fcada38ac26ed2f02848a38a2a3a516df1a150e53fde479bd",
+          "id": "SRC-F05-F11-experiment-batch-confound",
+          "title": "Historical contrast and reservoir-tail batching confound",
+          "classification": "empirical_limitation",
+          "dependencies": [
+            "SRC-F05-F11-experiment-optimization",
+            "SRC-F05-F10-fullbatch-batching",
+            "SRC-F05-F10-fullbatch-causal-scope"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Historical-vs-random128 exploratory difference-.000103[-.001961,.001756];R128/R138 have975/1034 updates despite124285 accesses. Pool1152/1162 and ten-row tail confound. No claim more memory harms learning. Separate follow-up already reviewed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-optimization": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F05-F10-fullbatch-batching": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F05-F10-fullbatch-causal-scope": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            110,
+            119
+          ],
+          "original_passage": "On the noiseless rank-two task, every method reaches a small mean error,\nranging from $1.25\\times10^{-5}$ to $8.73\\times10^{-5}$. The historical\ncomparison with random 138 has interval\n$[-2.335,1.608]\\times10^{-5}$; no final advantage is resolved. On the null\ntask, all methods retain excess error above $.25$, illustrating that the\nscheduled-width study does not itself prevent needless capacity or\noptimization error. On the nonlinear task, historical moments versus random\n138 has difference $-.001038\\;[-.006336,.004260]$, again unresolved.\nIntervals containing zero are not equivalence statements.\n\n",
+          "passage_sha256": "5a1d522b9bd5bd6b452a12480ebacb03d22abfeef57341267cb0fb41dc5813bc",
+          "id": "SRC-F05-F11-experiment-unresolved",
+          "title": "No resolved rank-two/nonlinear benefit and null excess error",
+          "classification": "empirical_limitation",
+          "dependencies": [
+            "SRC-F05-F11-experiment-table"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Intervals containingzero are not equivalence; scheduled width does not prevent needless capacity or optimization error.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-table": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            120,
+            125
+          ],
+          "original_passage": "The fixed width-seven learner has competitive mean risk on three tasks and\na worse, variable mean on the indefinite task. The historical-minus-fixed\nindefinite interval, $[-.039426,.000845]$, includes zero. This is a competent\nonline baseline under the specified optimizer and budget, not proof that\nfixed models are optimal or that growing models uniformly dominate them.\n\n",
+          "passage_sha256": "7c9bba2d9e74d4f3bad6127549d9cb1c89a3e2020418797546e03fcb0733d347",
+          "id": "SRC-F05-F11-experiment-fixed-control",
+          "title": "Competent fixed learner without uniform dominance conclusion",
+          "classification": "empirical_limitation",
+          "dependencies": [
+            "SRC-F05-F11-experiment-table"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Indefinite historical-minus-fixed interval[-.039426,.000845] includeszero. No proof fixed optimal or growing uniformly better.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-table": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            126,
+            133
+          ],
+          "original_passage": "\\begin{figure}[tb]\n\\centering\\includegraphics[width=\\linewidth]{quadratic_trajectories.pdf}\n\\caption{Complete trained histories from saved outcomes. Bands are one\nstandard error across independent runs. All growing arms have the same\nscheduled widths; improvements here concern direction and fitting mechanisms.\nThe rank-two panel uses a logarithmic risk axis.}\n\\end{figure}\n\n",
+          "passage_sha256": "78e024a14108469f4d7e93be6986447cba455685972109596802f15acdb6f2c7",
+          "id": "SRC-F05-F11-experiment-trajectory-figure",
+          "title": "Saved risk histories at common scheduled widths",
+          "classification": "figure_contract",
+          "dependencies": [
+            "SRC-F05-F11-experiment-model"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Bandsone SE; rank2logscale; figure not read/regenerated.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-model": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            134,
+            145
+          ],
+          "original_passage": "\\subsection{Same-checkpoint directions and finite-time refitting}\nLifetime histories diverge, so their final comparison cannot diagnose the\nquality of identical candidate sets. We therefore froze a separate,\nevaluator-only diagnostic. At every pre-growth checkpoint of the random-138\ntrajectory, all five direction mechanisms see the same current predictor,\noptimizer state, retained rows and available data prefix. Each direction is\nthen followed by identical fitting work and minibatch randomness. Candidate\nwork is additional and logged, rather than claimed equal. Reconstructing a\nhistorical moment from the archive explicitly charges all prefix rereads;\nit does not purchase those labels again or retroactively give that storage\nto the primary random learner. This adds 1,440 trained diagnostic branches.\n\n",
+          "passage_sha256": "11fc0f16df207cd36fbd4c9307b3cf5417417a083165b0ca9ecdd1aa0af75949",
+          "id": "SRC-F05-F11-experiment-checkpoint-design",
+          "title": "Same-checkpoint evaluator-only branches and charged rereads",
+          "classification": "empirical_protocol",
+          "dependencies": [
+            "SRC-F05-F11-experiment-arms"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Random138 checkpoints; same predictor,state,rows,prefix and refit randomness; candidate work extra. Archive historical reconstruction chargesprefix rereads and is not primary-learner storage.1440 diagnosticbranches.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-arms": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            146,
+            153
+          ],
+          "original_passage": "For a quadratic task, the best possible output coefficient along a unit\nvector $w$ yields gain $2\\{w^\\top(A-B)w\\}^2$. This is computed from teacher\nparameters only after training and never enters selection. Averaged first\nwithin each seed over six checkpoints, historical directions exceed random\ndirections in this potential gain by $.08041\\;[.04305,.11777]$ on rank-two\ndata and $.13116\\;[.11530,.14702]$ on indefinite data. These are strong\ninitial direction differences.\n\n",
+          "passage_sha256": "cbca342ddf82aa21fdb04929c1c8a577deec575350dfd3c40b6344e1a4bd390a",
+          "id": "SRC-F05-F11-experiment-direction-gain",
+          "title": "Quadratic best coefficient gain and reported initial advantage",
+          "classification": "derived_formula_and_empirical_component",
+          "dependencies": [
+            "F05-theory-thm-quadratic-geometry",
+            "SRC-F05-quadratic-false-growth-algebra",
+            "SRC-F05-F11-experiment-checkpoint-design"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Unit-w population gain2(w^T(A-B)w)^2 uses teacher only after training; not selector input. Preserve withinseed averaging and exact printed contrasts; no additional source record or proof credit.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "F05-theory-thm-quadratic-geometry": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F05-quadratic-false-growth-algebra": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F05-F11-experiment-checkpoint-design": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            154,
+            164
+          ],
+          "original_passage": "After identical fully trainable refitting, the corresponding\nhistorical-minus-random risk differences are\n$2.713\\times10^{-5}$, with interval $[-1.111,6.536]\\times10^{-5}$, and\n$-.002687\\;[-.006656,.001282]$, respectively.\nNeither interval resolves a refitted advantage. Better direction alignment\ntherefore does not by itself establish better learned models at the available\ntraining budget. This directly limits the proposed mechanism, rather than\nhiding a negative result behind a successful population direction formula.\nThe trained hidden vectors may move substantially; this diagnostic does not\nclaim that every source of erasure has been isolated.\n\n",
+          "passage_sha256": "d14197bb08e241e9eec826fcf469fbf7e4c9d2a2c6c5dd3c889ab762b50f1a9f",
+          "id": "SRC-F05-F11-experiment-refit-negative",
+          "title": "Identical-refit contrasts fail to resolve learned advantage",
+          "classification": "empirical_limitation",
+          "dependencies": [
+            "SRC-F05-F11-experiment-direction-gain"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Rank2 2.713e-5[-1.111,6.536]e-5;indefinite-.002687[-.006656,.001282]. Initial alignment does not establish finite-budget learned benefit; moving hidden vectors and all erasure sources not isolated.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-direction-gain": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            165,
+            172
+          ],
+          "original_passage": "\\begin{figure}[tb]\n\\centering\\includegraphics[width=\\linewidth]{quadratic_checkpoint.pdf}\n\\caption{Same-checkpoint diagnostics. Top: evaluator-only best gain along\nthe supplied-to-refitting, data-discovered direction. Bottom: actual risk after\nidentical nonlinear refitting. These are different objects, and the large\ninitial direction gap need not remain a final learning advantage.}\n\\end{figure}\n\n",
+          "passage_sha256": "af3eae86df58b5d8e8ff2c62ad51e4476e49664c24064aeb071710571e9cfe71",
+          "id": "SRC-F05-F11-experiment-checkpoint-figure",
+          "title": "Opportunity versus actual refitted risk figure",
+          "classification": "figure_contract",
+          "dependencies": [
+            "SRC-F05-F11-experiment-direction-gain",
+            "SRC-F05-F11-experiment-refit-negative"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Data-discovered direction,teacher-only diagnostic potential gain and actual nonlinear refit are different objects.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-direction-gain": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F05-F11-experiment-refit-negative": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            173,
+            184
+          ],
+          "original_passage": "\\subsection{Memory, computation and scientific limits}\nEvery primary arm spends approximately fourteen million arithmetic-proxy\nunits over its lifetime. Raw label accesses for fitting, proposals and moments\nare saved by sample ID. Historical retention uses\n$128(12+2)+144=1936$ eight-byte-word equivalents, including example labels and\nidentities; random 138 uses 1932. At final width seven, both additionally use\n276 model/Adam words and six controller-state words. This comparison is nearly\nmatched in persistent algorithmic storage, not peak process memory. Current\nblocks, duplicated fitting pools, candidate matrices, hidden optimizer state\nand branch workspaces are separately reported. Python, BLAS/eigensolver\ninternals and evaluator/archive storage are excluded from the array ledger.\n\n",
+          "passage_sha256": "5a0a8968b1594891e824276fdd88ec7b238e1c9fe519c5eeab652888facd260b",
+          "id": "SRC-F05-F11-experiment-cost",
+          "title": "Persistent-storage accounting and exclusions",
+          "classification": "empirical_limitation",
+          "dependencies": [
+            "SRC-F05-F11-experiment-optimization"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "~14million proxy lifetime;1936vs1932retention words,276model/Adam+6controller atwidth7. Not peakprocessmemory; excludesPython/BLAS/evaluator/archive, with workspace separately reported.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-optimization": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            185,
+            194
+          ],
+          "original_passage": "Numerical differentiation checks the model gradient to maximum absolute\nerror $3.52\\times10^{-10}$ and a zero-output birth preserves predictions to\n$3.47\\times10^{-17}$. Raw archives contain observations, teacher/evaluator\ninformation in separate fields, all parameters and optimizer snapshots,\nsource/configuration hashes and resource logs. Full result reconstruction\nand external novelty review are separate from these implementation checks.\nThe main experiment neither establishes a new theorem nor a general neural\nadvantage. Its contribution to the investigation is a reproducible attempt\nto learn structural directions, a failed attribution control, and direct\nseparation of population opportunity from finite-sample nonlinear learning.\n",
+          "passage_sha256": "e28c10b155025dcdbffaa2dc59d2b72c7124408bcb321ea7ece9a36621f40a58",
+          "id": "SRC-F05-F11-experiment-limits",
+          "title": "Implementation checks and final scientific limits",
+          "classification": "empirical_limitation",
+          "dependencies": [
+            "SRC-F05-F11-experiment-scope",
+            "SRC-F05-F11-experiment-refit-negative"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Gradient3.52e-10,birth3.47e-17 reported checks are not rerun. Separate raw-reconstruction and noveltyreview. No new theorem/generalneural advantage.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-scope": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F05-F11-experiment-refit-negative": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        }
+      ],
+      "source_record_credit": 0,
+      "proof_credit": 0
+    },
+    {
+      "path": "phase5/manuscript/quadratic_table.tex",
+      "sha256": "71dc3069a226af5b86ad7aef2f631ec0aa7a0f8fb317f8d9ce87566e2abfada2",
+      "line_count": 13,
+      "read_scope": "Every original line read, including protocol, model, formulas, empirical values, includes and explicit scientific limitations; no execution or raw-data access.",
+      "exact_byte_paths": [
+        {
+          "path": "phase5/manuscript/quadratic_table.tex",
+          "sha256": "71dc3069a226af5b86ad7aef2f631ec0aa7a0f8fb317f8d9ce87566e2abfada2",
+          "mapping": "exact_bytes_same_group"
+        }
+      ],
+      "segments": [
+        {
+          "lines": [
+            1,
+            4
+          ],
+          "original_passage": "\\begin{tabular}{lrrrr}\n\\toprule\nMethod & Null & Rank two & Indefinite & Nonlinear \\\\\n\\midrule\n",
+          "passage_sha256": "a3837e7be6531cc3a7572839ab810d102b093406cfa8fa3c2ddbf1cda6be45f1",
+          "id": "SRC-F05-F11-quadratic-table-columns",
+          "title": "Reported risk columns",
+          "classification": "empirical_table_definition",
+          "dependencies": [
+            "SRC-F05-F11-experiment-table"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Units and comparator information inherit from the full parent caption; no independent statistical inference.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-experiment-table": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "original_passage": "Historical moment & 0.260725 & 0.000017 & 0.096987 & 0.161909 \\\\\n",
+          "passage_sha256": "a7ccd12e7d5871df00453c38ebb0b788435cbdb9da2db73aa1fe3bd7241c1e82",
+          "id": "SRC-F05-F11-quadratic-table-row-1",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F05-F11-quadratic-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells preserved; no reconstruction against raw outcomes performed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-quadratic-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Historical moment",
+            "0.260725",
+            "0.000017",
+            "0.096987",
+            "0.161909"
+          ]
+        },
+        {
+          "lines": [
+            6,
+            6
+          ],
+          "original_passage": "Replay residual & 0.258093 & 0.000013 & 0.100358 & 0.164914 \\\\\n",
+          "passage_sha256": "d95c13e42822138d64821be076537d290b8716e57d1ea4e2ca661e12fb5594f6",
+          "id": "SRC-F05-F11-quadratic-table-row-2",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F05-F11-quadratic-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells preserved; no reconstruction against raw outcomes performed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-quadratic-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Replay residual",
+            "0.258093",
+            "0.000013",
+            "0.100358",
+            "0.164914"
+          ]
+        },
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "original_passage": "Fresh residual & 0.258299 & 0.000044 & 0.102353 & 0.165770 \\\\\n",
+          "passage_sha256": "bfbafcce25ad0ef942ea5a938863cafc6b60ed423382d9545ee0bb12470fa02f",
+          "id": "SRC-F05-F11-quadratic-table-row-3",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F05-F11-quadratic-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells preserved; no reconstruction against raw outcomes performed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-quadratic-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Fresh residual",
+            "0.258299",
+            "0.000044",
+            "0.102353",
+            "0.165770"
+          ]
+        },
+        {
+          "lines": [
+            8,
+            8
+          ],
+          "original_passage": "Learned probe & 0.256781 & 0.000087 & 0.106314 & 0.166361 \\\\\n",
+          "passage_sha256": "d2fb09f6b002fe242b87d4cb2f79cf9b4987997a9c5f6d5d87662dab5c3873f5",
+          "id": "SRC-F05-F11-quadratic-table-row-4",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F05-F11-quadratic-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells preserved; no reconstruction against raw outcomes performed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-quadratic-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Learned probe",
+            "0.256781",
+            "0.000087",
+            "0.106314",
+            "0.166361"
+          ]
+        },
+        {
+          "lines": [
+            9,
+            9
+          ],
+          "original_passage": "Random R128 & 0.258551 & 0.000017 & 0.097090 & 0.160259 \\\\\n",
+          "passage_sha256": "ce6ad3fe11a8f2814fee7fa89481021a63e5dc525290c2a0eea9c674052b116f",
+          "id": "SRC-F05-F11-quadratic-table-row-5",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F05-F11-quadratic-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells preserved; no reconstruction against raw outcomes performed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-quadratic-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Random R128",
+            "0.258551",
+            "0.000017",
+            "0.097090",
+            "0.160259"
+          ]
+        },
+        {
+          "lines": [
+            10,
+            10
+          ],
+          "original_passage": "Random R138 & 0.257820 & 0.000021 & 0.102128 & 0.162947 \\\\\n",
+          "passage_sha256": "cf9c1f58f9b8321e941b89d46fbc7fdb7e7b81d9976fafc694b32de988e2ae43",
+          "id": "SRC-F05-F11-quadratic-table-row-6",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F05-F11-quadratic-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells preserved; no reconstruction against raw outcomes performed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-quadratic-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Random R138",
+            "0.257820",
+            "0.000021",
+            "0.102128",
+            "0.162947"
+          ]
+        },
+        {
+          "lines": [
+            11,
+            11
+          ],
+          "original_passage": "Fixed width 7 & 0.256951 & 0.000014 & 0.116278 & 0.162604 \\\\\n",
+          "passage_sha256": "a77d415592f479df9bca15c1aac91f4a2a9d5dff1fe276f0cd3fefd393618291",
+          "id": "SRC-F05-F11-quadratic-table-row-7",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F05-F11-quadratic-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells preserved; no reconstruction against raw outcomes performed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-quadratic-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Fixed width 7",
+            "0.256951",
+            "0.000014",
+            "0.116278",
+            "0.162604"
+          ]
+        },
+        {
+          "lines": [
+            12,
+            13
+          ],
+          "original_passage": "\\bottomrule\n\\end{tabular}\n",
+          "passage_sha256": "2a89a827aaf7db53f7fd89ba4aa2f04ee5774c58bdbaf9a14b07e562149029b1",
+          "id": "SRC-F05-F11-quadratic-table-closing",
+          "title": "Table closing structure",
+          "classification": "layout",
+          "dependencies": [],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {}
+        }
+      ],
+      "source_record_credit": 0,
+      "proof_credit": 0
+    },
+    {
+      "path": "phase5/manuscript/moment_table.tex",
+      "sha256": "e95f97c9fbf2b04c5b9ab51dfaed26a280b3a253821a2e0d3f2e5fa4fa58bdb0",
+      "line_count": 9,
+      "read_scope": "Every original line read, including protocol, model, formulas, empirical values, includes and explicit scientific limitations; no execution or raw-data access.",
+      "exact_byte_paths": [
+        {
+          "path": "phase5/manuscript/moment_table.tex",
+          "sha256": "e95f97c9fbf2b04c5b9ab51dfaed26a280b3a253821a2e0d3f2e5fa4fa58bdb0",
+          "mapping": "exact_bytes_same_group"
+        }
+      ],
+      "segments": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "original_passage": "\\begin{tabular}{lrr}\n\\toprule\nEstimator & Noise SD $0$ & Noise SD $.1$\\\\\\midrule\n",
+          "passage_sha256": "103c3cfe8fffc17386130cf04f78c7fbf3c76367389a030d048c1010d4ebe3f3",
+          "id": "SRC-F05-F11-moment-table-columns",
+          "title": "Reported risk columns",
+          "classification": "empirical_table_definition",
+          "dependencies": [
+            "SRC-F05-F11-moment-table"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Units and comparator information inherit from the full parent caption; no independent statistical inference.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-moment-table": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "original_passage": "Pooled raw moment & $0.037405$ & $0.037583$\\\\\n",
+          "passage_sha256": "2bbf18f510c175987ec1dca159844bdbc1b3ec61333ac6d57a376475501e14b9",
+          "id": "SRC-F05-F11-moment-table-row-1",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F05-F11-moment-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells preserved; no reconstruction against raw outcomes performed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-moment-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Pooled raw moment",
+            "$0.037405$",
+            "$0.037583$"
+          ]
+        },
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "original_passage": "Fresh residual correction & $4.33\\times10^{-7}$ & $0.000826$\\\\\n",
+          "passage_sha256": "c1020a83e7f73e0084f21999eccce53fb0b68a031ec0218059e7e43b896d3564",
+          "id": "SRC-F05-F11-moment-table-row-2",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F05-F11-moment-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells preserved; no reconstruction against raw outcomes performed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-moment-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Fresh residual correction",
+            "$4.33\\times10^{-7}$",
+            "$0.000826$"
+          ]
+        },
+        {
+          "lines": [
+            6,
+            6
+          ],
+          "original_passage": "Known-rank correction & $8.73\\times10^{-9}$ & $0.000306$\\\\\n",
+          "passage_sha256": "5bb792162af7489a7f139fd1a4b34a14f3f12aeb425280253901001e0f89feff",
+          "id": "SRC-F05-F11-moment-table-row-3",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F05-F11-moment-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells preserved; no reconstruction against raw outcomes performed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-moment-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Known-rank correction",
+            "$8.73\\times10^{-9}$",
+            "$0.000306$"
+          ]
+        },
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "original_passage": "Lifted least squares & $2.73\\times10^{-31}$ & $0.000092$\\\\\n",
+          "passage_sha256": "0af0032d5b48169ab5ba91d6ce2d9702acd9d4db1887961e0067e94016422e88",
+          "id": "SRC-F05-F11-moment-table-row-4",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F05-F11-moment-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells preserved; no reconstruction against raw outcomes performed.",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F05-F11-moment-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Lifted least squares",
+            "$2.73\\times10^{-31}$",
+            "$0.000092$"
+          ]
+        },
+        {
+          "lines": [
+            8,
+            9
+          ],
+          "original_passage": "\\bottomrule\n\\end{tabular}\n",
+          "passage_sha256": "2a89a827aaf7db53f7fd89ba4aa2f04ee5774c58bdbaf9a14b07e562149029b1",
+          "id": "SRC-F05-F11-moment-table-closing",
+          "title": "Table closing structure",
+          "classification": "layout",
+          "dependencies": [],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "",
+          "complete_scoped_assertion": "",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {}
+        }
+      ],
+      "source_record_credit": 0,
+      "proof_credit": 0
+    }
+  ],
+  "external_dependency_nodes": {},
+  "comparison_evidence": [],
+  "existing_parent_context": {
+    "source": "phase5/manuscript/main.tex",
+    "segments": [
+      "SRC-F05-F10-main-includes",
+      "SRC-F05-F10-main-uniform-objective",
+      "SRC-F05-F10-main-uniform-score"
+    ],
+    "new_source_lines": 0,
+    "historical_records_unchanged": true
+  },
+  "generated_table_provenance": {
+    "source_spans": [
+      {
+        "path": "phase5/code/summarize_quadratic.py",
+        "source_sha256": "b0bc49f50370431a2711f1ae3b21390a7140b56deea458096e74fe7cc95a37ee",
+        "lines": [
+          1,
+          105
+        ],
+        "original_passage": "\"\"\"Rebuild every numerical summary and figure from frozen confirmation JSON.\"\"\"\nfrom pathlib import Path\nimport csv, json\nimport numpy as np\nfrom scipy.stats import t as student_t\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nROOT=Path(__file__).resolve().parents[1]\nIN=ROOT/'experiments/confirmation/results'; OUT=ROOT/'results/quadratic'; FIG=ROOT/'figures'\nMETHODS=['historical_moment','reservoir_residual','fresh_residual','learned_probe','random_replay128','random_matched138','fixed7_replay138']\nTASKS=['null','lowrank_noiseless','indefinite_noisy','nonlinear']\nLABELS={'historical_moment':'Historical moment','reservoir_residual':'Replay residual','fresh_residual':'Fresh residual','learned_probe':'Learned probe','random_replay128':'Random R128','random_matched138':'Random R138','fixed7_replay138':'Fixed width 7'}\nCOLORS=['#b35a35','#7c65b3','#287f8e','#688a45','#959595','#232d3b','#c29535']\ndef stat(v):\n    v=np.asarray(v,dtype=float); mean=float(v.mean()); se=float(v.std(ddof=1)/np.sqrt(len(v))) if len(v)>1 else 0.\n    h=float(student_t.ppf(.975,len(v)-1)*se) if len(v)>1 else 0.\n    return dict(n=len(v),mean=mean,se=se,ci95_low=mean-h,ci95_high=mean+h)\ndef csvout(name,rows):\n    with (OUT/name).open('w',newline='') as f:\n        w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)\n\ndef main():\n    OUT.mkdir(exist_ok=True,parents=True);FIG.mkdir(exist_ok=True)\n    allrows=[json.loads(p.read_text()) for p in sorted(IN.glob('*.json')) if p.name not in ['environment.json','run_index.json']]\n    groups={t:sorted([r for r in allrows if r['task']==t],key=lambda r:r['seed']) for t in TASKS}\n    assert all(len(v)==12 for v in groups.values())\n    summary=[]; contrasts=[]; events=[]; checkpoint=[]; trajectory={}\n    comparator=['fresh_residual','reservoir_residual','learned_probe','random_matched138','fixed7_replay138']\n    for task,rr in groups.items():\n        trajectory[task]={}\n        for method in METHODS:\n            vals=[r['methods'][method] for r in rr]\n            row={'task':task,'method':method,**stat([r['final_risk'] for r in vals])}\n            row.update(mean_total_proxy=float(np.mean([sum(v['ledger']['proxy'].values())+v['ledger']['extra']['eigendecomposition'] for v in vals])),\n                       mean_fit_accesses=float(np.mean([v['ledger']['label_accesses']['fit'] for v in vals])),\n                       mean_proposal_accesses=float(np.mean([v['ledger']['label_accesses']['proposal'] for v in vals])),\n                       final_width=vals[0]['events'][-1]['width'],\n                       persistent_words=vals[0]['events'][-1]['persistent_retention_words']+vals[0]['events'][-1]['persistent_model_optimizer_words']+6)\n            summary.append(row)\n            bytime=np.array([[e['risk_after'] for e in v['events']] for v in vals]);trajectory[task][method]={'mean':bytime.mean(axis=0).tolist(),'se':(bytime.std(axis=0,ddof=1)/np.sqrt(len(rr))).tolist()}\n            for run in rr:\n                for e in run['methods'][method]['events']:\n                    events.append({'task':task,'seed':run['seed'],'method':method,'event':e['t'],'risk':e['risk_after'],'width':e['width'],'proxy':e['total_event_proxy'],\n                                   'fit_accesses':e['event_label_accesses']['fit'],'proposal_accesses':e['event_label_accesses']['proposal'],'moment_accesses':e['event_label_accesses']['moment']})\n        for comp in comparator:\n            dif=[r['methods']['historical_moment']['final_risk']-r['methods'][comp]['final_risk'] for r in rr]\n            contrasts.append({'task':task,'first':'historical_moment','second':comp,'metric':'final_risk_first_minus_second',**stat(dif)})\n        contrasts.append({'task':task,'first':'random_replay128','second':'random_matched138','metric':'final_risk_first_minus_second',**stat([r['methods']['random_replay128']['final_risk']-r['methods']['random_matched138']['final_risk'] for r in rr])})\n        contrasts.append({'task':task,'first':'historical_moment','second':'random_replay128','metric':'exploratory_attribution_control_final_risk_first_minus_second',**stat([r['methods']['historical_moment']['final_risk']-r['methods']['random_replay128']['final_risk'] for r in rr])})\n        for comp in ['fresh_residual','reservoir_residual','learned_probe','random_matched138']:\n            for metric in ['risk_after_identical_refit','population_best_gain_along_direction']:\n                if task=='nonlinear' and metric.startswith('population'):continue\n                dif=[]\n                for run in rr:\n                    pair=run['paired_checkpoint_diagnostics']\n                    dif.append(np.mean([e['choices']['historical_moment'][metric]-e['choices'][comp][metric] for e in pair]))\n                checkpoint.append({'task':task,'first':'historical_moment','second':comp,'metric':metric+'_first_minus_second_seed_mean_over_six_events',**stat(dif)})\n    csvout('method_summary.csv',summary);csvout('paired_contrasts.csv',contrasts);csvout('events.csv',events);csvout('checkpoint_contrasts.csv',checkpoint)\n    index=json.loads((IN/'run_index.json').read_text())\n    report={'runs':len(allrows),'trajectories':sum(len(r['methods']) for r in allrows),'events':len(events),'same_checkpoint_comparisons':sum(len(e['choices']) for r in allrows for e in r['paired_checkpoint_diagnostics']),\n            'wall_seconds':index['wall_seconds'],'summary':summary,'primary_contrasts':contrasts,'checkpoint_contrasts':checkpoint}\n    (OUT/'summary.json').write_text(json.dumps(report,indent=2))\n    table=['\\\\begin{tabular}{lrrrr}','\\\\toprule','Method & Null & Rank two & Indefinite & Nonlinear \\\\\\\\','\\\\midrule']\n    for method in METHODS:\n        nums=[next(r['mean'] for r in summary if r['task']==task and r['method']==method) for task in TASKS]\n        table.append(LABELS[method]+' & '+' & '.join(f'{v:.6f}' for v in nums)+' \\\\\\\\')\n    table+=['\\\\bottomrule','\\\\end{tabular}']\n    (ROOT/'manuscript/quadratic_table.tex').write_text('\\n'.join(table)+'\\n')\n    plt.rcParams.update({'font.size':9,'axes.spines.top':False,'axes.spines.right':False,'savefig.bbox':'tight'})\n    fig,ax=plt.subplots(2,2,figsize=(10,7))\n    for a,task in zip(ax.flat,TASKS):\n        for i,m in enumerate(METHODS):\n            v=trajectory[task][m];xx=np.arange(1,8)*1024;mu=np.array(v['mean']);se=np.array(v['se'])\n            a.plot(xx,mu,color=COLORS[i],label=LABELS[m],lw=1.6);a.fill_between(xx,mu-se,mu+se,color=COLORS[i],alpha=.10)\n        a.set_title(task.replace('_',' '));a.set_xlabel('Unique labels arrived');a.set_ylabel('Population MSE')\n        if task=='lowrank_noiseless':a.set_yscale('log')\n    handles,labels=ax[0,0].get_legend_handles_labels();fig.legend(handles,labels,loc='lower center',ncol=4,bbox_to_anchor=(.5,-.02),frameon=False)\n    fig.tight_layout(rect=[0,.085,1,1]);fig.savefig(FIG/'quadratic_trajectories.pdf');fig.savefig(FIG/'quadratic_trajectories.png',dpi=180);plt.close(fig)\n    fig,ax=plt.subplots(1,4,figsize=(12,3.7))\n    comps=['fresh_residual','reservoir_residual','learned_probe','random_matched138','fixed7_replay138']\n    for a,task in zip(ax,TASKS):\n        rows=[next(z for z in contrasts if z['task']==task and z['second']==c and z['first']=='historical_moment') for c in comps]\n        means=np.array([r['mean'] for r in rows]);lo=np.array([r['ci95_low'] for r in rows]);hi=np.array([r['ci95_high'] for r in rows])\n        a.errorbar(means,np.arange(5),xerr=np.array([means-lo,hi-means]),fmt='o',color=COLORS[0],capsize=3)\n        a.axvline(0,color='#888',lw=.7);a.set_yticks(np.arange(5),[LABELS[c] for c in comps]);a.set_title(task.replace('_',' '));a.set_xlabel('Historical minus comparator MSE');a.invert_yaxis()\n    fig.tight_layout();fig.savefig(FIG/'quadratic_paired.pdf');fig.savefig(FIG/'quadratic_paired.png',dpi=180);plt.close(fig)\n    fig,axes=plt.subplots(2,3,figsize=(11,6.5))\n    for col,task in enumerate(TASKS[:3]):\n        rr=groups[task]\n        for i,m in enumerate(['historical_moment','reservoir_residual','fresh_residual','learned_probe','random_matched138']):\n            direction=np.array([[e['choices'][m]['population_best_gain_along_direction'] for e in r['paired_checkpoint_diagnostics']] for r in rr])\n            fitrisk=np.array([[e['choices'][m]['risk_after_identical_refit'] for e in r['paired_checkpoint_diagnostics']] for r in rr])\n            for a,v in [(axes[0,col],direction),(axes[1,col],fitrisk)]:\n                mu=v.mean(0);se=v.std(0,ddof=1)/np.sqrt(len(rr));a.plot(np.arange(2,8),mu,color=COLORS[METHODS.index(m)],label=LABELS[m]);a.fill_between(np.arange(2,8),mu-se,mu+se,color=COLORS[METHODS.index(m)],alpha=.12)\n                a.set_xlabel('Arrival / growth event')\n        axes[0,col].set_title(task.replace('_',' '));axes[0,col].set_ylabel('Best risk gain along direction');axes[1,col].set_ylabel('MSE after identical refit')\n        if task=='lowrank_noiseless':axes[1,col].set_yscale('log')\n    handles,labels=axes[0,0].get_legend_handles_labels();fig.legend(handles,labels,loc='lower center',bbox_to_anchor=(.5,-.03),ncol=5,frameon=False)\n    fig.tight_layout(rect=[0,.04,1,1]);fig.savefig(FIG/'quadratic_checkpoint.pdf');fig.savefig(FIG/'quadratic_checkpoint.png',dpi=180);plt.close(fig)\n    print(json.dumps({'runs':report['runs'],'trajectories':report['trajectories'],'events':report['events'],'same_checkpoint_comparisons':report['same_checkpoint_comparisons'],'wall_seconds':report['wall_seconds']},indent=2))\n    for r in contrasts:print(r)\n\nif __name__=='__main__':main()\n",
+        "passage_sha256": "b0bc49f50370431a2711f1ae3b21390a7140b56deea458096e74fe7cc95a37ee",
+        "role": "entire_code_file_read_for_source_provenance_only_no_import_or_execution_no_manuscript_group_credit"
+      },
+      {
+        "path": "phase5/code/plot_moments.py",
+        "source_sha256": "c2e0cc1791a645c261de7b517d279ffd22d68c0a5c2b607a856e79be5033267c",
+        "lines": [
+          1,
+          51
+        ],
+        "original_passage": "from pathlib import Path\nimport json,os\nos.environ.setdefault('MPLCONFIGDIR','/tmp/phase5-mpl')\nimport numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy.stats import t\nB=Path(__file__).resolve().parents[1];rows=[json.loads(x) for x in (B/'results/moments/raw.jsonl').read_text().splitlines()]\nplt.rcParams.update({'font.size':10,'axes.spines.top':False,'axes.spines.right':False,'pdf.fonttype':42})\nfig,axes=plt.subplots(1,3,figsize=(14,4.3))\nmethods=[('raw_risk','Pooled raw moment','#bb5538'),('fresh_risk','Fresh residual correction','#256eaa'),('rank_known_risk','Known-rank correction (privileged)','#32845b')]\nfor ax,sigma in zip(axes[:2],[0.,.1]):\n for key,label,color in methods+([('least_squares_risk','Lifted least squares (more state)','#666666')] if sigma else []):\n  vals=np.array([[r[key] for r in rows if r['sigma']==sigma and r['stage']==stage] for stage in range(1,9)])\n  mean=vals.mean(1);err=t.ppf(.975,63)*vals.std(1,ddof=1)/8\n  ax.plot(np.arange(1,9)*512,mean,'o-',ms=3,label=label,color=color)\n  ax.fill_between(np.arange(1,9)*512,np.maximum(mean-err,1e-18),mean+err,alpha=.12,color=color)\n ax.set_yscale('log');ax.set_xlabel('Unique labels seen');ax.set_ylabel('Excess squared prediction risk');ax.set_title(f'Noise SD {sigma:g}');ax.grid(alpha=.18)\n if not sigma:\n  ls=[r['least_squares_risk'] for r in rows if r['sigma']==0 and r['stage']==8]\n  ax.text(.04,.08,f'Lifted LS final mean: {np.mean(ls):.1e}\\n(excluded from this log axis)',transform=ax.transAxes,fontsize=9)\nax=axes[2];vals=np.array([[r['false_birth_risk_increase'] for r in rows if r['sigma']==0 and r['stage']==stage] for stage in range(1,9)])\nmean=vals.mean(1);err=t.ppf(.975,63)*vals.std(1,ddof=1)/8\nax.plot(np.arange(1,9)*512,mean,'o-',color='#984c90',label='True risk increase from stale birth')\nax.fill_between(np.arange(1,9)*512,mean-err,mean+err,alpha=.15,color='#984c90')\nlower=[next(r['false_birth_lower_bound'] for r in rows if r['sigma']==0 and r['stage']==s) for s in range(1,9)]\nax.plot(np.arange(1,9)*512,lower,'--',color='black',label='Proved expectation lower bound')\nax.set_yscale('log');ax.set_xlabel('Unique labels used in stale summary');ax.set_ylabel('Excess risk added at exact fit');ax.set_title('Harmful proposal despite zero residual');ax.grid(alpha=.18)\nhandles,labels=axes[1].get_legend_handles_labels();fig.legend(handles,labels,loc='lower center',ncol=2,bbox_to_anchor=(.5,-.06),frameon=False,fontsize=9)\naxes[2].legend(frameon=False,fontsize=8);fig.tight_layout(rect=[0,.1,1,1]);(B/'figures').mkdir(exist_ok=True)\nfig.savefig(B/'figures/moment_diagnostics.pdf',bbox_inches='tight');fig.savefig(B/'figures/moment_diagnostics.png',dpi=170,bbox_inches='tight')\nsummary={'final':[], 'raw_formula':[], 'minimum_false_birth':min(r['false_birth_risk_increase'] for r in rows if r['sigma']==0)}\nfor sigma in [0.,.1]:\n for key,_,_ in methods+[('least_squares_risk','','')]:\n  x=np.array([r[key] for r in rows if r['sigma']==sigma and r['stage']==8]);mean=x.mean();h=t.ppf(.975,63)*x.std(ddof=1)/8\n  summary['final'].append(dict(sigma=sigma,method=key,mean=mean,ci95=[mean-h,mean+h]))\n for stage in [1,8]:\n  subset=[r for r in rows if r['sigma']==sigma and r['stage']==stage]\n  summary['raw_formula'].append(dict(sigma=sigma,stage=stage,empirical=np.mean([r['raw_risk'] for r in subset]),exact=subset[0]['predicted_raw_risk']))\n(B/'results/moments/findings.json').write_text(json.dumps(summary,indent=2));print(json.dumps(summary,indent=2))\ntable=[r'\\begin{tabular}{lrr}',r'\\toprule',r'Estimator & Noise SD $0$ & Noise SD $.1$\\\\\\midrule']\nfor key,label in [('raw_risk','Pooled raw moment'),('fresh_risk','Fresh residual correction'),('rank_known_risk','Known-rank correction'),('least_squares_risk','Lifted least squares')]:\n values=[next(r['mean'] for r in summary['final'] if r['method']==key and r['sigma']==sigma) for sigma in [0.,.1]]\n def texnumber(x):\n  if x<1e-5:\n   mantissa,exponent=f'{x:.2e}'.split('e');return '$'+mantissa+r'\\times10^{'+str(int(exponent))+'}$'\n  return f'${x:.6f}$'\n table.append(label+' & '+' & '.join(map(texnumber,values))+r'\\\\')\ntable.extend([r'\\bottomrule',r'\\end{tabular}'])\n(B/'manuscript/moment_table.tex').write_text('\\n'.join(table)+'\\n')\n",
+        "passage_sha256": "c2e0cc1791a645c261de7b517d279ffd22d68c0a5c2b607a856e79be5033267c",
+        "role": "entire_code_file_read_for_source_provenance_only_no_import_or_execution_no_manuscript_group_credit"
+      },
+      {
+        "path": "phase5/code/moment_diagnostics.py",
+        "source_sha256": "912873c91973f246babd2cfa9d4596f58b4d48051425ee7ddf5d72ca6b925f9e",
+        "lines": [
+          1,
+          101
+        ],
+        "original_passage": "\"\"\"Exact Gaussian quadrature and reproducible diagnostics (not a new algorithm).\nOnly evaluation functions receive the planted teacher. All outputs are new files.\n\"\"\"\nfrom __future__ import annotations\nimport argparse, hashlib, itertools, json, os, time\nfrom pathlib import Path\nimport numpy as np\nfrom numpy.polynomial.hermite import hermgauss\n\nBASE=Path(__file__).resolve().parents[1]\ndef q(x,a): return np.einsum('ni,ij,nj->n',x,a,x)-np.trace(a)\ndef moment(x,y): return ((x.T*y)@x-np.eye(x.shape[1])*y.sum())/(2*len(x))\ndef variance(a,sigma=0.):\n d=len(a); return ((d*d+9*d+14)/2)*np.sum(a*a)+2*np.trace(a)**2+sigma*sigma*d*(d+1)/4\n\ndef quadrature():\n rng=np.random.default_rng(3019); roots,weights=hermgauss(5); out=[]\n for d in range(1,5):\n  coords=np.array(list(itertools.product(range(5),repeat=d)))\n  x=np.sqrt(2)*roots[coords]; p=np.prod(weights[coords]/np.sqrt(np.pi),axis=1)\n  for k in range(5):\n   a=rng.normal(size=(d,d));a=(a+a.T)/2\n   h=np.einsum('ni,nj->nij',x,x)-np.eye(d)\n   z=.5*q(x,a)[:,None,None]*h\n   mean=np.einsum('n,nij->ij',p,z)\n   empirical=np.dot(p,np.sum((z-a)**2,axis=(1,2)))\n   b=rng.normal(size=(d,d));b=(b+b.T)/2\n   inner=np.dot(p,q(x,a)*q(x,b))\n   out.append(dict(d=d,case=k,mean_error=float(np.max(np.abs(mean-a))),\n      variance=empirical,formula=variance(a),variance_error=float(abs(empirical-variance(a))),\n      risk_identity_error=float(abs(inner-2*np.sum(a*b)))))\n assert max(r['mean_error'] for r in out)<1e-12\n assert max(r['variance_error'] for r in out)<1e-9\n assert max(r['risk_identity_error'] for r in out)<1e-11\n return out\n\ndef collapse():\n rng=np.random.default_rng(193); out=[]\n for d in [1,2,5,12]:\n  s=rng.normal(size=(d,d));s=(s+s.T)/2;b=np.zeros_like(s)\n  ev,u=np.linalg.eigh(s);order=np.argsort(-np.abs(ev));exact=np.zeros_like(s)\n  for t,idx in enumerate(order):\n   lam,v=np.linalg.eigh(s-b);j=np.argmax(np.abs(lam));b+=lam[j]*np.outer(v[:,j],v[:,j])\n   exact+=ev[idx]*np.outer(u[:,idx],u[:,idx])\n   out.append(dict(d=d,step=t+1,error=float(np.max(np.abs(b-exact)))))\n assert max(r['error'] for r in out)<1e-11\n return out\n\ndef run(output:Path,reps=64):\n output.mkdir(parents=True,exist_ok=False)\n start=time.time();config=dict(d=8,batch=512,stages=8,seeds=list(range(830000,830000+reps)),sigma=[0.,.1],eigenvalues=[1.,.3],rank_diagnostic=2)\n (output/'config.json').write_text(json.dumps(config,indent=2))\n checks=dict(quadrature=quadrature(),collapse=collapse())\n (output/'exact_checks.json').write_text(json.dumps(checks,indent=2))\n records=[];raw=output/'raw';raw.mkdir()\n for sigma in config['sigma']:\n  for seed in config['seeds']:\n   rng=np.random.default_rng(seed);d=config['d'];n=config['batch'];T=config['stages']\n   u,_=np.linalg.qr(rng.normal(size=(d,d)));a=(u[:,:2]*np.array(config['eigenvalues']))@u[:,:2].T\n   X=rng.normal(size=(T,n,d));noise=rng.normal(size=(T,n))*sigma\n   Y=np.array([q(x,a) for x in X])+noise\n   b=np.zeros((d,d));br=b.copy();s=b.copy();g=np.zeros((d*(d+1)//2,)*2);v=np.zeros(d*(d+1)//2)\n   # Orthonormal symmetric-matrix coordinates for the explicitly higher-memory LS control.\n   basis=[]\n   for i in range(d):\n    e=np.zeros((d,d));e[i,i]=1;basis.append(e)\n   for i in range(d):\n    for j in range(i):\n     e=np.zeros((d,d));e[i,j]=e[j,i]=1/np.sqrt(2);basis.append(e)\n   basis=np.asarray(basis);path=[]\n   for t,(x,y) in enumerate(zip(X,Y),1):\n    batch_s=moment(x,y);s+=batch_s\n    b=b+moment(x,y-q(x,b))\n    c=br+moment(x,y-q(x,br));e,w=np.linalg.eigh(c);idx=np.argsort(-np.abs(e))[:2];br=(w[:,idx]*e[idx])@w[:,idx].T\n    features=np.einsum('ni,kij,nj->nk',x,basis,x)-np.trace(basis,axis1=1,axis2=2)\n    g+=features.T@features;v+=features.T@y;coef=np.linalg.solve(g,v);bls=np.einsum('k,kij->ij',coef,basis)\n    stale=s/t-a;lam=np.linalg.eigvalsh(stale);increase=2*np.max(np.abs(lam))**2\n    row=dict(seed=seed,sigma=sigma,stage=t,n_total=t*n,\n      raw_risk=2*float(np.sum((s/t-a)**2)),fresh_risk=2*float(np.sum((b-a)**2)),\n      rank_known_risk=2*float(np.sum((br-a)**2)),least_squares_risk=2*float(np.sum((bls-a)**2)),\n      false_birth_risk_increase=float(increase),stale_squared_error=float(np.sum(stale**2)),\n      predicted_raw_risk=2*variance(a,sigma)/(t*n),\n      false_birth_lower_bound=2*variance(a,0)/(d*t*n) if sigma==0 else None,\n      fresh_bound=2*((75+16)/n)**t*np.sum(a*a)+(2*sigma*sigma*d*(d+1)/(4*n))*(1-((75+16)/n)**t)/(1-(75+16)/n),\n      signal_frobenius_squared=float(np.sum(a*a)),trace=float(np.trace(a)))\n    records.append(row);path.append([s/t,b.copy(),br.copy(),bls])\n   np.savez_compressed(raw/f'sigma{sigma:g}_seed{seed}.npz',x=X,y=Y,teacher=a,estimates=np.asarray(path))\n with (output/'raw.jsonl').open('w') as f:\n  for row in records:f.write(json.dumps(row)+'\\n')\n summary=[]\n for sigma in config['sigma']:\n  for t in range(1,config['stages']+1):\n   rows=[r for r in records if r['sigma']==sigma and r['stage']==t]\n   for method in ['raw_risk','fresh_risk','rank_known_risk','least_squares_risk','false_birth_risk_increase']:\n    values=np.array([r[method] for r in rows]);summary.append(dict(sigma=sigma,stage=t,method=method,mean=float(values.mean()),se=float(values.std(ddof=1)/np.sqrt(len(values))),runs=len(values)))\n (output/'summary.json').write_text(json.dumps(summary,indent=2))\n (output/'execution.json').write_text(json.dumps(dict(seconds=time.time()-start,config=config,numpy=np.__version__,source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),unique_observed_labels_per_arm=config['batch']*config['stages'],selected_array_words=dict(raw_moment=64,fresh_model_and_batch_accumulator=128,rank_model_and_batch_accumulator=128,lifted_gram_and_rhs=36*36+36),scope='Nominal selected arrays only, not actual persistent or peak process memory and not an equal-memory comparison. Simulator jointly stores all arms, full generated data, teacher, basis, and paths. Eigensolver, batch and factorization workspace excluded. Full matrices may deploy d units; known rank is privileged.'),indent=2))\n print(json.dumps(dict(output=str(output),records=len(records),seconds=time.time()-start)))\n\nif __name__=='__main__':\n p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--reps',type=int,default=64);args=p.parse_args();run(args.output,args.reps)\n",
+        "passage_sha256": "912873c91973f246babd2cfa9d4596f58b4d48051425ee7ddf5d72ca6b925f9e",
+        "role": "entire_code_file_read_for_source_provenance_only_no_import_or_execution_no_manuscript_group_credit"
+      }
+    ],
+    "execution_performed": false,
+    "data_or_result_archives_read": false,
+    "claims": [
+      {
+        "table": "phase5/manuscript/quadratic_table.tex",
+        "generator": "phase5/code/summarize_quadratic.py",
+        "route": "Reads frozen confirmation JSON at lines11,26,groups12 seeds at27-28; computes finalrisk means at33-41,writes CSV at60,and renders the same in-memory summary at65-70. No CSV read-back is required.",
+        "support_lines": [
+          [
+            11,
+            19
+          ],
+          [
+            24,
+            41
+          ],
+          [
+            60,
+            70
+          ]
+        ]
+      },
+      {
+        "table": "phase5/manuscript/moment_table.tex",
+        "generator": "phase5/code/plot_moments.py",
+        "route": "Reads raw.jsonl atline9, takes stage8 per-noise/per-method means at33-40, writes findings.json at41, renders same in-memory means at42-51. moment_diagnostics.py creates raw.jsonl at88-89 from the records appended at78-86; source inspected only.",
+        "support_lines": [
+          [
+            9,
+            9
+          ],
+          [
+            33,
+            51
+          ]
+        ]
+      }
+    ],
+    "limitation": "Generator text establishes a source route only. Neither correspondence of current raw outcomes nor executed historical hashes is independently reconstructed by this tranche."
+  },
+  "qualified_variants": [],
+  "standalone_candidate_obligations": [
+    {
+      "id": "CAND-F10-uniform-objective-transfer",
+      "source_segment": "SRC-F05-F10-main-uniform-objective",
+      "related_maximization_segment": "SRC-F05-F10-main-uniform-score",
+      "disposition": "Retain the literal elementary common-event transfer as a source obligation pending global dedup; no immediate canonical record requested. The historical text itself attributes the surrounding uniform-objective meaning to coresets.",
+      "registry_keyword_candidates": [
+        {
+          "id": "F09-round3-C5",
+          "title": "Abstain/refit conditional local endpoint regret",
+          "statement_sha256": "a0979b0d8e4f7d7d1ee75d6d1e938eee1c099757da9c425ad4bba3cda32ea2e8"
+        }
+      ],
+      "global_dedup_complete": false,
+      "F11_disposition": "Explicitly retained pending. The four new empirical files do not establish global equivalence/dedup. The whole corpus denominator and pending sources remain unresolved; no keyword search is promoted to semantic global dedup."
+    }
+  ],
+  "empirical_table_components": {
+    "quadratic_rows": 7,
+    "quadratic_numeric_cells": 28,
+    "moment_rows": 4,
+    "moment_numeric_cells": 8,
+    "total_rows": 11,
+    "numeric_cells": 36,
+    "no_independent_empirical_validation": true
+  },
+  "recommended_immediate_new_canonical_records": [],
+  "historical_baseline": {
+    "full_read_groups": 94,
+    "full_read_paths": 140,
+    "full_read_lines": 23604,
+    "immutable": true,
+    "manual_sha256": "c9ad83fdcdffbe713b6e6093d12b5edd364a29517a9b484e92efd07476315dcf"
+  },
+  "proposed_added_full_reads": {
+    "groups": 4,
+    "paths": 4,
+    "lines": 304
+  },
+  "proposed_totals_after_intake": {
+    "groups": 98,
+    "paths": 144,
+    "lines": 23908
+  },
+  "new_line_accounting": {
+    "full_source_lines": 304,
+    "unique_supporting_provenance_code_lines": 257,
+    "primary_total": 561,
+    "incidental_search_lines": 16,
+    "incidental_search_lines_already_in_full_supporting_read": 16,
+    "additional_incidental_lines": 0,
+    "conservative_total_max": 561,
+    "cap": 800,
+    "parent_reserved_source_lines": 200,
+    "whole_F11_cap": 1000,
+    "existing_parent_context_new_credit": 0,
+    "note": "Full support-code reads include all16 initially printed provenance-search lines. Existing review/registry metadata and previously reviewed parent passages add no new source lines. No data/results archive read."
+  },
+  "live_priority_replacement": {
+    "old_paths_already_complete": [
+      "phase5/manuscript/moment_experiments.tex",
+      "phase5/manuscript/experiments.tex",
+      "phase5/manuscript/quadratic_table.tex"
+    ],
+    "new_paths": [
+      "phase2/manuscript/experiments.tex",
+      "phase2/manuscript/learning_tables.tex",
+      "phase2/manuscript/learning_aligned_table.tex"
+    ],
+    "next_precise_unread_boundary": {
+      "path": "phase2/manuscript/experiments.tex",
+      "sha256": "da3cede73ec0cea748342b90aa085c996f81fe470202e0c434e46fc41ef16f1f",
+      "line_start": 1,
+      "line_end": 355,
+      "status": "pending_individual_pass",
+      "read_in_this_tranche": false,
+      "reason": "Next unresolved substantial empirical manuscript in the frozen index after closing the assigned Phase5 components; read its table includes subsequently."
+    },
+    "do_not_edit_historical_snapshots": true
+  },
+  "remaining_frozen_pending_groups_after_proposed_intake": 42,
+  "unfrozen_initial_text_files_still_unresolved": 809,
+  "changed_original_source_hashes": [],
+  "source_record_credit_applied": 0,
+  "proof_credit_applied": 0,
+  "canonical_mutations": 0,
+  "semantic_denominator_complete": false,
+  "dependency_validation": {
+    "segment_ids_unique": true,
+    "all_dependencies_resolve": true,
+    "dangling": []
+  },
+  "parent_intake_requirements": [
+    "Validate four current bytes and all spans against frozen source copies.",
+    "Assert94 historical source objects identical and append only these four records.",
+    "Retain uniform-objective-transfer as pending global dedup.",
+    "Use zero original-record and proof credit for every inventory component.",
+    "Keep the unresolved whole-corpus denominator and all empirical caveats."
+  ]
+}

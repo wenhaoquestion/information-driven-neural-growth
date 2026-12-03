@@ -1,0 +1,258 @@
+{
+  "captured_at_utc": "2026-10-13T05:46:26.376135+00:00",
+  "registry_sha256": "7d5625204e9ed65ff02fbb162eed239692d31ba71d0ca86adff645352d986f6a",
+  "claim": {
+    "id": "F09-round4-B1",
+    "source_stable_id": "R04-B1",
+    "family": "F09",
+    "title": "Actual zero-input newborn Adam update and CE directional derivative",
+    "kind": "unnumbered_mathematical_claim",
+    "original_statement": "### R04-B1 — Exact newborn first update and CE derivative\n\n**Source anchor:** `BIRTH_STEP_GEOMETRY.md`, section R04-B1, line 13.\n\n**Definitions/hypotheses:** fixed old logits Z_0 on N>0 examples; augmented input \\(\\bar X=[X,\\mathbf1]\\); residual R=softmax(Z_0)−Y; \\(M=\\bar X^\\top R/N\\). Add one tanh unit with u=0, fixed outgoing v, and zero newborn m,nu,A. Thus\n\n\\[\n Z_i(u)=Z_{0,i}+\\tanh(\\bar x_i^\\top u)v,\n \\quad g=Mv,\n \\quad g_{V,\\mathrm{new}}=0.\n\\]\n\nUse epsilon>0 and a positive initial clipping multiplier alpha(v). The generic loss path **freezes old parameters and v**. Alpha is fixed when varying eta because it is computed from the initial state. It can be the incoming-only multiplier, or the actual complete-gradient multiplier\n\n\\[\n \\alpha(v)=\\min\\{1,G_{\\rm clip}/\\sqrt{\\|g_{\\rm old}\\|^2+\\|Mv\\|^2}\\},\n\\]\n\nwith zero-norm convention, or its source norm-floor equivalent. State which convention is used. The diagnostic uses the full initial gradient for both interventions. Initial old raw gradients are independent of v; clipped old gradients and inherited old updates need not be.\n\n**Exact conclusions:** after the newborn first Adam step,\n\n\\[\n u(\\eta)=-\\eta\\psi_v,\\quad\n (\\psi_v)_a=\\frac{(Mv)_a}{|(Mv)_a|+\\epsilon/\\alpha(v)},\n\\]\n\\[\n \\left.\\frac{d}{d\\eta}L_v(-\\eta\\psi_v)\\right|_{\\eta=0}\n =-F_\\epsilon(v),\\quad\n F_\\epsilon(v)=\\sum_a\\frac{(Mv)_a^2}{|(Mv)_a|+\\epsilon/\\alpha(v)}.\n\\]\n\nThe outgoing first update is zero. For s(v) nonzero entries of Mv,\n\n\\[\n \\|Mv\\|_1-s(v)\\epsilon/\\alpha(v)\n \\le F_\\epsilon(v)\\le\\|Mv\\|_1.\n\\]\n\nHence the coefficient converges to ||Mv||_1 as epsilon decreases to zero, for fixed v and alpha(v)>0. At zero entries the positive-epsilon update is zero. The limiting sign(0)=0 convention is **not** a claim that an actual epsilon=0 Adam update with a zero denominator is defined. At finite epsilon the coefficient is F_epsilon, not exactly the L1 norm. Candidate-dependent clipping remains inside it.\n\nThe already written block corollary uses \\(Q=MV_{\\rm new}^\\top\\) and sums \\(Q_{aj}^2/(|Q_{aj}|+\\epsilon/\\alpha)\\) over all incoming coordinates and new units. This coordinatewise identity does not solve a joint constrained direction-selection problem. The source's unclipped SGD comparison yields ||Mv||²_2, whose fixed-outgoing-norm maximizer is a top right singular direction; that is a different criterion.\n\n**Dependencies:** (G), tanh(0)=0 and tanh'(0)=1; actual append initialization; fresh local age 0→1; first-step bias corrections; chain rule and a scalar fraction identity. Inherited beta values cancel in the fresh-coordinate formula. Do not substitute an inherited global age, a zero-outgoing birth, or a different batch's residual.\n\n",
+    "statement_sha256": "3f8f1ac0716f10e8c766d335ee8acd22b585e6d82578253e892405e325d20f64",
+    "canonical_source": {
+      "path": "theory_line_20261011/round4/FORMALIZATION_INTERFACE.md",
+      "line_start": 139,
+      "line_end": 183,
+      "sha256": "c522029ddf669f9d84c56838db912bd231ef0bafa111688f465ead8ae55ac773",
+      "anchor": "R04-B1"
+    },
+    "canonical_proof_source": {
+      "path": "theory_line_20261011/round4/research/BIRTH_STEP_GEOMETRY.md",
+      "line_start": 13,
+      "line_end": 76,
+      "sha256": "f9a6f39c586259681092b7ec18ac80eda61c149e29a01cc2b5b16b9e65ac90d3",
+      "anchor": "R04-B1"
+    },
+    "source_occurrences": [
+      {
+        "path": "theory_line_20261011/round4/FORMALIZATION_INTERFACE.md",
+        "line_start": 139,
+        "line_end": 183,
+        "sha256": "c522029ddf669f9d84c56838db912bd231ef0bafa111688f465ead8ae55ac773",
+        "anchor": "R04-B1",
+        "mapping": "complete_reviewed_interface_statement"
+      }
+    ],
+    "definitions": {
+      "status": "source_and_formal_definitions_reviewed",
+      "items": {
+        "status": "source_and_context_read_not_formalized",
+        "source_path": "theory_line_20261011/round4/FORMALIZATION_INTERFACE.md",
+        "context_line_start": 8,
+        "context_line_end": 71,
+        "inherited_context_must_be_read": true,
+        "source_code_interfaces": [
+          "F10-code-gradients",
+          "F10-code-adam",
+          "F10-code-grow",
+          "F10-interface-state",
+          "F10-interface-gradient"
+        ]
+      },
+      "implementation_correspondence_claimed": false
+    },
+    "hypotheses": {
+      "status": "independently_reviewed_complete_domain",
+      "items": {
+        "status": "independently_read_complete_interface_domain",
+        "items": [
+          "Fixed old logits and outgoing direction on one nonempty batch, augmented input includes hidden bias; newborn incoming parameters, moments and ages all zero.",
+          "Positive initial clipping multiplier, fixed along the learning-rate path; state incoming-only versus actual full-gradient convention explicitly.",
+          "Generic path freezes old parameters and outgoing direction; actual initial residual matrix determines M."
+        ],
+        "epsilon_domain": "Epsilon>0; epsilon tends to zero as a limit with sign(0)=0, not an actual undefined zero-epsilon update.",
+        "additional_preceding_hypotheses_possible": false
+      },
+      "additional_preceding_hypotheses_possible": false
+    },
+    "conclusion": {
+      "status": "exact_interface_passage_with_read_scope",
+      "text": "### R04-B1 — Exact newborn first update and CE derivative\n\n**Source anchor:** `BIRTH_STEP_GEOMETRY.md`, section R04-B1, line 13.\n\n**Definitions/hypotheses:** fixed old logits Z_0 on N>0 examples; augmented input \\(\\bar X=[X,\\mathbf1]\\); residual R=softmax(Z_0)−Y; \\(M=\\bar X^\\top R/N\\). Add one tanh unit with u=0, fixed outgoing v, and zero newborn m,nu,A. Thus\n\n\\[\n Z_i(u)=Z_{0,i}+\\tanh(\\bar x_i^\\top u)v,\n \\quad g=Mv,\n \\quad g_{V,\\mathrm{new}}=0.\n\\]\n\nUse epsilon>0 and a positive initial clipping multiplier alpha(v). The generic loss path **freezes old parameters and v**. Alpha is fixed when varying eta because it is computed from the initial state. It can be the incoming-only multiplier, or the actual complete-gradient multiplier\n\n\\[\n \\alpha(v)=\\min\\{1,G_{\\rm clip}/\\sqrt{\\|g_{\\rm old}\\|^2+\\|Mv\\|^2}\\},\n\\]\n\nwith zero-norm convention, or its source norm-floor equivalent. State which convention is used. The diagnostic uses the full initial gradient for both interventions. Initial old raw gradients are independent of v; clipped old gradients and inherited old updates need not be.\n\n**Exact conclusions:** after the newborn first Adam step,\n\n\\[\n u(\\eta)=-\\eta\\psi_v,\\quad\n (\\psi_v)_a=\\frac{(Mv)_a}{|(Mv)_a|+\\epsilon/\\alpha(v)},\n\\]\n\\[\n \\left.\\frac{d}{d\\eta}L_v(-\\eta\\psi_v)\\right|_{\\eta=0}\n =-F_\\epsilon(v),\\quad\n F_\\epsilon(v)=\\sum_a\\frac{(Mv)_a^2}{|(Mv)_a|+\\epsilon/\\alpha(v)}.\n\\]\n\nThe outgoing first update is zero. For s(v) nonzero entries of Mv,\n\n\\[\n \\|Mv\\|_1-s(v)\\epsilon/\\alpha(v)\n \\le F_\\epsilon(v)\\le\\|Mv\\|_1.\n\\]\n\nHence the coefficient converges to ||Mv||_1 as epsilon decreases to zero, for fixed v and alpha(v)>0. At zero entries the positive-epsilon update is zero. The limiting sign(0)=0 convention is **not** a claim that an actual epsilon=0 Adam update with a zero denominator is defined. At finite epsilon the coefficient is F_epsilon, not exactly the L1 norm. Candidate-dependent clipping remains inside it.\n\nThe already written block corollary uses \\(Q=MV_{\\rm new}^\\top\\) and sums \\(Q_{aj}^2/(|Q_{aj}|+\\epsilon/\\alpha)\\) over all incoming coordinates and new units. This coordinatewise identity does not solve a joint constrained direction-selection problem. The source's unclipped SGD comparison yields ||Mv||²_2, whose fixed-outgoing-norm maximizer is a top right singular direction; that is a different criterion.\n\n**Dependencies:** (G), tanh(0)=0 and tanh'(0)=1; actual append initialization; fresh local age 0→1; first-step bias corrections; chain rule and a scalar fraction identity. Inherited beta values cancel in the fresh-coordinate formula. Do not substitute an inherited global age, a zero-outgoing birth, or a different batch's residual.\n\n"
+    },
+    "quantifier_order": {
+      "status": "reviewed_against_compiled_type",
+      "text": {
+        "status": "source_reviewed_formal_signature_pending",
+        "text": "Universal over all finite objects and domains stated in the verbatim source; conditional premises must remain explicit."
+      }
+    },
+    "dependencies": {
+      "status": "human_reviewed_mathematical_dependency_routes",
+      "source_labels": [
+        "R04-B1"
+      ],
+      "claim_ids": [],
+      "unresolved_labels": [],
+      "required_model_bridges": [
+        "Derive actual tanh/CE gradients g=Mv and zero outgoing gradient, and the fresh age0→1 bias correction.",
+        "Prove exact update -eta*g/(abs(g)+epsilon/alpha), actual CE derivative, finite-epsilon coefficient bounds and epsilon-zero limit.",
+        "Preserve block-newborn corollary with one common clip multiplier; keep unclipped SGD squared-norm comparison distinct."
+      ],
+      "code_context_ids": [
+        "F10-code-gradients",
+        "F10-code-adam",
+        "F10-code-grow"
+      ]
+    },
+    "source_proof": {
+      "path": "theory_line_20261011/round4/research/BIRTH_STEP_GEOMETRY.md",
+      "sha256": "f9a6f39c586259681092b7ec18ac80eda61c149e29a01cc2b5b16b9e65ac90d3",
+      "line_start": 13,
+      "line_end": 76,
+      "verbatim_section": "## R04-B1: exact first-step update and first-order loss coefficient\n\nLet N>0 examples have augmented input matrix \\(\\bar X=[X,\\mathbf1]\\in\\mathbb R^{N\\times(d+1)}\\), labels y, and fixed old-network logits \\(Z_0\\in\\mathbb R^{N\\times C}\\). Let\n\n\\[\n R_{ik}=\\operatorname{softmax}(Z_{0,i})_k-\\mathbf1\\{y_i=k\\},\n \\qquad M=\\bar X^\\top R/N.\n\\]\n\nAppend one hidden tanh neuron with incoming \\(u\\in\\mathbb R^{d+1}\\), outgoing \\(v\\in\\mathbb R^C\\), and initial u=0. Its logits are\n\n\\[\n Z_i(u)=Z_{0,i}+\\tanh(\\bar x_i^\\top u)v.\n\\]\n\nFix v while considering its first update. The newborn first/second moments and age are zero. Let \\(g=Mv\\) and let \\(\\alpha(v)>0\\) be the global clipping multiplier computed at this initial state. Epsilon \\(\\epsilon>0\\) is fixed. When old parameters are frozen, the first Adam parameter update is exactly\n\n\\[\n u(\\eta)=-\\eta\\psi_v,\n \\qquad (\\psi_v)_a=\n \\frac{g_a}{|g_a|+\\epsilon/\\alpha(v)}. \\tag{B1}\n\\]\n\nThe newborn outgoing update is zero. If \\(L_v(u)\\) is mean CE on these same examples, then\n\n\\[\n \\left.\\frac{d}{d\\eta}L_v(u(\\eta))\\right|_{\\eta=0}\n =-F_\\epsilon(v),\n \\quad\n F_\\epsilon(v)=\\sum_{a=1}^{d+1}\n \\frac{(Mv)_a^2}{|(Mv)_a|+\\epsilon/\\alpha(v)}. \\tag{B2}\n\\]\n\n**Proof.** At u=0, tanh'(0)=1, so the chain rule gives incoming gradient Mv. The outgoing gradient is mean tanh(0)R=0. After clipping, the incoming gradient is alpha(v)g. Because m=v_second=0 and age=0, the first bias-corrected Adam moments are exactly alpha(v)g and alpha(v)^2 g^2, independently of beta1 and beta2. Substitution into Adam yields (B1). The outgoing gradient/moments are zero, so its update vanishes. By the chain rule along the affine path u(eta), the derivative of L_v at eta=0 is \\(-g^\\top\\psi_v\\), proving (B2). □\n\nThere are two explicit clipping conventions for the frozen-old intervention. One may clip only the incoming newborn gradient, giving \\(\\alpha(v)=\\min\\{1,G/\\|Mv\\|\\}\\). Alternatively, compute the learner's complete initial gradient, including the old-coordinate vector \\(g_{\\mathrm{old}}\\), and hold the old parameter update at zero; then\n\n\\[\n \\alpha(v)=\\min\\left\\{1,\n \\frac{G}{\\sqrt{\\|g_{\\mathrm{old}}\\|^2+\\|Mv\\|^2}}\\right\\}. \\tag{B3}\n\\]\n\nThe old initial gradient is independent of v because the added feature is initially zero. Both conventions give (B1)-(B2); they must not be mixed silently. In (B3) the full-gradient zero-norm convention gives alpha=1. The coefficient includes the candidate-specific alpha. Treating alpha as constant across candidates without checking it can change the finite-epsilon ranking.\n\nFor fixed v and positive alpha, put \\(\\tau=\\epsilon/\\alpha\\). For each nonzero g_a,\n\n\\[\n \\frac{g_a^2}{|g_a|+\\tau}\n =|g_a|-\\frac{\\tau|g_a|}{|g_a|+\\tau}.\n\\]\n\nIf s(v) is the number of nonzero incoming gradient coordinates, this gives the quantitative comparison\n\n\\[\n \\|Mv\\|_1-s(v)\\epsilon/\\alpha(v)\n \\le F_\\epsilon(v)\\le\\|Mv\\|_1. \\tag{B4}\n\\]\n\nThus \\(F_\\epsilon(v)\\to\\|Mv\\|_1\\) as epsilon decreases to zero. Zero coordinates contribute exactly zero throughout; the limit uses sign(0)=0 and does not require taking an undefined 0/0 Adam update. With finite positive epsilon, (B2), rather than exactly L1, is the coefficient.\n\nBy comparison, unclipped SGD on u gives first-order loss coefficient \\(\\|Mv\\|_2^2\\), or alpha(v) times that quantity if its step is clipped. Under a fixed Euclidean norm constraint on v, a top right singular vector of M maximizes the unclipped squared-norm coefficient. Adam's (B2) is a different objective. The distinction is a standard consequence of the normalized first Adam step, not a new general optimizer principle.\n\nFor a block of newborn rows arranged as \\(V_{\\rm new}\\in\\mathbb R^{k\\times C}\\), the incoming gradient matrix is \\(Q=MV_{\\rm new}^\\top\\). The exact corresponding coefficient is the sum of \\(Q_{aj}^2/(|Q_{aj}|+\\epsilon/\\alpha)\\) over all a,j, with a common global alpha. The outgoing first updates remain zero. This follows by the same coordinatewise proof; it does not solve the constrained block-direction optimization problem.\n\n",
+      "mathematical_status": "paper_proved_and_separately_reviewed",
+      "kernel_status": "pending"
+    },
+    "provenance_status": "round4_versioned_interface_delta",
+    "status": "kernel_checked_faithful",
+    "lean": {
+      "module": [
+        "Project.BirthStep",
+        "Project.FrozenBirthLoss"
+      ],
+      "declaration": [
+        "Project.FrozenBirthLoss.fixed_logits_coefficient",
+        "Project.FrozenBirthLoss.zero_gradient_fresh_adam",
+        "Project.FrozenBirthLoss.zero_logits",
+        "Project.FrozenBirthLoss.zero_inputGradient",
+        "Project.FrozenBirthLoss.mean_inputGradient",
+        "Project.FrozenBirthLoss.fixed_logits_path_derivative",
+        "Project.FrozenBirthLoss.zero_incoming_coordinate",
+        "Project.BirthStep.zero_birth_logits",
+        "Project.BirthStep.zero_birth_input_new",
+        "Project.BirthStep.zero_birth_input_old",
+        "Project.BirthStep.zero_birth_output_new",
+        "Project.BirthStep.zero_birth_output_old",
+        "Project.BirthStep.zero_birth_batch_input",
+        "Project.BirthStep.zero_birth_batch_output",
+        "Project.BirthStep.freshRatio_eq",
+        "Project.BirthStep.freshRatio_clipped",
+        "Project.BirthStep.coefficient_upper",
+        "Project.BirthStep.coefficient_lower",
+        "Project.BirthStep.coefficient_nonneg",
+        "Project.BirthStep.zero_birth_batch_input_old",
+        "Project.BirthStep.zero_birth_batch_output_old",
+        "Project.BirthStep.zero_birth_batch_bias",
+        "Project.BirthStep.zero_birth_squaredNorm",
+        "Project.BirthStep.clipping_pos",
+        "Project.BirthStep.mul_phi",
+        "Project.BirthStep.sum_append_direction",
+        "Project.BirthStep.block_path_hasDerivAt",
+        "Project.BirthStep.birth_loss_coefficient",
+        "Project.BirthStep.freshRatio_adamCoordinate",
+        "Project.BirthStep.score_bounds",
+        "Project.BirthStep.coefficient_limit",
+        "Project.BirthStep.score_limit",
+        "Project.BirthStep.score_epsilon_limit",
+        "Project.BirthStep.newborn_full_batch_first_step"
+      ],
+      "compilation_status": "passed",
+      "axiom_status": "passed",
+      "transitive_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "evidence": "technical/verified_declarations.json"
+    },
+    "fidelity": {
+      "status": "independently_reviewed_complete_source_statement",
+      "reviewer": "corpus_registry",
+      "findings": [
+        "Read all332 BirthStep and87 FrozenBirthLoss lines plus complete canonical B1 proof/interface. Both frozen hashes match the paired34 actual compiler-exported types; strict builds and actual type/axiom audit pass with only standard axioms.",
+        "Actual zero-input tanh insertion preserves logits; newborn incoming mean gradient is Mv with M=augmentedX transpose times true softmax-minus-label residual divided by nonempty batch size. Newborn outgoing gradient is zero. Every old incoming/outgoing/bias raw gradient remains exactly the old one, so complete raw squared norm is oldSquared+sum_j,a Q_aj².",
+        "The actual fresh Adam coordinate recurrence starts parameter/m/v/age at0 and takes one update. First bias corrections cancel beta factors; with positive alpha, the exact normalized ratio is g/(abs(g)+epsilon/alpha). Source beta domain(0,1) is contained in proved beta<1 domain. Zero gradient produces zero update at positive epsilon; no inherited global age is substituted.",
+        "The chosen concrete clipping convention is common full-gradient min(1,kappa/max(norm,delta)), kappa,delta>0, which includes the source norm floor. Positivity is derived; candidate-dependent alpha remains inside the coefficient and is fixed while eta varies. General freshRatio_clipped and fixed-logit derivative also permit any positive initial alpha, including other explicitly stated source conventions.",
+        "FrozenBirthLoss uses an arbitrary real arrayZ0 for old logits, so it imposes no network-representability premise. Its exact CE is computed at Z0+sum_j tanh(Xbar dot u_j)v_j, with finite valid labels and nonempty batch. Actual CE derivatives proved in NeuralGradients yield the entire affine newborn path derivative at eta0.",
+        "The main neural version and arbitraryZ0 version both keep old parameters/logits and newborn outgoing rows fixed in the derivative path. The actual first outgoing fresh Adam update is zero, proved separately by zero_gradient_fresh_adam with source positive epsilon. Arbitrary inherited old moments do not imply that a full simultaneous old-model update would vanish.",
+        "The exact coefficient sums Q²/(absQ+epsilon/alpha), for single unit or any finite newborn block with shared global alpha. The lower bound counts only nonzero incoming coordinates; upper bound is actual L1. A full real-neighborhood epsilon limit is proved and therefore gives the positive-epsilon limit; it does not assert defined zero-epsilon Adam at zero coordinates.",
+        "All exact B1 Adam conclusions and the written block corollary are covered. The unconstrained arbitrary finite augmented-coordinate type includes Xbar=(X,1); finite valid labels imply a nonempty class domain in the source use. The construction is nonvacuous and does not require old gradients to be zero.",
+        "The separate source prose claim that a top right singular vector maximizes the unclipped SGD coefficient under a fixed outgoing Euclidean norm is not proved here. It is explicitly staged as SRC-R04-B1-sgd-spectral-comparison; source record completion credit covers exact B1 Adam conclusions and block corollary, not every comparison paragraph.",
+        "Generic fixed_logits_path_derivative supplies the SGD directional coefficient by substitution; its variational spectral maximizer still needs a separate singular-value argument. No joint constrained newborn-block optimizer is proved.",
+        "This is a frozen-old-logit derivative, not a complete inherited-state loss derivative or a finite-step loss improvement. B2 remainder, B3 counterexample, floating-point/source-code execution and strategy performance remain separate.",
+        "The immutable525-declaration checkpoint excludes these modules. Canonical source status remains unchanged until next unified integration."
+      ]
+    },
+    "paper": {
+      "section": [
+        "synthesized"
+      ],
+      "label": [
+        "prop:birth-coefficient"
+      ],
+      "status": "mapped_current_paper",
+      "mappings": [
+        {
+          "label": "prop:birth-coefficient",
+          "appendix": "synthesized",
+          "source_location": {
+            "path": "theory_line_20261011/round4/FORMALIZATION_INTERFACE.md",
+            "line": 139,
+            "sha256": "c522029ddf669f9d84c56838db912bd231ef0bafa111688f465ead8ae55ac773"
+          }
+        }
+      ],
+      "paper_sha256": "5695176d8643b364da7dad881883e7ab17cf26a64b1dcd9165877c8bc4d3c8f4",
+      "warning": "Location mapping is distinct from complete source proof and full editorial fidelity."
+    },
+    "blocker": null,
+    "supersedes": [],
+    "superseded_by": [],
+    "notes": [
+      "Epsilon>0; epsilon tends to zero as a limit with sign(0)=0, not an actual undefined zero-epsilon update.",
+      "Inherited old updates, later Adam steps, different gate batches and simultaneous old-parameter motion are outside the generic claim.",
+      "Finite-epsilon score is not exactly L1, and candidate-dependent alpha cannot be dropped.",
+      "Paper review and numerical diagnostic records are not kernel evidence. No new experiment was run to register this claim.",
+      "The corresponding wider code interface remains open even if this real-arithmetic claim later closes."
+    ],
+    "registry_delta": "round4/source_deltas/mechanism_20261013/claims.json",
+    "claim_polarity": "positive_mathematical_statement",
+    "dedup_review": {
+      "status": "human_reviewed_against_existing_179_records",
+      "finding": "Related existing static preservation, zero-coefficient birth, arbitrary-stream Adam or code-gradient records overlap only in components. This full heterogeneous-duplicate/actual-zero-input-birth assertion with its stated domains is distinct. Existing F05 zero-coefficient birth uses a different initialization; neither it nor scalar duplication algebra closes these claims."
+    },
+    "lean_subclaims": [
+      "LEAN-Project.BirthStep.zero_birth_logits",
+      "LEAN-Project.BirthStep.zero_birth_input_new",
+      "LEAN-Project.BirthStep.zero_birth_input_old",
+      "LEAN-Project.BirthStep.zero_birth_output_new",
+      "LEAN-Project.BirthStep.zero_birth_output_old",
+      "LEAN-Project.BirthStep.zero_birth_batch_input",
+      "LEAN-Project.BirthStep.zero_birth_batch_output",
+      "LEAN-Project.BirthStep.freshRatio_eq",
+      "LEAN-Project.BirthStep.freshRatio_clipped",
+      "LEAN-Project.BirthStep.coefficient_upper",
+      "LEAN-Project.BirthStep.coefficient_lower",
+      "LEAN-Project.BirthStep.coefficient_nonneg",
+      "LEAN-Project.BirthStep.zero_birth_batch_input_old",
+      "LEAN-Project.BirthStep.zero_birth_batch_output_old",
+      "LEAN-Project.BirthStep.zero_birth_batch_bias",
+      "LEAN-Project.BirthStep.zero_birth_squaredNorm",
+      "LEAN-Project.BirthStep.clipping_pos",
+      "LEAN-Project.BirthStep.mul_phi",
+      "LEAN-Project.BirthStep.sum_append_direction",
+      "LEAN-Project.BirthStep.block_path_hasDerivAt",
+      "LEAN-Project.BirthStep.birth_loss_coefficient",
+      "LEAN-Project.BirthStep.freshRatio_adamCoordinate",
+      "LEAN-Project.BirthStep.score_bounds",
+      "LEAN-Project.BirthStep.coefficient_limit",
+      "LEAN-Project.BirthStep.score_limit",
+      "LEAN-Project.BirthStep.score_epsilon_limit",
+      "LEAN-Project.BirthStep.newborn_full_batch_first_step",
+      "LEAN-Project.FrozenBirthLoss.zero_logits",
+      "LEAN-Project.FrozenBirthLoss.zero_inputGradient",
+      "LEAN-Project.FrozenBirthLoss.mean_inputGradient",
+      "LEAN-Project.FrozenBirthLoss.fixed_logits_path_derivative",
+      "LEAN-Project.FrozenBirthLoss.fixed_logits_coefficient",
+      "LEAN-Project.FrozenBirthLoss.zero_gradient_fresh_adam",
+      "LEAN-Project.FrozenBirthLoss.zero_incoming_coordinate"
+    ],
+    "completion_scope": {
+      "source_sha256": "c522029ddf669f9d84c56838db912bd231ef0bafa111688f465ead8ae55ac773",
+      "source_path": "theory_line_20261011/round4/FORMALIZATION_INTERFACE.md",
+      "statement_sha256": "3f8f1ac0716f10e8c766d335ee8acd22b585e6d82578253e892405e325d20f64",
+      "scope": "Exact registered statement in the frozen canonical source, with its reviewed inherited hypotheses; not every statement or historical variant of that whole source file."
+    }
+  },
+  "finding": "Registered original statement includes SGD fixed-norm top singular direction comparison, explicitly unproved in fidelity findings but status/completion_scope credits exact registered statement. Full source closure credit withheld."
+}

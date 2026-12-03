@@ -1,0 +1,218 @@
+--- run_batch_v1.py
++++ run_batch.py
+@@ -6,7 +6,6 @@
+ from pathlib import Path
+ import resource
+ import signal
+-import stat
+ import sys
+ import time
+ 
+@@ -17,13 +16,16 @@
+ MIB = 1 << 20
+ SECOND = 1_000_000_000
+ LIMIT = 128 * MIB
+-PARENT_LIMIT = 28 * MIB
++PARENT_LIMIT = (32 if sys.platform == "linux" else 28) * MIB
++WORKER_LIMIT = 96 * MIB
+ FILE_LIMIT = MIB
+ COMMANDS = {"planner.py", "controls.py", "verify.py"}
+ REQUIRED = COMMANDS | {
+-    "shared.py", "emitter.py", "run_batch.py", "resource_worker.py", "resource_pool",
++    "shared.py", "emitter.py", "run_batch.py", "resource_worker.py", "A.json", "B.json", "C.json",
+     "QUESTION.md", "OPERATION_PROTOCOL.md", "QUALITY_ADDENDUM.md", "DISPATCH.json",
+ }
++if sys.platform == "darwin":
++    REQUIRED |= {"resource_pool", "resource_pool.c"}
+ clock = time.monotonic_ns
+ 
+ 
+@@ -65,20 +67,51 @@
+     return json.loads(path.read_bytes())
+ 
+ 
++def check_file(p, record):
++    check(p.is_file() and p.stat().st_size == record["bytes"], "frozen length mismatch: " + str(p))
++    with p.open("rb") as stream:
++        h = hashlib.sha256()
++        for part in iter(lambda: stream.read(65536), b""):
++            h.update(part)
++    check(h.hexdigest() == record["sha256"], "frozen digest mismatch: " + str(p))
++
++
+ def bind(freeze):
+     paths = set()
+     for f in freeze["files"]:
+         p = under(ROUND, f["path"])
+         check(f["path"] not in paths and p.is_file(), "duplicate/missing frozen file: " + str(p))
+-        check(p.stat().st_size == f["bytes"], "frozen length mismatch: " + str(p))
+-        with p.open("rb") as stream:
+-            h = hashlib.sha256()
+-            for part in iter(lambda: stream.read(65536), b""):
+-                h.update(part)
+-        check(h.hexdigest() == f["sha256"], "frozen digest mismatch: " + str(p))
++        check_file(p, f)
+         paths.add(f["path"])
+     check(REQUIRED <= paths, "missing frozen executables or specifications: " + str(REQUIRED - paths))
++    roles = []
++    for f in freeze["external_files"]:
++        role = f["role"]
++        p = Path(f["path"])
++        check(role in {"python", "budget"} and p.is_absolute(), "invalid external file binding")
++        if role == "python":
++            check(p.resolve(strict=True) == Path(sys.executable).resolve(strict=True),
++                  "frozen Python differs from running supervisor")
++        check_file(p, f)
++        roles.append(role)
++    check(roles.count("python") == 1 and "budget" in roles, "missing runtime or budget evidence")
+     return paths
++
++
++def linux_parent_gate():
++    # The enforcing soft limit is 32 MiB. A fixed inherited hard ceiling of at
++    # most 96 MiB allows only the worker branch to raise its own soft limit.
++    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
++    finite = [n for n in (soft, hard) if n != resource.RLIM_INFINITY]
++    ceiling = min(WORKER_LIMIT, *finite) if finite else WORKER_LIMIT
++    soft_cap = min(PARENT_LIMIT, ceiling)
++    resource.setrlimit(resource.RLIMIT_AS, (soft_cap, ceiling))
++    check(resource.getrlimit(resource.RLIMIT_AS) == (soft_cap, ceiling), "Linux parent AS gate failed")
++    with open("/proc/self/status", encoding="ascii") as status:
++        vm = next(line.split() for line in status if line.startswith("VmSize:"))
++    check(vm[2] == "kB" and int(vm[1]) * 1024 <= soft_cap, "preexisting parent VmSize exceeds cap")
++    return {"parent_soft_as_bytes": soft_cap, "inherited_hard_as_bytes": ceiling,
++            "parent_initial_vm_bytes": int(vm[1]) * 1024}
+ 
+ 
+ def usage_bytes(usage):
+@@ -87,7 +120,7 @@
+ 
+ def parent_rss():
+     rss = usage_bytes(resource.getrusage(resource.RUSAGE_SELF))
+-    check(rss <= PARENT_LIMIT, "parent ru_maxrss exceeds 28 MiB")
++    check(rss <= PARENT_LIMIT, "parent ru_maxrss exceeds platform allowance")
+     return rss
+ 
+ 
+@@ -194,8 +227,62 @@
+         check(type(expected) is int and 0 <= expected <= 255, "bad expected exit")
+         check(needle is None or type(needle) is str, "bad expected diagnostic")
+         plan.append((name, args, out, err, expected, needle))
+-    check(0 < len(plan) <= 32, "command list empty or excessively long")
++    check(len(plan) == 13, "exactly thirteen frozen checks are required")
++    validate_coverage(plan, streams)
+     return plan
++
++
++def validate_coverage(plan, streams):
++    # The manifest chooses paths and a topological order. The only admitted
++    # calls are one producer, clean replay and comparison for each fixture,
++    # plus creation and separate replay of the three single-field C faults.
++    inputs = {str(ROUND / (key + ".json")): key for key in "ABC"}
++    produced = {}
++    seen = set()
++
++    def produce(path, label):
++        check(path not in produced and Path(path) not in streams, "artifact path is reused: " + path)
++        produced[path] = label
++
++    for _, cmd, out, _, expected, needle in plan:
++        controls = cmd[0] == "controls.py"
++        mode = cmd[1] if controls else cmd[0]
++        source = cmd[2] if controls else cmd[1]
++        key = inputs.get(source)
++        check(key is not None, "command must use the frozen A, B or C path")
++        tail = cmd[3:] if controls else cmd[2:]
++        required_exit = 0
++        if mode in {"planner.py", "c-log"}:
++            check((mode == "c-log") == (key == "C"), "wrong producer for fixture")
++            produce(tail[0], (key, "certificate"))
++            step = "produce"
++        elif mode == "verify.py":
++            origin = produced.get(tail[0])
++            check(origin and origin[0] == key, "verifier must read this fixture's produced certificate")
++            step = origin[1]
++            if step == "certificate":
++                produced[str(out)] = (key, "clean_report")
++            else:
++                fields = {"token": "token", "clock": "den", "return": "charge"}
++                check(key == "C" and step in fields and needle and fields[step] in needle,
++                      "fault verification must bind its own field diagnostic")
++                required_exit = 1
++        elif mode == "compare":
++            check([produced.get(p) for p in tail] == [(key, "certificate"), (key, "clean_report")],
++                  "unrestricted comparison needs the clean certificate and its verified report")
++            step = "compare"
++        else:
++            check(mode == "faults" and key == "C" and produced.get(tail[0]) == ("C", "certificate")
++                  and ("C", "certificate") in seen, "only an accepted C certificate may be corrupted")
++            for fault in ("token", "clock", "return"):
++                produce(str(Path(tail[1]) / (fault + ".json")), (key, fault))
++            step = "faults"
++        observation = (key, step)
++        check(expected == required_exit and observation not in seen, "duplicate or wrong expected status")
++        seen.add(observation)
++    required = {(key, step) for key in "ABC" for step in ("produce", "certificate", "compare")}
++    required.update(("C", step) for step in ("faults", "token", "clock", "return"))
++    check(seen == required, "incomplete frozen control coverage")
+ 
+ 
+ def environment():
+@@ -228,8 +315,18 @@
+         resource.setrlimit(resource.RLIMIT_FSIZE, (FILE_LIMIT, FILE_LIMIT))
+         cpu = max(1, (left + SECOND - 1) // SECOND)
+         resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
+-        pool = str(ROUND / "resource_pool")
+-        os.execve(pool, [pool, sys.executable, str(ROUND / "resource_worker.py"), *cmd], environment())
++        worker = str(ROUND / "resource_worker.py")
++        if sys.platform == "linux":
++            _, ceiling = resource.getrlimit(resource.RLIMIT_AS)
++            check(0 < ceiling <= WORKER_LIMIT, "Linux worker lacks inherited AS ceiling")
++            resource.setrlimit(resource.RLIMIT_AS, (ceiling, ceiling))
++            launcher = sys.executable
++            argv = [launcher, "-I", "-S", "-B", worker, *cmd]
++        else:
++            check(sys.platform == "darwin", "unsupported worker platform")
++            launcher = str(ROUND / "resource_pool")
++            argv = [launcher, sys.executable, worker, *cmd]
++        os.execve(launcher, argv, environment())
+     except BaseException as exc:
+         os.write(2, ("launcher: " + str(exc) + "\n").encode())
+         os._exit(126)
+@@ -280,7 +377,7 @@
+         with err.open("rb") as stream:
+             found = needle.encode() in stream.read(FILE_LIMIT)
+     ok = (issue is None and code == expected and found and parent <= PARENT_LIMIT
+-          and parent + child <= LIMIT and clock() < deadline)
++          and child <= WORKER_LIMIT and parent + child <= LIMIT and clock() < deadline)
+     return {"name": name, "argv": cmd, "stdout": str(out.relative_to(run)),
+             "stderr": str(err.relative_to(run)), "expected_exit": expected, "exit_code": code,
+             "stderr_contains": needle, "stderr_matched": found, "elapsed_ns": elapsed,
+@@ -289,6 +386,8 @@
+ 
+ 
+ def execute(freeze_path):
++    check(sys.platform in {"darwin", "linux"}, "unsupported platform")
++    platform_gate = linux_parent_gate() if sys.platform == "linux" else {"worker": "darwin_native_pool"}
+     stop = Stop()
+     stop.check()
+     parent_rss()
+@@ -309,7 +408,8 @@
+                        "project_remaining_ns_before_r31": project_ns, "start_monotonic_ns": start,
+                        "utc_epoch_ns": time.time_ns(), "freeze": str(freeze_path),
+                        "freeze_sha256": hashlib.sha256(freeze_path.read_bytes()).hexdigest(),
+-                       "python": sys.executable, "python_version": sys.version}
++                       "python": sys.executable, "python_version": sys.version,
++                       "platform": sys.platform, "resource_gate": platform_gate}
+         write_new(run / "reservation.json", reservation)
+         records = []
+         error = None
+@@ -329,7 +429,7 @@
+         peak = usage_bytes(resource.getrusage(resource.RUSAGE_SELF))
+         child_peak = max((r["wait4_ru_maxrss_bytes"] for r in records), default=0)
+         ok = (error is None and elapsed <= allowance and retained_bytes + MIB <= LIMIT
+-              and peak <= PARENT_LIMIT and peak + child_peak <= LIMIT)
++              and peak <= PARENT_LIMIT and child_peak <= WORKER_LIMIT and peak + child_peak <= LIMIT)
+         # Round upward by up to one second for receipt publication/unlock. A missing final
+         # receipt charges the complete reservation. No command can run after this point.
+         charged = min(allowance, (elapsed // SECOND + 1) * SECOND)

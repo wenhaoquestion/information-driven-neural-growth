@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-23T03:14:49.641036+00:00",
+  "reviewer": "F15 proof author: packaging and integration mechanics only",
+  "passed": true,
+  "scope": "Static source review of the four bound scripts. This is not independent review of the authored DG4 proof, not independent fidelity or canonical acceptance, and not a frozen-payload verification.",
+  "sources": [
+    {
+      "path": "formal_verification_20261011/round4/complete_F15/package.py",
+      "sha256": "1275861b10d6c7fe6428ac50655e6a47ea5e7764e8c8ffb0444f85346df76c3d",
+      "bytes": 5871
+    },
+    {
+      "path": "formal_verification_20261011/round4/complete_F15/finalize.py",
+      "sha256": "368fb702d09f7007aba477a5cbf25358446b7d788d7238d3593f418ea8790aac",
+      "bytes": 8631
+    },
+    {
+      "path": "formal_verification_20261011/round4/complete_F15/update_views.py",
+      "sha256": "c90a8f2bc54ecbb40a68f3117b09426aeea1e003206a6653f2d746f997be0b56",
+      "bytes": 7284
+    },
+    {
+      "path": "formal_verification_20261011/round4/complete_F15/apply_delta.py",
+      "sha256": "ee9fa9b24e4f39206faa16c201d5124fa3e75a9ae9d6549b1f04664a5b7867a1",
+      "bytes": 1143
+    }
+  ],
+  "resolved_findings": [
+    {
+      "id": "F15-MECH-01",
+      "file": "update_views.py",
+      "issue": "Before repair, a preapplication pass alone allowed view refresh to replace delta after hashes from live preapplication bytes if invoked out of order.",
+      "resolution": "Before any writes, requires APPLICATION_RECEIPT.passed; application receipt delta hash equals the current delta and preapplication review hash; every live canonical file equals its expected after hash.",
+      "resolution_verified_by_source_read": true
+    },
+    {
+      "id": "F15-MECH-02",
+      "file": "finalize.py",
+      "issue": "Before repair, validation checked each listed payload file but did not reject unlisted DELTA files or duplicate manifest paths.",
+      "resolution": "Rejects duplicate listed paths and requires the actual DELTA file set to equal manifest files plus MANIFEST.json before hash validation.",
+      "resolution_verified_by_source_read": true
+    }
+  ],
+  "blocking_findings": [],
+  "checks": {
+    "apply_preflights_all_before_and_staged_after_hashes_before_per_file_replacements": true,
+    "apply_is_bound_to_preapplication_review_delta_hash": true,
+    "views_require_successful_exact_delta_application_before_writes": true,
+    "views_preserve_before_snapshots_and_refresh_final_delta": true,
+    "renderer_separates_37_originals_1_component_and_194_unfinished": true,
+    "accounting_remainder_195_retained_with_component_explanation": true,
+    "package_requires_final_canonical_delta_and_own_source_hash_review_bindings": true,
+    "package_refuses_existing_DELTA_directory": true,
+    "package_snapshots_canonical_task_sources_and_runtime_bound_new_Lean_parts": true,
+    "package_preserves_paper_and_old_Lean_source_hashes": true,
+    "package_and_finalizer_write_no_frozen_payload_after_manifest_creation": true,
+    "finalizer_binds_payload_review_to_exact_manifest_hash": true,
+    "finalizer_verifies_exact_payload_file_set_and_hashes": true,
+    "finalizer_verifies_decompressed_canonical_and_task_snapshots_and_external_bindings": true,
+    "finalizer_preserves_prior_cumulative_compute_fields_before_adding_F15": true,
+    "F13_unknown_exit_and_1769_512128876002_charge_retained": true,
+    "F14_1800_charge_retained_without_refund": true,
+    "F15_full_1800_allocation_including_single_900_fresh_reservation_charged": true,
+    "storage_cap_is_256_MiB_with_1_MiB_reserved_for_final_records": true,
+    "owner_completion_explicitly_pending_coordinator_acceptance": true,
+    "both_global_gates_remain_not_met_and_semantic_denominator_incomplete": true,
+    "all_four_scripts_check_live_CONTROL_and_both_STOP_forms": true
+  },
+  "observed_input_consistency": {
+    "prior_F13_manifest_closure_and_receipt_match_accepted_F14_manifest_hashes": true,
+    "prior_cumulative_status_fields_match_frozen_prior_status": true,
+    "source_read_ledger_conservative_lines": 669,
+    "source_read_limit": 1000,
+    "new_semantic_sources": 1,
+    "new_semantic_lines": 16,
+    "current_formal_status_bytes": 22242,
+    "new_runtime_bound_modules": [
+      "Project.CenteredRowGauge",
+      "VerifyCenteredRowGauge"
+    ]
+  },
+  "expected_final_counts": {
+    "registered": 233,
+    "complete_originals": 37,
+    "checked_refutations": 1,
+    "original_accounting_remainder": 195,
+    "closed_nonindependent_components": 1,
+    "other_unresolved": 194,
+    "modules": 80,
+    "theorems": 1378,
+    "new_original_credit": 0,
+    "semantic": [
+      105,
+      151,
+      24371
+    ]
+  },
+  "limitations": [
+    "No scripts under review were executed; no Lean workers were launched; no canonical files were written.",
+    "Fresh completion, cleanup, actual final byte usage, staged/live canonical acceptance and frozen payload acceptance remain for root and the independent reviewer.",
+    "The storage calculation explicitly does not certify an APFS physical volume delta.",
+    "Package creation is one-shot and intentionally refuses an existing DELTA directory; partial-run recovery would require separate handling rather than rerunning over it."
+  ],
+  "command_ledger": {
+    "previous_author_charge_seconds": 65,
+    "this_followup_conservative_additional_seconds": 10,
+    "cumulative_conservative_charge_seconds": 75,
+    "allocation_seconds": 200,
+    "commands": [
+      "Read all four scripts and parse AST without executing them.",
+      "Read narrow admission, before-binding, source-read, strict, runtime, prior-run metadata and existing renderer source.",
+      "Read assurance section anchors and supervisor snapshot implementation only.",
+      "Compare accepted F14 F13-reference hashes and prior cumulative status fields.",
+      "Re-read repaired update_views and finalize guards; bind final hashes and write this report."
+    ],
+    "script_executions": 0,
+    "lean_workers_launched": 0,
+    "canonical_writes": 0
+  }
+}

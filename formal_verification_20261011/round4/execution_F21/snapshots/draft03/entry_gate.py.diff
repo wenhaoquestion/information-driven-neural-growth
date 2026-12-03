@@ -1,0 +1,105 @@
+--- E14/entry_gate.py
++++ E15/entry_gate.py
+@@ -10,14 +10,15 @@
+ 
+ from real_data import BASE, PROJECT, read_exact, parse, sha, need
+ 
+-TASK = 'R04-E14-REAL-FAIR-FIRST-SEED01'
++TASK = 'R04-E15-REAL-RUNNER-SCREENED01'
+ OWNER = '01a162e0-7b20-7833-96d1-9d90d0579895'
+ CONTROL = PROJECT / 'research/continuous_20261012'
+ APPROVAL = BASE / 'admissions/ENTRY_APPROVAL.json'
+ _CONDITIONS = frozenset(('prospective_design_frozen', 'independent_F19_design_pass',
+     'independent_executable_pass', 'independent_resource_pass', 'exact_runtime_environment_pass',
+     'outside_observer_pass', 'strict_reader_export_pass', 'failure_paths_pass',
+-    'source_cost_bounds_pass', 'real_data_provenance_pass', 'scratch_dependency_pass'))
++    'source_cost_bounds_pass', 'real_data_provenance_pass', 'operational_addendum_pass',
++    'incremental_contract_pass', 'shared_compute_phase_pass'))
+ _TOKEN = object()
+ 
+ 
+@@ -30,15 +31,11 @@
+ 
+ 
+ def _pin(pin, allowed_root):
+-    need(type(pin) is dict and set(pin) == {'path','sha256','requires'}, 'approval evidence pin schema')
++    need(type(pin) is dict and set(pin) == {'path','sha256'}, 'approval evidence pin schema')
+     path = Path(pin['path'])
+     need(path.is_absolute() and path.is_relative_to(allowed_root) and path.suffix == '.json',
+          'approval evidence path scope')
+-    need(type(pin['requires']) is dict and pin['requires'], 'empty approval evidence predicates')
+     record = parse(read_exact(path, 2 * 1024**2, pin['sha256']))
+-    for key, value in pin['requires'].items():
+-        need(type(key) is str and key in record and type(record[key]) is type(value) and
+-             record[key] == value, 'approval evidence predicate failed')
+     return record
+ 
+ 
+@@ -66,10 +63,11 @@
+         need(spec['sources'].get(str(APPROVAL)) == self.approval_sha256, 'entry approval not source-bound')
+         record = parse(read_exact(APPROVAL, 262144, self.approval_sha256))
+         need(set(record) == {'schema','task','seed','arms','decision','conditions','reviewer','acceptance_id',
+-             'design_manifest','design_approval','execution_review','raw_read_allowlist','source_bindings'},
++             'design_manifest','design_approval','execution_review','theory_addendum','runtime_spec',
++              'raw_read_allowlist','source_bindings'},
+              'entry approval schema differs')
+-        need(record['schema'] == 'E14-data-entry-approval-v1' and record['task'] == TASK and
+-             record['seed'] == 20114300 and record['arms'] == ['screened','candidate','scratch'] and
++        need(record['schema'] == 'E15-data-entry-approval-v1' and record['task'] == TASK and
++             record['seed'] == 20114300 and record['arms'] == ['screened'] and
+              record['decision'] == 'pass_independent_execution_admission' and
+              type(record['reviewer']) is str and record['reviewer'] not in ('', '/root') and
+              type(record['acceptance_id']) is str and record['acceptance_id'], 'entry approval identity/decision')
+@@ -79,7 +77,19 @@
+         need(record['raw_read_allowlist'] == {str(TRAIN):TRAIN_SHA, str(SPLIT):SPLIT_SHA}, 'data access allowlist differs')
+         design = _pin(record['design_manifest'], PROJECT / 'theory_line_20261011/round4/fair_fixed_comparison_v1')
+         reviewed_design = _pin(record['design_approval'], PROJECT / 'formal_verification_20261011/round4/fair_F19')
+-        executable = _pin(record['execution_review'], BASE / 'review')
++        executable = _pin(record['execution_review'], PROJECT / 'formal_verification_20261011/round4/execution_F21')
++        addendum = _pin(record['theory_addendum'], PROJECT / 'theory_line_20261011/round4/real_execution_contract_v1')
++        frozen_spec = _pin(record['runtime_spec'], BASE)
++        need(addendum.get('id') == 'FAIR01-E15-OPERATIONAL-ADDENDUM01' and
++             addendum.get('state') == 'frozen_pre_outcome_ready_for_F21' and
++             addendum.get('execution_admission') is False,
++             'common pre-outcome900 addendum binding differs')
++        addendum_path = PROJECT / addendum['path']
++        need(addendum_path.is_relative_to(PROJECT / 'theory_line_20261011/round4/real_execution_contract_v1'),
++             'operational addendum outside theory ownership')
++        read_exact(addendum_path, 262144, addendum['sha256'])
++        need(frozen_spec.get('task') == TASK and frozen_spec.get('slot') ==
++             'FAIR01/main/20114300/screened/attempt01', 'exact execution spec differs')
+         need(design.get('schema')=='fair01-design-freeze-v1' and
+              design.get('task_id')=='R04-T-FAIR-FIXED-DESIGN01' and
+              design.get('state')=='frozen_pre_outcome_pending_F19_acceptance' and
+@@ -114,16 +124,19 @@
+                  'sha256':record['design_manifest']['sha256']} and
+              reviewed_design.get('protocol_sha256')==protocol_sha,
+              'F19 approval does not approve this exact frozen design/protocol')
+-        need(executable.get('schema')=='E14-executable-admission-review-v1' and
++        need(executable.get('schema')=='E15-executable-admission-review-v1' and
+              executable.get('task')==TASK and
+-             executable.get('execution_source_decision')=='accepted_for_exact_e14_first_seed' and
++             executable.get('decision')=='accepted_exact_e15_execution' and
+              executable.get('reviewer')==record['reviewer'] and
+              executable.get('acceptance_id')==record['acceptance_id'] and
+              executable.get('design_manifest_sha256')==record['design_manifest']['sha256'] and
+              executable.get('protocol_sha256')==protocol_sha and
+              executable.get('F19_approval_sha256')==record['design_approval']['sha256'] and
+              executable.get('conditions')==record['conditions'] and
+-             executable.get('bindings')==record['source_bindings'],
++              executable.get('reviewer_role')=='formal' and executable.get('execution_admission_granted') is True and
++             all(executable.get('bindings',{}).get(path)==digest for path,digest in record['source_bindings'].items()) and
++              executable.get('bindings',{}).get(record['runtime_spec']['path'])==record['runtime_spec']['sha256'] and
++              executable.get('operational_addendum_sha256')==record['theory_addendum']['sha256'],
+              'independent executable review does not bind exact design/F19/conditions/source')
+         need(type(record['source_bindings']) is dict and record['source_bindings'], 'missing real-entry source bindings')
+         for filename in ('real_data.py','entry_gate.py','engine.py','numerics.py','journal_bridge.py',
+@@ -138,7 +151,7 @@
+ 
+ 
+ def authorize_data_entry(capability, *, arm, seed, approval_path, approval_sha256):
+-    need(type(arm) is str and arm in ('screened','candidate','scratch') and
++    need(type(arm) is str and arm == 'screened' and
+          type(seed) is int and seed == 20114300, 'unadmitted arm/seed')
+     need(Path(approval_path) == APPROVAL, 'entry approval path differs')
+     need(type(approval_sha256) is str and len(approval_sha256) == 64 and

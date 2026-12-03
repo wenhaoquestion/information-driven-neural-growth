@@ -1,0 +1,1 @@
+请开始 M84，仅写 research/pivot_20261024/M_mainline_theory/round84_four_label_square_root。M83 已完整接收，任意规模的三标签源有同链平方根上界。现在把标签增至四个，检验对任意 N≥8 是否仍有 τ_N≤C T_N√[1+ln(1/γ)]。困难在同一条链的二至四层祖先和五至七层尚未拆分的多个父胞，请逐层按原非连续 at-most U_k 支付；若给反例，须覆盖所有原链并控制全部相邻价格。先读 QUESTION.md 与 DISPATCH.json。纯解析，保留真实首稿、稳定原件、唯一非作者正式复核与全部修正。更新的人类暂停与 live STOP 优先。

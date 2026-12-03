@@ -1,0 +1,281 @@
+{
+  "scalar_rows": [
+    {
+      "name": "input",
+      "derived": 135168,
+      "declared": 135168,
+      "pass": true,
+      "formula": "2*C+4096",
+      "meaning": "Complete UTF8 input cap after argv encoding"
+    },
+    {
+      "name": "JSON_decode_input_bytes",
+      "derived": 282624,
+      "declared": 282624,
+      "pass": true,
+      "formula": "I+2*8192+2*C",
+      "meaning": "input, helper outputs, readbacks; malformed-prefix ceiling"
+    },
+    {
+      "name": "JSON_tree_node_visits",
+      "derived": 24581,
+      "declared": 24581,
+      "pass": true,
+      "formula": "(2*N+1)+4*(N+1)",
+      "meaning": "input tree, two helper trees, two result trees including first rejection"
+    },
+    {
+      "name": "hash_bytes",
+      "derived": 397312,
+      "declared": 397312,
+      "pass": true,
+      "formula": "I+4*C",
+      "meaning": "input hash plus expected/back pair for two files"
+    },
+    {
+      "name": "hash_traversals",
+      "derived": 5,
+      "declared": 5,
+      "pass": true,
+      "formula": "1+2*2",
+      "meaning": "five application hashes"
+    },
+    {
+      "name": "encoder_chunk_chars",
+      "derived": 196624,
+      "declared": 196624,
+      "pass": true,
+      "formula": "12*S+16",
+      "meaning": "ensure_ascii nonBMP generated chunk"
+    },
+    {
+      "name": "encoder_generated_prefix_per_record",
+      "derived": 262160,
+      "declared": 262160,
+      "pass": true,
+      "formula": "C+CHUNK_CAP",
+      "meaning": "accepted generated prefix plus first rejected chunk"
+    },
+    {
+      "name": "write_bytes",
+      "derived": 131072,
+      "declared": 131072,
+      "pass": true,
+      "formula": "2*C",
+      "meaning": "sum of successful positive transfers; not sum requested lengths"
+    },
+    {
+      "name": "write_calls_including_first_failure",
+      "derived": 131074,
+      "declared": 131074,
+      "pass": true,
+      "formula": "2*(C+1)",
+      "meaning": "loose positive-progress attempts including first failure"
+    },
+    {
+      "name": "readback_bytes_including_sentinels",
+      "derived": 131074,
+      "declared": 131074,
+      "pass": true,
+      "formula": "2*(C+1)",
+      "meaning": "sum successful read returns including sentinel bytes"
+    },
+    {
+      "name": "readback_calls_including_EOF_failure",
+      "derived": 131076,
+      "declared": 131076,
+      "pass": true,
+      "formula": "2*(C+2)",
+      "meaning": "loose positive calls plus EOF/first failure"
+    },
+    {
+      "name": "fsync_total",
+      "derived": 4,
+      "declared": 4,
+      "pass": true,
+      "formula": "2 files*(file+directory)",
+      "meaning": "at most once each per file, failure retains prefix"
+    },
+    {
+      "name": "path_metadata_calls",
+      "derived": 13,
+      "declared": 13,
+      "pass": true,
+      "formula": "root fstat+two absence stats+five metadata calls/file",
+      "meaning": "includes failed-call prefix"
+    },
+    {
+      "name": "total_open_calls",
+      "derived": 68,
+      "declared": 68,
+      "pass": true,
+      "formula": "64 root descriptors+4 final-file descriptors",
+      "meaning": "no mkdir/lock/temp"
+    },
+    {
+      "name": "total_close_calls",
+      "derived": 68,
+      "declared": 68,
+      "pass": true,
+      "formula": "64 root descriptors+4 final-file descriptors",
+      "meaning": "close attempts; native close effects remain unknown on failure"
+    },
+    {
+      "name": "argv_UTF8_encoding_attempt_bytes",
+      "derived": 540672,
+      "declared": 540672,
+      "pass": true,
+      "formula": "4*I",
+      "meaning": "encoding allocation occurs before actual-byte-cap check"
+    },
+    {
+      "name": "encoded_pair_bytes",
+      "derived": 131072,
+      "declared": 131072,
+      "pass": true,
+      "formula": "2*C",
+      "meaning": "two validated receipts, before filesystem changes"
+    },
+    {
+      "name": "exact_readback_comparison_bytes",
+      "derived": 131072,
+      "declared": 131072,
+      "pass": true,
+      "formula": "2*C",
+      "meaning": "expected/back byte equality payload"
+    },
+    {
+      "name": "quote_bytes",
+      "derived": 540674,
+      "declared": 540674,
+      "pass": true,
+      "formula": "4*I+2",
+      "meaning": "single quoted full input with worst-case apostrophe expansion"
+    },
+    {
+      "name": "provider_calls",
+      "derived": 86,
+      "declared": 86,
+      "pass": true,
+      "formula": "E21 83+E22 2+E23 1",
+      "meaning": "existing H44 and IO45 unchanged"
+    },
+    {
+      "name": "pair_peak",
+      "derived": 131072,
+      "declared": 131072,
+      "pass": true,
+      "formula": "2*C",
+      "meaning": "same final names include partial second; no sidecar/retry"
+    },
+    {
+      "name": "pair_and_external",
+      "derived": 2228224,
+      "declared": 2228224,
+      "pass": true,
+      "formula": "pair+2MiB external endpoint",
+      "meaning": "existing external endpoint is not recursively recorded"
+    },
+    {
+      "name": "remaining_receipt_allowance",
+      "derived": 1966080,
+      "declared": 1966080,
+      "pass": true,
+      "formula": "4MiB-pair-external",
+      "meaning": "4MiB is one existing E22 reserve, no new partition"
+    },
+    {
+      "name": "fixed_host",
+      "derived": 30474240,
+      "declared": 30474240,
+      "pass": true,
+      "formula": "E21 fixed host+E22 receipt reserve",
+      "meaning": "writer fits existing reserve counted once"
+    },
+    {
+      "name": "host_free",
+      "derived": 19857408,
+      "declared": 19857408,
+      "pass": true,
+      "formula": "48MiB-fixed host",
+      "meaning": "same host partition"
+    },
+    {
+      "name": "total_unallocated",
+      "derived": 79691776,
+      "declared": 79691776,
+      "pass": true,
+      "formula": "1GiB-prior total",
+      "meaning": "64MiB protected closure already included in prior total"
+    },
+    {
+      "name": "two_authority_input_passes",
+      "derived": 181292348,
+      "declared": 181292348,
+      "pass": true,
+      "formula": "2*90646174",
+      "meaning": "writer inserted before second existing pass; no third pass"
+    },
+    {
+      "name": "parent_writer_fsync",
+      "derived": 10,
+      "declared": 10,
+      "pass": true,
+      "formula": "6+4",
+      "meaning": "separate admin helper and writer effects"
+    },
+    {
+      "name": "parent_writer_metadata",
+      "derived": 71,
+      "declared": 71,
+      "pass": true,
+      "formula": "58+13",
+      "meaning": "same prospective coordinator boundary"
+    },
+    {
+      "name": "parent_writer_opens",
+      "derived": 218,
+      "declared": 218,
+      "pass": true,
+      "formula": "150+68",
+      "meaning": "all root/file descriptor opens counted"
+    },
+    {
+      "name": "parent_writer_stdout",
+      "derived": 20480,
+      "declared": 20480,
+      "pass": true,
+      "formula": "16384+4096",
+      "meaning": "retained stdout not re-added to storage"
+    }
+  ],
+  "all_pass": true,
+  "supplementary_request_lengths": {
+    "C": 65536,
+    "write_requested_bytes_upper": 4295032832,
+    "read_requested_bytes_upper": 4295163904,
+    "derivation": "For one file, write requests shrink C,C-1,...,1 when each success transfers one byte. Read requests are C,C,C-1,...,1 with length+1 sentinel. Two files give the displayed bounds; failure only shortens an authorized sequence. These are request-length bounds, not transferred bytes or measured OS work.",
+    "native_uncertainty": "Repeated os.read may allocate to requested length before short native return; cumulative requested allocations can exceed transferred payload. CPython/OS allocator overhead and native costs are not zero or independently metered."
+  },
+  "pre_guard_allocations": {
+    "decoder_inputs_total": 282624,
+    "declared_nodes": 300000,
+    "check": true,
+    "justification": "For JSON encoded inputs, primitive/container/key/member occurrence counts are limited by consumed input bytes; pairs-hook temporary member sequences require punctuation/member encodings. 300000 is above aggregate five input byte caps282624, not the much smaller accepted/first-rejected tree-visit count. Native object/header/copy overhead is explicitly outside node count.",
+    "queue_bound": 135168,
+    "queue_justification": "tree list extension happens before next node guard. Input bytes cap and encoded helper output bound cap pending value/key occurrences, not NODE_CAP alone; table uses INPUT_CAP135168."
+  },
+  "encoding_and_quote": {
+    "coordinator_attempt_derived_chars": 3784704,
+    "coordinator_attempt_declared_chars": 4194304,
+    "complete_command_upper": 550000,
+    "quote_plus_fixed8192": 548866,
+    "writer_stdout_attempt_upper": 8192,
+    "limitations": "Final transport correction supersedes stale stdin/heredoc text. JS recipe and shell quoting inspected statically only; no runtime recipe/probe executed."
+  },
+  "base_identity": {
+    "E22_embedded_equals_original": true,
+    "V2_embedded_equals_final": true,
+    "E21_embedded_equals_original": true
+  }
+}

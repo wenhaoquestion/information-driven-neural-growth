@@ -1,0 +1,43 @@
+{
+  "review_id": "F08-LAUNCH-CONTROLLER-INDEPENDENT-v2",
+  "status": "PASS_SOURCE_REVIEW_FOR_BOUNDED_LAUNCH",
+  "launch_clearance": true,
+  "proof_promotion_clearance": false,
+  "runner_sha256": "9789815f3c65e73f7bc1de5b645e60466dccdb9ff81c83ca1fd1d458cca799db",
+  "bindings_sha256": "1117443344741a584f088e7d2c1be016518fa36442937bbfa787fefde4d11094",
+  "authorization": "RESUME03; original F08 scope and cumulative budgets remain in force",
+  "review_scope": "Only the two controller corrections requested after the blocked v1 review; completed design and runtime binding reviews remain applicable to unchanged inputs.",
+  "prior_blocked_review": "launch_v1/LAUNCH_REVIEW.json",
+  "prior_blocked_runner": "launch_v1/checker_runner.py",
+  "prior_design_review": "design_v1/DESIGN_REVIEW.json",
+  "prior_binding_review": "BINDINGS_REVIEW.json",
+  "full_identity_sweep_repeated": false,
+  "compiler_checker_build_test_replay_commands_by_reviewer": 0,
+  "findings": [
+    {
+      "id": "F08-LAUNCH-01",
+      "status": "RESOLVED",
+      "lines": [28, 39, 41, 46, 49, 51, 74, 84, 104, 115],
+      "evidence": "freeze_approved parses the binding and inspector bytes after checking their approved identities. Guards use the fixed parsed baseline and inspector. assert_approved checks the runner, binding file, inspector output and inspector source before and after each guard and immediately before Popen. Later disk changes cannot silently replace the comparison baseline."
+    },
+    {
+      "id": "F08-LAUNCH-02",
+      "status": "RESOLVED",
+      "lines": [98, 103, 158],
+      "evidence": "Fresh admission rejects prior RUNNER_FAILURE receipts and requires the exact ordered four diagnostic targets. Every diagnostic must have normal exit zero, a reaped process, within_attempt_cap, elapsed at most 45 seconds, absent process group, successful post-identity verification and the approved runner/bindings identities. Total diagnostic elapsed must be at most 180 seconds; each run also asserts successful reaping before returning."
+    }
+  ],
+  "launch_conditions_retained": [
+    "Four separate singleton default checks, sequential execution, execution timeout 38 seconds and cap 45 seconds each including cleanup.",
+    "At most one fresh VerifyBirthWitness check, execution timeout 1188 seconds and cap 1200 seconds including cleanup, only after all diagnostic admission conditions pass.",
+    "Original cumulative F08 cap 1800 seconds, reviewer metadata cap 30 seconds, existing preparation and failure charges retained, compact output cap 256 MiB.",
+    "Exact captured cwd, pinned absolute leanchecker, explicit LEAN_SYSROOT, configured LEAN_NUM_THREADS=2, complete identity/resolution guards, STOP precedence and no checker retries."
+  ],
+  "limits": [
+    "This clearance concerns the reviewed controller source and previously verified bindings. The reviewer has not executed or tested this controller or run any checker, compiler, build or replay.",
+    "No diagnostic or fresh-replay success is claimed. Final acceptance requires the actual successful receipts, unchanged identities and independent coordinator intake.",
+    "The earlier F07 full and delta fresh timeouts remain failures. The immutable original B3 fidelity recommendation and conditional replay-policy findings remain unchanged.",
+    "Configured compute-thread count is not a measured total operating-system thread count."
+  ],
+  "review_command_note": "One metadata read used the wrong location for CONTROLLER_REPAIR.json after successfully reading the entire corrected controller. Its failure and elapsed time remain in the review ledger; no checker or compiler was involved."
+}

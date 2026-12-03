@@ -1,0 +1,203 @@
+{
+  "schema": "E20-architecture-notes-v1",
+  "task": "R04-E20-CANDIDATE-ADMISSION-CLOSURE01",
+  "decision": "design_recommendation_only_no_execution_admission",
+  "source_bindings": [
+    {
+      "path": "experiment_line_20261011/round4/real_fair_execution_v5_candidate/command_lease.py",
+      "bytes": 19140,
+      "sha256": "a1b97cd1e649e2460c1faf72add6be10f10299db355e5e817ce3e068fcc389d5"
+    },
+    {
+      "path": "experiment_line_20261011/round4/real_fair_execution_v5_candidate/runtime_contract.py",
+      "bytes": 24441,
+      "sha256": "1c27095ebc053cd9a456d8cc7b18dbcf8c1d40686a5c3f0ac42a28194e02db23"
+    },
+    {
+      "path": "experiment_line_20261011/round4/real_fair_execution_v5_candidate/outer.py",
+      "bytes": 19673,
+      "sha256": "9a979905a90a032c73666e7f9bb05c419d139dcab8bb6e407fc199c3d9e5ac3f"
+    },
+    {
+      "path": "experiment_line_20261011/round4/real_fair_execution_v5_candidate/launcher.py",
+      "bytes": 17848,
+      "sha256": "4555513b6add98580bfbefe9d64fef36864d9e5592c1fd2cac0cf7353c1c892e"
+    },
+    {
+      "path": "experiment_line_20261011/round4/real_fair_execution_v5_candidate/authority/RESUME08_HB08_E19_PRE_ADMISSION_GAPS.json",
+      "bytes": 2634,
+      "sha256": "1ba81803303e318c15ae4f5bf05de94ec0d6f1a7d75859fe888adb8a3637c53d"
+    }
+  ],
+  "exact_current_lease_and_outer_functions": {
+    "command_lease.py": {},
+    "runtime_contract.py": {
+      "lease": {
+        "line": 287,
+        "end_line": 318,
+        "source": "def lease(a, admission_path, admission_sha256):\n    coord=BASE.parent/'real_fair_execution_v2/coordination'\n    # Read-only historical failure binding: candidate does not clear or retry it.\n    historical_raw = read(coord/'PHASE.json',65536)\n    historical_sha256 = 'c4985e0a6702f0e907ee143c4d1a21b02b93461f73328decd54260818ce79b91'\n    need(hashlib.sha256(historical_raw).hexdigest()==historical_sha256,\n         'historical screened phase bytes changed')\n    historical = parse(historical_raw)\n    need(historical.get('phase')=='target_failed_unknown', 'historical failed phase changed')\n    phase = parse(read(coord/'ACTIVE_CANDIDATE_20114300.json',65536))\n    need(phase.get('historical_phase_sha256')==historical_sha256,\n         'candidate active phase historical binding')\n    need(type(phase.get('lease_id')) is str and len(phase['lease_id'])==32 and\n         all(c in '0123456789abcdef' for c in phase['lease_id']), 'lease token syntax')\n    need(phase.get('task')==TASK and phase.get('slot')==SLOT and\n         phase.get('original_slot_entered_no_retry') is True,'exact E19 target phase')\n    need(phase.get('phase') == 'target' and phase.get('wrapper_pid') == os.getppid() and\n         phase.get('preparation_commands_blocked') is True, 'exclusive target phase absent')\n    record = parse(read(coord/'records'/(phase['lease_id']+'.json'),65536))\n    need(record.get('task')==TASK and record.get('slot')==SLOT and record.get('id')==phase['lease_id'] and\n         record.get('wrapper_path')==str(BASE/'command_lease.py') and\n         record.get('shared_coordination_root')==str(coord) and\n         record.get('historical_phase_sha256')==historical_sha256,'exact E19 retained lease identity')\n    need(record['phase'] == 'target' and record['role'] == 'experiments' and record['slots'] == [0,1] and\n         record['wrapper_pid'] == os.getppid() and 'end_unix' not in record and\n         record.get('child_pid',os.getpid()) == os.getpid(), 'live two-slot command lease differs')\n    need(record['seconds_cap'] == a['resources']['outer_seconds'] and\n         record['argv'] == command(a,'outer_launch',admission_path,admission_sha256,''), 'lease argv/duration differs')\n    need(type(record.get('start_monotonic_ns')) is int and\n         0 <= time.monotonic_ns()-record['start_monotonic_ns'] < a['resources']['startup_seconds']*NS,\n         'lease monotonic startup anchor absent/stale')\n    return record"
+      }
+    },
+    "outer.py": {
+      "run": {
+        "line": 130,
+        "end_line": 324,
+        "source": "def run(admission_path,admission_sha256):\n    entered=time.monotonic_ns()\n    # This fixed leaf is the permanent first launch consumption, even when the\n    # admission/bootstrap fails. Never delete, resume, replace, or choose a suffix.\n    current=Path(ROOT.anchor)\n    for component in ROOT.parent.parts[1:]:\n        current/=component\n        if current.is_symlink() or not current.is_dir():raise RuntimeError('outer ancestor absent/linked')\n    ROOT.mkdir(mode=0o700,exist_ok=False)\n    raw=(json.dumps(dict(schema='E15-launch-consumption-v1',slot='FAIR01/main/20114300/candidate/attempt01',\n        outer_pid=os.getpid(),admission_sha256=admission_sha256,entered_ns=entered,\n        consumed=True,never_retry=True),sort_keys=True)+'\\n').encode()\n    if len(raw)>4096:raise RuntimeError('outer claim byte envelope')\n    fd=os.open(ROOT/'CLAIM.json',os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)\n    try:\n        view=memoryview(raw)\n        while view:\n            n=os.write(fd,view)\n            if n<=0:raise RuntimeError('claim short write')\n            view=view[n:]\n        os.fsync(fd)\n    finally:os.close(fd)\n    fd=os.open(ROOT,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)\n    try:os.fsync(fd)\n    finally:os.close(fd)\n    # Bootstrap failure still leaves a durable consumed claim. The lease records\n    # no closure evidence and must remain in target_failed_unknown.\n    rc=bootstrap_runtime(admission_path,admission_sha256)\n    poll_budgets={}\n    part=rc.Partition(ROOT,65536);part.debited=len(raw)\n    pid=None;reaped=False;exit_code=None;exit_seen=False;session_clear=False\n    readfd=writefd=None;queue=None;pipe_open=False;failure=None;console=bytearray();truncated=False\n    previous={};interrupted=[None];seen=set();events=[];signals=[];peak_rss=0;sample_count=0;last_sample=None\n    a=None;r=None;lease_record=None;terminal=None;audit_sha=None;start=entered\n    deadline=entered+900*rc.NS;cleanup_deadline=deadline-rc.NS\n    try:\n        a=rc.load_admission(admission_path,admission_sha256);r=a['resources']\n        from startup_env import verify_environment\n        startup=verify_environment(a['environment'],'O')\n        rc.need(a['paths']['outer_root']==str(ROOT),'fixed outer root differs')\n        lease_record=rc.lease(a,admission_path,admission_sha256)\n        start=lease_record['start_monotonic_ns'];deadline=start+int(r['outer_seconds']*rc.NS)\n        work_deadline=start+int(r['work_seconds']*rc.NS)\n        cleanup_deadline=work_deadline+int(r['cleanup_seconds']*rc.NS)\n        part.limit=r['outer_bytes']\n        rc.need(time.monotonic_ns()<work_deadline,'startup exceeded work budget')\n        disk=os.statvfs(BASE)\n        rc.need(disk.f_bavail*disk.f_frsize>=r['min_free_bytes'],'admitted free-space feasibility')\n        before=rc.inventory(BASE,r)\n        rc.need(before['bytes']+r['worker_bytes']+r['overhead_bytes']+r['outer_bytes']+\n                r['failure_reserve_bytes']<=r['artifact_bytes'],'batch bytes plus runtime partitions exceed cap')\n        runtime_claim=dict(schema='E15-outer-runtime-claim-v1',slot=rc.SLOT,\n            admission_sha256=admission_sha256,outer_pid=os.getpid(),lease_id=lease_record['id'],\n            lease_start_ns=start,outer_entered_ns=entered,work_deadline_ns=work_deadline,\n            cleanup_deadline_ns=cleanup_deadline,outer_deadline_ns=deadline,startup=startup,\n            batch_before=rc.summary(before),consumed=True)\n        claim_path=ROOT/'RUNTIME_CLAIM.json';part.write(claim_path.name,runtime_claim,16384)\n        argv=rc.command(a,'coordinator',admission_path,admission_sha256,claim_path)\n        for sig in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP):\n            previous[sig]=signal.signal(sig,lambda n,f:interrupted.__setitem__(0,n))\n        readfd,writefd=os.pipe();os.set_blocking(readfd,False);pipe_open=True\n        pid=os.fork()\n        if pid==0:\n            try:\n                os.close(readfd);os.setsid()\n                for sig in previous:signal.signal(sig,signal.SIG_DFL)\n                null=os.open('/dev/null',os.O_RDONLY);os.dup2(null,0);os.close(null)\n                os.dup2(writefd,1);os.dup2(writefd,2);os.close(writefd)\n                os.chdir(a['paths']['cwd']);os.kill(os.getpid(),signal.SIGSTOP)\n                os.execve(argv[0],argv,a['environment'])\n            except BaseException:os._exit(126)\n        os.close(writefd);writefd=None\n        stop_deadline=min(work_deadline,time.monotonic_ns()+int(r['startup_seconds']*rc.NS));stopped=False\n        while time.monotonic_ns()<stop_deadline:\n            rc.poll_step(poll_budgets,'startup',8192)\n            found,status=os.waitpid(pid,os.WNOHANG|os.WUNTRACED)\n            if found:\n                if os.WIFSTOPPED(status) and os.WSTOPSIG(status)==signal.SIGSTOP:stopped=True;break\n                if os.WIFEXITED(status) or os.WIFSIGNALED(status):\n                    reaped=True;exit_code=os.waitstatus_to_exitcode(status)\n                    raise RuntimeError('C exited before stopped-session handshake')\n                raise RuntimeError('unexpected stop; C remains unreaped')\n            rc.control();rc.need(interrupted[0] is None,'outer signal during handshake');time.sleep(.01)\n        rc.need(stopped and os.getsid(pid)==pid and os.getpgid(pid)==pid,'C stopped session identity')\n        queue=select.kqueue();event=select.kevent(pid,filter=select.KQ_FILTER_PROC,\n            flags=select.KQ_EV_ADD|select.KQ_EV_ENABLE,fflags=select.KQ_NOTE_EXIT)\n        queue.control([event],0,0);os.kill(pid,signal.SIGCONT)\n        events.append(dict(event='NOTE_EXIT_registered_before_continue',pid=pid,at_ns=time.monotonic_ns()))\n        term_at=None;killed=False;next_sample=0\n        # C's cleanup endpoint is followed by the shared receipt reserve. O may\n        # use part of that reserve only for final observation/reap, never work.\n        reap_deadline=deadline-int(max(1,r['receipt_seconds']/2)*rc.NS)\n        while time.monotonic_ns()<reap_deadline:\n            rc.poll_step(poll_budgets,'work',262144)\n            now=time.monotonic_ns()\n            try:rc.control()\n            except BaseException as exc:failure=failure or rc.error_summary(exc,2048)\n            if interrupted[0] is not None:failure=failure or 'outer interruption'\n            if now>=work_deadline:failure=failure or 'absolute work cutoff'\n            if failure is not None and term_at is None and not exit_seen:\n                os.kill(pid,signal.SIGTERM);term_at=now;signals.append(dict(signal='TERM',at_ns=now))\n            if term_at is not None and now>=cleanup_deadline and not killed and not exit_seen:\n                os.kill(pid,signal.SIGKILL);killed=True;signals.append(dict(signal='KILL',at_ns=now))\n            if not exit_seen:\n                for e in queue.control(None,1,0):\n                    rc.need(e.ident==pid and e.filter==select.KQ_FILTER_PROC and e.fflags&select.KQ_NOTE_EXIT,\n                            'unexpected child process event')\n                    exit_seen=True;events.append(dict(event='C_NOTE_EXIT',at_ns=time.monotonic_ns()))\n            if pipe_open:\n                try:chunk=os.read(readfd,4096)\n                except BlockingIOError:chunk=None\n                if chunk==b'':pipe_open=False\n                elif chunk:\n                    room=r['console_bytes']-len(console);console.extend(chunk[:max(0,room)])\n                    if len(chunk)>room:truncated=True;failure=failure or 'C console cap'\n            current=rc.members(pid,session=True);seen.update(current)\n            rc.need(len(current)<=r['max_session_processes'],'unexpected session membership count')\n            if now>=next_sample and not exit_seen:\n                sample=rc.process_sample(current+[os.getpid()],r);sample_count+=1;last_sample=sample\n                peak_rss=max(peak_rss,sample['rss_bytes']);next_sample=now+int(r['sample_interval_seconds']*rc.NS)\n            if exit_seen and set(current).issubset({pid}) and not pipe_open:\n                if set(rc.members(pid,session=True)).issubset({pid}):session_clear=True;break\n            time.sleep(r['sample_interval_seconds'])\n        rc.need(exit_seen and session_clear,'unknown C exit/session clearance at external cutoff')\n        found,status=os.waitpid(pid,os.WNOHANG);rc.need(found==pid,'exit event without available reap')\n        reaped=True;exit_code=os.waitstatus_to_exitcode(status)\n        rc.need(exit_code==0,'nonzero coordinator exit')\n        terminal=rc.parse(rc.read(Path(a['paths']['overhead_root'])/'COORDINATOR_TERMINAL.json'))\n        rc.need(terminal['coordinator_pid']==pid and terminal['admission_sha256']==admission_sha256 and\n            terminal['complete'] is True and terminal['owned_group_clear'] is True and\n            terminal['unknown_residual'] is False and terminal['controller_exit']==0 and terminal['guardian_exit']==0,\n            'coordinator final identity/closure differs')\n        audit,audit_sha=rc.check_report(Path(a['paths']['output_root'])/'AUDIT_RESULT.json',a['expected_reports']['audit'])\n        rc.need(terminal['audit_result_sha256']==audit_sha and audit['return_equality'] is True,'audit final hash/equality differs')\n        rc.verify_sources(a);rc.control()\n    except BaseException as exc:\n        failure=failure or rc.error_summary(exc,2048)\n    finally:\n        if pid is not None and not reaped:\n            # Killing C closes its unique G lifeline. No PID/PGID-scoped work\n            # after reaping C. G owns descendant TERM/KILL and C owns direct reap.\n            try:\n                os.kill(pid,signal.SIGKILL);signals.append(dict(signal='KILL_exception',at_ns=time.monotonic_ns()))\n                until=deadline-int(max(1,(r or {}).get('receipt_seconds',2)/2)*rc.NS)\n                while time.monotonic_ns()<until:\n                    rc.poll_step(poll_budgets,'cleanup',8192)\n                    current=rc.members(pid,session=True);seen.update(current)\n                    if set(current).issubset({pid}):\n                        found,status=os.waitpid(pid,os.WNOHANG)\n                        if found:reaped=True;exit_code=os.waitstatus_to_exitcode(status);session_clear=True;break\n                    time.sleep(.02)\n            except BaseException as exc:failure=(failure or '')+'; unknown cleanup: '+rc.error_summary(exc,256)\n        if queue is not None:queue.close()\n        for fd in (readfd,writefd):\n            if fd is not None:os.close(fd)\n        for sig,handler in previous.items():signal.signal(sig,handler)\n    if console:part.write('CONSOLE.log',bytes(console),(r or {}).get('console_bytes',65536))\n    unknown=pid is not None and not(reaped and session_clear)\n    final_inventory=None\n    if a is not None:\n        try:\n            final_inventory=rc.inventory(BASE,r)\n            rc.need(final_inventory['bytes']+r['failure_reserve_bytes']<=r['artifact_bytes'],'batch final bytes ceiling')\n        except BaseException as exc:failure=(failure or '')+'; final inventory '+rc.error_summary(exc,256)\n    prewrite=time.monotonic_ns()\n    complete=failure is None and reaped and exit_code==0 and session_clear and exit_seen and prewrite<=deadline\n    receipt=dict(schema='E15-outer-receipt-v1',slot=rc.SLOT,admission_sha256=admission_sha256,\n        lease_id=None if lease_record is None else lease_record['id'],outer_pid=os.getpid(),coordinator_pid=pid,\n        coordinator_exit=exit_code,direct_child_reaped=reaped,exit_notification_seen=exit_seen,\n        session_clear_before_reap=session_clear,unknown_residual=unknown,observed_session_pids=sorted(seen),poll_events=rc.poll_snapshot(poll_budgets),\n        lease_start_ns=start,outer_entered_ns=entered,receipt_prewrite_ns=prewrite,\n        complete_before_receipt=complete,failure=failure,events=events,signals=signals,\n        peak_sampled_session_and_outer_rss_bytes=peak_rss,sample_count=sample_count,last_sample=last_sample,\n        sampled_rss_is_not_continuous_peak=True,audit_result_sha256=audit_sha,\n        batch_before_receipt=None if final_inventory is None else rc.summary(final_inventory),\n        console_truncated=truncated,scientific_acceptance=False,validated_trial_roots=[])\n    receipt_sha=part.write('RECEIPT.json',receipt,32768)\n    end=time.monotonic_ns();complete=complete and end<=deadline\n    output=rc.canonical(dict(schema='E15-postwrite-summary-v1',slot=rc.SLOT,lease_id=receipt['lease_id'],\n        receipt_sha256=receipt_sha,complete=complete,postwrite_ns=end,total_seconds=(end-start)/rc.NS,\n        outer_entry_seconds=(end-entered)/rc.NS,direct_child_reaped=reaped,session_clear=session_clear,\n        unknown_residual=unknown,outer_debited_bytes=part.debited,scientific_acceptance=False))\n    rc.need(len(output)<=4096,'summary bound')\n    # Receipt timestamp precedes stdout delivery; the external lease records\n    # the latter too. Bounded nonblocking delivery cannot stall past the cap.\n    os.set_blocking(1,False);view=memoryview(output)\n    while view:\n        rc.poll_step(poll_budgets,'summary',8192)\n        rc.need(time.monotonic_ns()<deadline,'summary delivery deadline')\n        try:n=os.write(1,view)\n        except BlockingIOError:\n            select.select([], [1], [], min(.02,max(0,(deadline-time.monotonic_ns())/rc.NS)))\n            continue\n        rc.need(n>0,'summary short write');view=view[n:]\n    return 0 if complete and time.monotonic_ns()<=deadline else 1"
+      }
+    },
+    "launcher.py": {}
+  },
+  "scope": "Two bounded HB08 leased stdlib source/AST commands. No project import, fixture, target, data, approval, active record or production mutation.",
+  "observed_gaps": [
+    {
+      "id": "publisher",
+      "fact": "Current command_lease consumes an already existing ACTIVE ready record; it does not supply the independently approved publisher that creates it."
+    },
+    {
+      "id": "clock",
+      "fact": "Current argument/live/phase/active/grant/source/slot work precedes start; elapsed and charge are recorded before all final readback/publication work."
+    },
+    {
+      "id": "early_failure",
+      "fact": "Current failures before initial record and ACTIVE target publication can escape persistent candidate invocation attribution."
+    }
+  ],
+  "recommended_roles": {
+    "D": "An already authenticated scheduler/dispatch supervisor, with an explicit original-candidate invocation authorization distinct from preparation or fixture approval. D is the durable dispatch owner and sole owner of the existing v2 phase.lock and both slot locks.",
+    "L": "A frozen target lease/controller child started only after a durable once-only dispatch commitment. L performs bounded runtime/grant/approval/source validation and starts O. L must not open or reacquire the same locks. L remains O direct parent, so runtime_contract wrapper_pid == os.getppid() can be preserved.",
+    "O": "Existing outer process; authenticated runtime_lease additionally binds the dispatch ID, D/L identity, absolute deadlines and dispatch commitment. Existing C/G/A/W/N/audit scientific chain remains unchanged.",
+    "identity": "Keep logical candidate task R04-E19-CANDIDATE-INTEGRATION01 and original slot FAIR01/main/20114300/candidate/attempt01 where required; E20 is repair/provenance. Keep actual required F24 review task name, do not relabel it E20."
+  },
+  "ordering": [
+    "Preparation creates no real approval, ACTIVE or dispatch-consumption file. Future scheduler recognizes exact explicit dispatch authority and fixed task/slot/source/argv anchors before treating an invocation as an authorized attempt.",
+    "At that authorized invocation boundary, D records the earliest available monotonic start and durably creates a fixed-name O_EXCL dispatch commitment for this original slot before starting a new interpreter. No retry/replacement is permitted. This fixed exclusive marker is uniqueness evidence, not a new flock domain.",
+    "D attempts the existing phase.lock and both slots using nonblocking acquisition. Lock failure belongs to the already consumed dispatch, produces failure/unknown closure and launches no child. Historical PHASE bytes/state stay read-only.",
+    "D starts L under the same absolute budget. L starts with a bounded inherited handshake before any project import or O spawn. D retains L PID, publishes the bounded lease identity, then releases that handshake. L import/argument/validation failures are observed by D even if L cannot publish.",
+    "After genuine fixed-schema approvals and all exact bindings pass, publish ACTIVE directly as consumed target state under the held same-domain locks. Avoid a newly reusable ready_for_explicit_once interval; if retaining that legacy state, dispatch commitment must independently and irrevocably prevent replay.",
+    "L starts O as its direct child. D holds locks throughout; L/O do not reacquire. Their records bind D owner PID and L wrapper PID separately. Cleanup/finalization and all readbacks/publications use the original absolute clock.",
+    "All exits converge to one bounded terminal publication sequence. Failure cannot restore preparation/ready or clear original_slot_entered_no_retry. Publication/cleanup uncertainty remains consumed and HOLD."
+  ],
+  "fixed_future_schemas": {
+    "dispatch_commit_required": [
+      "schema",
+      "logical_task",
+      "repair_task",
+      "slot",
+      "dispatch_id",
+      "decision_explicit_once",
+      "original_slot_entered_no_retry:true",
+      "historical_phase_sha256",
+      "scheduler_source_pin",
+      "lease_source_pin",
+      "outer_source_pin",
+      "runtime_pin",
+      "exact_argv_and_sha256",
+      "grant_pin",
+      "runtime_spec_pin",
+      "candidate_review_pin",
+      "coordinator_acceptance_pin",
+      "entry_approval_pin",
+      "scheduler_pid",
+      "start_monotonic_ns",
+      "whole_deadline_ns",
+      "work_deadline_ns",
+      "cleanup_deadline_ns",
+      "inner_receipt_deadline_ns",
+      "fixed_output_paths"
+    ],
+    "lease_required": [
+      "existing schema/id/task/slot/role/phase",
+      "wrapper_pid=L",
+      "dispatch_owner_pid=D",
+      "dispatch_id",
+      "dispatch_commit_path/sha256",
+      "shared_coordination_root",
+      "slots:[0,1]",
+      "lock_owner:dispatch",
+      "historical_phase_sha256",
+      "exact argv/sha256",
+      "start_monotonic_ns inherited from D",
+      "seconds_cap:895 for inherited O envelope",
+      "whole_invocation_cap_seconds:900",
+      "original_slot_entered_no_retry:true",
+      "child_spawn_attempted",
+      "child_pid if known",
+      "returncode/timeout/signal",
+      "child_reaped",
+      "cleanup_unknown",
+      "terminal publication status"
+    ],
+    "active_required": [
+      "fixed E19 candidate activity schema or an explicitly migrated successor",
+      "task/slot",
+      "phase target or terminal",
+      "activation_decision genuine approved_candidate_once",
+      "original_slot_entered_no_retry:true",
+      "dispatch_id/commit pin",
+      "lease_id",
+      "dispatch_owner_pid",
+      "wrapper_pid",
+      "historical_phase_sha256",
+      "grant/spec/gate/review/coordinator/entry pins",
+      "start/deadline fields",
+      "preparation_commands_blocked:true",
+      "failure_or_unknown status"
+    ],
+    "approval_checks": "Exact key sets, types, schema, task, slot, seed 20114300, arm candidate, decision and all conditions; canonical fixed paths and length/hash pins; no historical F22 transfer, no invented F24 approval. Verify approval read bytes and source-map bindings, not caller-supplied booleans.",
+    "compatibility": "The lists are proposed requirements, not a claim that current validators already accept added fields. Freeze exact compatible schemas and update all readers together; do not add fields silently to an exact-key grant."
+  },
+  "clock_contract": {
+    "anchor": "D clock starts before dispatch commitment and all child validation, import, argument, lock, authorization, spawn, execution and finalization stages. If D itself is a newly launched interpreter, an existing authenticated parent must provide/observe the earlier invocation anchor; otherwise initial interpreter time stays explicitly outside demonstrated coverage.",
+    "deadlines": "Retain work <= t0+840, cleanup <= t0+880, inner receipt <= t0+895; final outer scheduler observation/closure must fit <= t0+900. Every operation uses remaining time; no per-stage reset. Early validation consumes the same budget.",
+    "supervision": "Potentially blocking complex validation, full hash passes, retained readbacks and final record writes must occur in supervised children or be explicitly part of the scheduler I/O trust boundary. A timeout check after an unbounded synchronous fsync does not prove <=900.",
+    "terminal_measurement": "Record final measured time only after the final child publication/readback and cleanup observation. The publisher cannot truthfully hash or include its own not-yet-closed scheduler receipt. Use parent closed receipt/append-only closure evidence outside immutable child manifest; never project an open receipt as closed.",
+    "limitation": "Finite read/write/poll counts and absolute timeouts provide fail-closed execution design, not a success-speed guarantee or a guarantee against OS stalls. If final publication or process reap cannot finish by deadline, retain consumed commitment and report timeout/unknown; do not assert durable terminal completion or descendant clearance."
+  },
+  "finite_cost_contract": {
+    "reads": "Use existing pre-read caps and growth checks: CONTROL 2 MiB, phase/record 64 KiB, grant 16 KiB, spec 128 KiB, outer receipt 32 KiB, project source 2 MiB; approval-specific caps must match policy. Every polling/read loop has a pre-work count and no catch-path unlimited retries.",
+    "publications": "Freeze a site-by-site bounded state graph before approval. A possible design budget is 8 fixed publication sites: dispatch commitment, initial lease, active consumed state, validated lease, child identity lease, terminal lease, terminal active, dispatcher outcome. Failure paths reuse terminal sites; do not append on every poll. This is a proposed cap, not measured/current-source accounting.",
+    "fsync": "For an atomic replace publication count file fsync and parent-directory fsync separately, include temporary plus old destination byte peak and cleanup failures. The initial exclusive commitment requires durable file and directory handling; no truncating replacement of an existing commitment.",
+    "ipc": "Bound the readiness/validation/child-identity/terminal handshakes by fixed message count, fixed byte caps and shared absolute deadlines. Bound diagnostics without custom exception formatting.",
+    "resource_delta": "Include D/L processes, extra bounded records and all source/runtime/approval rehashes in the future resource envelope. Do not multiply quotas without call counts; do not claim current 64 MiB/RSS or 900-second success from source alone."
+  },
+  "critical_risks": [
+    "Durability cannot be guaranteed if the sole dispatch-commit write/fsync itself fails. The already authenticated scheduler must retain its prior durable dispatch reservation; otherwise report unknown original-slot consumption and forbid further attempts. Never silently retry an uncertain commit.",
+    "If D dies and locks release, durable consumed ACTIVE/commit must still block every participating gate from entering candidate/preparation incorrectly. Record identity alone does not prove a live OS flock; this remains a cooperative protocol with the same lock domain.",
+    "Never use record.wrapper_pid=D while L is O direct parent: current runtime_lease parent check would fail. Keep wrapper_pid=L and add/bind dispatcher identity, or remove L and make D directly parent O with an explicitly updated checked chain.",
+    "A failed or malicious unapproved preparation invocation must not consume a genuine candidate slot. Distinguish explicit authorized once-dispatch from source/fixture work before the irreversible reservation; subsequent actual dispatch validation failures remain consumed.",
+    "A claimed late terminal publication must not mask an exceeded whole deadline. No recursive self-manifest/receipt closure and no false fully reaped/clear claims after unknown spawn or cleanup.",
+    "No actual ACTIVE publisher/record, admission, approval or target should run during this E20 architecture work."
+  ],
+  "accounting": {
+    "command_count_including_this_publication": 2,
+    "maximum_commands": 2,
+    "maximum_actual_charged_seconds": 20,
+    "receipt_policy": "This publisher receipt is open at write time; parent must read both actual closed HB08 receipts after exit. No projected closed receipt is represented.",
+    "observed_closed_e20_receipts": [
+      {
+        "id": "3409374020f64659a6f649dbe5810e7a",
+        "pin": {
+          "path": "experiment_line_20261011/round4/real_fair_execution_v2/coordination/records/3409374020f64659a6f649dbe5810e7a.json",
+          "bytes": 1805,
+          "sha256": "d57936f22d671e49756bb1b7fca55f8f16856cde09dbfc413b067b7abb9922d4"
+        },
+        "charge_seconds": 2
+      },
+      {
+        "id": "d44e079910994835ac74e55555141f07",
+        "pin": {
+          "path": "experiment_line_20261011/round4/real_fair_execution_v2/coordination/records/d44e079910994835ac74e55555141f07.json",
+          "bytes": 1806,
+          "sha256": "06da02bd23b20a2345a8d365f5cb56f4fdbe696b41efcb067f7d1596de9a9e46"
+        },
+        "charge_seconds": 2
+      }
+    ],
+    "open_e20_receipts_at_write": [
+      {
+        "id": "a3175f3066f24f938f7f5c179ac3677e",
+        "path": "experiment_line_20261011/round4/real_fair_execution_v2/coordination/records/a3175f3066f24f938f7f5c179ac3677e.json"
+      }
+    ]
+  }
+}

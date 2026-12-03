@@ -1,0 +1,30 @@
+{
+  "review_id": "F08-LAUNCH-CONTROLLER-INDEPENDENT-v1",
+  "status": "BLOCKED_NARROW_CONTROLLER_CORRECTIONS",
+  "launch_clearance": false,
+  "proof_promotion_clearance": false,
+  "runner_sha256": "d1a9aa79ff9bb15919d183570e999ff2ac4cbd68d23d37ec019d99270a28b979",
+  "bindings_sha256": "1117443344741a584f088e7d2c1be016518fa36442937bbfa787fefde4d11094",
+  "authorization": "RESUME03; original F08 scope and cumulative budgets remain in force",
+  "prior_binding_review": "BINDINGS_REVIEW.json; completed full identity verification is retained without repetition",
+  "compiler_checker_build_test_replay_commands_by_reviewer": 0,
+  "findings": [
+    {
+      "id": "F08-LAUNCH-01",
+      "lines": [28, 53, 64, 80, 138],
+      "finding": "The approved runner and runtime-bindings hashes are asserted only at main entry. Later guards and launches reload the binding document and inspector output and can compare against a changed baseline without rejecting it.",
+      "required_change": "Freeze the approved runner hash, bindings hash and parsed binding data once. Before and after every guard, and immediately before checker launch, reject a mismatch in the approved runner, binding document, recorded inspector output hash or inspector source hash. Resolve guards from the frozen binding data."
+    },
+    {
+      "id": "F08-LAUNCH-02",
+      "lines": [76, 78, 133, 147],
+      "finding": "Fresh admission omits individual within_attempt_cap and process_reaped checks and does not reject an existing runner failure. A fourth diagnostic that exits zero but exceeds its individual cap can leave four apparently eligible receipts even though its driver failed.",
+      "required_change": "Require four exact expected diagnostic targets, process_reaped, within_attempt_cap, normal_exit_zero, group absence, post-identity success and matching approved runner/bindings identities. Reject fresh admission after any prior runner failure."
+    }
+  ],
+  "limits": [
+    "This is a source review of the controller and previously verified runtime bindings, not a checker execution or proof acceptance.",
+    "No claim of successful fresh replay is made; prior F07 timeout findings and immutable source-fidelity recommendations remain unchanged.",
+    "Any later clearance must bind the corrected runner hash. Final proof acceptance still requires successful bounded diagnostics, successful fresh replay and independent coordinator intake."
+  ]
+}

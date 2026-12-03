@@ -1,0 +1,1037 @@
+Mathematical Programming
+https://doi.org/10.1007/s10107-020-01586-y
+
+FULL LENGTH PAPER
+    Series B
+
+Near-optimal analysis of Lasserre’s univariate
+measure-based bounds for multivariate polynomial
+optimization
+
+Lucas Slot1 · Monique Laurent1,2
+
+Received: 30 January 2020 / Accepted: 15 October 2020
+© The Author(s) 2020
+
+
+Abstract
+We consider a hierarchy of upper approximations for the minimization of a polynomial
+ f over a compact set K ⊆ Rn proposed recently by Lasserre (arXiv:1907.097784,
+2019). This hierarchy relies on using the push-forward measure of the Lebesgue mea-
+sure on K by the polynomial f and involves univariate sums of squares of polynomials
+with growing degrees 2r . Hence it is weaker, but cheaper to compute, than an earlier
+hierarchy by Lasserre (SIAM Journal on Optimization 21(3), 864–885, 2011), which
+uses multivariate sums of squares. We show that this new hierarchy converges to the
+global minimum of f at a rate in O(log2 r /r 2 ) whenever K satisfies a mild geometric
+condition, which holds, eg., for convex bodies and for compact semialgebraic sets with
+dense interior. As an application this rate of convergence also applies to the stronger
+hierarchy based on multivariate sums of squares, which improves and extends earlier
+convergence results to a wider class of compact sets. Furthermore, we show that our
+analysis is near-optimal by proving a lower bound on the convergence rate in Ω(1/r 2 )
+for a class of polynomials on K = [−1, 1], obtained by exploiting a connection to
+orthogonal polynomials.
+
+Keywords Polynomial optimization · Sum-of-squares polynomial · Lasserre
+hierarchy · Push-forward measure · Semidefinite programming · Needle polynomial
+
+Mathematics Subject Classification 90C22 · 90C26 · 90C30
+
+
+This work is supported by the European Union’s EU Framework Programme for Research and Innovation
+Horizon 2020 under the Marie Skłodowska-Curie Actions Grant Agreement No 764759 (MINOA).
+
+B Monique Laurent
+      Monique.Laurent@cwi.nl
+      Lucas Slot
+      Lucas.Slot@cwi.nl
+
+1     Centrum Wiskunde & Informatica (CWI), Amsterdam, The Netherlands
+2     Tilburg University, Tilburg, The Netherlands
+
+
+                                                                                     123
+                                                                                               L. Slot, M. Laurent
+
+
+1 Introduction
+
+Consider the problem of finding the minimum value taken by an n-variate polynomial
+f ∈ R[x] over a compact set K ⊆ Rn , i.e., computing the parameter:
+
+                                            f min = min f (x).                                               (1)
+                                                    x∈K
+
+
+Throughout we also set f max = max x∈K f (x). Computing the parameter f min (or
+f max ) is a hard problem in general, including for instance the maximum stable set
+problem as a special case. For a general reference on polynomial optimization and its
+applications, we refer, eg., to [14,16].
+   If we fix a Borel measure   λ with support K , problem (1) may be reformulated
+as minimizing the integral K f (x)σ (x)dλ(x) over all sum-of-squares polynomials
+σ ∈ Σ[x] that provide a probability density on K with respect to the measure λ. By
+bounding the degree of σ , we obtain the following hierarchy of upper bounds on f min
+proposed by Lasserre [15]:
+                                                                                                
+  f min ≤ f (r ) := min             f (x)σ (x)dλ(x) : σ ∈ Σ[x]r ,                    σ (x)dλ(x) = 1 . (2)
+                               K                                                 K
+
+
+Here Σ[x] denotes the set of polynomials that can be written as a sum of squares of
+polynomials and we set Σ[x]r = Σ[x]∩R[x]2r . Since sums of squares of polynomials
+can be expressed using semidefinite programming, for any fixed r ∈ N the parameter
+ f (r ) can be computed efficiently by semidefinite programming
+                                                              or, even simpler, as the
+smallest eigenvalue of an appropriate matrix of size n+r  r ([15], see also [5]).
+     Recently, Lasserre [17] introduced new, weaker but more economical, upper bounds
+on f min that are based on a univariate approach to the problem. For this purpose, he
+considers the push-forward measure λ f of λ by f , which is defined by
+
+                   λ f (B) = λ( f −1 (B))           for any Borel set B ⊆ R.                                 (3)
+
+Note that for any measurable function g : R → R, we thus have
+                                                       
+                                       g(t)dλ f (t) =           g( f (x))dλ(x).                              (4)
+                              f (K )                        K
+
+
+We then can define the following hierarchy of upper bounds on f min :
+                                                                                                  
+           (r )
+ f min ≤ f pfm  := min                 ts(t)dλ f (t) : s ∈ Σ[t]r ,                   s(t)dλ f (t) = 1
+                              f (K )                                       f (K )
+                                                                                                       
+               = min               f (x)s( f (x))dλ(x) : s ∈ Σ[t]r ,                    s( f (x))dλ(x) = 1 .
+                              K                                                     K
+                                                                                                             (5)
+
+
+123
+Near-optimal analysis of Lasserre’s univariate measure-based bounds
+
+
+The difference with the parameter f (r ) is that we now restrict the search to univariate
+sums of squares s ∈ Σ[t]r , which we then evaluate at the polynomial f , leading to
+the multivariate sum of squares σpfm := s ◦ f ∈ Σ[x]r d if f has degree d. Therefore
+we have the inequality
+                                                    (r )
+                                f min ≤ f (r d) ≤ f pfm .                             (6)
+
+
+                             (r )
+Again, the parameter f pfm can be computed efficiently for any fixed r . But now it can
+be computed as the smallest eigenvalue of an appropriate matrix of much smaller size
+                                                                     (r )
+r +1 (see (8) below). Asymptotic convergence of the parameters f pfm to f min is shown
+in [17], but no quantitative results are given there. In this paper, we are interested in
+                                                      (r )
+analyzing the convergence rate of the parameters f pfm to the global minimum f min in
+terms of the degree r .
+
+1.1 Previous work
+
+In what follows we always consider for λ the Lebesgue measure on K (unless specified
+otherwise). Several results exist on the convergence rate of the parameters f (r ) to the
+global minimum f min , depending on the set K . The best rates in O(1/r 2 ) were shown in
+[5,6,23] when K belongs to special classes of convex bodies, including the hypercube
+[−1, 1]n , the ball B n , the sphere S n−1 , the standard simplex Δn and compact sets
+that are locally ‘ball-like’. Furthermore, it was shown in [5] that this analysis is best
+possible in general (already for K = [−1, 1] and f (x) = x). The starting point for
+each of these results is a connection between the parameters f (r ) and the smallest
+roots of certain orthogonal polynomials (see [5, Sect. 2] and the short recap below).
+     In [23, Theorems 10-11], a rate in O(log2 r /r 2 ) was shown for general convex
+bodies K , as well as a rate in O(log r /r ) for general compact sets K that satisfy a minor
+geometric condition (a srengthening of Assumption 1 below). There the analysis relied
+on constructing explicit sum-of-squares densities that approximate well the Dirac delta
+function at a global minimizer of f , making use of the so-called ‘needle’ polynomials
+from [12]. An improved rate in O(logk r /r k ) was shown in [23, Theorem 14] when
+the partial derivatives of f up to degree k − 1 vanish at one of its global minimizers
+on K .
+     When K is a convex body, a convergence rate in O(1/r ) had been shown earlier in
+[4], by exploiting a link to simulated annealing. There the authors     considered sum-of-
+squares densities of (roughly) the form σ = s ◦ f , where s(t) = 2r        k=0 (−t/T ) /k! ∈
+                                                                                       k
+
+Σ[t]r is the truncated Taylor expansion of the exponential e       −t/T . Hence this specific
+choice of s (or σ ) provides an upper bound not only for the parameter f (r d) (as
+                                                  (r )
+exploited in [4]) but also for the parameter f pfm and thus the result of [4] gives directly
+   (r )
+ f pfm − f min = O(1/r ) when K is a convex body.
+                                                                                (r )
+     The result above gives a first quantitative analysis of the parameters f pfm for convex
+bodies. In this paper we improve this result in two directions. First we sharpen the
+analysis and show the stronger convergence rate O(log2 r /r 2 ) and second we show
+that this analysis applies a large class of compact sets (those satisfying Assumption
+1), which includes all semialgebraic sets that have a dense interior.
+
+                                                                                  123
+                                                                             L. Slot, M. Laurent
+
+
+   We also mention briefly another hierarchy of bounds when K is a semialgebraic
+set, of the form
+
+
+       K = {x ∈ Rn : g1 (x) ≥ 0, . . . , gm (x) ≥ 0} with g1 , . . . , gm ∈ R[x].
+
+
+Then lower bounds for the minimum of f over K can be obtained as
+
+                   ⎧
+                   ⎨            m
+       f (r ) = sup λ : f − λ =   σjgj,
+                   ⎩
+                                   j=0
+                                                                                    ⎫
+                                                                                    ⎬
+              σ j sum-of-squares polynomials, deg(σ j g j ) ≤ 2r (0 ≤ j ≤ m)
+                                                                                    ⎭
+
+
+(setting g0 = 1). This hierarchy has been widely studied in the literature (see, eg.,
+[14,16] and references therein). Asymptotic convergence to f min holds when the semi-
+algebraic set K satisfies the Archimedean condition (which implies K is compact) [13]
+and relies on the positivity certificate of Putinar
+                                               n [20].        (The Archimedean condition
+requires existence of R > 0 such that R − i=1            2 lies in the quadratic module gen-
+                                                       xi
+erated by the g j ’s, consisting of the polynomials j s j g j for some sum-of-squares
+polynomials s j ). The question arises naturally of analyzing the quality of the bounds
+ f (r ) . A convergence rate in O(1/(log(r /c))1/c ) is shown in [18], where c is a constant
+depending only on K . If in the definition of the bounds      f (r ) we allow
+                                                                             decompositions
+in the preordering, which consists of the polynomials J ⊆[m] σ J j∈J g j with σ J
+sum-of-squares polynomials, then, based on Schmüdgen’s positivity certificate [21],
+asymptotic convergence holds for any compact K and a stronger convergence rate
+in O(1/r c ) was shown in [22] (where c again depends only on K ). When allowing
+decompositions in the preordering a stronger convergence rate in O(1/r ) was shown
+for special sets like the simplex (in [1]) and the hypercube (in [2]). (See also [7] for an
+overview). For the minimization of a homogeneous polynomial f over the unit sphere
+an improved convergence rate in O(1/r 2 ) for the bounds f (r ) was shown recently
+in [11] (improving the earlier rate in O(1/r ) from [9]). It turns out that this analy-
+sis relies (implicitly) on the convergence rate of the upper bounds for a special class
+of polynomials. This indicates there are intimate links between the upper and lower
+bounds f (r ) and f (r ) , which forms an additional motivation for better understanding
+the upper bounds f (r ) . Showing an improved convergence analysis for the bounds f (r )
+for broader classes of semialgebraic sets remains an important research question.
+
+1.2 New results
+
+The main contribution of this paper is the following bound on the convergence rate of
+                (r )
+the parameter f pfm  that holds whenever K satisfies a minor geometric condition.
+
+
+
+123
+Near-optimal analysis of Lasserre’s univariate measure-based bounds
+
+
+Theorem 1 Let K ⊆ Rn be a compact connected set satisfying Assumption 1 below.
+Then we have
+
+                                    (r )
+                                  f pfm − f min = O(log2 r /r 2 ).
+
+In view of (6), we immediately get the following corollary, extending the rate in
+O(log2 r /r 2 ), shown in [23] for convex bodies, to all connected compact sets K
+satisfying Assumption 1.
+Corollary 1 Let K ⊆ Rn be a compact connected set satisfying Assumption 1. Then
+we have
+
+                                  f (r ) − f min = O(log2 r /r 2 ).
+
+In light of the following special case of [5, Corollary 3.2] our result on the convergence
+          (r )
+rate of f pfm  is best possible in general, up to the log-factor.
+Theorem 2 [5] Let K = [−1, 1] and let f (x) = x. Then f (r ) = −1 + Θ(1/r 2 ). As a
+                              (r )
+direct consequence, we have f pfm  (= f (r ) ) = −1 + Ω(1/r 2 ).
+                                                                                        (r )
+As an additional result, we extend the lower bound Ω(1/r 2 ) on the error range f pfm −
+f min to the class of functions f (x) = x 2k with integer k ≥ 1.
+Theorem 3 Let K = [−1, 1] and let f (x) = x 2k for k ≥ 1 integer. Then we have
+  (r )
+f pfm  = Ω(1/r 2 ).
+Combining Theorem 3 with the fact that f (r ) = O(log2k r /r 2k ) when f (x) = x 2k
+(using [23, Theorem 14]), we thus show a large separation between the asymptotic
+                                   (r )
+quality of the bounds f (r ) and f pfm for this class of functions.
+
+1.3 Approach and discussion
+
+As already mentioned above, a crucial ingredient in the analysis of the parameters
+ f (r ) for special compact sets like the hypercube [−1, 1]n , the ball, the sphere, or the
+simplex, is the analysis in the univariate case when K = [−1, 1] (equipped with the
+Lebesgue measure or more generally allowing a weight of Jacobi type) and the special
+polynomial f (t) = t. Let { pi ∈ R[t]i : i ∈ N} be the (unique) orthonormal basis of
+R[t] with respect to the inner product ·, · λ given by
+                                           
+                               p, q λ =            pqdλ for p, q ∈ R[t].                   (7)
+                                               K
+
+
+Then, as is shown in [5], the parameter f (r ) coincides with the smallest eigenvalue of
+the (truncated) moment matrix Mλ,r of λ, which is defined as
+                                                                        r
+                                   Mλ,r :=                  t pi p j dλ            .       (8)
+                                                        K                  i j=0
+
+
+                                                                                       123
+                                                                                      L. Slot, M. Laurent
+
+
+A classical result on orthogonal polynomials (cf., eg., [24]) shows that the eigenvalues
+of Mλ,r are given by the roots of pr +1 . Hence, the parameter f (r ) is equal to the smallest
+root of pr +1 , the asymptotic behaviour of which is well understood and known to be
+in −1 + Θ(1/r 2 ) when λ is a measure of Jacobi type ([5], see also Lemma 2 below).
+    Recall that λ f is the push-forward measure of λ by f , as defined in (3), and f (K ) =
+[ f min , f max ] since we assume K is compact and connected. Let { p f ,i : i ∈ N} denote
+the orthonormal basis of R[t] with respect to the inner product ·, · λ f on the interval
+[ f min , f max ]. In view of the above discussion, if we use the first (univariate) formulation
+      (r )                                               (r )
+of f pfm in (5), we can immediately conclude that f pfm is equal to the smallest eigenvalue
+of the matrix
+                                      fmax                            r
+                        Mλ f ,r :=              t p f ,i p f , j dλ f             ,
+                                        f min                            i, j=0
+
+
+and also to the smallest root of the orthogonal polynomial p f ,r +1 . However it is not
+clear how to exploit this connection in order to gain information about the convergence
+                           (r )
+rate of the parameters f pfm since the orthogonal polynomials p f ,i are not known
+explicitly in general.
+   In this paper, we will go back to the idea of trying to find a good sum-of-squares
+polynomial approximation of the Dirac delta function. As in [23], we make use of the
+needle polynomials from [12] for this purpose. The difference with the approach in
+[23] is that we now work on the interval [ f min , f max ]; so we need an approximation
+of the Dirac delta function centered at f min , which is on the boundary of this interval.
+As is already noted in [12], this special setting allows for better approximations than
+would be available in general.
+
+1.4 Outline
+
+The rest of the paper is organized as follows. In Sect. 2 we give a proof of Theorem
+1. Then, in Sect. 3, we prove Theorem 3. We provide some numerical examples that
+                                                              (r )
+illustrate the practical behaviour of the bounds f (r ) and f pfm in Sect. 4. Finally, in
+Sect. 5, we give a small discussion of the geometric Assumption 1 below and we show
+that it is satisfied by the compact semialgebraic sets with a dense interior.
+
+
+2 Convergence analysis for the new hierarchy
+
+We first state the precise geometric condition alluded to in Theorem 1.
+
+Assumption 1 There exist positive constants  K , η K > 0 and N ≥ n, such that, for
+all x ∈ K and 0 < δ ≤  K , we have
+                                                       
+                           vol K ∩ Bδn (x) ≥ η K δ N vol B n .                                      (9)
+
+Here, Bδn (x) is the Euclidean ball centered at x with radius δ and B n = B1n (0).
+
+123
+Near-optimal analysis of Lasserre’s univariate measure-based bounds
+
+
+A slightly stronger version of Assumption 1 (requiring N√= n) was introduced in [3],
+where it was used to give the first error analysis in O(1/ r ) for the bounds f (r ) . The
+condition of [3] is satisfied, eg., when K is a convex body, or more generally when
+K satisfies an interior cone condition, or when K is star-shaped with respect to a ball
+(see also [3] for a more complete discussion). The weaker condition (9) is satisfied
+additionally by the compact semialgebraic sets that have a dense interior, which allows
+in particular that K has certain types of cusps. We discuss Assumption 1 in more detail
+in Sect. 5 below.
+   We show the following restatement of Theorem 1.
+
+Theorem 4 Assume K is connected, compact and satisfies the above geometric con-
+dition (9). Then there exists a constant C (depending only on n, the Lipschitz constant
+of f and K ) such that
+
+                    (r )                log2 r
+                  f pfm − f min ≤ C            ( f max − f min ) for all large r .
+                                          r2
+
+The rest of this section is devoted to the proof of Theorem 4. We will make the
+following assumptions in order to simplify notation in our arguments. Let a be a
+global minimizer of f in K . After applying a suitable translation (replacing K by
+K − a and the polynomial f by the polynomial x → f (x − a)), we may assume that
+a = 0, that is, we may assume that the global minimum of f over K is attained at the
+origin. Furthermore, it suffices to work with the rescaled polynomial
+
+                                                  f (x) − f min
+                                       F(x) :=                  ,
+                                                  f max − f min
+
+which satisfies F(K ) = [0, 1], with Fmin = 0 and Fmax = 1. Indeed, one can easily
+check that
+
+                                (r )                                  (r )
+                               f pfm − f min ≤ ( f max − f min )Fpfm .
+
+Then, for this polynomial F, we know that the support of the push-forward measure
+λ F is equal to [0, 1], and (5) gives
+
+                    1                                     1   
+     (r )
+   Fpfm = min              ts(t)dλ F (t) : s ∈ Σ[t]r ,
+                                                 s(t)dλ F (t) = 1
+                  
+                    0                         0
+                                                                       (10)
+            = min     F(x)s(F(x))dλ(x) : s ∈ Σ[t]r ,   s(F(x))dλ(x) = 1 .
+                       K                                              K
+
+                                 (r )
+In order to analyze the bound Fpfm    , we follow a similar strategy to the one employed
+                                (r )
+in [23] to analyze the bound F . Namely, we construct a univariate sum-of-squares
+polynomial s which approximates well the Dirac delta centered at the origin on the
+interval [0, 1], making use of the so-called 21 -needle polynomials from [12].
+
+
+                                                                                     123
+                                                                                                           L. Slot, M. Laurent
+
+
+Lemma 1 [12] Let h ∈ (0, 1) be a scalar and let r ∈ N. Then there exists a univariate
+polynomial νrh ∈ Σ[t]2r satisfying the following properties:
+
+                                  νrh (0) = 1,
+                            0 ≤ νrh (t) ≤ 1 for all t ∈ [0, 1],                                                         (11)
+                                                             √
+                                                    − 12 r
+                                  νrh (t) ≤ 4e                   h
+                                                                          for all t ∈ [h, 1].
+
+We consider the sum-of-squares polynomial s(t) := Cνrh (t), where h ∈ (0, 1) will
+be chosen later, and C is chosen so that s is a density on [0, 1] with respect to the
+measure λ F . That is,
+
+                                                                                −1
+                                  C=               νrh (F(x))dλ(x)                      .
+                                               K
+
+
+As s is a feasible solution to (10), we obtain
+
+                                                                         
+                                                                              K F(x)νr (F(x))dλ(x)
+                                                                                       h
+               (r )
+              Fpfm  ≤           F(x)s(F(x))dλ(x) =                                                  .
+                                                                                 K νr (F(x))dλ(x)
+                                                                                    h
+                            K
+
+
+Our goal is thus to show that
+                                                                2 
+                                      K F(x)νr (F(x))dλ(x)
+                                               h
+                                                                 log r
+                   ratio :=                                 = O        .                                                (12)
+                                         K νr (F(x))dλ(x)          r2
+                                            h
+
+
+Define the set
+
+                                      K h = {x ∈ K : F(x) ≤ h}.
+
+We first work out the numerator of (12), which we split into two terms, depending
+whether we integrate on K h or on its complement:
+                                                                                      
+        F(x)νrh (F(x))dλ(x) =          F(x)νrh (F(x))dλ(x) +                                         F(x)νrh (F(x))dλ(x)
+    K                               Kh                                                      K \K h
+                                                         
+                                 ≤h     νrh (F(x))dλ(x) +                                     νrh (F(x))dλ(x).
+                                          Kh                                        K \K h
+
+
+Here we have upper bounded F(x) by h on K h and by 1 on K \ K h . On the other
+hand, we can lower bound the denominator in (12) as follows:
+                                                            
+                                νrh (F(x))dλ(x) ≥                         νrh (F(x))dλ(x).
+                            K                                        Kh
+
+
+123
+Near-optimal analysis of Lasserre’s univariate measure-based bounds
+
+
+Combining the above two inequalities on numerator and denominator we get
+                                               
+                                           K \K νr (F(x))dλ(x)
+                                                   h
+                               ratio ≤ h +  h h               .
+                                            K h νr (F(x))dλ(x)
+
+Thus we only need to upper bound the second term above. We first work on the
+numerator. For any√x ∈ K \ K h we have F(x) > h and thus, using (11), we get
+                 1
+νrh (F(x)) ≤ 4e− 2 r h . This implies
+                                                                                √
+                                                                             1
+                                       νrh (F(x))dλ(x) ≤ 4e− 2 r                     h
+                                                                                         λ(K ).
+                              K \K h
+
+Next, we bound the denominator. In [23, Corollary 4], it is observed that
+
+                                                       1                                    1
+                      νrh (t) ≥ 1 − 32r 2 t ≥                   for all t ∈ [0,                  ].
+                                                       2                                   64r 2
+
+Set ρ = 64r1 2 . We will later choose h ≥ ρ, so that K h ⊇ K ρ := {x ∈ K : F(x) ≤ ρ}
+and νrh (F(x)) ≥ 21 for all x ∈ K ρ . As K is compact, there exists a Lipschitz constant
+C F > 0 such that
+                             F(x) ≤ C F x for all x ∈ K .                         (13)
+Note that K ∩ Bρ/C
+               n
+                   F
+                     ⊆ K ρ . By the geometric assumption (9) we have
+                                                                        N
+                                                                    ρ
+                              λ(K ∩ Bρ/C
+                                     n
+                                         F
+                                           ) ≥ ηK                                λ(B n )
+                                                                    CF
+
+for all r large enough such that ρ/C F ≤  K . We can then lower bound the denominator
+as follows:
+                             
+                                                       1          1
+            νrh (F(x))dλ(x) ≥      νrh (F(x))dλ(x) ≥ λ(K ρ ) ≥ λ(K ∩ Bρ/C    n
+                                                                               F
+                                                                                 )
+        Kh                      Kρ                     2          2
+                                         
+                               1        ρ N
+                            ≥ ηK              λ(B n ).
+                               2       CF
+
+Combining the above inequalities, we obtain
+                                                   1
+                                                       √
+                                       e− 2 r h 8 · λ(K )(C F ) N
+                           ratio ≤ h +         ·                  .
+                                         ρN         η K λ(B n )
+                                   2
+If we now select h = 4(N + 1) logr r , we have h ≥ ρ and a straightforward com-
+putation shows that
+                                                                        
+                                                               log2 r
+                                         ratio ≤ O                           .
+                                                                 r2
+
+                                                                                                      123
+                                                                               L. Slot, M. Laurent
+
+
+Here, the constant in the big O depends on n, N , C F , η K and λ(K ). This concludes
+the proof of Theorem 4.
+
+
+3 Separation for a special class of polynomials
+                                                                                    (r )
+In this section we consider in more detail the behaviour of the bounds f (r ) and f pfm  for
+the class of polynomials f (x) = x 2k (with k ≥ 1 integer) on the interval K = [−1, 1].
+Then f ([−1, 1]) = [0, 1] and, by applying (6) to the polynomial f (x) = x 2k , we
+have the following inequality:
+
+                                            (r )
+                          0 ≤ f (2r k) ≤ f pfm         for any r ≥ 1.
+
+Note that for any i ≤ 2k − 1, the ith derivative of f vanishes at its global mini-
+mizer 0 on [−1, 1]. Using [23, Theorem 14], we therefore have that f (2r k) ≤ f (r ) =
+                                                                                           (r )
+O(log2k r /r 2k ). On the other hand, the convergence rate in O(log2 r /r 2 ) for f pfm
+shown in Theorem 1 is optimal up to the log-factor. Indeed, we will show here a lower
+               (r )
+bound for f pfm in Ω(1/r 2 ).
+     Let λk := λ f denote the push-forward measure (3) of the Lebesgue measure on
+[−1, 1] by the function f (x) = x 2k , and let { pk,i (t) : i ∈ N} ⊆ R[t] denote the family
+of orthogonal polynomials that provide an orthonormal basis for R[t] w.r.t. the inner
+product ·, · λk (cf. (7)). Then, as shown in [5] and as recalled above, the parameter
+   (r )
+ f pfm  is equal to the smallest root of the polynomial pk,r +1 (t). As it turns out, here we
+can find explicitly the push-forward measure λk , which can be shown to be of Jacobi
+type. Hence, we have information about the corresponding orthogonal polynomials
+pk,i , whose extremal roots are well understood. First we introduce the classical Jacobi
+polynomials (see, eg., [24] for a general reference).
+
+Lemma 2 Let a, b > −1. Consider the weight function wa,b (x) = (1 − x)a (1 + x)b
+on the interval [−1, 1] and let { pia,b (x) : i ∈ N} be the corresponding family of
+orthogonal polynomials. Then pia,b is known as the degree i Jacobi polynomial (with
+parameters a, b), and its smallest root ξia,b satisfies:
+
+                                  ξia,b = −1 + Θ(1/i 2 ).                                   (14)
+
+Proof A proof of this fact based on results in [8,10] is given in [5].                         
+                                                                                               
+
+Lemma 3 For any integrable function g on [−1, 1] we have the identity
+                         1                    1
+                                        1
+                             g(x )d x =
+                                 2k
+                                                       g(t)t −1+1/2k dt.
+                          −1            k          0
+
+                                                                           1
+Hence, the push-forward measure λk is given by dλk (t) := k1 t −1+ 2k dt for t ∈ [0, 1].
+
+
+
+123
+Near-optimal analysis of Lasserre’s univariate measure-based bounds
+
+
+Table 1 Polynomial test functions
+
+Name               Formula                                                         f min
+
+Booth               f bo (x) = (10x1 + 20x2 − 7)2 + (20x1 + 10x2 − 5)2                     1 , 3 )=0
+                                                                                   f bo ( 10   10
+Matyas              f ma (x) = 26(x12 + x22 ) − 48x1 x2                            f ma (0, 0) = 0
+Camel               f ca (x) = 50x12 − 2625   4    15625 6              2
+                                        4 x 1 + 6 x 1 + 25x 1 x 2 + 25x 2          f ca (0, 0) = 0
+Motzkin                             4 2        2 4       2 2
+                    f mo (x) = 64x1 x2 + 64x1 x2 − 48x1 x2 + 1                     f mo (± 21 , ± 21 ) = 0
+
+In each case, f min is the global minimum of f on [−1, 1]2
+
+
+Proof It suffices to show the first claim, which follows by making a change of variables
+t = x 2k so that we get
+ 1               1              1             1        
+                                              t −1+ 2k      1 1              1
+    g x 2k d x = 2    g x 2k d x = 2     g(t)          dt =       g(t)t −1+ 2k dt.
+ −1                 0                 0          2k         k   0
+
+                                                                                                       
+                                                                                                       
+Proof of Theorem 3 By applying the change of variables x = 2t − 1, we see that
+the Jacobi type measure (1 − x)a (1 + x)b d x on [−1, 1] corresponds to the measure
+2a+b (1 − t)a t b dt on [0, 1] and that (up to scaling) the orthogonal polynomials for the
+latter measure on [0, 1] are given by t → pia,b (2t − 1) for i ∈ N.
+     If we set a = 0 and b = −1 + 1/2k, then the measure obtained in this way on [0, 1]
+is precisely the push-forward measure λk (see Lemma 3). Hence, we can conclude
+that (up to scaling) the orthogonal polynomials pk,i for λk on [0, 1] are given by
+pk,i (t) = pia,b (2t − 1) for each i ∈ N. Therefore, the smallest root of pk,r +1 (t)
+is equal to (ξra,b
+                 +1 + 1)/2 = Θ(1/r ) by (14). In particular, we can conclude that
+                                         2
+   (r )
+ f pfm = Ω(1/r 2 ) for any k ≥ 1.                                                        
+                                                                                         
+
+
+4 Numerical examples
+                                                                            (r )
+In this section, we illustrate the practical behaviour of the bounds f pfm and f (r ) using
+                                                                 (r )
+some numerical examples. Recall from (6) that f (dr ) ≤ f pfm if f has degree d.
+                                                                             (r )
+However, we will see that in many of the examples below the parameter f pfm provides
+in fact a better bound than f . (r )
+
+                       (r )
+Comparison of f pfm and f (r ) for polynomial test functions. First, we consider the
+polynomial test functions listed in Table 1. These are all well-known in optimization,
+and were already used to test the behaviour of the bounds f (r ) in [3,23]. We compare
+                        (r )
+the bounds f (r ) and f pfm directly for f ∈ { f bo , f ma , f ca , f mo }, computed for the unit
+box [−1, 1]2 and the unit ball B 2 . For 1 ≤ r ≤ 20, we compute the values of the
+fraction:
+                                                     (r )
+                                                   f pfm − f min
+                                     ρr ( f ) :=                    .
+                                                   f (r ) − f min
+
+                                                                                           123
+                                                                                      L. Slot, M. Laurent
+
+                                                                                                 (r )
+So, values of ρr ( f ) smaller than 1 indicate good performance of the bounds f pfm in
+comparison to f (r ) . The results can be found in Fig. 3. Remarkably, it appears that
+                                  (r )
+the performance of the bound f pfm is comparable to (or better than) the performance
+     (r )
+of f in each instance, except for the Camel function. Additionally, we note that the
+                   (r )
+performance of f pfm for the Motzkin polynomial is comparatively much better on the
+unit ball than on the unit box. Figure 1 shows a plot of the Camel function, as well as
+                                                           (6)
+the sum-of-squares densities corresponding to f (6) and f pfm on the unit box. Note that
+while the density corresponding to f (6) resembles the Dirac delta function centered at
+                                                                                     (6)
+the global minimizer (0, 0) of the Camel function, the density corresponding to f pfm
+instead mirrors the Camel function itself.
+                    (r )
+Comparison of f pfm and f (r ) for the special class of polynomials f (x) = x 2k .
+Next, we consider the polynomials f (x) = x 2k for k ≥ 1 on the interval [−1, 1],
+which were treated in Sect. 3. In Fig. 4, the values of ρr ( f ) are shown for 1 ≤ r ≤ 20
+                                                                  (r )
+and 1 ≤ k ≤ 5. It can be seen that the performance of f pfm is comparable to the
+                                                                       (r )
+performance of f (r ) for k = 1 (indeed, in this case we have f pfm = f (2r ) ), but it is
+much worse for k > 1, which matches our earlier findings (Theorem 3). In Fig. 2, the
+optimal sum-of-squares densities σ (corresponding to f (r ) ) and σpfm (corresponding
+     (r )
+to f pfm ) are depicted for k = 1, 3, 5 and r = 6. Note that while the density σ changes
+very little as we increase k, the density σpfm grows increasingly ‘flat’ around the
+minimizer 0 of f (mirroring the behavior of f itself). As such, the density σpfm is
+a comparatively much worse approximation of the Dirac delta function centered at
+0 than σ . Note also that in this instance f (r ) = f (r +1) for even r , explaining the
+‘zig-zagging’ behaviour of the ratio ρr ( f ).
+                   (r )
+Comparison of f pfm and f (r ) for random instances of maximum cut. Finally, we
+consider some polynomial maximization problems on [−1, 1]n coming from small
+instances of MaxCut. An instance of MaxCut with vertex set [n] and edge weights
+wi j ≥ 0 can be written as:
+
+
+                                                         1
+           OPT :=          max n f (x), where f (x) :=                  wi j (xi − x j )2 .        (15)
+                    x∈[−1,1]                             4
+                                                             i, j∈[n]
+
+
+
+Note that while f is usually maximized over the discrete cube {−1, 1}n , the formulation
+(15) is equivalent as f is convex.
+    Following [15], we create our instances by setting wi j = 0 with probability p, and
+                                                                                 (r )
+sampling wi j uniformly from [0, 1] otherwise. In Table 2, we list values of f pfm    and
+  (r )                                                                                 (r )
+ f for a few such random instances with p = 1/2 and n = 8. In each case, f pfm
+                                (r )
+provides a better bound than f . In Table 3, we list the average over 50 randomly
+generated instances of the ratios:
+
+
+                                                                               (r )
+                       OPT − f (r )                             OPT − f pfm
+               ratio =                    and   ratiopfm =
+                         OPT                                            OPT
+
+123
+Near-optimal analysis of Lasserre’s univariate measure-based bounds
+
+                              (r )
+Table 2 Values of f (r ) and f pfm for randomly generated instances of MaxCut (n = 8, p = 1/2)
+
+               r =1           r =2            r =3         r =4        r =5        r =6          OPT
+
+Ex1
+  f (r )       1.58           2.06            2.45         2.82        3.16        3.46          6.09
+    (r )
+  f pfm        1.98           2.65            3.20         3.67        4.06        4.38
+Ex2
+  f (r )       2.20           2.77            3.27         3.73        4.16        4.54          8.07
+    (r )
+  f pfm        2.61           3.41            4.11         4.72        5.25        5.71
+Ex3
+  f (r )       2.03           2.56            3.02         3.43        3.81        4.14          7.24
+   (r )
+  f pfm        2.46           3.19            3.81         4.34        4.79        5.15
+Ex4
+  f (r )       1.59           2.05            2.44         2.81        3.13        3.42          5.80
+    (r )
+  f pfm        1.98           2.62            3.15         3.60        3.97        4.28
+
+
+
+Table 3 Average performance of
+                        (r )                             r =1         r =2       r =3            r =4
+the bounds f (r ) and f pfm for
+random instances of MaxCut           p = 1/4
+(n = 8)                               Ratio              0.72         0.65       0.59            0.53
+                                      Ratiopfm           0.66         0.57       0.48            0.40
+                                     p = 1/2
+                                      Ratio              0.73         0.65       0.59            0.53
+                                      Ratiopfm           0.68         0.56       0.47            0.39
+                                     p = 3/4
+                                      Ratio              0.73         0.64       0.57            0.49
+                                      Ratiopfm           0.65         0.53       0.43            0.35
+
+
+
+                                                               (r )
+for r ≤ 4 and p ∈ {1/4, 1/2, 3/4}. Although it seems f pfm          is more sensitive to
+changes in the density of the instances, we find again that it provides a better bound
+in general than f (r ) .
+
+
+5 On the geometric assumption
+
+As mentioned above, the condition (9) is a weaker version of a condition introduced
+in [3]. There, the authors demand that there exist constants η K ,  K such that
+                             
+               vol K ∩ Bδn (x) ≥ η K δ n vol(B n ) ∀ x ∈ K , ∀ 0 < δ ≤  K .                     (16)
+
+The difference is that the power of δ in (16) is fixed to be the dimension n of K ,
+whereas it is allowed to be an arbitrary N ≥ n in (9).
+
+                                                                                          123
+                                                                                         L. Slot, M. Laurent
+
+
+
+
+                                                                                                          (6)
+Fig. 1 The Camel function (left) and its sum-of-squares densities corresponding to f (6) (middle) and f pfm
+(right) on the unit box
+
+
+
+
+                                                                                                    (6)
+Fig. 2 The functions f (x) = x 2k and their sum-of-squares densities corresponding to f (6) and f pfm on
+the interval [−1, 1] for k = 1 (left), k = 3 (middle) and k = 5 (right)
+
+
+
+
+                                              (r )
+Fig. 3 Comparison of the bounds f (r ) and f pfm for the first four functions in Table 1, computed on the
+unit box (left) and unit ball (right)
+
+
+
+
+                                               (r )
+Fig. 4 Comparison of the bounds f (r ) and f pfm for functions of the form f (x) = x 2k on the interval
+[−1, 1]
+
+
+
+
+123
+Near-optimal analysis of Lasserre’s univariate measure-based bounds
+
+
+   Condition (9) is satisfied by a significantly larger class of sets K than (16). In
+particular, as we will observe below, sets satisfying (9) may have polynomial cusps,
+whereas sets satisfying (16) may not have any cusps at all.
+Example 1 Consider the set K = {x ∈ R2 : 0 ≤ x1 ≤ 1, 0 ≤ x2 ≤ x12 } (see Fig. 5).
+This set K satisfies (9) (with N = 3), but it does not satisfy (16). Indeed, for the point
+0 ∈ K we have
+                                             δ         1
+                             vol K ∩ Bδ2 (0) ≤    t 2 dt = δ 3 ,
+                                               0          3
+
+and conclude (16) cannot be satisfied at x = 0. Note that the point 0 is indeed a
+polynomial cusp of the set K .
+
+Example 2 Consider the set K = {x ∈ R2 : 0 ≤ x1 ≤ 1, 0 ≤ x2 ≤ exp(−1/x1 )} (see
+Fig. 5). This set K does not satisfy (9) (and, as a consequence, does not satisfy (16)).
+Indeed, for the point 0 ∈ K we have
+
+                                  δ
+                  vol K ∩ Bδ2 (0) ≤    exp(−1/t)dt ≤ δ exp(−1/δ).
+                                              0
+
+Now note that for any N , η > 0 fixed, we have:
+
+                                             ηδ N
+                                     lim             = ∞,
+                                     δ→0 δ exp(−1/δ)
+
+and so (9) can not be satisfied at x = 0. Note that the point 0 is an exponential cusp
+of K .
+
+   It turns out that compact semialgebraic sets which have a dense interior (aka being
+fat) satisfy Assumption 1, as is shown essentially in [19].
+Definition 1 A set K ⊆ Rn is called fat if K ⊆ int K , i.e., the interior of K is dense
+in K .
+
+Theorem 5 ([19], Theorem 6.4, see also Remark 6.5) Let K ⊆ Rn be a compact, fat
+semialgebraic1 set. Then there exist constants η > 0, N ≥ 1 and a positive integer
+d ∈ N such that one may find a polynomial h x of degree d for each x ∈ K satisfying:
+
+                                 h x (0) = x,                                                      (17)
+                                 h x (t) ∈ K for t ∈ [0, 1], and                                   (18)
+                                     N (h x (t)) ⊆ K for t ∈ [0, 1].
+                                  n
+                                 Bηt                                                               (19)
+
+Furthermore, the polynomials h x may be chosen such that x − h x (t) ≤ t for all
+x ∈ K , t ∈ [0, 1].
+
+1 In fact, the result is shown for subanalytic sets, of which semialgebraic sets are an example.
+
+
+
+                                                                                               123
+                                                                                          L. Slot, M. Laurent
+
+
+
+
+Fig. 5 The set K = {x ∈ R2 : 0 ≤ x1 ≤ 1, 0 ≤ x2 ≤ x12 } (left) and K = {x ∈ R2 : 0 ≤ x1 ≤ 1, 0 ≤ x2 ≤
+exp(−1/x1 )} (right)
+
+
+
+Corollary 2 Let K ⊆ Rn be a compact, fat semialgebraic set. Then K satisfies Assump-
+tion 1.
+
+Proof For x ∈ K , let η, N and h x be as in Theorem 5. We may assume that h t :=
+h x (t) ∈ Btn (x) for all t ∈ [0, 1]. For clarity, we write B(y, a) := Ban (y) in the rest of
+the proof.
+    Using the triangle inequality and (19) we find that
+                                        
+     vol B h t , ηt N ≤ vol B x, t + ηt N ∩ K ≤ vol (B(x, (1 + η)t) ∩ K )
+
+for all t ∈ [0, 1], noting that t N ≤ t in this case. But now substituting δ = (1 + η)t
+yields:
+                                                                              n
+                                                    −N                   η
+vol (B(x, δ) ∩ K ) ≥ vol B h t , ηδ (1 + η)
+                                         N
+                                                             =                        · δ N n vol B(x, 1),
+                                                                     (1 + η) N
+
+showing (9) holds for 0 < δ ≤  K := (1 + η) and η K = ηn (1 + η)−N n .                                     
+                                                                                                            
+
+
+
+6 Conclusions
+                                                                                                     (r )
+We have shown a convergence rate in O(log2 r /r 2 ) for the approximations f pfm of
+the minimum of a polynomial f over a compact connected set K satisfying the minor
+geometric assumption (9). Furthermore, we have shown that this analysis is near-
+                                                                             (r )
+optimal, in the sense that the asymptotic behaviour of the error range f pfm − f min is
+in O(log2 r /r 2 ) in general and in Ω(1/r 2 ) for an infinite class of polynomials.
+   This latter result shows that although the worst-case guarantees on the convergence
+                            (r )
+of the bounds f (r ) and f pfm are very similar, a large separation may exist for certain
+polynomials (eg., when f (x) = x 2k ). Of course, it should be noted that the parameter
+
+123
+Near-optimal analysis of Lasserre’s univariate measure-based bounds
+
+  (r )
+  f pfm can be obtained via a much smaller eigenvalue computation than the parameter
+  f (r ) , namely by computing the smallest eigenvalue
+                                                           of a matrix of size r + 1 for the
+ latter in comparison to a matrix of size n+r  r    for the former.
+      From a computational point of view, one should also observe that while the com-
+                  (r )
+putation    of f pfm involves a smaller matrix, it however requires to know the moments
+   K f dλ of powers of f for k ≤ 2r . If f has many terms this computation can be
+          k
+
+demanding for large values of r . This has to be taken into account when comparing
+                                                            (r )
+the computational burden of both bounds f (r ) and f pfm .
+      Lastly, as a surprising consequence of Theorem 1, we are able to extend the bound
+ in O(log2 r /r 2 ) on the convergence rate of f (r ) to all compact connected sets K
+ satisfying the geometric condition (9), whereas it was previously only known for
+ convex bodies [23]. In this sense, the arguments of Sect. 2 can be seen as a refinement
+ (and simplification) of the ones given in [23].
+      As said above, the analysis in this paper is near-optimal: we can show an upper
+ bound in O(log2 r /r 2 ) and a lower bound in Ω(1/r 2 ) for a certain class of polynomials.
+ Deciding what is the right regime and whether the log-factor can be avoided in the
+ convergence analysis is the main research question left open by this work.
+      The log-factor arises from our analysis technique, based on using polynomial
+ approximation by the needle polynomials. We had to use this analysis technique since
+ the behaviour of the orthogonal polynomials for the push-forward measure λ f is not
+ known for general f . On the other hand, our results may be interpreted as giving
+ back some information for general push-forward measures λ f and their correspond-
+ ing orthogonal polynomials p f ,i on the interval [ f min , f max ]. Indeed, what our results
+ imply is that for any polynomial f and any compact connected K satisfying (9), the
+ asymptotic behaviour of the smallest root of p f ,i is in f min + O(log2 r /r 2 ).
+
+Acknowledgements We wish to thank Edouard Pauwels for bringing to our attention the needle polyno-
+mials, as well as the anonymous referees for their helpful suggestions.
+
+Open Access This article is licensed under a Creative Commons Attribution 4.0 International License, which
+permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give
+appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence,
+and indicate if changes were made. The images or other third party material in this article are included
+in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. If
+material is not included in the article’s Creative Commons licence and your intended use is not permitted
+by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the
+copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/.
+
+
+
+References
+ 1. de Klerk, E., Laurent, M., Parrilo, P.: A PTAS for the minimization of polynomials of fixeddegree over
+    the simplex. Theor. Comput. Sci. 361(2–3), 210–225 (2006)
+ 2. de Klerk, E., Laurent, M.: Error bounds for some semidefinite programming approaches to polynomial
+    minimization on the hypercube. SIAM J. Optim. 20(6), 3104–3120 (2010)
+ 3. de Klerk, E., Laurent, M., Sun, Z.: Convergence analysis for Lasserre’s measure-based hierarchy of
+    upper bounds for polynomial optimization. Math. Program. Ser. A 162(1), 363–392 (2017)
+ 4. de Klerk, E., Laurent, M.: Comparison of Lasserre’s measure-based bounds for polynomial optimiza-
+    tion to bounds obtained by simulated annealing. Math. Oper. Res. 43, 1317–1325 (2018)
+
+
+
+
+                                                                                               123
+                                                                                        L. Slot, M. Laurent
+
+
+ 5. de Klerk, E., Laurent, M.: Worst-case examples for Lasserre’s measure-based hierarchy for polynomial
+    optimization on the hypercube. Math. Oper. Res. 45(1), 86–98 (2020)
+ 6. de Klerk, E., Laurent, M.: Convergence analysis of a Lasserre hierarchy of upper bounds for polynomial
+    minimization on the sphere. Math. Program. (2020). https://doi.org/10.1007/s10107-019-01465-1
+ 7. de Klerk, E., Laurent, M.: A survey of semidefinite programming approaches to the generalized problem
+    of moments and their error analysis. In: Araujo, C., Benkart, G., Praeger, C., Tanbay, B. (eds.) World
+    Women in Mathematics 2018. Association for Women in Mathematics Series, vol. 20. Springer, Cham
+    (2019)
+ 8. Dimitrov, D.K., Nikolov, G.P.: Sharp bounds for the extreme zeros of classical orthogonal polynomials.
+    J. Approx. Theory 162, 1793–1804 (2010)
+ 9. Doherty, A.C., Wehner, S.: Convergence of SDP hierarchies for polynomial optimization on the hyper-
+    sphere (2013). arXiv:1210.5048v2
+10. Driver, K., Jordaan, K.: Bounds for extreme zeros of some classical orthogonal polynomials. J. Approx.
+    Theory 164, 1200–1204 (2012)
+11. Fang, K., Fawzi, H.: The sum-of-squares hierarchy on the sphere and applications in quantum infor-
+    mation theory. Math. Program. (2020). https://doi.org/10.1007/s10107-020-01537-7
+12. Kroó, A.: Multivariate needle polynomials with application to norming sets and cubature formulas.
+    Acta Math. Hung. 147(1), 46–72 (2015)
+13. Lasserre, J.B.: Global optimization with polynomials and the problem of moments. SIAM J. Optim.
+    11, 796–817 (2001)
+14. Lasserre, J.B.: Moments, Positive Polynomials and Their Applications. Imperial College Press, London
+    (2009)
+15. Lasserre, J.-B.: A new look at nonnegativity on closed sets and polynomial optimization. SIAM J.
+    Optim. 21(3), 864–885 (2011)
+16. Lasserre, J.-B.: An Introduction to Polynomial and Semi-algebraic Optimization (Cambridge Texts in
+    Applied Mathematics). Cambridge University Press, Cambridge (2015)
+17. Lasserre, J.B.: Connecting optimization with spectral analysis of tri-diagonal Hankel matrices (2019).
+    arXiv:1907.097784
+18. Nie, J., Schweighofer, M.: On the complexity of Putinar’s Positivstellensatz. J. Complex. 23, 135–150
+    (2007)
+19. Pawłucki, W., Pleśniak, W.: Markov’s inequality and C∞ functions on sets with polynomial cusps.
+    Math. Ann. 275, 467–480 (1986)
+20. Putinar, M.: Positive polynomials on compact semi-algebraic sets. Ind. Univ. Math. J. 42, 969–984
+    (1993)
+21. Schmüdgen, K.: The K -moment problem for compact semi-algebraic sets. Math. Ann. 289, 203–206
+    (1991)
+22. Schweighofer, M.: On the complexity of Schmüdgen?s Positivstellensatz. J. Complex. 20(4), 529–543
+    (2004)
+23. Slot, L., Laurent, M.: Improved convergence analysis of Lasserre’s measure-based upper bounds for
+    polynomial minimization on compact sets. Math. Program. (2020). https://doi.org/10.1007/s10107-
+    020-01468-3
+24. Szegö, G.: Orthogonal Polynomials. American Mathematical Society Colloquium Publications, Prov-
+    idence (1975)
+
+
+Publisher’s Note Springer Nature remains neutral with regard to jurisdictional claims in published maps
+and institutional affiliations.
+
+
+
+
+123
+

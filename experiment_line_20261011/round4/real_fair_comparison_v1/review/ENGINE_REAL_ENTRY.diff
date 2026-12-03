@@ -1,0 +1,326 @@
+--- accepted_E13/engine.py
++++ E14/engine.py
+@@ -1,6 +1,6 @@
+-"""Actual 120-epoch candidate/control/utility execution on generated fixtures.
+-
+-All model work crosses a durable Journal call. Real rollout is separately locked.
++"""Actual 120-epoch first-seed real development fits, under exact E14 admission.
++
++All model work crosses a durable Journal call. No fixed-control or utility entry is provided.
+ """
+ from dataclasses import dataclass
+ from pathlib import Path
+@@ -9,44 +9,16 @@
+ import sys
+ import numpy as np
+ import numerics as num
++from observation import observe_epoch, observe_rank
+ from frozen_costs import Costs
+ from durability import Journal
+-from tiny_synthetic import require_synthetic, run_real_data
++from real_data import require_real
+ 
+ ENDS = (20, 40, 60, 80, 100, 120)
+ CONFIG = dict(epochs=120, batch=128, lr=.003, schedule='constant', clip=5.,
+               min_width=4, max_width=48, initial_width=8, probation=2,
+               growth_margin=.002, se_multiplier=.5, deletion_tolerance=.002,
+               width_penalty=.001, screened_keep=1)
+-
+-
+-def source_bindings():
+-    folder = Path(__file__).resolve().parent
+-    pinned = folder.parent / 'adapter_trace_v1'
+-    paths = [folder / name for name in ('engine.py', 'numerics.py', 'frozen_costs.py')]
+-    paths += [pinned / name for name in ('durability.py', 'synthetic.py', 'object_pool.py', 'io_bounds.py', 'attempts.py', 'evidence.py')]
+-    for path in paths:
+-        module = sys.modules.get(path.stem)
+-        if module is not None and Path(module.__file__).resolve() != path.resolve():
+-            raise RuntimeError('Loaded dependency is not the bound source: ' + path.stem)
+-    return {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
+-
+-
+-def make_journal(root, data, *, control_dir=None, cap=None, deadline_seconds=300,
+-                 storage_limit=256 * 1024**2, fault_hook=None, seeds=(17,), execution=None):
+-    data.validate()
+-    num.verify_source_bindings()
+-    if not seeds or len(set(seeds)) != len(seeds):
+-        raise ValueError('Synthetic cohort must enroll unique model seeds')
+-    for seed in seeds:
+-        require_synthetic(data, seed)
+-    kwargs = dict(sources=source_bindings(), execution=execution, config={'task': 'R04-E07-witness-synthetic-only',
+-                  'algorithm': CONFIG, 'fixture': data.specification(), 'seeds': list(seeds)},
+-                  cap=int(cap if cap is not None else 10**15), storage_limit=storage_limit,
+-                  deadline_seconds=deadline_seconds, fault_hook=fault_hook)
+-    if control_dir is not None:
+-        kwargs['control_dir'] = control_dir
+-    return Journal(root, **kwargs)
+ 
+ 
+ def cost_model(data):
+@@ -86,21 +58,22 @@
+ 
+ 
+ class Fitter:
+-    def __init__(self, data, journal, arm, seed, initial_width=8, *, test_extra_cap=None):
+-        require_synthetic(data, seed)
++    def __init__(self, data, journal, arm, seed, initial_width=8, *, candidate_dependency=None):
++        require_real(data, seed)
+         if arm not in ('candidate', 'screened', 'scratch'):
+             raise ValueError('Unknown procedure')
+         if not 4 <= initial_width <= 48 or (arm != 'scratch' and initial_width != 8):
+             raise ValueError('Frozen starting width violated')
+         journal.guard()
+-        if data.specification() != journal.config['fixture']:
+-            raise ValueError('Fitting data differs from enrolled fixture')
++        if data.specification() != journal.config['data']:
++            raise ValueError('Fitting data differs from enrolled real dataset')
+         if int(seed) not in journal.config['seeds'] or 'cohort' in journal.completed_stages:
+             raise ValueError('Unenrolled seed or fitting already certified')
+         if arm == 'scratch':
+-            candidate = journal.load(f'fit/candidate/{int(seed)}/complete')['value']
+-            if candidate.get('status') != 'complete_failure_free' or width(candidate['selected_state']) != initial_width:
+-                raise ValueError('Scratch requires the completed candidate selected width before fitting')
++            from dependency_reader import require_candidate_dependency
++            require_candidate_dependency(candidate_dependency, data, int(seed), initial_width)
++        elif candidate_dependency is not None:
++            raise ValueError('Only scratch consumes a candidate dependency')
+         self.data, self.journal, self.arm, self.seed = data, journal, arm, int(seed)
+         self.cost = cost_model(data)
+         self.h0 = initial_width
+@@ -114,9 +87,6 @@
+         self.largest, self.extra_used = initial_width, 0
+         self.cap = 115 * self.cost.fixed(16) // 100 if arm == 'candidate' else None
+         self.extra_cap = 15 * self.cost.fixed(16) // 100
+-        if test_extra_cap is not None:
+-            # Synthetic budget-fault fixture only; never a development setting.
+-            self.extra_cap = min(self.extra_cap, int(test_extra_cap))
+ 
+     @property
+     def spent(self):
+@@ -158,7 +128,7 @@
+                 nonlocal completed
+                 completed += self.cost.train_batch(h, int(size))
+                 progress(completed)
+-            result = num.train_epoch(state, self.data.x, self.data.y, batches,
++            result = observe_epoch(state, self.data.x, self.data.y, batches,
+                                      lr=.003, clip=5., progress=batch_done)
+             return result, self.cost.epoch(h)
+         return self.call('train_' + branch, self.cost.epoch(h), execute, epoch=epoch,
+@@ -180,7 +150,7 @@
+             return {'record': record, 'checkpoint': saved,
+                     'gate_losses': metrics['losses'], 'gate_correct': metrics['correct']}
+         self.simple('checkpoint', self.cost.checkpoint(h), execute, epoch=epoch, width=h,
+-                    partition='gate', row_order='fixture_native_order')
++                    partition='gate', row_order='development_native_order')
+         self.largest = max(self.largest, h)
+ 
+     def copy(self, source, hp, fn, label):
+@@ -194,7 +164,7 @@
+     def gate(self, state, purpose):
+         return self.simple(purpose, self.cost.gate(width(state)),
+                            lambda: num.gate(state, self.data.gate_x, self.data.gate_y), width=width(state),
+-                           partition='gate', row_order='fixture_native_order')
++                           partition='gate', row_order='development_native_order')
+ 
+     def candidate_event(self, end):
+         s = self.ctx['current']; h = width(s); slot = ENDS.index(end); event = end // 5
+@@ -271,12 +241,13 @@
+             e = plan['eligible']
+             reserved = self.cost.rank_cached(h, e) + self.cost.rank_fallback(h, e)
+             def rank(progress):
+-                result = num.rank_cached(s, self.data.x, self.data.y, event, CONFIG)
++                result = observe_rank(s, self.data.x, self.data.y, event, CONFIG)
+                 actual = self.cost.rank_cached(h, e)
+-                if result[2]['fallback']:
++                if result['summary'][2]['fallback']:
+                     actual += self.cost.rank_fallback(h, e)
+                 return result, actual
+-            ranked, _, rank_meta = self.call('cached_ranking_and_possible_fallback', reserved, rank, eligible=e)
++            rank_result = self.call('cached_ranking_and_possible_fallback', reserved, rank, eligible=e)
++            ranked, _, rank_meta = rank_result['summary']
+             for amount in sorted({min(k, len(ranked), h - 4) for k in (1, 4)} - {0}):
+                 indices = [r[1] for r in ranked[:amount]]
+                 alternatives.append(('delete', self.copy(s, h - amount,
+@@ -313,7 +284,7 @@
+     def run(self):
+         self.journal.begin_stage(self.name, {'arm': self.arm, 'seed': self.seed,
+                                  'initial_width': self.h0, 'extra_cap': self.extra_cap,
+-                                 'fixture': self.data.specification()})
++                                 'data': self.data.specification()})
+         try:
+             result = self._run()
+             self.journal.finish_stage(self.name, self.name + '/complete')
+@@ -324,7 +295,7 @@
+ 
+     def _run(self):
+         def initialize():
+-            require_synthetic(self.data, self.seed)
++            require_real(self.data, self.seed)
+             self.ctx['current'] = num.init(self.seed, self.h0, self.data.x.shape[1], 6)
+             for x, y in ((self.data.x, self.data.y), (self.data.gate_x, self.data.gate_y),
+                          (self.data.dev_x, self.data.dev_y)):
+@@ -351,14 +322,14 @@
+             metrics = num.shared_metrics(selected, self.data.dev_x, self.data.dev_y)
+             return {'selected_state': selected, 'development': metrics}
+         result = self.simple('restore_and_development', self.cost.output(h), output, selected_epoch=self.best_epoch,
+-                             partition='development', row_order='fixture_native_order')
++                             partition='development', row_order='development_native_order')
+         if self.journal.total - self.prefix != self.spent:
+             raise RuntimeError('Local fit accounting does not reconcile to durable call receipts')
+         payload = dict(status='complete_failure_free', arm=self.arm, seed=self.seed,
+                        selected_state=result['selected_state'], selected_epoch=self.best_epoch,
+                        terminal_epoch=120, terminal_step=terminal_step, history=self.history,
+                        events=self.events, operations=self.operations, work=self.spent,
+-                       development=result['development'], fixture=self.data.specification(),
++                       development=result['development'], data=self.data.specification(),
+                        selected_state_sha256=state_digest(result['selected_state']))
+         self.journal.call(self.name + '/complete', 0, {'instrumentation': 'fit_terminal_receipt'},
+                           lambda progress: (payload, 0), state_provider=lambda: {})
+@@ -374,144 +345,6 @@
+         pass  # Original open call/stage evidence remains the global blocker.
+ 
+ 
+-def run_fit(data, journal, arm, seed=17, initial_width=8, *, test_extra_cap=None):
+-    return Fitter(data, journal, arm, seed, initial_width, test_extra_cap=test_extra_cap).run()
+-
+-
+-def certify_complete_cohort(journal, fit_names, *, feasibility_passed):
+-    """Synthetic cohort receipt, independent of favorable feasibility outcomes."""
+-    journal.guard()
+-    values = [journal.load(name + '/complete')['value'] for name in fit_names]
+-    enrolled = {name for name in journal.completed_stages if name.startswith('fit/')}
+-    expected = {f'fit/{arm}/{seed}' for seed in journal.config['seeds']
+-                for arm in ('candidate', 'screened', 'scratch')}
+-    if set(fit_names) != enrolled or enrolled != expected:
+-        raise ValueError('Certification must include every enrolled fitting stage')
+-    if len(fit_names) != len(set(fit_names)) or not values:
+-        raise ValueError('Missing/duplicated cohort members')
+-    seeds = sorted({v['seed'] for v in values})
+-    if any({v['arm'] for v in values if v['seed'] == seed} != {'candidate', 'screened', 'scratch'} for seed in seeds):
+-        raise ValueError('Each synthetic cohort seed needs all three complete fitting arms')
+-    for seed in seeds:
+-        pair = {v['arm']: v for v in values if v['seed'] == seed}
+-        if len([v for v in values if v['seed'] == seed]) != 3:
+-            raise ValueError('Duplicate arms')
+-        if width(pair['candidate']['selected_state']) != width(pair['scratch']['selected_state']):
+-            raise ValueError('Scratch is not matched allocated width')
+-    if any(v['status'] != 'complete_failure_free' or v['terminal_epoch'] != 120 for v in values):
+-        raise ValueError('Incomplete cohort cannot launch utility')
+-    if any(v['fixture'] != values[0]['fixture'] for v in values):
+-        raise ValueError('Cohort fixture identity differs')
+-    record = {'fit_names': list(fit_names), 'status': 'complete_failure_free',
+-              'feasibility_passed': bool(feasibility_passed), 'synthetic_only': True}
+-    journal.begin_stage('cohort', {'fit_names': list(fit_names)})
+-    try:
+-        result = journal.call('cohort/fitting_complete', 0, {'instrumentation': 'cohort_terminal_receipt'},
+-                              lambda progress: (record, 0), state_provider=lambda: {})
+-        journal.finish_stage('cohort', 'cohort/fitting_complete')
+-        return result
+-    except BaseException as exc:
+-        _fail_stage_preserving(journal, exc)
+-        raise
+-
+-
+-def run_utilities(data, journal):
+-    """All units of every candidate/scratch, including failed feasibility gates."""
+-    journal.guard(); data.validate()
+-    if data.specification() != journal.config['fixture']:
+-        raise ValueError('Utility data differs from enrolled fixture')
+-    cohort = journal.load('cohort/fitting_complete')['value']
+-    if cohort['status'] != 'complete_failure_free':
+-        raise ValueError('No complete cohort')
+-    costs = cost_model(data)
+-    fits = [journal.load(name + '/complete')['value'] | {'name': name}
+-            for name in cohort['fit_names'] if '/screened/' not in name]
+-    for fit in fits:
+-        require_synthetic(data, fit['seed'])
+-        if fit['fixture'] != data.specification():
+-            raise ValueError('Utility data identity differs')
+-    total_budget = sum(costs.utility(width(fit['selected_state'])) for fit in fits)
+-    if journal.total + total_budget > journal.cap:
+-        # A durable rejected utility stage makes later subset execution impossible.
+-        journal.begin_stage('utility/reservation', {'full_cohort_reservation': total_budget})
+-        exc = RuntimeError('Complete utility reservation unavailable; no subset/replacement')
+-        _fail_stage_preserving(journal, exc)
+-        raise exc
+-    records = [_utility_model(data, journal, costs, fit, cohort['feasibility_passed']) for fit in fits]
+-    required = [name + '/complete' for name in cohort['fit_names']]
+-    required += ['cohort/fitting_complete']
+-    required += [f'utility/{fit["arm"]}/{fit["seed"]}/complete' for fit in fits]
+-    journal.complete(required)
+-    return records
+-
+-
+-def _utility_model(data, journal, costs, fit, feasibility_passed):
+-    seed = fit['seed']; selected = fit['selected_state']; h = width(selected)
+-    budget = costs.utility(h)
+-    prefix = f'utility/{fit["arm"]}/{seed}'
+-    context = {'selected': selected, 'continuation': None, 'deleted': None, 'endpoints': []}
+-    work = 0
+-    journal.begin_stage(prefix, {'fit': fit['name'], 'unit_ids': [int(x) for x in selected['ids']],
+-                                'full_reservation': budget})
+-    try:
+-        def call(label, bound, fn):
+-            nonlocal work
+-            request = {'operation': label, 'seed': seed}
+-            if label == 'continuation_development' or label.endswith(('/immediate', '/recovered')):
+-                request.update(partition='development', row_order='fixture_native_order')
+-            value = journal.call(prefix + '/' + label, int(bound), request,
+-                                 lambda progress: (fn(progress), int(bound)), state_provider=lambda: context)
+-            work += int(bound)
+-            return value
+-        streams = {e: call(f'stream/{e}', costs.stream(),
+-                           lambda progress, e=e: num.batches(seed, e, len(data.y), 128)) for e in (120, 121)}
+-        def copy_continuation(progress):
+-            context['continuation'] = num.clone(selected)
+-            return context['continuation']
+-        call('continuation_copy', costs.copy_state(h, h), copy_continuation)
+-        def refit(state, label):
+-            for e in (120, 121):
+-                def train(progress, e=e):
+-                    completed = costs.epoch_preamble(width(state))
+-                    def done(size):
+-                        nonlocal completed
+-                        completed += costs.train_batch(width(state), int(size)); progress(completed)
+-                    return num.train_epoch(state, data.x, data.y, streams[e], lr=.003, clip=5., progress=done)
+-                call(label + f'/epoch/{e}', costs.epoch(width(state)), train)
+-        refit(context['continuation'], 'continuation')
+-        continuation = call('continuation_development', costs.evaluate(h, len(data.dev_y), accuracy=False),
+-                            lambda progress: num.gate(context['continuation'], data.dev_x, data.dev_y))
+-        for j in range(h):
+-            def remove(progress, j=j):
+-                context['deleted'] = num.remove(selected, [j])
+-                return context['deleted']
+-            call(f'unit/{j}/remove', costs.copy_state(h, h - 1), remove)
+-            immediate = call(f'unit/{j}/immediate', costs.evaluate(h - 1, len(data.dev_y), accuracy=False),
+-                             lambda progress: num.gate(context['deleted'], data.dev_x, data.dev_y))
+-            refit(context['deleted'], f'unit/{j}/recovery')
+-            recovered = call(f'unit/{j}/recovered', costs.evaluate(h - 1, len(data.dev_y), accuracy=False),
+-                             lambda progress: num.gate(context['deleted'], data.dev_x, data.dev_y))
+-            context['endpoints'].append({'immediate': immediate['ce'], 'recovered': recovered['ce']})
+-        def bookkeeping(progress):
+-            units = []
+-            for j, endpoint in enumerate(context['endpoints']):
+-                a = endpoint['immediate'] - fit['development']['ce']
+-                b = endpoint['recovered'] - continuation['ce']
+-                if not math.isfinite(a) or not math.isfinite(b):
+-                    raise FloatingPointError('Nonfinite unit utility')
+-                units.append({'id': int(selected['ids'][j]), 'born': int(selected['born'][j]),
+-                              'immediate_delta': a, 'recovered_delta': b})
+-            return units
+-        units = call('endpoint_bookkeeping', costs.utility_bookkeeping(h), bookkeeping)
+-        record = {'fit': fit['name'], 'units': units, 'absolute_recovery_epochs': [120, 121],
+-                  'feasibility_passed': feasibility_passed, 'work': work,
+-                  'complete_unit_count': h, 'reserved_upper': budget}
+-        if work > budget:
+-            raise RuntimeError('Utility operation map exceeded full reservation')
+-        journal.call(prefix + '/complete', 0, {'instrumentation': 'utility_terminal_receipt'},
+-                     lambda progress: (record, 0), state_provider=lambda: context)
+-        journal.finish_stage(prefix, prefix + '/complete')
+-        return record
+-    except BaseException as exc:
+-        _fail_stage_preserving(journal, exc, lambda: context)
+-        raise
++def run_fit(data, journal, arm, seed, initial_width=8, *, candidate_dependency=None):
++    return Fitter(data, journal, arm, seed, initial_width, candidate_dependency=candidate_dependency).run()
++

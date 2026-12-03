@@ -1,0 +1,180 @@
+--- adapter_io_v2/run_checks.py
++++ adapter_io_v3/run_checks.py
+@@ -1,7 +1,7 @@
+-"""R04-E04 only: a retained, quota-bound synthetic I/O check batch.
++"""R04-E05 proposal: one source-bound, quota-bound synthetic I/O check batch.
+ 
+ No full learner/cohort suite is discoverable here. Source preparation is
+-separately disclosed overhead; the new cumulative 120-second meter covers
++separately disclosed overhead; a separately admitted 30-second meter covers
+ child lifetime, monitoring, termination and reaping. Deadline headroom also
+ reserves final receipt handling; an OS scheduling failure is reported, not
+ represented as a successful hard real-time guarantee.
+@@ -20,8 +20,10 @@
+ import sys
+ import time
+ 
++sys.dont_write_bytecode = True
++
+ from io_bounds import (AggregateBudget, AggregateQuotaExceeded, NEW_BYTES,
+-                       NEW_SECONDS, PRIOR_E03_SECONDS)
++                       NEW_SECONDS, PRIOR_E03_SECONDS, PRIOR_E04_SECONDS)
+ 
+ ROOT = Path(__file__).resolve().parent
+ PROJECT = ROOT.parents[2]
+@@ -32,8 +34,9 @@
+ POLL_SECONDS = .05
+ FINAL_BYTES_RESERVE = 256 * 1024
+ CONSOLE_LIMIT = 1024 * 1024
+-PATTERNS = ('test_io_bounds.py', 'test_object_pool.py', 'test_journal_v2.py',
+-            'test_boundaries.py', 'test_tracebench.py')
++PATTERNS = ('test_metadata_cache_v3.py', 'test_tracebench_v3.py')
++TASK = 'R04-E05-DIAG01'
++SOURCE_EXECUTION_HOLD = 'E04 durable-publication failures require a separately scoped repair and review'
+ 
+ 
+ def active():
+@@ -42,11 +45,60 @@
+         raise RuntimeError('CONTROL/STOP blocks synthetic checks')
+ 
+ 
++def checked_admission(path, seconds):
++    """Read a coordinator-owned lease; a proposal or old unused time is not one.
++
++    This is a cooperative local admission protocol, not authentication against
++    a malicious process with write access to the coordinator's directory.
++    """
++    active()
++    if SOURCE_EXECUTION_HOLD:
++        raise RuntimeError('Source candidate cannot be executed: ' + SOURCE_EXECUTION_HOLD)
++    path = Path(path).absolute()
++    if path.is_symlink() or path.parent.resolve() != (CONTROL / 'admissions').resolve():
++        raise RuntimeError('lease must be a regular coordinator admission file')
++    raw = path.read_bytes()
++    if len(raw) > 256 * 1024:
++        raise RuntimeError('admission metadata quota')
++    lease = json.loads(raw)
++    expected = dict(task=TASK, decision='approved', source_only=False,
++        max_attempts=1, seconds=NEW_SECONDS, aggregate_bytes=NEW_BYTES,
++        threads=1, patterns=list(PATTERNS),
++        preserved_E03_seconds=PRIOR_E03_SECONDS, preserved_E04_seconds=PRIOR_E04_SECONDS,
++        full_cohort=False, real_data=False, durable_failure_review='accepted_after_repair')
++    if any(lease.get(key) != value for key, value in expected.items()):
++        raise RuntimeError('lease scope/resources/history mismatch')
++    if seconds != NEW_SECONDS:
++        raise RuntimeError('this frozen batch requires exactly the approved reservation')
++    expiry = datetime.datetime.fromisoformat(lease['expires_at_utc'])
++    if expiry.tzinfo is None or expiry <= datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=NEW_SECONDS):
++        raise RuntimeError('admission cannot cover the complete reservation')
++    freeze_raw = (ROOT / 'SOURCE_FREEZE.json').read_bytes()
++    freeze_hash = hashlib.sha256(freeze_raw).hexdigest()
++    if lease.get('source_freeze_sha256') != freeze_hash:
++        raise RuntimeError('lease does not bind this source freeze')
++    freeze = json.loads(freeze_raw)
++    actual = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
++              for p in source_files()}
++    if freeze['source_sha256'] != actual:
++        raise RuntimeError('source changed since independent review')
++    reviews = lease.get('reviews')
++    if not isinstance(reviews, dict) or set(reviews) != {'e04_theory', 'e05_delta', 'resource', 'failure_repair'}:
++        raise RuntimeError('required independent review bindings are absent')
++    for item in reviews.values():
++        evidence = (PROJECT / item['path']).resolve()
++        if PROJECT not in evidence.parents or hashlib.sha256(evidence.read_bytes()).hexdigest() != item['sha256']:
++            raise RuntimeError('review evidence hash mismatch')
++    return dict(lease=lease, path=str(path), sha256=hashlib.sha256(raw).hexdigest(),
++                source_freeze_sha256=freeze_hash, source_sha256=actual)
++
++
+ def source_files(root=ROOT):
+     """Prune before descent, so old attempts are never traversed for sources."""
+     root = Path(root)
+     for directory, names, files in os.walk(root, topdown=True, followlinks=False):
+-        names[:] = sorted(n for n in names if n not in ('check_runs', '__pycache__', '.git'))
++        names[:] = sorted(n for n in names if n not in (
++            'check_runs', '__pycache__', '.git', 'messages', 'review_intake', 'diffs'))
+         for name in sorted(files):
+             path = Path(directory) / name
+             if path.suffix in ('.py', '.md'):
+@@ -107,30 +159,33 @@
+ def main():
+     parser = argparse.ArgumentParser()
+     parser.add_argument('--worker', action='store_true')
++    parser.add_argument('--admission', required=True)
+     parser.add_argument('--seconds', type=float, default=NEW_SECONDS)
+     args = parser.parse_args()
+     if args.worker:
+         if not os.environ.get('ADAPTER_TEST_OUTPUT') or not os.environ.get('ADAPTER_AGGREGATE_ROOT'):
+             raise RuntimeError('worker requires parent admission')
++        checked = checked_admission(args.admission, args.seconds)
++        if checked['sha256'] != os.environ.get('ADAPTER_LEASE_SHA256'):
++            raise RuntimeError('worker admission differs from parent')
+         return worker()
+     if not math.isfinite(args.seconds) or args.seconds <= 0:
+         raise ValueError('seconds must be finite and positive')
+-    active()
+-    for required in ('RESOURCE_ADMISSION.md', 'RESOURCE_BOUNDS.md', 'BYTE_FORMAT.md',
+-                     'INTEGRITY_BOUNDARY.md', 'TEST_PLAN.md'):
+-        if not (ROOT / required).is_file():
+-            raise RuntimeError('required preflight document missing: ' + required)
++    checked = checked_admission(args.admission, args.seconds)
+     runs = ROOT / 'check_runs'
+     runs.mkdir(exist_ok=True)
+     with (runs / '.batch.lock').open('a') as lock:
+         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+         spent = prior_spent(runs)
++        if list(runs.glob('attempt_*')) or (runs / 'single_attempt_claim.json').exists():
++            raise RuntimeError('single attempt already claimed; no automatic retries')
+         allowance = min(args.seconds, NEW_SECONDS - spent)
+         headroom = TERM_GRACE + REAP_HEADROOM + RECEIPT_HEADROOM
+         if allowance <= headroom + 1:
+             raise RuntimeError('insufficient remaining budget including termination headroom')
+         budget = AggregateBudget(ROOT)
+         budget.reconcile()
++        budget.write_json(runs / 'single_attempt_claim.json', checked)
+         attempt = runs / ('attempt_' + str(time.time_ns()))
+         attempt.mkdir()
+         source_map = {}
+@@ -143,8 +198,9 @@
+         # Reserve receipt/emergency bytes before launching; used on closure.
+         budget.before_write(receipt_path, FINAL_BYTES_RESERVE)
+         budget.write_json(attempt / 'admission.json', dict(
+-            task='R04-E04', reserved_seconds=allowance, prior_new_seconds=spent,
++            task=TASK, coordinator_admission=checked, reserved_seconds=allowance, prior_new_seconds=spent,
+             preserved_E03_diagnostic_seconds=PRIOR_E03_SECONDS,
++            preserved_E04_diagnostic_seconds=PRIOR_E04_SECONDS,
+             source_sha256=source_map, patterns=list(PATTERNS), threads=1,
+             cumulative_new_seconds_limit=NEW_SECONDS, aggregate_bytes_limit=NEW_BYTES,
+             term_grace_seconds=TERM_GRACE, reap_headroom_seconds=REAP_HEADROOM,
+@@ -152,7 +208,8 @@
+             time_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+             scope='isolated journal/fault/trace checks; no learner or full cohort'))
+         env = dict(os.environ, ADAPTER_TEST_OUTPUT=str(attempt),
+-                   ADAPTER_AGGREGATE_ROOT=str(ROOT), PYTHONDONTWRITEBYTECODE='1')
++                   ADAPTER_AGGREGATE_ROOT=str(ROOT), PYTHONDONTWRITEBYTECODE='1',
++                   ADAPTER_LEASE_SHA256=checked['sha256'])
+         for key in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'OMP_NUM_THREADS',
+                     'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS'):
+             env[key] = '1'
+@@ -167,7 +224,8 @@
+         monitor_failure = None
+         proc = None
+         try:
+-            proc = subprocess.Popen([sys.executable, '-B', str(Path(__file__).resolve()), '--worker'],
++            proc = subprocess.Popen([sys.executable, '-B', str(Path(__file__).resolve()), '--worker',
++                '--admission', checked['path'], '--seconds', str(allowance)],
+                 env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+             os.set_blocking(proc.stdout.fileno(), False)
+             selector = selectors.DefaultSelector()
+@@ -241,9 +299,10 @@
+         except Exception as exc:
+             observed = {'reconciliation_error': repr(exc), 'counter': budget.snapshot()}
+             reason = reason or 'aggregate reconciliation failed'
+-        receipt = dict(task='R04-E04', measured_seconds=elapsed, charged_seconds=charged,
++        receipt = dict(task=TASK, measured_seconds=elapsed, charged_seconds=charged,
+             prior_new_seconds=spent, cumulative_new_seconds=spent + charged,
+             preserved_E03_diagnostic_seconds=PRIOR_E03_SECONDS,
++            preserved_E04_diagnostic_seconds=PRIOR_E04_SECONDS,
+             exit_code=None if proc is None else proc.returncode, child_reaped=reaped,
+             parent_sigterm_sent=term_sent, parent_sigkill_sent=kill_sent,
+             interruption_reason=reason, monitor_failure=monitor_failure,

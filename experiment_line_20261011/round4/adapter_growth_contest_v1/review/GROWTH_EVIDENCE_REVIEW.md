@@ -1,0 +1,9 @@
+Independent decision: `accepted_engineering_admitted_growth_contest`. The sole consumed GROWTH01 completed with322 calls,644 snapshots,132 actual epochs,120 streams,25 checkpoints,13,610 parameter items and proxy2,366,801. Actual path: continue/delete/continue/continue/continue/continue; one adopted deletion removes stable ID7 at40.
+
+The stdlib-only retrospective audit verified every typed object and chain,40,830 saved gradient–Adam float relations and41,222 ordinary scalar comparisons (maximum absolute error4.440892098500626e-16). Three actual proposal factor suites added1,141 scalar comparisons (maximum absolute error1.1102230246251565e-15), within the frozen factor tolerance. SVD/QR operands, reconstructions, orthogonality, residuals, scale and consumed directions all passed. No RNG, learner, SVD or QR was replayed.
+
+Growth challengers8→12,7→11,7→11 were physically initialized and trained with new coordinate ages0→1→2; none was adopted. Complete checkpoint5 width8 state was restored exactly, distinct from terminal120 width7. No clipping, ties, scale clamp or budget refusal occurred. Adopted-growth probation remains source-only.
+
+Actual O/C/G/A/W/N ownership and reaping reconcile; total72.86643825s,inner72.615399417s,overhead0.2510388329999955s. Worker8,196,788B,Journal7,534,743B,inner4,562B,outer2,633B fit their quotas. All1,273 E12 manifest entries and preserved prior status remain unchanged. Public scientific validator was uncalled/verdict null; only the two internal cohort/shape rejections occurred. This grants no scientific/full-cohort,heldout,advantage,utility or interval-saving credit.
+
+Cumulative E13 reviewer36 conservative command seconds. One inherited tool-capture wrapper key was corrected in the reviewer after scalar/factor checks; raw evidence and target were untouched. No external reviewer helper files.

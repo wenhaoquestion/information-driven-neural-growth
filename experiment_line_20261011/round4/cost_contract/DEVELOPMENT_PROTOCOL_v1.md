@@ -1,0 +1,42 @@
+# Contingent development-only protocol for single_challenger_v1
+
+Status: design frozen for independent review; **no permission to execute**. This is one prospective development check of the candidate in CONTRACT_v1.md, not a new held-out evaluation or confirmation. Landsat's test and the project development history are exposed. No new seed/split restores pristine status.
+
+## Preconditions
+
+Independent theory/design review and a separate coordinator task must authorize a numerical adapter. Before data fitting, validate on synthetic states: full-state growth/deletion/rollback, coordinate Adam ages and global clipping, absolute streams/epochs, earliest checkpoint ties, shared-logit equivalence on finite valid cases, and charged failure/intents/reservations. Removing unused gates deliberately changes their exact early-failure timing; this cannot be represented as whole-program equivalence. Any mismatch in a claimed retained transition blocks rollout. Source and common-operation mappings, the updated failure guards and exact cost bounds must be frozen and hash-reviewed before the first fit.
+
+## Fixed design
+
+- Dataset: existing Landsat fit3102/gate662/development671 partitions and fit-only preprocessing; read no official test or saved test predictions. Development evaluation is exploratory and disclosed as such.
+- Four proposed development seeds, **20114300,20114301,20114302,20114303**, are identifiers reserved in this protocol only; none is run in R04-E02. Run in that order, all seeds unless failure/operational stop. No replacement or sample-size extension.
+- Three arms: existing screened controller (same structural rule and cached deletion ranking), the one six-opportunity single-challenger revision, and fresh scratch at each revision's returned width. Width-dependent scratch initialization retains the original seed convention. Neither dynamic arm receives scratch outcomes for decisions.
+- Same LR .003 constant, Adam(.9,.999,1e−8), global clip5, batch128,120epochs, same absolute streams, full checkpoint set0,5,…,120 and earliest gate-minimum return. This is one predeclared train-side-selected configuration, not a new best-LR claim or per-arm tuning opportunity.
+- Apply the contract's shared forward reuse and explicit checks to every applicable arm. Remove candidate-initial diagnostics from screened too, and remove only its unused continuation midpoint; retain its structural midpoint selection. This is the existing screened decision procedure under common revised instrumentation, not a claimed bitwise match of all failure behavior.
+- Full fit, branches, proposals/ranking/fallback, detector, finite checks, gate access, copies, selection and discarded tails are charged. The candidate uses its exact R16-based cap; the reference and scratch are not forced to truncate their horizon to imitate it.
+
+## Predeclared outcomes and decision
+
+Primary development quality contrast: per-seed CE(candidate)−CE(screened) on outer-development rows. Report mean and paired two-sided95% Student-t(3) interval. Primary necessary cost check: ratio of mean **complete fitting proxy** candidate/same-width scratch ≤1.15. Also report CE(scratch)−CE(candidate) with the same seed interval, accuracy separately, widths, allocated parameters, birth/deletion/query counts, timing and complete discovery/search boundaries.
+
+A successful feasibility screen requires all of: no scientific numerical failure; upper candidate−screened CE endpoint ≤.005; candidate/same-width-scratch mean fitting ratio ≤1.15; mean returned parameter count no greater than screened; and at least two of four candidate trajectories accepting both a birth and a deletion. The last condition checks that the procedure actually exercises both mechanisms, not that either edit is useful. Candidate-versus-screened fitting cost must also be lower in the cohort mean; report its exact ratio without claiming an isolated cause.
+
+The original useful-dynamic route remains unchanged: lower95% endpoint of CE(scratch)−CE(candidate) >.005 **and** candidate/scratch fitting ratio ≤1.15 at matched allocated width. The alternative scratch route remains upper endpoint ≤.005 and scratch/candidate mean fitting ratio ≤.85. A development feasibility pass that does not meet these conditions is not useful dynamic-path superiority or scratch equivalence. Even meeting them on these exposed development data would not establish the whole-project research gate or generalization. A future prospective question would require separate justification/review, not automatic new-test replenishment.
+
+If any feasibility criterion fails after the four complete seeds, close this candidate's proposed rollout at that frozen setting. Do not optimize cadence, norms, margins, seeds or LR in response within the same task. If interrupted/failing, retain all charges and label the cohort incomplete; do not issue a complete-case primary result. A source accounting overrun is an implementation/contract falsifier, not permission to stop training tails or select a larger output checkpoint. Cost and quality findings must be reported even when they disagree.
+
+## Operational unit contribution
+
+After successful complete fitting, evaluate every selected candidate unit and every matched-width scratch unit across all four seeds using development data only. For each selected full state s, immediate deletion endpoint is CE(remove_j(s))−CE(s). Preserve physical IDs and all optimizer state; report distributions and the fraction exceeding .002. This is an intervention on a fixed model, not a claim about irreversible usefulness.
+
+For recovery, create one common unchanged-continuation branch and one branch per unit deletion from the same selected state. Refit each for exactly two additional epochs at LR .003, using absolute streams120 and121 for that seed, identical within the model. Define recovered contribution as CE(delete_j after refit)−CE(continuation after refit). Charge every branch, copies and evaluations, even if the gate-selected state came from an earlier epoch. No survivor reselection, early stopping, post-hoc deletion subset or additional recovery budget is allowed.
+
+Report immediate and recovered deltas separately, by seed/model and born/initial status. Any recovered delta ≤.002 refutes an “every retained unit has >.002 two-epoch recovered contribution” statement for that observed model; no such necessity claim is assumed. Positive deltas remain conditional on the intervention/budget/data, not universal necessity. Neither survival nor small width substitutes for these endpoints. This utility analysis is descriptive; its rows/units are not independent datasets, and comparison across trained models is not an isolated causal growth effect.
+
+## Cost, failure and resource plan
+
+There are exactly12 full fits (4 screened,4 candidate,4 conditional scratch); physical identical requests may only be reused with the predeclared identity rule and charges, never to replace a failed seed. HPO grid size is zero beyond the stated configuration; record all earlier development/search and current implementation attempts separately. Candidate width discovery is supplied to scratch. Per-seed discover-then-scratch costs candidate+scratch, with all discovery/HPO overhead retained; conditional fitting does not make discovery free.
+
+Future resource request: one numerical batch at a time, at most two compute threads, at most30minutes per approved batch,300seconds per fit, at most1GiB new development artifacts. Reserve a source-derived full-stage proxy bound before approval; proposed whole-development ceilings are **200B fitting/selection proxy** plus **20B unit diagnostics**, with all partial calls included. These are upper resource requests, not measured costs or current authorization. If the faithful adapter's worst-case reservations cannot fit, revise the resource/design request before fitting rather than silently relax a guard. Keep model arrays and partial evidence; no paid/cloud work.
+
+Every numerical call receives a durable pre-call intent/reservation. Any failure retains state and completed ledger plus unknown in-flight residual, blocks automatic retry and complete-case claims, and is reported to the coordinator. Human STOP overrides at all safe boundaries. After this check, the coordinator decides continue/pivot/close based on the complete record; no result authorizes another dataset or experiment automatically.

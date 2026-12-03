@@ -1,0 +1,3 @@
+请开始 R26，只写 research/pivot_20261024/R_paid_structural_recourse/round26_uniform_square_root_anchor_cost。R25 的固定精度界已完成；你给出的单位锚点构造无需纯 S 输入。新一轮覆盖所有严格等权源，保留完整 C_int，问能否沿一份实际证书达到与 H0、N 及几何无关的 M≤A ε^(-1/2)。负向须使 √ε·inf_Cint M 发散。先完整读本轮 QUESTION.md、DISPATCH.json、OPERATION_PROTOCOL.md、QUALITY_ADDENDUM.md。
+
+用 R25 的小熵集中与 R20 长批次控制作对照，聚焦现有界均未达标的精度与熵区间。保留全部非连续 at-most 基准、永久 token、真实缓冲、新阶段分母、重复费用及同一历史。纯解析、数值训练0；不安装、付费或上传。保留真实首稿、稳定基线和原报告，至多一次正式非作者复核。新暂停优先，完成交回协调接收。

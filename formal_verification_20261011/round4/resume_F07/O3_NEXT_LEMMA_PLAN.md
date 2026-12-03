@@ -1,0 +1,15 @@
+# R04-O3 remaining concrete proof route
+
+This is a dependency plan, with no new theorem or original-source credit. The exact source remains `FORMALIZATION_DELTA_ORIENTATION.md` lines32–44 and the full proof in `BLOCK_ORIENTATION_ASSESSMENT.md` sections4–5. O1 and O2 already have complete reviewed source groups. B3's current strict source proofs still require this batch's fresh replay and final integration before being treated as complete here.
+
+The smallest next actual-model lemma is the exact two-row value of `OrthogonalBirthControl.newGradient BirthWitnessModel.batch BirthWitnessModel.oldState D`, with `D = ![q₁,q₂]`. In the Lean API the newborn-unit index comes first: its value must be `![![2,0,0],![0,1,0]]`, the transpose of the displayed source matrix G. Derive it from `old_state_logits`, `actual_moment`, `gradient_eq` and `orthonormal`; do not supply G as an unconstrained oracle. The old-gradient premise is already derived by `old_raw_gradient_zero`.
+
+Next define the exact Fin2 rotation Q with rows `(1,-1)/sqrt2` and `(1,1)/sqrt2`. Prove both coordinate orthogonality identities, determinant1, the frame condition for D, the rotated rows, and the actual incoming GQ. O1's `rotate_projector`, `rotate_linear_combinations` and `rotate_squaredNorm` then provide the same outgoing subspace, scale and squared complete-gradient norm after the required source specialization. The source has two newborn units; the full state is `OrthogonalBirthControl.birth oldState D`, indexed by `Unit ⊕ Fin2`, rather than the one-newborn Fin2 state used in B3.
+
+The next model bridge must derive complete norm `sqrt5`, source norm-floor clipping factor1, zero old parameter displacements and zero outgoing/bias parameter displacements for both two-newborn branches. The source proposal scale1 is shared, but the final all-parameter step-to-block-loss equality needs a new proof for the two-newborn state. Ages/global clock advance despite zero old parameter displacements. Do not infer this equality from generic moving-old formulas or from the one-newborn theorem alone.
+
+For the coefficient, prove the two exact rational/radical formulas for every real finite tau>=0. The terms' smaller denominators give the strict inequality. At tau0, the score uses the continuous zero-coordinate extension; this is not an ordinary Adam update with zero epsilon. At the actual positive epsilon1e-8, prove the lower gap `3sqrt2-3-4epsilon > 1.24` and update squared norms at most2 and4.
+
+Finally specialize O2's `newborn_block_adam_remainder` or `rotated_newborn_adam_remainder` with the actual inputs and frame, prove `A_X=16` and `16*blockConstant 1 < 26`, identify both initial losses as log3, and combine the two remainders. The target is the complete source Adam update at beta1=.9, beta2=.999, norm-floor clip5 and eta=.003, with strict CE gap greater than `1.24*.003-78*.003^2=.003018`.
+
+No part of this plan establishes stored-run occurrence, floating-point/Python execution, the default4/8-unit proposal menu, later fitting performance, or a new orientation optimizer. The four remaining O3-specific nodes must be checked together before source promotion.

@@ -1,0 +1,15 @@
+# Theory — continuous research, initial round 4
+
+Read the collaboration protocol and human authorization in research/continuous_20261012/. The human explicitly permits direct project messages to the other three named chats and ongoing work; this supersedes the prior files-only restriction. Retain English research artifacts and concise Chinese progress. Your task_id is R04-T01.
+
+Start from the audited round 3 outcome. Stop polishing the two ineffective hard-screening bounds. The mission is to connect an implementable small-start growth/deletion mechanism to a measurable benefit, not to keep adding disconnected impossibility results.
+
+Work now:
+1. Read the experimental round 3 report and the formal source-claim dashboard. Publish a short mechanism brief identifying what is and is not known, and define the key testable hypotheses for round 4: growth trajectory value, architecture discovery under total budget, and unit usefulness. Distinguish a final-width advantage from an information-access/schedule advantage.
+2. Directly contact the experiments chat with one actionable proposal/review offer. Review its prospective protocol before held-out evaluation, checking equal information access, stopping/regularization/calibration options, primary loss vs accuracy, all-in costs, small-sample uncertainty, and no result-selected task changes. Complete the review promptly; publish a hash-bound decision, not a vague acknowledgement.
+3. Identify the smallest materially different theoretical route justified by existing evidence. Work through the math or counterexample. State what actually changes in the algorithm, what future information it requires, its measurement overhead, and an observable prediction. A useful theorem must connect to a concrete intervention; restricted model results remain restricted. Consider explicit resource-constrained growth/deletion objectives and operational neuron contribution only if you can connect them rigorously to the implementation. Avoid repeating already proved ingredients.
+4. Independently inspect the formal worker's next full original-claim closure, checking source fidelity and missing modeling bridges. Send a precise issue list with source IDs. You may work on paper proofs for dependencies in your own directory and give stable interfaces to the formal owner, without editing Lean or manuscript files.
+5. Search primary literature where needed to compare an actual proposed mechanism with existing adaptive growth/pruning approaches; record exact overlaps, differences and unsupported novelty. Do not use biology analogies as evidence.
+
+Own theory_line_20261011/round4/ and status/theory.json. Deliver actual mathematical work and a concrete experiment-facing decision, with INTERFACE.md, FORMALIZATION_INTERFACE.md, source hashes, explicit assumptions, failed attempts and a Chinese decision. Maintain the next substantive task and continue independently when peers are busy. Stop a branch when evidence warrants, not the overall mandate.
+

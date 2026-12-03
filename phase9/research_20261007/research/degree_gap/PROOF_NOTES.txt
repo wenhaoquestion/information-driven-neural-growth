@@ -1,0 +1,136 @@
+PHASE 9 DEGREE GAP: RESULT, DEPENDENCIES, AND FAILED APPROACHES
+7 October 2026
+
+Outcome
+-------
+The arbitrary-positive-weight FOUR-STATE, TWO/THREE-BUDGET degree envelopes
+are Theta(r^2/(log r)^2), in both deterministic and stochastic models.
+The new upper theorem is in weighted_four_state_upper.tex. It uses the
+Phase 8 lower construction without changing that construction. A standalone
+verification wrapper is weighted_four_state_verification.tex.
+
+For an actual deterministic price R >=128 and curvature degree at most
+r >=1, the new implicit estimate is
+
+    R^2 <= 16 r^2 exp(20r/sqrt(R)).
+
+For R >=256 it gives R(log R)^2 <=1936 r^2, and for every r>=2 it gives
+R <=1936 r^2/(log r)^2. Constants are deliberately conservative.
+
+This is not an improvement for arbitrary source count N and arbitrary two
+budgets. The existing general O(r^2) two-capacity bound and
+O(r^2 log(r+2)) all-capacity bound remain the applicable broader results.
+For exactly four states, extending the 2/3 hierarchy to capacities1 and4
+is free, so the four-state all-capacity price has the same sharp order.
+
+Central technical decisions
+---------------------------
+1. The compatible-optimizer reduction survives arbitrary positive source
+   weights. Scalar Bregman nearest-center boundaries do not depend on
+   source weights, and the triple cost dominates the sum of adjacent pair
+   costs because their Jensen kernels have disjoint interiors. Hence the
+   only possible conflict is fine BC versus coarse AB|CD.
+
+2. Do not use an arbitrary one of the two triples. If p_B<=p_C choose BCD;
+   otherwise reflect and choose the reflected BCD. In its normalized hull,
+   the left-endpoint mass u is at most the interior-knot mass v. This makes
+   the original-weight pair BC kernel large on a suitable inward interval.
+
+3. The actual triple kernel K can vary too sharply near its interior knot
+   to normalize by K(c). Compare it instead to the original-weight OUTER
+   PAIR kernel H=min(ut,w(1-t)). Exactly 0<=K-H<=k_q+k_p. Small adjacent
+   costs therefore retain most triple curvature mass after replacing K
+   by H; the simple upper bound H<=ut controls the height needed for a peak.
+
+4. A positive-curvature peak in |t-c|<=epsilon*c is at distance O(epsilon*c)
+   outside E=[c/4,c(1-2epsilon)], whose length is Theta(c). Chebyshev
+   extrapolation costs exp(O(r sqrt(epsilon))); Markov turns the forced
+   sup norm on E into integrated mass at loss r^2. The exact original-weight
+   middle kernel is at least 2u epsilon*c throughout E. All factors involving
+   u,c,epsilon cancel. This is why the estimate remains valid for arbitrarily
+   small source probabilities and gaps.
+
+Negative approach 1: arbitrary-triple weighted Poisson transplant
+---------------------------------------------------------------
+The equal-mass proof's two inequalities q<=T/R^2 and S<=2T/R, with a
+formal parameter R, do not alone imply a degree-only upper bound for an
+arbitrary weighted triple. Take constant curvature g=1, locations
+(0,1/2,1), weights (1,epsilon^2,epsilon), 0<epsilon<=1. Original-weight
+quadratic pair costs obey
+
+    P_AB=epsilon^2/[8(1+epsilon^2)],
+    q=P_BC=epsilon^2/[8(1+epsilon)],
+    S=P_AB+q<=epsilon^2/4,
+    T>=P_AC=epsilon/[2(1+epsilon)]>=epsilon/4.
+
+With formal R=1/(4sqrt(epsilon)),
+T/R^2>=4epsilon^2>=q and 2T/R>=2epsilon^(3/2)>=S,
+although R tends to infinity at degree zero. This is a counterexample to
+that isolated lemma, not an example of a large four-state hierarchy price.
+The correct triple choice by p_B versus p_C eliminates this pathology.
+
+Negative approach 2: normalize weighted Poisson by K(c)
+-----------------------------------------------------
+K(c)=min(uc,w(1-c)) may be arbitrarily small relative to nearby K values
+when weights or c approach boundary regimes. An estimate using only a
+relative variation constant for K/K(c) cannot be uniform. No fully general
+weighted Poisson inequality was proved. The H comparison and elementary
+Chebyshev extrapolation avoid this issue completely.
+
+Negative approach 3: recover an Omega(r^2) endpoint witness by sharper tail
+estimates or Christoffel/Jacobi needles
+------------------------------------------------------------------------
+The new upper bound rules this out for EVERY four-state positive-weight
+polynomial-curvature construction, including arbitrary nonnegative sums,
+Jacobi/Christoffel choices, degree-dependent weight scales, and curvature
+whose weighted middle leakage is estimated exactly. It is therefore a
+quantified obstruction to removing the lower construction's log^2 loss
+within the four-state 2/3-budget problem. It is not merely an obstruction
+to the specific Chebyshev formula in Phase8.
+
+Loss normalization and small denominators
+----------------------------------------
+The upper bound is homogeneous in the generator and does not require any
+loss normalization. The Phase8 lower example has d=(4log(n)/n)^2, b=d^2,
+and whole-real strictly positive curvature g_n. Its interior affine lift
+divides generator values, hence every cell distortion, by4M_n where
+M_n=max_{[-1/2,3/2]}g_n. This bounds the induced proper losses in[0,1/2].
+Explicit feasible costs give
+
+  0<OPT3_lift <=d^4/(4M_n),    0<OPT2_lift <=2d^3/M_n,
+  M_n >=int_0^1 g_n=2+d^2.
+
+Both denominators tend to zero. The matching sharp ratio order gives no
+nonvanishing absolute excess risk under bounded-loss normalization.
+
+Dependencies, provenance, and audit scope
+----------------------------------------
+- Markov's polynomial derivative inequality is the same classical ingredient
+  used and cited in Phase8. The needed mass consequence is proved in full.
+- The Chebyshev external extremal inequality is classical. A short alternation
+  proof is included, as are the hyperbolic and elementary exponential bounds.
+- The Jensen kernel formulas, flat contiguity, and optimizer conflict are
+  proved directly with arbitrary positive weights.
+- The stochastic upper bound uses deterministic admissibility and the existing
+  equality of stochastic/deterministic flat optima. The matching stochastic
+  lower bound is already proved by random-table rounding in Phase8.
+- No network research, training, external messages, dependency installation,
+  or source-project edits were used in this task. All new files are under
+  phase9_research_work/research/degree_gap/.
+- The endpoint_obstruction subagent independently checked the full weighted
+  kernel chain and constants; its exact note is in obstruction_subtask/.
+- A separate phase9_adversarial agent completed a PASS review of the final
+  theorem SHA256 6da98f955a6cbea3c61f9771a6df3005687826bbe56465522a78b8d6aebaf6f8.
+  Its exact report is phase9_research_work/reviews/phase9_math_review.md.
+- These checks establish internal mathematical review only. No assertion of
+  external peer review or historical novelty is made.
+
+Read-only inputs
+----------------
+phase8_research_work/manuscript/curvature_hierarchy.tex
+phase8_research_work/manuscript/unequal_weights_endpoint.tex
+phase8_research_work/manuscript/all_capacity_bound.tex
+phase8_research_work/manuscript/fixed_quartet.tex
+phase8_research_work/manuscript/uniform_log_upper.tex
+phase8_research_work/research/audit/unequal_weights_independent_review.md
+phase8_research_work/research/audit/all_capacity_independent_review.md

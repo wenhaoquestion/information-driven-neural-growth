@@ -1,0 +1,66 @@
+--- before/admission_policy.py
++++ after/admission_policy.py
+@@ -19,6 +19,13 @@
+ REVIEW_KEYS = {'schema','reviewer_role','reviewer','review_task','task','slot','decision','acceptance_id',
+  'execution_admission_granted','design_manifest_sha256','protocol_sha256','F19_approval_sha256',
+  'operational_addendum_sha256','bindings','conditions','resource_envelope_sha256'}
++CONDITIONS = frozenset(('prospective_design_frozen','independent_F19_design_pass',
++ 'independent_executable_pass','independent_resource_pass','exact_runtime_environment_pass',
++ 'outside_observer_pass','strict_reader_export_pass','failure_paths_pass','source_cost_bounds_pass',
++ 'real_data_provenance_pass','operational_addendum_pass','incremental_contract_pass','shared_compute_phase_pass'))
++ENTRY_KEYS = {'schema','task','seed','arms','decision','conditions','reviewer','acceptance_id',
++ 'design_manifest','design_approval','execution_review','theory_addendum','runtime_spec',
++ 'raw_read_allowlist','source_bindings'}
+ COORDINATOR_KEYS = {'schema','task','slot','decision','stage2_authorized','runtime_spec','execution_review'}
+ 
+ def need(ok, message):
+@@ -27,7 +34,7 @@
+ def validate_pin(pin, kind=None):
+  need(type(pin) is dict and set(pin)=={'path','sha256'},'exact prospective pin')
+  path=pin['path'];digest=pin['sha256']
+- need(type(path) is str and len(path.encode())<=PATH_BYTES and Path(path).is_absolute() and '..' not in Path(path).parts,'pin path envelope')
++ need(type(path) is str and len(path.encode())<=PATH_BYTES and Path(path).is_absolute() and '..' not in Path(path).parts and str(Path(path))==path,'pin path envelope')
+  need(type(digest) is str and re.fullmatch('[0-9a-f]{64}',digest) is not None,'pin digest envelope')
+  if kind is not None:
+   need(path==str(FIXED_PATHS[kind]) and len(path.encode())<=FUTURE_PATH_BYTES and len(json.dumps(path).encode())<=4096,'fixed future document path')
+@@ -39,18 +46,38 @@
+  need(len(json.dumps(bindings,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode())<=SOURCE_MAP_BYTES,'source-map byte envelope')
+  return bindings
+ 
++def validate_conditions(conditions):
++ need(type(conditions) is dict and set(conditions)==CONDITIONS and
++      all(value is True for value in conditions.values()),'an exact independent condition remains open')
++ return conditions
++
++def validate_entry(entry):
++ need(type(entry) is dict and set(entry)==ENTRY_KEYS,'exact entry approval schema')
++ need(entry['schema']=='E15-data-entry-approval-v1' and entry['task']==TASK and
++      type(entry['seed']) is int and entry['seed']==20114300 and entry['arms']==['screened'] and
++      entry['decision']=='pass_independent_execution_admission','entry decision/slot identity')
++ for key in ('reviewer','acceptance_id'):
++  need(type(entry[key]) is str and 1<=len(entry[key].encode())<=128 and entry[key]!='/root','entry independent identity')
++ validate_conditions(entry['conditions']);validate_sources(entry['source_bindings'])
++ validate_pin(entry['execution_review'],'review');validate_pin(entry['runtime_spec'],'runtime_spec')
++ for key in ('design_manifest','design_approval','theory_addendum'):validate_pin(entry[key])
++ need(type(entry['raw_read_allowlist']) is dict and len(entry['raw_read_allowlist'])==2,'raw allowlist count')
++ validate_sources(entry['raw_read_allowlist'])
++ return entry
++
+ def validate_review(review):
+  need(type(review) is dict and set(review)==REVIEW_KEYS,'exact F22 schema fields')
+  need(review['schema']=='E15-executable-admission-review-v1' and review['review_task']=='R04-F22-RESOURCE-DELTA-REVIEW01' and
+       review['task']==TASK and review['slot']==SLOT and review['decision']=='accepted_exact_e16_execution' and
+       review['reviewer_role']=='formal' and review['execution_admission_granted'] is True,'actual F22 decision required')
+- for key in ('reviewer','acceptance_id'):need(type(review[key]) is str and 1<=len(review[key].encode())<=128,'review identity length')
+- validate_sources(review['bindings'])
++ for key in ('reviewer','acceptance_id'):need(type(review[key]) is str and 1<=len(review[key].encode())<=128 and review[key]!='/root','review identity length')
++ validate_sources(review['bindings']);validate_conditions(review['conditions'])
+  for key in ('design_manifest_sha256','protocol_sha256','F19_approval_sha256','operational_addendum_sha256','resource_envelope_sha256'):
+   need(type(review[key]) is str and re.fullmatch('[0-9a-f]{64}',review[key]) is not None,'review digest envelope')
+  return review
+ 
+ def validate_coordinator(record,spec_pin,review_pin):
++ validate_pin(spec_pin,'runtime_spec');validate_pin(review_pin,'review')
+  need(type(record) is dict and set(record)==COORDINATOR_KEYS,'exact Stage2 coordinator schema')
+  need(record['schema']=='E16-stage2-acceptance-v1' and record['task']==TASK and record['slot']==SLOT and
+       record['decision']=='accepted_for_original_once' and record['stage2_authorized'] is True and

@@ -1,0 +1,480 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,array,longtable,enumitem,xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{.2em}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\title{Structural Adaptation under Compatibility, Information, and Recourse Constraints}
+\author{Wenyu Huang\\\small University of California San Diego}
+\date{12 October 2026}
+\hypersetup{pdftitle={Structural Adaptation under Compatibility, Information, and Recourse Constraints},pdfauthor={Wenyu Huang}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Structural adaptation requires more than identifying information absent from a predictor. A proposed structure must be compatible with retained decisions, selectable from available observations, supported by reusable evidence, and reachable through the allowed edits and optimizer state. We study these requirements in distinct, explicitly specified models. For finite posterior representations, we quantify the risk cost of nested capacity constraints. Four-state logarithmic-loss prices have sharp source-mass order $\Theta(\sqrt{\log(1/\gamma)})$; polynomial-curvature excess-risk prices have sharp degree orders $\Theta(r/\log r)$ for fixed positive four-state weights and $\Theta(r^2/\log^2r)$ for arbitrary positive weights. A quartet reduction gives the same sharp degree order for the worst-case envelope at the last two capacities for each source size $N\ge4$, with a uniform upper bound. A normalized-loss four-state experiment exhibits a statistically detectable additive gap. For neural operations, observation-channel and unequal-weight constructions separate representational information from attainable descent. Retained-moment ambiguity and residual testing bounds identify the information needed to evaluate changes. Gaussian quadratic models distinguish population moment inversion from empirical residual queries and actual factor optimization. Finally, an exact fixed-feature construction gives a sharp joint-replacement threshold and temporary-width barrier, while finite-step Adam bounds and a state-pair example expose limits of immediate deletion scores. An optimizer-equivalent duplication control and a first-step Adam counterexample distinguish initial function preservation and gradient-norm maximization from subsequent training behavior. Executed training and screening experiments include both favorable average-risk comparisons and negative efficiency results. A prospectively specified eight-seed Landsat comparison remains inconclusive under its joint cross-entropy and fitting-cost criterion. The resulting theory separates compatibility, information, evidence, and recourse costs; it does not identify them with one universal neuron-growth criterion.
+\end{abstract}
+\tableofcontents
+
+\section{Introduction}
+Increasing a network's width preserves or enlarges its representable function class, but this fact alone does not tell a learner which unit to add, when to add it, or whether its training cost is justified. Deletion has the complementary difficulty: every existing unit may be useful relative to the others even though an entirely different, smaller collection represents the target exactly. Information about the target, information available to the controller, and the ability to execute a beneficial structural transition are different objects.
+
+This paper develops that distinction through four questions. How costly is the requirement that representations at different capacities remain compatible? What observations distinguish useful structural actions? How much evidence can be retained and transferred across decisions? Which changes remain reachable under a restricted edit menu or a finite optimizer continuation? The models are linked by these questions, rather than by an assumed equivalence between finite partitions and trainable neural networks.
+
+The main quantitative contributions concern nested finite representations and explicit structural counterexamples. The finite theory gives sharp source-mass and polynomial-degree rates, a last-two-capacity reduction, and a finite additive-risk window under a fixed normalized loss. The neural constructions show that equal information scores can hide opposite useful directions, that a joint weight--radius limit can differ from every fixed-weight local limit, and that exact risk knowledge need not overcome a restricted replacement neighborhood. Statistical and quadratic analyses supply the interfaces needed to interpret these constructions, using classical ingredients with their assumptions retained.
+
+Several boundaries are essential. A Bayes risk optimizes a decoder; it is not the risk of an incompletely fitted network. A representation capacity counts outputs or partition cells; it need not equal ordinary neural width. A universal empirical-query summary answers every model query; it is not automatically necessary for one learning trajectory. A finite-Adam state is richer than current parameters and gradients. In experiments, a computational proxy, measured runtime, peak memory, and a number of labels measure different resources.
+
+\subsection{Related work and the position of the results}
+Bregman centroids and their information interpretation are established by Banerjee et al.\ \cite{core-banerjee}; agglomerative Bregman clustering is studied by Telgarsky and Dasgupta\ \cite{core-telgarsky}. Proper scoring rules identify excess Bayes risk with a convex-generator divergence\ \cite{core-gneiting}. These identities provide the language of our finite model. The question here is the best compatible hierarchy relative to the separate optimum at each capacity. It differs from analyzing a specified greedy merger, and from successive refinement under a mutual-information budget. A four-output conflict between a greedy intermediate merger and a later flat optimum already appears in channel degradation\ \cite{core-kartowsky}; we do not claim discovery of that conflict pattern. The price of hierarchical clustering is itself an established framework\ \cite{core-arutyunova}.
+
+Function-preserving expansion predates this work, notably Net2Net and Network Morphism\ \cite{core-net2net,core-morphism}. Splitting steepest descent, gradient-based growth, and residual low-rank methods already select structural directions\ \cite{core-splitting,core-gradmax,core-tiny}. In particular, greedy spectral growth for square-activation networks is an antecedent of the quadratic constructions considered here\ \cite{core-livni,core-geco}. Our Gaussian identities and thresholding inequalities are analytical tools, not new spectral-learning principles. Adam duplication equivalence and state/hyperparameter scaling are also established in $\mu$pscaling\ \cite{core-mupscaling}; our explicit clipping-aware construction serves as a control for interpreting structural interventions.
+
+Sequential change of measure, Bernstein concentration, nonnegative supermartingales, control variates, and simultaneous confidence regions supply the statistical arguments\ \cite{core-kaufmann,core-maurer,core-ville}. Continuous-summary obstructions require continuity or finite precision; arbitrary real encodings cannot be excluded merely by counting coordinates\ \cite{core-wagstaff}. Matrix sketches already provide approximate Gram-query guarantees\ \cite{core-fd}. Sparse-selection and support-search results likewise precede the replacement construction\ \cite{core-fkt,core-foba}. Our contribution is the explicit quantitative behavior of the stated models, with no priority claim for their classical ingredients.
+
+\section{Representation quality and compatible capacity paths}
+\label{sec:representation}
+Let a finite source have states $i=1,\ldots,N$, masses $p_i>0$ summing to one, and binary-label posteriors $x_i\in[0,1]$. For a strictly convex generator $\varphi$ continuous on $[0,1]$ and differentiable at the interior reports used below, define
+\begin{align}
+ B_\varphi(x,y)&=\varphi(x)-\varphi(y)-\varphi'(y)(x-y),\\
+ D_\varphi(P)&=\sum_i p_i\varphi(x_i)-\sum_{C\in P}p_C\varphi(m_C),
+ \quad m_C=\frac{\sum_{i\in C}p_ix_i}{p_C}.
+ \label{eq:core-distortion}
+\end{align}
+The Jensen expression is defined at endpoint posteriors by continuity; the Bregman expression is used where its report derivative is finite. This convention includes Shannon negative entropy with infinite endpoint slopes. The centroid identity gives $D_\varphi(P)=\sum_C\sum_{i\in C}p_iB_\varphi(x_i,m_C)$. A proper loss with concave Bayes entropy $-\varphi$ has this excess risk, up to an affine term. Let $\OPT_k$ minimize distortion over partitions with at most $k$ cells. A hierarchy $H_k$ satisfies $H_{k+1}\succeq H_k$, meaning that each fine cell lies inside a coarse one. Its price is the least $c$ for which $D_\varphi(H_k)\le c\OPT_k$ at every specified capacity. This inequality convention includes zero optima.
+
+A stochastic representation is a channel with distortion $\E\varphi(x_X)-\E\varphi(\E[x_X\mid Z])$. A stochastic hierarchy is a degradation chain, with the same output budgets and no free public randomization variable. Revealing independent random function tables makes it deterministic and nested, and conditional Jensen can only decrease its distortion. Consequently stochastic and deterministic flat optima agree, although their hierarchy prices can differ.
+
+\begin{theorem}[The principal capacity regimes]
+\label{thm:core-regimes}
+The following statements refer to their indicated, distinct domains.
+\begin{enumerate}[label=(\roman*)]
+\item For four-state logarithmic-loss sources with $p_i\ge\gamma>0$, a deterministic hierarchy at capacities two and three obeys
+\[
+ D(H_k)\le K_\gamma D_k^*,\qquad R(H_k)\le K_\gamma R_k^*,\qquad
+ K_\gamma=2+2\sqrt{3+\log(1/\gamma)}.
+\]
+The worst-case deterministic and stochastic total-risk prices have order $\Theta(\sqrt{\log(1/\gamma)})$ as $\gamma\downarrow0$.
+\item For nonnegative, nonzero polynomial curvature $\varphi''$ of degree at most $r$, four equal masses, or any fixed positive four-state mass vector, have deterministic and stochastic excess-risk envelopes of order $\Theta(r/\log r)$. Constants in the fixed-weight statement can depend on that vector.
+\item If four positive masses and posterior gaps may vary with $r$, both envelopes instead have order $\Theta(r^2/\log^2r)$.
+\item For every $N\ge4$, the last two capacities $(N-2,N-1)$ have the same weight-uniform degree order. This does not assert a sharp rate for arbitrary capacity pairs. For all capacities simultaneously and arbitrary finite sources, a deterministic upper bound is $256r^2[2\log(64r^2)+1/4]$ for $r\ge1$; a matching all-capacity rate remains open.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof organization]
+The entropy perturbation and reassignment argument in Appendix~\ref{app:finite} proves (i), together with its full-support lower family. The polynomial localization and fixed-quartet constructions in Appendix~\ref{app:curvature} prove (ii) and the all-capacity upper bound. The weighted quartet argument and endpoint construction in Appendix~\ref{app:quartet} prove (iii). The reduction and far-anchor embedding in Appendix~\ref{app:lasttwo} prove (iv). Each appendix states the needed positivity, degree, and capacity assumptions explicitly.
+\end{proof}
+
+The distinction between a fixed generator and a degree-indexed class matters. There exists one symmetric $C^\infty$ generator with $0\le\varphi''\le1$, positive interior curvature, and finite endpoint slopes for which equal-mass four-state prices diverge. For one explicit sequence the deterministic price is $(j^2-j+8)/(2j+4)$ and the stochastic price is asymptotic to $j/4$. Its absolute excess costs vanish extremely rapidly, and its total-risk prices tend to one. Appendix~\ref{app:smooth} gives the construction. Finite-order curvature zeros and analyticity across the closed interval yield positive fixed-generator upper bounds under the conditions in Appendix~\ref{app:curvature}. Smoothness and bounded endpoint slopes alone are insufficient.
+
+The reduction at the last two capacities has a concrete combinatorial reason. An $(N-1)$-cell partition merges one pair. An $(N-2)$-cell partition either merges a triple or two disjoint pairs. When the two flat solutions conflict, the relevant decisions can be localized to at most four posterior states; outside them the construction leaves singleton cells. The weighted quartet upper bound controls this local conflict. Lower bounds require an embedding that protects the intended quartet: adding arbitrary duplicate or weakly weighted padding states can create cheaper mergers and destroy the price. Far anchors give the stated valid embedding.
+
+\subsection{Why partition capacity is not ordinary neural width}
+On one-hot inputs $e_i$, indicator ReLU units associated with disjoint cells can realize a partition model. If every split is allowed, population-optimal reports are supplied, and the entire path is selected with population knowledge, the number of leaves reproduces the finite hierarchy price. This construction charges leaves, not the dimension of the encoded subsets or the search over them. Without the indicator restriction, a single ReLU with weight vector $(x_1,\ldots,x_N)$ outputs $x_i$ at $e_i$ for nonnegative posteriors. Thus the same finite task does not require the corresponding number of ordinary trainable hidden units. Appendix~\ref{app:quartet} provides the precise restricted bridge and counterexample.
+
+\section{From a multiplicative obstruction to a detectable risk gap}
+\label{sec:additive}
+A large ratio can arise from tiny denominators. To determine whether a finite absolute difference remains, fix a nonnegative curvature $g$ and use the proper binary loss
+\begin{align*}
+ \ell_g(q,0)&=\int_0^q t g(t)\,dt,\qquad
+ \ell_g(q,1)=\int_q^1(1-t)g(t)\,dt,\\
+ A(g)&=\max\left\{\int_0^1tg(t)dt,\int_0^1(1-t)g(t)dt\right\}.
+\end{align*}
+Dividing by $A(g)>0$ makes the largest actual outcome-loss amplitude exactly one on the complete report domain $[0,1]$. Merely knowing that losses lie in $[0,1]$ would not fix their scale. For known masses $p$ and this fixed loss, the target is
+\[
+ \Delta(\theta;p,\ell)=\min_{H_3\succeq H_2}\max_{k=2,3}
+ \{D_\ell(H_k;\theta,p)-\OPT_{k,\ell}(\theta,p)\}.
+ \label{eq:core-additive}
+\]
+
+An interior polynomial construction has equal masses and posteriors $(1/8,3/8,5/8,7/8)$. With $e=16\log n/n$, $\delta=32/(en^6)$, and curvature degree $4n$, its normalized additive gap satisfies
+\begin{equation}
+ \frac{e/4-8\delta}{4+64e^2}
+ \le\Delta\le
+ \frac{e/4+8\delta}{4+64e^2-2\delta},
+ \label{eq:core-additive-bound}
+\end{equation}
+under the positive-denominator conditions detailed in Appendix~\ref{app:statistical}. All three fixed interior candidates $n=2048,4096,8192$ exceed $0.001$. For the seven specified endpoint candidates, the normalized gap is at most $(4-8d^2)d^3<4d^3$, where $d=(4\log n/n)^2$; all are below $0.001$. These are candidate-specific statements, not a universal positive gap.
+
+For inference, $p$ and the loss are public and fixed before labels; $\theta\in[0,1]^4$ is unknown. Conditional Bernstein intervals for the four posteriors give a simultaneous confidence rectangle. Every partition contrast can be bounded over that rectangle using the slope range of its concave Bayes entropy. Finite minima and maxima propagate the same event through all 15 partitions and 39 admissible hierarchy pairs. Thus a lower endpoint greater than $0.0005$ rejects the composite null $\Delta\le0.0005$ with probability at most $0.05$, uniformly in the posterior under the fixed public masses and loss.
+
+The preselected $n=2048$ candidate used one recorded sample of one million synthetic labels, generated through their sufficient counts. The resulting interval was
+\[
+ [0.0024967632816669787,\;0.004042417685311304].
+\]
+An analytical bound for the actual interval program, including its moving center and numerical loss enclosures, gives power at least $0.80$ at this specified alternative. It is not uniform power over every alternative with $\Delta\ge0.001$. Reference posteriors enter the separate power calculation and synthetic generator, not the inference rule. No estimated masses are substituted into the known-mass guarantee. Appendix~\ref{app:statistical} gives the normalization, finite approximation errors, confidence argument, and candidate-specific power argument.
+
+\section{What observations can select a useful change?}
+\label{sec:observations}
+For logarithmic loss and any two representations on a common probability space,
+\[
+ B_{\log}(Z)-B_{\log}(Z')=I(Y;Z'\mid Z)-I(Y;Z\mid Z').
+\]
+Only under refinement does the forgetting term vanish. For fitted decoders $q,q'$, the realized risk difference additionally contains the difference of their conditional KL approximation errors. For squared loss, a refinement gives the classical projection identity $B_{\mathrm{sq}}(Z)-B_{\mathrm{sq}}(Z')=\E(\E[Y\mid Z']-\E[Y\mid Z])^2$. None of these statements selects a realizable neural perturbation. Appendix~\ref{app:information} includes sharp information-to-risk upper bounds and explicit counterexamples to information-only lower guarantees.
+
+\subsection{An exact observation-channel separation}
+Let $X$ be uniform on $\{\pm e_1,\pm e_2\}$, with posteriors $1/2+s\eta$ on the first axis and $1/2-s\eta$ on the second, where $s\in\{-1,1\}$ is unknown. A tanh unit at zero incoming weight and suitable intercept predicts $1/2$. Its activation, label, and residual law is identical for the two tasks; under an explicit small-$\eta$ condition it is a parameter local minimum. A symmetric two-child split with radius $\epsilon$ and direction $v$ has exact excess log risk
+\[
+ \Delta_s=\frac12\{\log\cosh(d_1/2)+\log\cosh(d_2/2)\}
+              +\frac{s\eta}{2}(d_1-d_2),
+\]
+where $d_j=d(|\epsilon v_j|)\ge0$ is specified in Appendix~\ref{app:splitting}. Averaging the two tasks cancels the signed term. Hence any controller observing only the common activation--label--residual law has nonnegative expected risk change on at least one task, however many samples it sees.
+
+The input--residual second moment identifies the useful axis. Its selected split has gain at least $\eta d(\epsilon)/2-d(\epsilon)^2/16>0$ whenever $0<d(\epsilon)<8\eta$. Full observations identify that axis with failure at most $\exp(-2n\eta^2)$; a testing reduction gives the corresponding order $\eta^{-2}\log(1/\delta)$. This is an observation-interface result, not a prohibition on subsequent unrestricted training.
+
+\subsection{A nonuniform positive split limit}
+For even-parity labels in dimension $d\ge6$, a positive two-child split with fixed outgoing proportion $p\in(0,1)$ and fixed intercept has risk change
+\[
+ K(v)\left(\frac p{1-p}\right)^2t^4+o(t^4)>0.
+\]
+Yet choosing $p(t)=\kappa t^{d-4}$ yields
+\[
+ [K(v)\kappa^2-\eta B(v)\kappa]t^{2d-4}+o(t^{2d-4}),
+\]
+which is negative at $\kappa=\eta B(v)/(2K(v))$ for a direction with $B(v)>0$. Width, positive outgoing sum, incoming radius, and weighted incoming mean are matched. The full widened parameter displacement is not matched: the path approaches a zero-output child rather than an equal-weight duplication. Its direction is supplied, and its gain can be extremely small. The raw score estimator has sample requirement of order $t^{-2d+4}$ to match its signal by one standard error; this is an estimator-specific calculation, not a minimax impossibility result. The full derivation is in Appendix~\ref{app:splitting}.
+
+\section{Retaining evidence across structural decisions}
+\label{sec:evidence}
+For fixed Brier predictions $p,q$, let $h=q-p$, $D=(Y-p)^2-(Y-q)^2$, $S=\E h^2$, and $\Delta=\E D$. Then
+\[
+ \Delta=2\E[h(\eta-p)]-S,\qquad
+ \Var D=4\E[h^2\eta(1-\eta)]+\Var\{h(2\eta-p-q)\}.
+\]
+In particular $\Var D\le4S$. The standard sufficient validation size has leading order $S\Delta^{-2}\log(1/\delta)$; a two-Bernoulli comparison supplies a matching worst-case lower order. For nested Bayes refits $S=\Delta$, but trained branches can have small gain through cancellation of larger terms.
+
+This local distinction has a sequential consequence. In a supplied library of $K$ disjoint ReLU modules removing a total excess risk $D_0$, a fresh paired-difference interface reveals labels only where the current action changes predictions. Under conditional size and power requirements, its expected total label cost is at least $K^2\operatorname{kl}(1-\beta,\alpha)/(2D_0)$. A matching procedure exists up to constants and logarithms. One shared batch for precommitted modules instead uses order $K D_0^{-1}\log(K/\delta)$ labels. The difference comes from what the interface discards; it is not a universal lower bound on repeated neural growth. Appendix~\ref{app:evidence} proves both statements and the conditional supermartingale guarantee for changing, freshly evaluated pairs.
+
+\subsection{The exact ambiguity left by retained moments}
+On a finite space with known masses $\mu_i>0$, let $g_i=\E[2Y-1\mid X=i]$ and retain dictionary moments $B^T\operatorname{diag}(\mu)g$. If the observed moment vector has coordinate errors at most $e_j$, the minimax reconstruction error for $\langle h,g\rangle_\mu$ is exactly
+\begin{equation}
+ \max_{\substack{\|u\|_\infty\le1\\|B^T\operatorname{diag}(\mu)u|\le e}}
+          \langle h,u\rangle_\mu
+ =\min_a\left\{\|h-Ba\|_{L_1(\mu)}+\sum_j e_j|a_j|\right\}.
+ \label{eq:core-ambiguity}
+\end{equation}
+The upper bound uses a linear estimator; symmetric indistinguishable labels at a zero observation give the lower bound; finite linear-program duality identifies them. Exact moments determine the gain for every label law precisely when $h$ lies in the dictionary span.
+
+With an exact retained projection $v$ of $h$, fresh evidence only needs to estimate $r=h-v$. Writing $S_r=\|r\|_2^2$ and $M_r=\|r\|_\infty$, a residual confidence radius is
+\[
+ \sqrt{2S_r u/n}+4M_r u/(3n).
+\]
+For symmetric predictions and margins $0<\gamma\le S_r/(2M_r)$, the necessary and sufficient additional sample order is $S_r\gamma^{-2}\log(1/\delta)$. Finite historical moments carry their own uncertainty term $\sum_j e_j|a_j|$; transferring estimates without that term is invalid. One simultaneous historical event permits adaptive coefficient selection, while each future residual block remains independent conditional on its past. Appendix~\ref{app:retained} proves these assertions and describes when completed evaluation data can enter later fitting.
+
+\section{Quadratic learning and the information required by residual queries}
+\label{sec:quadratic}
+Let $X\sim N(0,I_d)$, $H(X)=XX^T-I_d$, and $q_A(X)=\langle A,H(X)\rangle$ for symmetric $A$. Signed centered quadratic neurons represent $B=\sum_j a_jw_jw_j^T$; their minimum width is $\operatorname{rank}B$. With $Y=q_{A_*}(X)+c_*+\xi$ and independent mean-zero noise,
+\[
+ R(B,c)=\sigma^2+2\|B-A_*\|_F^2+(c-c_*)^2,
+ \qquad \frac12\E[YH]=A_*.
+\]
+The intercept term is necessary. A rank-one oracle update in a unit direction $v$ has optimal coefficient $v^T(A_*-B)v$ and gain $2[v^T(A_*-B)v]^2$. This is a fixed-predictor scalar refit, not the gain guaranteed by finite factor Adam.
+
+On stored data, the exact empirical residual is
+\[
+ G_n(B,c)=S_n-T_n(B)-\tfrac12c\overline H_n,
+ \quad S_n=\frac1{2n}\sum_iY_iH_i,\quad
+ T_n(B)=\frac1{2n}\sum_i\langle B,H_i\rangle H_i.
+\]
+The historical proxy $S_n-B$ replaces an empirical operator by its population expectation. At a noiseless exact fit, $G_n(A_*,0)=0$ sample by sample, whereas a nonzero top eigencomponent of $S_n-A_*$ is almost surely harmful under the population risk. Repeatedly subtracting eigencomponents from a fixed summary simply computes its spectral truncation. Fresh independent residual corrections admit an exact variance formula and a sufficient contraction condition; reusing the same sample invalidates the conditional argument. Appendix~\ref{app:quadratic} supplies these proofs, a threshold oracle inequality, and a nonlinear projection floor that widening the same quadratic class cannot remove.
+
+\subsection{Universal empirical queries require more than a label moment}
+Set $p=\binom{d+1}{2}$ and $q=\binom{d+3}{4}$. For a fixed sample count $n\ge p+q$, answering $G_n(B,c)$ exactly for every $B,c$ is equivalent to retaining the label--quadratic moment and all symmetric second and fourth input moments. Their canonical dimension is $2p+q$. Every continuous universally sufficient summary has at least that dimension; with the label moment supplied separately, at least $p+q$ additional coordinates remain necessary. Local finite-precision versions give a bit lower bound through a packing in a fixed finite-query metric. Continuity, universal queries, and accounting for every data-dependent side channel are substantive assumptions.
+
+For approximation, if a sketch $C$ of the quadratic-feature matrix $A$ satisfies $\|A^TA-C^TC\|_2\le\eta$, then simultaneously for $\|B\|_F\le R$,
+\[
+ \|G_n(B,c)-\widehat G_n(B,c)\|_F\le R\eta/(2n).
+\]
+This deterministic uniform bound permits adaptive queries. Frequent Directions supplies a classical choice of $\eta$; it does not itself imply useful population growth or an optimal memory bound on a single trajectory. Appendix~\ref{app:memory} develops both exact and approximate statements.
+
+\section{Structural recourse and optimizer-dependent deletion}
+\label{sec:recourse}
+\subsection{Exact risk knowledge does not remove an action constraint}
+Consider two internally orthonormal feature families $O=\{e_1,\ldots,e_m\}$ and $G=\{g_1,\ldots,g_n\}$, with $m>n\ge2$, cross inner products $1/\sqrt{mn}$, and target $y=\sum_i e_i=\sqrt{m/n}\sum_jg_j$. After exact coefficient refitting, retaining $a$ old and $p$ new features gives
+\[
+ L(a,p)=\frac{m(m-a)(n-p)}{mn-ap},
+\]
+with the full-union value defined as zero. For $F_\lambda(S)=R_y(S)+\lambda|S|$ with $\lambda>0$, every nonempty move from $O$ adding at most $b<n$ new features and deleting arbitrarily many old ones is unfavorable exactly in the strict regime
+\[
+ 0<\lambda<\theta_b:=\frac{m(n-b)}{n(m-b)}.
+\]
+Nevertheless $G$ is the unique global optimum for $0<\lambda<m/n$. Every old unit's individual deletion costs one unit of task risk. The exact local gap and a target-perturbation bound appear in Appendix~\ref{app:recourse}.
+
+For example, $m=12,n=4,b=2,\lambda=1/4$ gives penalized objectives 3 for the old set and 1 for the compact set. The exact stability threshold is $\theta_2=3/5$, and the smallest nonempty allowed move increases the objective by $1/4$. This finite instance isolates the difference between usefulness relative to the current features and substitutability by a coordinated new group.
+
+For an atomic path consisting of one addition or deletion at a time and a peak resident width $m\le w<m+n$, the smallest achievable maximum task risk is
+\[
+ B_w=\max_{a=w-n,\ldots,m-1}L(a,w-1-a).
+\]
+Every path must cross each corresponding old-feature count after a deletion; a staircase path attains the bound. A zero-risk atomic path needs peak width exactly $m+n$. These conclusions change if a simultaneous swap counts as one action or only nonzero coefficients count toward width. The target energy is $m$; normalizing it also rescales the admissible feature price. With the complete static dictionary available from the start, greedy addition can select the compact group immediately. The obstruction is a property of the specified old state, with a separate late-availability construction if reachability is desired.
+
+\subsection{A finite optimizer continuation is part of the structural action}
+For a tanh classifier $Z=\tanh(XW+\mathbf1b^T)V+\mathbf1c^T$, deletion acts on parameters and on their retained first moments, second moments, and coordinate ages. Write $T_K$ for $K$ updates of the actual locally aged, globally clipped Adam rule and $D_J$ for deletion. The empirical decision compares $R_U(T_KD_JS)$ with $R_U(T_KS)$, not with $R_U(D_JT_KS)$. These operators need not commute.
+
+With clipped gradients bounded by $G$, an initialized coordinate satisfying $\nu_0\ge0$ and $\nu_0=0\Rightarrow m_0=0$ obeys
+\[
+ m_t^2\le Q_t\nu_t,\qquad
+ Q_t=(\beta_1^2/\beta_2)Q_{t-1}+(1-\beta_1)^2/(1-\beta_2).
+\]
+Here $Q_0=m_0^2/\nu_0$ if $\nu_0>0$, and $Q_0=0$ otherwise. Together with the retained state and bias-correction age, this bounds every coordinate displacement. Monotonic tanh, bilinear interval products, and log-sum-exp give a real-arithmetic loss enclosure and a sufficient rejection condition. In the executed 111-candidate development diagnostic this enclosure rejected no candidate; its median loss-interval width was $84.84$. Deleting from the trained continuation falsely rejected 27 of 48 competitive candidates at the unchanged decision threshold.
+
+An initialized-state pair strengthens the information warning. Two states can have identical present parameters, ages, second moments, predictions, immediate ablations, and current derivatives, but opposite retained first moments in the deletable hidden bias. Under 42 common future batches their deletion-minus-continuation losses have opposite signs, bounded respectively above $0.0115$ and below $-0.0117$. Compatibility with bounded input streams to Adam is proved; reachability from the actual network-gradient history is not. Moreover their executed continuations differ, so the pair does not obstruct a screen observing those completed continuations or the full optimizer state. Appendix~\ref{app:adam} states and proves the exact result.
+
+A paired-trajectory approach instead asks for a simultaneous bound on the difference between each candidate and a continuation-coupled surrogate. A conditional Adam perturbation bound, a sharp discrete secant remainder, and an exact treatment of the empirical paired-standard-error gate yield a local score-regret rule with an abstain-and-complete fallback. Appendix~\ref{app:coupled} gives these results. Their future-gradient or future-curvature assumptions are not supplied by observing one past defect or fitting a past secant. A common continuation loss shift, applied equally to every candidate, cancels from both ranking and eligibility and therefore supplies no correction by itself.
+
+\subsection{Initial function preservation and optimizer trajectory preservation}
+\label{sec:optimizer-controls}
+A width change can preserve the current predictor while changing how it
+trains. Consider positive replication counts $r_j$ in the tanh model.
+Copy each incoming vector and hidden bias $r_j$ times and divide each
+outgoing row by $r_j$. Logits agree initially, but the incoming gradients
+are divided by $r_j$ while outgoing gradients are unchanged. Ordinary Adam
+therefore need not preserve the trajectory: even with zero moments,
+inactive clipping, and well-defined zero epsilon, each duplicated outgoing
+row takes a full first step, so their sum can move too far.
+
+There is an explicit control with exact finite-step trajectory preservation.
+Divide copied incoming first/second moments by $r_j$/$r_j^2$, copy all local
+ages, use incoming epsilon $\epsilon/r_j$ and outgoing rate $\eta_t/r_j$,
+and weight enlarged incoming/outgoing squared gradients by $r_j$/$1/r_j$
+in the global clipping norm. On the duplicated subspace, this norm equals
+the original norm. With shared batches and schedules, induction then
+preserves the entire mapped state and every input's logits. This construction
+uses a modified optimizer. When some $r_j>1$, dense copies cost more to store and train.
+Outside the invariant image, the theorem imposes no function-equivalence
+constraint.
+
+The actual growth rule has a different initialization: zero incoming
+parameters, nonzero outgoing rows, and fresh optimizer state. For one new
+row $v$, its initial incoming gradient is $g=Mv$, where
+$M=[X,\mathbf1]^T(\operatorname{softmax}(Z)-Y)/N$. With old coordinates
+frozen and complete initial clipping multiplier $\alpha(v)>0$, the first
+Adam loss-decrease coefficient on that same batch is exactly
+\[
+ F_\epsilon(v)=\sum_a\frac{g_a^2}{|g_a|+\epsilon/\alpha(v)},
+\]
+which tends to $\|Mv\|_1$ as epsilon decreases. The SVD proposal's squared
+Euclidean-gradient objective is different. A concrete three-class
+initialization gives a unit-norm alternative with CE smaller by more than
+$0.000384$ after one full Adam step at $\epsilon=10^{-8}$ and
+$\eta=0.003$. Its old gradients vanish, which is why the frozen-old
+calculation is a full-step comparison in this instance. Appendix~
+\ref{app:optimizer-controls} proves these statements and their finite-step
+remainder. They supply an optimizer control and a scoped counterexample;
+they do not establish a generally superior growth direction.
+
+For a newborn block with orthonormal outgoing directions and a common
+scale, rotating the basis within its fixed outgoing subspace preserves the
+complete initial gradient norm and clipping multiplier. Every inherited
+old-state update consequently agrees after the first step, even with
+nonzero momenta. Its contribution cancels when comparing the full loss
+derivatives at zero learning rate. A two-unit example at the same subspace,
+scale, and width gives a finite-step CE gap greater than $0.003018$ at
+$\eta=0.003$. Section~\ref{sec:block-orientation} derives these statements
+and distinguishes the general moving-old derivative from the fixed-old
+remainder used for that example. This specializes established Adam basis
+dependence\ \cite{core-vectoradam,core-adam-basis}; it supplies no
+all-time tanh symmetry or general advantage for an orientation policy.
+
+\section{Executed learning and screening studies}
+\label{sec:experiments}
+The studies below test different links in the structural-learning problem. Their populations, losses, units of replication, and resource conventions are kept distinct. They are not pooled into one performance claim.
+
+\subsection{From a supplied split to repeated learned growth}
+\label{sec:early-learning}
+In the four-state construction, a spectral split uses the input--residual moment that the observation theorem identifies as useful. With 1,024 training observations and 64 independent seeds, its mean log-risk difference from random splitting after 30 update rounds was $-0.012033\pm0.003104$; after 300 rounds it was $-0.000002\pm0.000003$. A rotated eight-dimensional version similarly changed from $-0.002827\pm0.000588$ to $-0.000162\pm0.000251$. These are reported 95\% paired half-widths. The initial direction helped early training in these matched constructions, but continued optimization removed most of the advantage. Random-start and no-signal variants supplied no consistent improvement. The work match was an approximate parameter-update proxy. A separate 32-seed study estimating conditional information on an aligned representation also found no resolved, consistent advantage over random proposals across teacher, localized, and linear-null tasks. Thus an exact informative direction and a practically useful information estimator remain different experimental claims.
+
+The repeated-growth studies use Brier loss and frozen candidate branches at each validation event. With 16 seeds per task and 16,384 fresh validation labels per opportunity, residual-guided growth reached mean widths 3.25 on the additive task and 5.625 on the interaction task; null and linear tasks retained width two. At 4,096 labels, the original empirical-Bernstein gate accepted no additive growth and only one interaction growth, whose final risk was $0.17538$, compared with $0.15067$ under the larger label budget. This is a gate-specific limitation: a diagnostic found that 116 of 125 rejected evaluator-positive additive proposals fell below even the gate's linear confidence penalty. It does not establish a minimax inability to detect them.
+
+With the same 4,096-label budget and 16 fresh seeds, a betting gate reduced residual-controller risk by $0.00861$ on the additive task, with paired interval $[-0.01078,-0.00644]$, and by $0.02349$ on the interaction task, with interval $[-0.02628,-0.02070]$, relative to the Bernstein gate. The more permissive valid gate induced more accepted width and approximately 21--22\% more subsequent training and probing work. Residual proposals did not consistently beat random ones: under the betting gate the residual-minus-random interaction risk was $0.002542$, with interval $[0.000242,0.004841]$. At the larger validation budget, comparisons with capacity-and-work-matched fixed networks were unresolved, while fixed models allowed the complete label pool achieved lower risks. These observations motivate charging both evidence and fitting, and separating the validity of an acceptance rule from the quality of the proposed direction.
+
+A later 12-seed study released completed validation blocks into subsequent fitting while reserving fresh blocks for future decisions. On the null, additive, interaction, and radial tasks, mean residual-controller risks changed from $(.25271,.13648,.14803,.12257)$ when blocks were withheld to $(.25072,.13191,.14430,.12143)$ when released. The improvement was not necessarily accompanied by added width. Random proposals with release had similar risks, and a fixed width-26 model was better on the interaction and radial tasks. The operation studied is the lawful transfer of completed observations into later training; it does not multiply a future betting product by old factors chosen for a different predictor pair.
+
+\subsection{Quadratic training with charged structural work}
+The principal Gaussian quadratic comparison used 256 independent teacher/data replicates, four methods, and five assigned per-arrival budget caps $10^6(3.2,5,6.4,8,10)$. Each risk at a budget came from its own completed seven-arrival run. The endpoint was trapezoid area of excess risk against log budget, normalized by the log-budget range. Its positive weights sum to one, so changing the logarithm base or multiplying every cap by seven leaves the area unchanged. The five budgets do not create five independent inference units.
+
+Historical-moment growth used a prescribed width schedule from one to seven; two random-growth baselines and a fixed-width-seven baseline formed the primary comparison. Learning rates were selected separately on 16 development seeds from the same three-value grid, using exact population evaluation, then frozen for confirmation. All methods selected its smallest value, $0.0075$. The resulting saved paired area differences are summarized in Table~\ref{tab:quadratic-results}.
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Comparator & Mean historical minus comparator & Wins / 256 & Top-five share\\
+\midrule
+Random growth R128 & $-0.000581455$ & 214 & $8.34\%$\\
+Random growth R138 & $-0.000431083$ & 174 & $12.75\%$\\
+Fixed width 7 & $-0.009622093$ & 118 & $68.34\%$\\
+\bottomrule
+\end{tabular}
+\caption{Saved primary quadratic results. Wins count negative paired area differences; top-five share is the fraction of net mean benefit attributable to the five most favorable seeds. These descriptive summaries do not define extra confirmatory tests.}
+\label{tab:quadratic-results}
+\end{table}
+The mean-area conjunction favored historical growth against all three specified baselines. Its interpretation depends on valid component tests: rejecting when all three one-sided component $p$-values are at most $\alpha$ controls the union null at $\alpha$, without an independence assumption. This does not mean lower risk at every budget. Fixed width had slightly better median area and a heavier failure tail; random-growth advantages were more broadly distributed. Historical search also changes the available number of fitting steps and sample accesses. These data therefore do not isolate a causal advantage from direction information at matched training opportunities. Appendix~\ref{app:budget} states the risk, endpoint, and testing semantics.
+
+Earlier quadratic experiments included 768 actual trajectories. A heuristic gate selected growth, continuation, or holding; the stronger budget comparison contained 7,040 confirmation and sensitivity trajectories but prescribed birth times. The latter cannot establish autonomous choice of growth timing. A separate complementary-feature diagnostic gave mean population squared error $1.6916$ for singleton actions and $0.2520$ for pair actions at $\epsilon=0.1$, against Bayes risk $0.25$, over 32 seeds. Pair enumeration used substantially more readout fits. It tests an action-menu boundary, not hidden-feature learnability.
+
+\subsection{Dense shape changes and staged candidate allocation}
+The digit classifier trains all hidden and output parameters. A birth appends zero incoming weights and biases with proposed nonzero outgoing rows; $\tanh(0)=0$ preserves current logits. New moments and ages start at zero. Deletion slices matching hidden coordinates in every state array and retains the output bias. Cached immediate ablation uses the exact real identity $Z_{-j}=Z-H_jV_j$. A numerical near-tie fallback is an implementation policy, not a general floating-point error theorem.
+
+The eight-seed transfer pilot compares a two-epoch full candidate menu with a one-epoch shortlist that always retains continuation and one structural candidate. The shortlist reduced mean declared production work to $0.809951$ of the cached full menu and structural work to $0.761887$. Mean test cross-entropy difference was $-0.00051844$, with the reported paired 95\% interval $[-0.00174437,0.00070748]$. Seven trajectories ended identically; one diverged. Completed discarded branches at 96 visited decision states revealed one missed full-menu winner and nine omitted eligible improving candidates, eight growth and one deletion. Such observers measure conditional omissions at visited states, not the entire alternative future trajectory.
+
+The comparison with fixed width is unfavorable to a general efficiency claim. Against the fixed-width-32 cost comparison, mean cross-entropy difference was $0.01366866$ with interval $[-0.01168369,0.03902101]$ and essentially equal declared work. Against scheduled gradient-based growth, the screened method had work ratio $1.17075$ and cross-entropy difference $0.00892141$ with interval $[-0.01274349,0.03058630]$, although its final width was smaller. These exposed-benchmark results are exploratory. The adaptively reused structure-set standard-error gate is a heuristic; raw cross-entropy is unbounded over the unconstrained parameter space.
+
+Allocated parameters are $P=(d+C+1)h+C$, and the stored float64 parameter/moment arrays plus int64 coordinate ages and unit metadata occupy $32P+16h$ bytes under the stated array accounting. This excludes data, workspaces, array headers, and process overhead. The declared forward proxy is $2n(dh+hC)+n(5h+5C)$, not hardware FLOPs. Development, candidate fitting, production, discarded-branch observation, test evaluation, and timing repeats remain separate costs. Appendix~\ref{app:contracts} gives the mathematical operations and selection rules.
+
+\subsection{Do paired trajectories supply useful endpoint bounds?}
+\label{sec:coupled-results}
+The conditional results in Appendix~\ref{app:coupled} were tested on 24 visited opportunities from two Optical runs and 96 from eight Pendigits runs. Their mixed menus contained 92 and 368 structural candidates, respectively, with growth and deletion candidates after the first event. Candidate and continuation trajectories used common future batches. The first candidate epochs and complete continuations were paid observations; the target was to avoid remaining candidate epochs. These within-run opportunities are dependent, and the policies below intervene locally on those visited states rather than generate new adaptive training trajectories.
+
+The universal clipped-gradient bound enclosed every observed endpoint, but resolved no candidate at either score-regret tolerance zero or $0.001$. Even using the actual future gradient residuals, which requires completing the omitted work, resolved none. Median candidate mean-loss interval widths were 4,652 and 29,938 for the universal envelope, and 3.04 and 30.90 for the retrospective residual envelope, on Optical and Pendigits respectively. This distinction matters: endpoint containment alone does not imply that a bound can save a refit.
+
+The second route estimated curvature from two paid-prefix secants. Every one of the 460 candidate loss vectors had at least one endpoint outside the estimated interval. Of the per-example intervals, 8,643 of 52,532 failed on Optical and 76,661 of 412,160 on Pendigits; 6,381 upper endpoints were negative despite nonnegative cross-entropy. The conditional remainder theorem remains correct, but the proposed past-curvature estimate does not meet its future hypothesis. Its interval policy nevertheless completed every candidate and saved no work.
+
+Setting the radii to zero creates point predictors without a regret guarantee. The coupled replay then omitted 8 of 24 Optical winners and 23 of 96 Pendigits winners, with maximum local score regrets $0.108968$ and $0.126829$. The paired-secant predictor omitted 2 and 8 winners, with maximum regrets $0.000210$ and $0.004681$. At tolerance $0.001$, the Pendigits secant policy exceeded that tolerance at five opportunities. These are errors in the fixed-menu endpoint score, not measured changes in eventual test risk. The sound universal bounds added 1.558 and 3.804 billion declared work units to remaining-fit baselines of 3.008 and 6.620 billion, without omitting any refit. The tested bounds therefore provide no useful operational allocation rule in this setting; this is not an impossibility result for every state-aware method.
+
+\subsection{Compact fixed controls and the cost of discovering width}
+\label{sec:compact-controls}
+The strongest compact-control study used the same exposed Pendigits split: 5,242 fitting examples, 1,120 structure examples, 1,132 development examples, and the previously inspected official test of 3,498 examples. Its eight paired optimization seeds are conditional on this single split. One procedure trained new fixed models from scratch at each dynamic run's discovered width. It selected rate, constant or cosine schedule, and stopping epoch using two development seeds, with all 72 trials across the six required widths charged. A second, separate fixed-grid search considered widths $8,12,16,24,32$ under the screened method's 22.309159-billion-unit task-specific tuning budget. It spent 22.233356 billion units and selected width 24 by development cross-entropy. A preference for smaller width within $0.005$ of the best development loss selected the same model. The final paired comparisons in Table~\ref{tab:compact-results} therefore distinguish fitting a supplied architecture from selecting one under a budget.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Procedure & Test CE & Mean width & Work, billions & CE minus screened\\
+\midrule
+Screened dynamic & $.204825$ & $14.875$ & $2.260923$ & ---\\
+Same-width scratch & $.211957$ & $14.875$ & $1.539996$ & $+.007132$\\
+Motivated fixed 16 & $.235733$ & $16$ & $1.419057$ & $+.030908$\\
+Budget-selected fixed 24 & $.226013$ & $24$ & $2.788614$ & $+.021188$\\
+Previously fitted fixed 32 & $.180611$ & $32$ & $1.893486$ & $-.024214$\\
+\bottomrule
+\end{tabular}
+\caption{Eight-seed compact-model comparisons on an exposed test. Work includes fitting and checkpoint evaluation under the declared arithmetic proxy; it excludes the separately charged architecture and rate searches. Fixed 16 is a motivated control, not the result of the budgeted width search. The older fixed-32 result supplies context.}
+\label{tab:compact-results}
+\end{table}
+
+Same-width scratch used 31.89\% less fitting work, but its paired CE difference had the descriptive 95\% interval $[-.028352,.042616]$. The budget-selected model used 23.34\% more fitting work and was 61.34\% wider, with CE-difference interval $[-.007081,.049456]$. Fixed 16 was compact and cheaper but had interval $[-.005798,.067614]$. None met the frozen $+0.005$ CE consistency criterion. Their mean accuracies were higher than the screened method's, illustrating that improved argmax classification need not improve probability loss. These wide intervals establish neither that the growth path is beneficial nor that compact fixed models match its CE. The width-32 context also prevents a general claim of dynamic superiority.
+
+For a selected architecture reused across $M$ fits, search cost per model is search$/M$ plus fitting cost. Task-only rate-search accounting gives screened costs of 24.570082 billion units for one model and 2.484015 billion per model at $M=100$, versus 25.021971 and 3.010948 for the selected fixed-24 procedure. Additionally charging the screened method's 41.289246-billion-unit historical shortlist-development experiment changes its one-model cost to 65.859328 billion and its $M=100$ cost to 2.896907 billion. For same-width scratch, the 1.539996-billion fitting number conditions on an architecture obtained elsewhere. Charging one dynamic width-discovery run, tuning for the resulting width, and scratch fitting gives 24.992909 billion before the dynamic rate search and historical shortlist development; including both gives 88.591315 billion. These explicit reuse scenarios change cost rankings but do not resolve the CE uncertainty. They assume the same task distribution and selected configurations remain applicable to later fits.
+
+\subsection{Immediate contribution, short recovery, and observed survival}
+\label{sec:historical-contribution}
+A retrospective study of the same eight Pendigits optimization seeds examined the saved compact models on the existing fitting and development split. The cohort contained 48 saved checkpoint records with 64 method labels. Path aliases were evaluated once, but separate training runs sometimes produced identical states: the records contained 40 distinct full numerical states. Identical states across methods do not add independent evidence. No official test examples or new test predictions entered this study. The reused development split and the previously selected architectures make these descriptive diagnostics, rather than independent benchmark replication.
+
+For every resident unit $j$, physical deletion slices its incoming weights, hidden bias, outgoing weights, and corresponding Adam state. With surviving parameters fixed, define
+\[
+ \Delta_j=R_{\rm dev}(D_jS)-R_{\rm dev}(S).
+\]
+The diagnostics performed 812 single-unit deletion evaluations, corresponding to 694 distinct source-state/unit pairs; all actual evaluations remain charged. Every one of the 119 final screened-controller units had $\Delta_j>.002$, with minimum $.002963$ and median $.059408$. The 119 units in the same-width scratch models also all exceeded $.002$, with median $.067855$. These measurements establish an immediate fixed-parameter contribution on this development sample; they do not establish necessity under retraining, and marginal contributions cannot be added to infer the effect of joint deletion.
+
+To distinguish immediate contribution from recoverability, a second diagnostic used the first two predeclared seeds and all units in four source checkpoints. It compared
+\[
+ \Delta_j^{(2)}=R_{\rm dev}(T_2(D_jS))-R_{\rm dev}(T_2(S)),
+\]
+where $T_2$ performs two fitting epochs, or 82 Adam updates, from the preserved full optimizer state. Each source's continuation and deletion branches received identical ordered minibatches, clipping, and its last applied learning rate. There were 64 deletion branches and four continuations. The original training histories, absolute minibatch epochs, and terminal rates differed between source models, so pairing is controlled within a checkpoint.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Source cohort & Units & Immediate $\Delta_j\le .002$ & Recovered $\Delta_j^{(2)}\le .002$\\
+\midrule
+Screened controller, two seeds & 32 & 0 & 1\\
+Same-width scratch, two seeds & 32 & 0 & 3\\
+\bottomrule
+\end{tabular}
+\caption{All units in the two predeclared source checkpoints per procedure. Two recovered scratch deletions had nonpositive differences, with minimum $-.000927$. Units within a model are dependent; these counts do not establish a method-level difference in usefulness.}
+\label{tab:historical-recovery}
+\end{table}
+
+Probability quality supplies a separate comparison. Across all eight seeds, screened models had mean development CE $.034853$, unnormalized multiclass Brier $.015899$, and fixed ten-bin descriptive ECE $.010909$. Same-width scratch had lower values $.029278$, $.013805$, and $.004244$, respectively. Scratch made fewer mistakes, although its conditional CE on incorrect predictions was higher. The smaller fitting-to-development CE gap of the dynamic models therefore does not establish better absolute development quality. These observations neither identify the cause of the earlier test CE/accuracy disagreement nor imply a calibration guarantee.
+
+Accepted trajectory records contained 64 initial units, 68 births and 13 deaths for the screened method, leaving 119 final units: 59 initial and 60 born during training. Rejected proposals were excluded from births. Survival and age describe the selected trajectory; they are not causal measures of usefulness, and deleted units lack a final-checkpoint ablation value. The declared additional diagnostic cost was 3.461197364 billion work-proxy units, charging physical copies, evaluations, all recovery branches and each common continuation once. None of these measurements establishes a general quality/size/total-cost advantage for dynamic growth.
+
+\subsection{Saved-state optimizer and birth-direction diagnostics}
+\label{sec:optimizer-diagnostics}
+Four previously saved continuation states supplied a training-side test of
+the preceding control: Optical seed 20111000 at events 1 and 8, and
+Pendigits seed 20112200 at events 1 and 8. Their widths $8,23,8,15$ became
+$15,45,15,30$ using $r_j=1+(j\bmod3)$. Twenty shared future fit batches,
+the original task rates, and clip thresholds $5$ and $0.02$ gave eight
+conditions. Six duplicate variants plus continuation produced 1,120
+branch updates. The 1,008 recorded rows are repeated checkpoints on four
+states, not independent replications.
+
+The complete conjugacy control had maximum logit discrepancy
+$1.7764\times10^{-14}$ at either threshold; maximum parameter/first-moment/
+second-moment discrepancies were $6.6613\times10^{-16}$ and
+$1.1102\times10^{-15}$. Ages agreed exactly. Ordinary Adam instead departed
+by as much as $0.37654$ and $0.33016$ in logits. Keeping only the incorrect
+Euclidean clipping norm had negligible departure at threshold $5$, where
+no update clipped, but departure $0.22638$ at the stress threshold $0.02$,
+where all 80 updates per arm clipped. Every arm retained within-family
+replica symmetry; collapsing outgoing rows reproduced final logits within
+$1.7764\times10^{-14}$. Ordinary-Adam changes in structure-set CE at the
+actual threshold ranged from $-0.0676263$ to $+0.00171931$. Both signs
+occurred, so this diagnostic establishes optimizer dependence, not a quality
+advantage. A separate 18-case synthetic check covered nonzero moments,
+heterogeneous ages, epsilon, and clipping for 1,440 steps. Its initial
+absolute-gradient-tolerance failure is retained; the final check used a
+scale-aware tolerance. Those synthetic states need not be training-reachable.
+
+A one-neuron birth diagnostic on the same four states compared the original
+no-bias SVD direction, bias-inclusive SVD, and eight fixed PCA-$\ell_1$
+iterations, all at equal outgoing norm. Two thresholds, two rates, and
+frozen-old versus full-Adam updates gave 96 cells, all using complete
+initial gradients for clipping. The maximum incoming-gradient identity
+error was $5.56\times10^{-17}$, and the first-update formula error was
+$1.12\times10^{-15}$. At rate $10^{-6}$, observed CE change divided by rate
+differed from the full first-order slope by at most $2.35\times10^{-5}$.
+
+A larger first-order score did not ensure a better finite step. At Pendigits
+event 1, clip $5$, and rate $0.01$, the $\ell_1$ candidate's newborn
+derivative was $-0.376691$, versus $-0.368395$ for source SVD. Yet its
+newborn-only CE change was $-0.00300043$, versus SVD's $-0.00306821$;
+full-Adam changes were $-0.00699774$ and $-0.00707957$, respectively.
+At inherited task rates, the $\ell_1$ candidate beat source SVD on structure
+rows in only four of eight state--clip cells under either intervention.
+These dependent, exposed conditions support no new selector or held-out
+performance claim. The fixed iteration is a heuristic, not a solved
+finite-epsilon direction optimization.
+
+Adjusted diagnostic work was $4{,}637{,}464{,}472$ proxy units for duplication
+and $161{,}085{,}280$ for birth geometry, including the extra copying, norms,
+and second matrix product, totaling $4{,}798{,}549{,}752$. These arithmetic
+and forward-work proxies do not fully enumerate loading, serialization,
+hashing, reporting, or Python overhead. The initial synthetic failure also
+has unmetered elapsed cost. No efficiency claim or new unseen-task arm
+follows from these diagnostics.
+
+\section{Limitations and open questions}
+The sharp degree result for arbitrary positive weights covers four states and the last two capacities of a larger source. Sharp degree rates for general prescribed capacity pairs and for all capacities simultaneously remain open. A fixed smooth generator can have large excess-risk ratios while absolute costs vanish. The additive pilot removes this ambiguity for one specially constructed, fixed loss and known state masses; it does not establish a comparable window under ordinary cross-entropy, estimated masses, or learned hidden states.
+
+The observation results restrict a controller's input channel or operation family. They do not imply that a neuron must estimate entropy, or that a globally trained network is unable to recover task information. The retained-moment and universal-query theorems specify exact interfaces; arbitrary extra training history changes their information content. An empirical residual query, a population residual direction, and a successful finite optimizer continuation require separate error and optimization analyses.
+
+The fixed-feature replacement theorem permits exact refitting but fixes the dictionary and counts resident features. It does not constrain freely moving hidden features. The Adam state-pair construction proves a limitation on prescribed initial states, leaving actual training-history reachability unresolved. Its two final continuations are distinguishable. The loss-box method is analytically valid in ideal real arithmetic but empirically too loose to save work in its tested setting. Neither numerical containment nor an engineering fallback establishes directed-rounding guarantees.
+
+Experiments support limited average comparisons, a concrete detectable finite gap, and useful negative screening diagnoses. The Landsat pilot uses one dataset and one fixed split; optimizer seeds do not provide independent dataset replication, and its primary quality--cost comparison remains unresolved. They do not establish a general compute-efficient autonomous learning rule. The next scientific link is a comparison that holds training opportunities fixed while varying only proposal information, followed separately by a complete-cost comparison. More accurate observations are useful only if the resulting action remains admissible, learnable, and worth its resource cost.
+
+\section{Conclusion}
+The effect of structural adaptation depends on the compatibility of representation choices, the observations available for selecting changes, the evidence retained for evaluating them, and the permitted route between structures. Each can impose a quantitative cost even when the others are favorable. Finite hierarchy prices make compatibility precise; observation and residual-evidence results specify what a controller can know; quadratic models expose the difference between population and empirical updates; replacement and Adam examples identify constraints that information alone cannot remove. These distinctions provide a foundation for evaluating structural learning mechanisms without equating representational capacity with realized training benefit.
+
+\appendix

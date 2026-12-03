@@ -1,0 +1,13 @@
+# M5 protocol
+
+P09-M5-TOTAL-SHARP, 2026-10-25. Before analysis, the three live STOP paths were checked and absent. THREADS.current_plan is CONTINUE13_TOTAL_SHARP_ZH.md, RESUME10 remains active, and this task is in active_task_ids. The coordinator's SEED_PROOF.md and dispatch were read. Only round5_total_sharp is writable; all prior results and control files are read-only.
+
+The fixed target is the original six-state, binary Shannon, minimum-mass gamma, deterministic nested at-most 3/4 total-risk envelope. The proposed proof is tested rather than assumed: establish the four-aggregate merge bound with C=(L+1)/log(L+1), L=log(1/gamma), then verify the two-hierarchy balance with the correct total risks U,V. Seek failures at the entropy subtraction, endpoint/tied centroids, unnormalized aggregate masses, noncontiguous cells, and at-most capacities. Independent tasks will inspect the entropy lemma and the hierarchy/model interface. No six-state overlap classification is a dependency.
+
+If all steps hold, write the finite-gamma upper bound and the matching Theta theorem, using only the already accepted M4 lower-bound statement and exact min-mass interface. Do not rederive, rerun, or re-audit M4; do not optimize constants. Explain why the four-cell argument does not apply to a three-cell fine level. A direct adjacent-capacity upper corollary may be stated without an unproved lower bound.
+
+Pure analysis is planned, with zero numerical/training runs. No training lock is needed for mathematical writing. A numerical diagnostic, if genuinely necessary, would require a frozen protocol, fresh STOP checks, single-thread existing environment and nonblocking shared TRAINING.lock, first run <=30 seconds, cumulative <=300 seconds and artifacts <=128 MiB. No paid action, upload, installation, user-chat creation/contact, or other-line intervention.
+
+Required outputs: THEORY.md, RESULT_ZH.md, STATUS.md, concise independent verification notes, and one concrete next scientific question. A correct matching-order theorem completes this batch; external priority and optimal constants remain unclaimed.
+
+Completion note: the four-cell candidate survived independent entropy, hierarchy-interface, and adversarial scope checks. A complete nonasymptotic upper proof gives tau<=sqrt(1+(L+1)/log(L+1)); with the accepted M4 lower interface this closes T6(gamma)=Theta(sqrt(L/logL)). The only auxiliary new example is a purely analytic three-cell obstruction explaining the cell-count boundary; it is not an old-result re-audit or hierarchy lower claim. No numerical or training run was needed, and all resource use of those kinds remains zero. The follow-up question is multilevel 3/4/5 compatibility in the same six-state model, proposed but not begun.

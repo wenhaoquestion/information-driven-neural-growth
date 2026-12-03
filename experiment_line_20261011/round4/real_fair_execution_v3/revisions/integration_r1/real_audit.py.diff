@@ -1,0 +1,65 @@
+--- before/real_audit.py
++++ after/real_audit.py
+@@ -30,7 +30,8 @@
+ 
+     def checked_read(path, cap=2*1024**2):
+         p=Path(path)
+-        if not p.is_absolute() or str(p)!=str(p.absolute()) or '..' in p.parts:
++        if (type(cap) is not int or not 0<=cap<=2097152 or len(str(p).encode())>4096
++                or not p.is_absolute() or str(p)!=str(p.absolute()) or '..' in p.parts):
+             raise RuntimeError('bootstrap absolute normalized path')
+         current=Path(p.anchor)
+         for component in p.parts[1:]:
+@@ -51,7 +52,12 @@
+             if len(raw)!=before.st_size or len(raw)>cap or fields(before)!=fields(after):
+                 raise RuntimeError('bootstrap file changed')
+             return bytes(raw)
+-        finally:os.close(fd)
++        finally:
++            primary=sys.exc_info()[1]
++            try:os.close(fd)
++            except BaseException:
++                if primary is None:raise
++                primary.add_note('secondary bootstrap close failure')
+ 
+     def parse(raw):
+         def pairs(items):
+@@ -65,17 +71,37 @@
+         if type(value) is not dict:raise RuntimeError('bootstrap object required')
+         return value
+ 
++    base=Path(__file__).absolute().parent
++    if str(admission_path)!=str(base/'admissions/RUNTIME_ADMISSION.json'):
++        raise RuntimeError('fixed E16 bootstrap grant path')
+     raw=checked_read(admission_path,16384)
+     if type(admission_sha256) is not str or hashlib.sha256(raw).hexdigest()!=admission_sha256:
+         raise RuntimeError('bootstrap admission hash differs')
+     admission=parse(raw)
++    if (set(admission)!={'schema','decision','task','slot','spec','review','entry_approval','coordinator_acceptance'}
++            or admission.get('schema')!='E15-runtime-admission-v1'
++            or admission.get('decision')!='approved_once'
++            or admission.get('task')!='R04-E16-BOUNDED-IO-SCREENED01'
++            or admission.get('slot')!='FAIR01/main/20114300/screened/attempt01'
++            or type(admission.get('spec')) is not dict
++            or set(admission['spec'])!={'path','sha256'}
++            or admission['spec']['path']!=str(base/'admissions/RUNTIME_SPEC.json')):
++        raise RuntimeError('exact E16 bootstrap admission/spec identity')
+     spec_raw=checked_read(admission['spec']['path'],131072)
+     if hashlib.sha256(spec_raw).hexdigest()!=admission['spec']['sha256']:
+         raise RuntimeError('bootstrap spec hash differs')
+     spec=parse(spec_raw)
++    if (spec.get('schema')!='E15-runtime-spec-v1'
++            or spec.get('task')!='R04-E16-BOUNDED-IO-SCREENED01'
++            or spec.get('slot')!='FAIR01/main/20114300/screened/attempt01'):
++        raise RuntimeError('exact E16 bootstrap spec identity')
+     if type(spec.get('source_files')) is not dict or not 1<=len(spec['source_files'])<=128:
+         raise RuntimeError('bootstrap source count envelope')
+-    base=Path(__file__).absolute().parent
++    for source,digest in spec['source_files'].items():
++        if (type(source) is not str or len(source.encode())>4096 or not Path(source).is_absolute()
++                or '..' in Path(source).parts or type(digest) is not str or len(digest)!=64
++                or any(c not in '0123456789abcdef' for c in digest)):
++            raise RuntimeError('bootstrap source row envelope')
+     entry=Path(__file__).absolute()
+     if hashlib.sha256(checked_read(entry)).hexdigest()!=spec['source_files'].get(str(entry)):
+         raise RuntimeError('entry-file consistency differs; initial execution not self-attested')

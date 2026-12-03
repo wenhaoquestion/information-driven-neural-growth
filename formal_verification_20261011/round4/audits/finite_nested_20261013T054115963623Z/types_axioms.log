@@ -1,0 +1,26 @@
+@Project.FiniteNestedExtension.functionPartition_parts : ∀ {k : ℕ} (f : Fin 4 → Fin k),
+  (Project.FiniteNestedExtension.functionPartition f).parts =
+    (Finset.image (fun z => {i | f i = z}) Finset.univ).erase ∅
+'Project.FiniteNestedExtension.functionPartition_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteNestedExtension.functionPartition_card_le : ∀ {k : ℕ} (f : Fin 4 → Fin k),
+  (Project.FiniteNestedExtension.functionPartition f).parts.card ≤ k
+'Project.FiniteNestedExtension.functionPartition_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteNestedExtension.functionPartition_part : ∀ {k : ℕ} (f : Fin 4 → Fin k) (i : Fin 4),
+  Finpartition.part (Project.FiniteNestedExtension.functionPartition f) i = {j | f j = f i}
+'Project.FiniteNestedExtension.functionPartition_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteNestedExtension.functionPartition_comp_refines : ∀ {k l : ℕ} (f : Fin 4 → Fin k) (g : Fin k → Fin l),
+  Project.FiniteNestedExtension.functionPartition f ≤ Project.FiniteNestedExtension.functionPartition (g ∘ f)
+'Project.FiniteNestedExtension.functionPartition_comp_refines' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.FiniteNestedExtension.pair_has_two_coarsening : ∀ (i j : Fin 4) (hij : i ≠ j),
+  ∃ P, P.parts.card = 2 ∧ Project.FourStatePartitions.pairPartition i j hij ≤ P
+'Project.FiniteNestedExtension.pair_has_two_coarsening' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FiniteNestedExtension.extend_nested_budgets : ∀ (P Q : Project.FourStatePartitions.Partition),
+  Q ≤ P → P.parts.card ≤ 2 → Q.parts.card ≤ 3 → ∃ H, ↑H 1 ≤ P ∧ ↑H 2 ≤ Q
+'Project.FiniteNestedExtension.extend_nested_budgets' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FiniteNestedExtension.function_table_extension : ∀ (f : Fin 4 → Fin 3) (g : Fin 3 → Fin 2),
+  ∃ H,
+    ↑H 1 ≤ Project.FiniteNestedExtension.functionPartition (g ∘ f) ∧
+      ↑H 2 ≤ Project.FiniteNestedExtension.functionPartition f
+'Project.FiniteNestedExtension.function_table_extension' depends on axioms: [propext, Classical.choice, Quot.sound]

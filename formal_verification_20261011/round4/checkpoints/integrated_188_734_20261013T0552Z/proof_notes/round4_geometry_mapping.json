@@ -1,0 +1,257 @@
+{
+  "task_id": "R04-F01",
+  "source_claim": "F09-structural-recourse-thm-exchange",
+  "source_path": "theory_line_20261011/manuscript/structural_recourse.tex",
+  "source_label": "thm:exchange",
+  "module": "Project.StructuralGeometry",
+  "status": "proof_complete_pending_independent_fidelity_review",
+  "model": {
+    "ambient": "EuclideanSpace Real (Fin m + Fin n)",
+    "old_features": "standard vectors on the first m coordinates",
+    "scaled_new_features": "old coordinates 1; auxiliary coordinate k is sqrt(m*n)*(indicator(k=j)-1/n)",
+    "unit_new_features": "scaled new features divided by sqrt(m*n)",
+    "target": "all ones on old coordinates and zero on auxiliary coordinates",
+    "resident_support": "arbitrary Finset S of Fin m + Fin n; old/new slices S.toLeft/S.toRight reconstruct S. Dictionary feature map is injective, so index cardinality equals actual vector-set cardinality.",
+    "coefficients": "arbitrary signed real-valued functions; coefficients outside resident supports do not enter fitting",
+    "risk": "residentEnergy is the actual squared Euclidean norm of target minus the finite signed-coefficient sum. An attained minimum is constructed for every S; residentObjective_eq_infimum identifies the objective with this real infimum plus price times S.card.",
+    "normalization": "No factor 1/2. Both feature families are orthonormal, cross inner product is 1/sqrt(m*n), and target norm squared is m. Auxiliary n-coordinate mean subtraction matches the source construction."
+  },
+  "bridge_sequence": [
+    "Construct vectors and prove both family Gram matrices are identities, cross inner product 1/sqrt(m*n), target norm squared m, and both exact representations.",
+    "Expand every scaled signed-coefficient residual norm as retained-old error squares plus the finite-support residualized coefficient energy.",
+    "Prove the residualized energy lower bound and equal-coefficient attainment; include the p=n endpoint using the full new-family representation.",
+    "Transfer to normalized unit features by an invertible coefficient scaling and identify the genuine least-squares infimum with mixedRisk.",
+    "Use actual resident support cardinalities and existing algebra to prove sharp local trap, endpoint tie/improvement, compact-set unique global optimum, objective ratio, and single-deletion/pure-addition assertions."
+  ],
+  "existing_dependencies": [
+    "Project.Structural.risk_den_pos",
+    "Project.Structural.mixed_equals_deletion",
+    "Project.Structural.strict_replacement_trap",
+    "Project.Structural.endpoint_increment",
+    "Project.Structural.unique_global_counts",
+    "Project.Structural.threshold_antitone",
+    "Project.Structural.old_risk_zero",
+    "Project.Structural.compact_risk_zero"
+  ],
+  "separate_unresolved_source_assertions": [
+    "The Gram-spectrum clause in lem:risk is not closed by orthonormality or the risk minimum alone.",
+    "The span dimension m+n-1 and isotropic population-regression realization are separate source assertions.",
+    "The conditioning corollary and perturbation/path theorems are not claimed from this exchange bridge."
+  ],
+  "paper_policy": "Canonical manuscript and accepted checkpoint are unchanged.",
+  "compiler_policy": "One slot granted by root; immutable receipts from scripts/check_module.py; at most two project compilers total.",
+  "updated_utc": "2026-10-13T04:03:32.501201+00:00",
+  "source_sha256": "59e64160d25701ce4b1f91fcdaf1c12d14131f2fb8174f3c232fcd3836f00270",
+  "module_source": "lean/Project/StructuralGeometry.lean",
+  "module_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+  "strict_build_receipt": "round4/builds/20261013T040202409527Z_Project.StructuralGeometry.json",
+  "audit_directory": "round4/audits/geometry_20261013T040225432665Z",
+  "exported_declarations": 70,
+  "axiom_result": "All exported declarations depend only on propext, Classical.choice and/or Quot.sound. No sorryAx or custom axioms.",
+  "independent_review": "pending",
+  "source_domain": {
+    "parameters": "Natural m,n,b with 2<=n<m and b<n; b=0 included.",
+    "price": "Positive real lambda; exact trapping iff lambda<theta_b. Global uniqueness on 0<lambda<m/n, also derived explicitly in strict trap domain.",
+    "coefficients": "Unrestricted signed real coefficients, independent of resident count; coefficients can equal zero.",
+    "supports": "All dictionary subsets including empty and full supports. Corner (m,n) has zero attained risk, consistent with explicit source convention."
+  },
+  "source_clause_mapping": [
+    {
+      "source_clause": "eq:construction and eq:representations",
+      "interpretation": "Actual two orthonormal families, cross inner products, target representations and norm; injective finite dictionary.",
+      "declarations": [
+        {
+          "name": "Project.Structural.Geometry.old_family_orthonormal",
+          "line": 395,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.new_family_orthonormal",
+          "line": 399,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.old_inner_new",
+          "line": 108,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.target_old_representation",
+          "line": 125,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.target_new_representation",
+          "line": 415,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.target_norm_sq",
+          "line": 121,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.dictionaryFeature_injective",
+          "line": 595,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.dictionary_resident_card",
+          "line": 612,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        }
+      ]
+    },
+    {
+      "source_clause": "lem:risk / eq:risk and eq:delete-risk (risk clause only)",
+      "interpretation": "Every actual squared-residual minimum equals the source rational formula, with all-support attainment. This does not close the distinct spectrum clause.",
+      "declarations": [
+        {
+          "name": "Project.Structural.Geometry.scaled_energy_decomposition",
+          "line": 220,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.unit_energy_attained_minimum",
+          "line": 362,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.refitRisk_eq_mixedRisk",
+          "line": 386,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.arbitrary_resident_minimum",
+          "line": 666,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.residentObjective_eq_infimum",
+          "line": 732,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        }
+      ]
+    },
+    {
+      "source_clause": "thm:exchange / strict trap",
+      "interpretation": "All nonempty edits adding at most b<n features are strictly unfavorable exactly below theta_b on the positive-price domain.",
+      "declarations": [
+        {
+          "name": "Project.Structural.Geometry.strict_admissible_move",
+          "line": 472,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.strict_trap_iff",
+          "line": 620,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.arbitrary_resident_strict_trap",
+          "line": 694,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.arbitrary_resident_strict_trap_iff",
+          "line": 773,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        }
+      ]
+    },
+    {
+      "source_clause": "thm:exchange / sharp endpoint and b=0",
+      "interpretation": "Deleting all old features and adding any b new features attains endpoint tie/improvement. All pure deletions tie at price 1.",
+      "declarations": [
+        {
+          "name": "Project.Structural.Geometry.sharp_endpoint_objective",
+          "line": 493,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.endpoint_tie",
+          "line": 503,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.endpoint_improvement",
+          "line": 510,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.pure_deletion_tie_at_one",
+          "line": 526,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        }
+      ]
+    },
+    {
+      "source_clause": "thm:exchange / unique compact global optimum",
+      "interpretation": "The complete new family is the unique global minimum among arbitrary resident subsets for 0<lambda<m/n; strict-trap regime inclusion is explicit.",
+      "declarations": [
+        {
+          "name": "Project.Structural.Geometry.compact_unique_global",
+          "line": 535,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.arbitrary_resident_compact_unique",
+          "line": 709,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.threshold_le_one",
+          "line": 747,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.compact_unique_in_strict_trap",
+          "line": 759,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        }
+      ]
+    },
+    {
+      "source_clause": "thm:exchange / ratios and local utility",
+      "interpretation": "Old and compact risk-plus-width objectives and resident widths have ratio m/n; one-old-feature deletion costs one and all pure additions leave task risk zero.",
+      "declarations": [
+        {
+          "name": "Project.Structural.Geometry.old_objective",
+          "line": 445,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.compact_objective",
+          "line": 450,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.old_compact_objective_ratio",
+          "line": 566,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.resident_width_ratio",
+          "line": 724,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.single_old_deletion_cost",
+          "line": 559,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        },
+        {
+          "name": "Project.Structural.Geometry.pure_addition_risk_zero",
+          "line": 554,
+          "actual_type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+        }
+      ]
+    }
+  ],
+  "verification_notes": [
+    "Strict build passed with warnings-as-errors, source unchanged during build. One tactic suggestion is emitted as info, not a warning or failure.",
+    "The 70 exported declarations include auxiliary components, not 70 closed source claims.",
+    "Independent source-fidelity review is required before closing thm:exchange. The whole lem:risk must remain unresolved until its Gram-spectrum assertion is proved.",
+    "No historical source, accepted checkpoint, canonical manuscript, or paper output was modified."
+  ]
+}

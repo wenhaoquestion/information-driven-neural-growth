@@ -1,0 +1,10 @@
+新任务 R04-E18-ISOLATED-BOOTSTRAP-REPAIR01，唯一消息 RESUME08-HB05-E18-DISPATCH01。
+先读 research/continuous_20261012/CONTROL.json、最新 RESUME08_HB05_NEXT_STEP_EN.md、AUTHORIZATION.md、COLLABORATION_PROTOCOL_EN.md；新的人类暂停或 live STOP 优先。原 E16 槽已消费，E16 403计费/1397退休与 E17 16计费/104退休均保留，当前无训练结果。此任务为独立新有界额度，不能复用旧余额。所有非平凡命令使用 research/continuous_20261012/coordination/post_failure_review_lease.py --role experiments --task-id R04-E18-ISOLATED-BOOTSTRAP-REPAIR01 --phase closure --seconds 不超过60 -- 命令；必须先核对真实 reviews/RESUME08_HB05_GATE_ACCEPTANCE.json 与 helper/policy 哈希。它只开放明确分配的非训练工作，使用原v2 phase.lock与两槽；原PHASE仍为target_failed_unknown且不可改动。全项目最多2计算线程，每命令1线程；锁忙就结束该次尝试并记录，等待其他具体工作完成后再用同一接口，不绕过、不忙轮询。该lease日志准确task_id；每条命令真实秒数及ceil+1、失败/临时峰值均累计。外部推理成本未知不记零。无需确认消息，共享文件交接后结束。
+
+新600命令秒含90收尾，1线程64MiB；其中非学习fixture执行最多60命令秒、8MiB（所有失败和临时峰值在内），剩余只用于准确源码改动/审查/封存。只写 experiment_line_20261011/round4/bootstrap_repair_E18/、自己的status/messages；原v3、原grant/spec/claim/phase/所有被冻结历史完全只读。子任务如需命令，沿同一task_id和role experiments明确记录其身份，共享这600总额度；每次只一个E18计算命令，不叠加子额度。
+
+修复准确缺陷：已绑定codec_bounds但隔离-I -S启动的VerifiedFinder依赖PathFinder先发现文件；preflight的sys.path注入掩盖了失败。只在新目录保存必要源文件和明确最小diff，改成与已认证模块绑定一致的隔离发现/加载路径，检查紧邻的完整bootstrap依赖顺序，维持源身份验证、失败关闭及数值科学源码不变。不要为了使测试通过把预检路径注入当作真实拓扑修复，也不进行整套执行器无关重构。
+
+在任何fixture执行前先冻结具体非学习测试计划、源码/fixture/解释器/环境/命令哈希、预期断言与失败保存、停止和预算，并让独立reviewer实际查看此变化与fixture形成独立记录（包含在同一600秒内）。只在真实预审通过后运行该冻结fixture；reviewer可用共享源作独立静态检查，不需要向其他对话发确认。fixture必须覆盖干净env和准确-I -S -B下的新模块发现/已认证加载及必要拒绝路径，明确定义到哪里停止。绝不调用真实outer.run、真实load_admission目标准入、真实grant/attempt/claim、fork/learner/data/NumPy/科学RNG；不用原slot身份伪造目标，不生成训练数据。使用隔离测试目录与纯字节/元数据小模块，测试断言原import缺陷和修复行为，清楚说明这不是完整真实fit拓扑验证。若无法构造满足边界的fixture，冻结具体实现和未闭合项后交接，不擅自扩大授权。
+
+允许最小有依据的修复迭代，所有预审/fixture尝试和耗费保留；测试后不得修改科学门槛。输出补丁、精确已测范围/仍未测范围、源与测试MANIFEST、独立预审、所有结果、HANDOFF/RESOURCE_LEDGER、最后权威关闭回执。成功也仅是bootstrap工程修复，不是新的真实拟合或优势；新真实执行仍需以后具体科学规则处置与独立准确源/资源准入。原screened槽永久不可重试，其他拟合/utility本次均不授权。

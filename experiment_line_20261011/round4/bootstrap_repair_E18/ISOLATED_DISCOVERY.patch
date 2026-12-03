@@ -1,0 +1,41 @@
+--- real_fair_execution_v3/verified_imports.py
++++ bootstrap_repair_E18/verified_imports.py
+@@ -14,6 +14,7 @@
+ import sys
+ 
+ PROJECT = Path(__file__).resolve().parents[3]
++MODULE_ROOT = Path(__file__).resolve().parent
+ _INSTALLED = None
+ 
+ class VerifiedLoader(importlib.abc.Loader):
+@@ -52,9 +53,30 @@
+ class VerifiedFinder(importlib.abc.MetaPathFinder):
+     def __init__(self, bindings):
+         self.bindings = dict(bindings)
++        self.flat_modules = {}
++        for origin, expected in self.bindings.items():
++            source = Path(origin)
++            if source.parent != MODULE_ROOT or source.suffix != '.py':
++                continue
++            name = source.stem
++            checked_name(name)
++            if str(source) != origin or name == '__init__' or not name.isidentifier():
++                raise ImportError('unsupported bound flat module path/name')
++            if (name in sys.builtin_module_names or name in sys.stdlib_module_names or
++                    importlib.machinery.FrozenImporter.find_spec(name) is not None):
++                raise ImportError('bound project module shadows interpreter module')
++            if name in self.flat_modules:
++                raise ImportError('ambiguous bound flat module')
++            self.flat_modules[name] = (origin, expected)
+     def find_spec(self, fullname, path=None, target=None):
+         EVENTS.take('project_find')
+         checked_name(fullname)
++        # The checked module's own directory defines the flat project namespace.
++        # Bindings authenticate bytes; this route supplies isolated discovery.
++        if path is None and '.' not in fullname and fullname in self.flat_modules:
++            origin, expected = self.flat_modules[fullname]
++            return importlib.util.spec_from_loader(fullname,
++                VerifiedLoader(fullname, origin, expected, False), origin=origin, is_package=False)
+         found = importlib.machinery.PathFinder.find_spec(fullname, path)
+         if found is None or found.origin in (None, 'built-in', 'frozen'):
+             return None

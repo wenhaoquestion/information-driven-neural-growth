@@ -1,0 +1,115 @@
+@Project.EndpointSelection.average_sub : ∀ {N : ℕ} (x y : Fin N → ℝ),
+  (Project.EndpointSelection.average fun i => x i - y i) =
+    Project.EndpointSelection.average x - Project.EndpointSelection.average y
+'Project.EndpointSelection.average_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EndpointSelection.average_mono : ∀ {N : ℕ} (x y : Fin N → ℝ),
+  (∀ (i : Fin N), x i ≤ y i) → Project.EndpointSelection.average x ≤ Project.EndpointSelection.average y
+'Project.EndpointSelection.average_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EndpointSelection.centered_sub : ∀ {N : ℕ} (x y : Fin N → ℝ),
+  (Project.EndpointSelection.centered fun i => x i - y i) =
+    Project.EndpointSelection.centered x - Project.EndpointSelection.centered y
+'Project.EndpointSelection.centered_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EndpointSelection.centered_norm_sq : ∀ {N : ℕ} (x : Fin N → ℝ),
+  0 < N → ‖Project.EndpointSelection.centered x‖ ^ 2 = ∑ i, x i ^ 2 - ↑N * Project.EndpointSelection.average x ^ 2
+'Project.EndpointSelection.centered_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EndpointSelection.centered_contraction : ∀ {N : ℕ} (x : Fin N → ℝ),
+  0 < N → ‖Project.EndpointSelection.centered x‖ ≤ ‖WithLp.toLp 2 x‖
+'Project.EndpointSelection.centered_contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EndpointSelection.standardError_source_formula : ∀ {N : ℕ} (x : Fin N → ℝ),
+  Project.EndpointSelection.standardError x = √(∑ i, (x i - Project.EndpointSelection.average x) ^ 2) / √(↑N * (↑N - 1))
+'Project.EndpointSelection.standardError_source_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EndpointSelection.standardError_nonneg : ∀ {N : ℕ} (x : Fin N → ℝ),
+  0 ≤ Project.EndpointSelection.standardError x
+'Project.EndpointSelection.standardError_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EndpointSelection.standardError_lipschitz : ∀ {N : ℕ} (x y : Fin N → ℝ),
+  2 ≤ N →
+    |Project.EndpointSelection.standardError x - Project.EndpointSelection.standardError y| ≤
+      ‖WithLp.toLp 2 fun i => x i - y i‖ / √(↑N * (↑N - 1))
+'Project.EndpointSelection.standardError_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EndpointSelection.interval_coordinate_error : ∀ {N : ℕ} (L loss forecast U : Fin N → ℝ),
+  (∀ (i : Fin N), L i ≤ loss i) →
+    (∀ (i : Fin N), loss i ≤ U i) →
+      ∀ (i : Fin N), |loss i - forecast i| ≤ Project.EndpointSelection.intervalRadius L forecast U i
+'Project.EndpointSelection.interval_coordinate_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EndpointSelection.interval_standardError_error : ∀ {N : ℕ} (L loss forecast U baseline : Fin N → ℝ),
+  2 ≤ N →
+    (∀ (i : Fin N), L i ≤ loss i) →
+      (∀ (i : Fin N), loss i ≤ U i) →
+        |(Project.EndpointSelection.standardError fun i => baseline i - loss i) -
+              Project.EndpointSelection.standardError fun i => baseline i - forecast i| ≤
+          Project.EndpointSelection.standardErrorRadius L forecast U
+'Project.EndpointSelection.interval_standardError_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EndpointSelection.endpoint_eligibility_intervals : ∀ {N : ℕ} (L loss forecast U baseline : Fin N → ℝ),
+  2 ≤ N →
+    (∀ (i : Fin N), L i ≤ loss i) →
+      (∀ (i : Fin N), loss i ≤ U i) →
+        (∀ (i : Fin N), L i ≤ forecast i) →
+          (∀ (i : Fin N), forecast i ≤ U i) →
+            (Project.EndpointSelection.growthLower L forecast U baseline ≤
+                  Project.EndpointSelection.growthStatistic loss baseline ∧
+                Project.EndpointSelection.growthStatistic loss baseline ≤
+                  Project.EndpointSelection.growthUpper L forecast U baseline) ∧
+              (2 / 1000 < Project.EndpointSelection.growthLower L forecast U baseline →
+                  2 / 1000 < Project.EndpointSelection.growthStatistic loss baseline) ∧
+                (Project.EndpointSelection.growthUpper L forecast U baseline ≤ 2 / 1000 →
+                    ¬2 / 1000 < Project.EndpointSelection.growthStatistic loss baseline) ∧
+                  ((2 / 1000 < Project.EndpointSelection.average fun i => L i - baseline i) →
+                      ¬(Project.EndpointSelection.average fun i => loss i - baseline i) ≤ 2 / 1000) ∧
+                    ((Project.EndpointSelection.average fun i => U i - baseline i) ≤ 2 / 1000 →
+                      (Project.EndpointSelection.average fun i => loss i - baseline i) ≤ 2 / 1000)
+'Project.EndpointSelection.endpoint_eligibility_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EndpointSelection.refit_or_discard_full : ∀ {N : ℕ} {A : Type u_1} [DecidableEq A] (menu completed : Finset A)
+  (eligible : A → Prop) [DecidablePred eligible] (loss lower : A → Fin N → ℝ) (width : A → ℕ) (ε : ℝ),
+  ∀ continuation ∈ completed,
+    eligible continuation →
+      completed ⊆ menu →
+        0 ≤ ε →
+          (∀ a ∈ menu, ∀ (i : Fin N), lower a i ≤ loss a i) →
+            (∀ a ∈ menu,
+                a ∉ completed →
+                  ¬eligible a ∨
+                    ∃ old ∈ completed,
+                      eligible old ∧
+                        Project.EndpointSelection.endpointScore loss width old - ε ≤
+                          Project.EndpointSelection.endpointScore lower width a) →
+              ∃ selected ∈ completed,
+                selected ∈ menu ∧
+                  eligible selected ∧
+                    (∀ a ∈ completed,
+                        eligible a →
+                          Project.EndpointSelection.endpointScore loss width selected ≤
+                            Project.EndpointSelection.endpointScore loss width a) ∧
+                      ∀ a ∈ menu,
+                        eligible a →
+                          Project.EndpointSelection.endpointScore loss width selected -
+                              Project.EndpointSelection.endpointScore loss width a ≤
+                            ε
+'Project.EndpointSelection.refit_or_discard_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EndpointSelection.source_controller_regret : ∀ {N : ℕ} {A : Type u_1} [DecidableEq A]
+  (menu completed : Finset A) (kind : A → Project.EndpointSelection.BranchKind) (loss lower : A → Fin N → ℝ)
+  (baseline : Fin N → ℝ) (width : A → ℕ) (ε : ℝ),
+  ∀ continuation ∈ completed,
+    kind continuation = Project.EndpointSelection.BranchKind.continuation →
+      completed ⊆ menu →
+        0 ≤ ε →
+          (∀ a ∈ menu, ∀ (i : Fin N), lower a i ≤ loss a i) →
+            (∀ a ∈ menu,
+                a ∉ completed →
+                  ¬Project.EndpointSelection.sourceEligible (kind a) (loss a) baseline ∨
+                    ∃ old ∈ completed,
+                      Project.EndpointSelection.sourceEligible (kind old) (loss old) baseline ∧
+                        Project.EndpointSelection.endpointScore loss width old - ε ≤
+                          Project.EndpointSelection.endpointScore lower width a) →
+              ∃ selected ∈ completed,
+                selected ∈ menu ∧
+                  Project.EndpointSelection.sourceEligible (kind selected) (loss selected) baseline ∧
+                    (∀ a ∈ completed,
+                        Project.EndpointSelection.sourceEligible (kind a) (loss a) baseline →
+                          Project.EndpointSelection.endpointScore loss width selected ≤
+                            Project.EndpointSelection.endpointScore loss width a) ∧
+                      ∃ (he : (Project.EndpointSelection.eligibleMenu menu kind loss baseline).Nonempty),
+                        Project.EndpointSelection.endpointScore loss width selected -
+                            (Project.EndpointSelection.eligibleMenu menu kind loss baseline).inf' he
+                              (Project.EndpointSelection.endpointScore loss width) ≤
+                          ε
+'Project.EndpointSelection.source_controller_regret' depends on axioms: [propext, Classical.choice, Quot.sound]

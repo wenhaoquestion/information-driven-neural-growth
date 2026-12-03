@@ -1,0 +1,70 @@
+Project/GaugeTranslationGradient.lean:189:2: error: Type mismatch: After simplification, term
+  batchLoss_hasDerivAt B.inputs B.labels (fun j b t => (s.incoming j b).parameter + t * du j b)
+    (fun j k t => (s.outgoing j k).parameter + t * dV j k) (fun k t => (s.bias k).parameter + t * dc k) du dV dc 0
+    (fun j b =>
+      Eq.mpr (id (hasDerivAt_const_add_iff._simp_1 (s.incoming j b).parameter))
+        (Eq.mp
+          (Eq.trans
+            (HasDerivAt.congr_simp (fun x => (s.incoming j b).parameter + id x * du j b)
+              (fun x => (s.incoming j b).parameter + x * du j b)
+              (id (Eq.refl fun x => (s.incoming j b).parameter + x * du j b)) (1 * du j b) (du j b) (one_mul (du j b)) 0
+              0 (Eq.refl 0))
+            (hasDerivAt_const_add_iff._simp_1 (s.incoming j b).parameter))
+          (HasDerivAt.const_add (s.incoming j b).parameter (HasDerivAt.mul_const (hasDerivAt_id 0) (du j b)))))
+    (fun j k =>
+      Eq.mpr (id (hasDerivAt_const_add_iff._simp_1 (s.outgoing j k).parameter))
+        (Eq.mp
+          (Eq.trans
+            (HasDerivAt.congr_simp (fun x => (s.outgoing j k).parameter + id x * dV j k)
+              (fun x => (s.outgoing j k).parameter + x * dV j k)
+              (id (Eq.refl fun x => (s.outgoing j k).parameter + x * dV j k)) (1 * dV j k) (dV j k) (one_mul (dV j k)) 0
+              0 (Eq.refl 0))
+            (hasDerivAt_const_add_iff._simp_1 (s.outgoing j k).parameter))
+          (HasDerivAt.const_add (s.outgoing j k).parameter (HasDerivAt.mul_const (hasDerivAt_id 0) (dV j k)))))
+    fun k =>
+    Eq.mpr (id (hasDerivAt_const_add_iff._simp_1 (s.bias k).parameter))
+      (Eq.mp
+        (Eq.trans
+          (HasDerivAt.congr_simp (fun x => (s.bias k).parameter + id x * dc k)
+            (fun x => (s.bias k).parameter + x * dc k) (id (Eq.refl fun x => (s.bias k).parameter + x * dc k))
+            (1 * dc k) (dc k) (one_mul (dc k)) 0 0 (Eq.refl 0))
+          (hasDerivAt_const_add_iff._simp_1 (s.bias k).parameter))
+        (HasDerivAt.const_add (s.bias k).parameter (HasDerivAt.mul_const (hasDerivAt_id 0) (dc k))))
+ has type
+  @HasDerivAt ℝ DenselyNormedField.toNontriviallyNormedField ℝ Real.instAddCommGroup Semiring.toModule
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace ⋯
+    (fun s_1 =>
+      batchLoss B.inputs B.labels (fun j a => (s.incoming j a).parameter + s_1 * du j a)
+        (fun j k => (s.outgoing j k).parameter + s_1 * dV j k) fun k => (s.bias k).parameter + s_1 * dc k)
+    (∑ x,
+          ∑ x_1,
+            batchInputGradient B.inputs B.labels (fun j a => (s.incoming j a).parameter)
+                (fun j k => (s.outgoing j k).parameter) (fun k => (s.bias k).parameter) x x_1 *
+              du x x_1 +
+        ∑ x,
+          ∑ x_1,
+            batchOutputGradient B.inputs B.labels (fun j a => (s.incoming j a).parameter)
+                (fun j k => (s.outgoing j k).parameter) (fun k => (s.bias k).parameter) x x_1 *
+              dV x x_1 +
+      ∑ x,
+        batchBiasGradient B.inputs B.labels (fun j a => (s.incoming j a).parameter)
+            (fun j k => (s.outgoing j k).parameter) (fun k => (s.bias k).parameter) x *
+          dc x)
+    0
+but is expected to have type
+  @HasDerivAt ℝ DenselyNormedField.toNontriviallyNormedField ℝ Real.instAddCommGroup Semiring.toModule
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace ⋯
+    (fun t =>
+      batchLoss B.inputs B.labels (fun j b => (s.incoming j b).parameter + t * du j b)
+        (fun j k => (s.outgoing j k).parameter + t * dV j k) fun k => (s.bias k).parameter + t * dc k)
+    (∑ j,
+          ∑ b,
+            batchInputGradient B.inputs B.labels (incomingParameters s) (outgoingParameters s) (biasParameters s) j b *
+              du j b +
+        ∑ j,
+          ∑ k,
+            batchOutputGradient B.inputs B.labels (incomingParameters s) (outgoingParameters s) (biasParameters s) j k *
+              dV j k +
+      ∑ k,
+        batchBiasGradient B.inputs B.labels (incomingParameters s) (outgoingParameters s) (biasParameters s) k * dc k)
+    0

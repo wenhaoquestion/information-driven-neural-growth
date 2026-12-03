@@ -1,0 +1,18 @@
+{
+  "id": "F21-PRE-LEASE01",
+  "state": "pre_freeze_actionable_source_finding_not_final_gate",
+  "source": {
+    "path": "experiment_line_20261011/round4/real_fair_execution_v2/command_lease.py",
+    "sha256": "87dfb675caea0f699ddc17610ae3eafd3906f05581534034d082a45d5278b062"
+  },
+  "severity": "launch_blocking_until_actual_chain_cleanup_contract_resolves",
+  "code_locations": [
+    {"line_start": 102, "line_end": 106, "role": "Popen then publication before protected wait"},
+    {"line_start": 109, "line_end": 112, "role": "TERM/KILL escalation checks only immediate child wait"},
+    {"line_start": 114, "line_end": 124, "role": "finally publishes target_closed and releases leases without group-clearance check"}
+  ],
+  "finding": "The current lease waits only its immediate child and closes slot/phase handles in finally. On ordinary immediate-child exit, a leftover descendant process group is not independently checked; on an exception after Popen but before wait finishes, finally can publish/release without terminating/reaping a still-live child. If the wrapper is the target deadline owner, this does not yet establish exclusive-lease lifetime through complete group clearance.",
+  "required_resolution": "Bind a reviewed target lifecycle that preserves the lease until owned descendants are cleared and immediate child reaped for success, timeout, STOP and exceptional publish/wait paths. Either strengthen the wrapper or document and enforce an outer cleanup invariant with fail-closed lock/phase handling; no automatic phase-clearance claim on missing proof. Review meaningful non-learning child-process/exception/timeout fixtures from the implementation owner, not a learner probe.",
+  "scope": "Cooperating processes only; no hostile-process guarantee. Static F21 metadata commands spawn no descendants and retain their own immediate-child return. This is a specific current-chain finding, not blanket rejection of the future final implementation.",
+  "formal_execution_admission": false
+}

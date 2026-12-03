@@ -1,0 +1,83 @@
+import Project.HierarchyChannels
+import Project.FiniteTargetRelabeling
+import Project.SourceMassEnvelope
+import Project.SourceMassSharpOrder
+set_option format.width 140
+#check @Project.HierarchyChannels.partitionLabel_eq_iff
+#print axioms Project.HierarchyChannels.partitionLabel_eq_iff
+#check @Project.HierarchyChannels.partitionLabel_surjective
+#print axioms Project.HierarchyChannels.partitionLabel_surjective
+#check @Project.HierarchyChannels.label_partition_part
+#print axioms Project.HierarchyChannels.label_partition_part
+#check @Project.HierarchyChannels.label_partition_eq
+#print axioms Project.HierarchyChannels.label_partition_eq
+#check @Project.HierarchyChannels.coarse_part_constant
+#print axioms Project.HierarchyChannels.coarse_part_constant
+#check @Project.HierarchyChannels.nested_partition_channels
+#print axioms Project.HierarchyChannels.nested_partition_channels
+#check @Project.HierarchyChannels.compose_deterministic
+#print axioms Project.HierarchyChannels.compose_deterministic
+#check @Project.HierarchyChannels.hierarchy_realized_by_channels
+#print axioms Project.HierarchyChannels.hierarchy_realized_by_channels
+#check @Project.HierarchyChannels.entropyMass_nonnegative
+#print axioms Project.HierarchyChannels.entropyMass_nonnegative
+#check @Project.HierarchyChannels.channelRisk_nonnegative
+#print axioms Project.HierarchyChannels.channelRisk_nonnegative
+#check @Project.FiniteTargetRelabeling.entropy_relabel
+#print axioms Project.FiniteTargetRelabeling.entropy_relabel
+#check @Project.FiniteTargetRelabeling.totalRisk_relabel
+#print axioms Project.FiniteTargetRelabeling.totalRisk_relabel
+#check @Project.FiniteTargetRelabeling.flatTotalOptimum_relabel
+#print axioms Project.FiniteTargetRelabeling.flatTotalOptimum_relabel
+#check @Project.FiniteTargetRelabeling.entropyMass_relabel
+#print axioms Project.FiniteTargetRelabeling.entropyMass_relabel
+#check @Project.FiniteTargetRelabeling.channelRisk_relabel
+#print axioms Project.FiniteTargetRelabeling.channelRisk_relabel
+#check @Project.SourceMassEnvelope.canonicalSource_preserves_risks
+#print axioms Project.SourceMassEnvelope.canonicalSource_preserves_risks
+#check @Project.SourceMassEnvelope.admissible_nonempty
+#print axioms Project.SourceMassEnvelope.admissible_nonempty
+#check @Project.SourceMassEnvelope.deterministicPrice_le
+#print axioms Project.SourceMassEnvelope.deterministicPrice_le
+#check @Project.SourceMassEnvelope.deterministicPrice_attained
+#print axioms Project.SourceMassEnvelope.deterministicPrice_attained
+#check @Project.SourceMassEnvelope.stochasticObjective_nonnegative
+#print axioms Project.SourceMassEnvelope.stochasticObjective_nonnegative
+#check @Project.SourceMassEnvelope.stochastic_values_bddBelow
+#print axioms Project.SourceMassEnvelope.stochastic_values_bddBelow
+#check @Project.SourceMassEnvelope.stochasticPrice_le
+#print axioms Project.SourceMassEnvelope.stochasticPrice_le
+#check @Project.SourceMassEnvelope.stochastic_le_deterministic
+#print axioms Project.SourceMassEnvelope.stochastic_le_deterministic
+#check @Project.SourceMassEnvelope.deterministicPrice_mass_bound
+#print axioms Project.SourceMassEnvelope.deterministicPrice_mass_bound
+#check @Project.SourceMassEnvelope.stochasticPrice_mass_bound
+#print axioms Project.SourceMassEnvelope.stochasticPrice_mass_bound
+#check @Project.SourceMassEnvelope.deterministic_values_bddAbove
+#print axioms Project.SourceMassEnvelope.deterministic_values_bddAbove
+#check @Project.SourceMassEnvelope.stochastic_values_bddAbove
+#print axioms Project.SourceMassEnvelope.stochastic_values_bddAbove
+#check @Project.SourceMassEnvelope.deterministicPrice_le_envelope
+#print axioms Project.SourceMassEnvelope.deterministicPrice_le_envelope
+#check @Project.SourceMassEnvelope.stochasticPrice_le_envelope
+#print axioms Project.SourceMassEnvelope.stochasticPrice_le_envelope
+#check @Project.SourceMassEnvelope.deterministicEnvelope_mass_bound
+#print axioms Project.SourceMassEnvelope.deterministicEnvelope_mass_bound
+#check @Project.SourceMassEnvelope.stochasticEnvelope_mass_bound
+#print axioms Project.SourceMassEnvelope.stochasticEnvelope_mass_bound
+#check @Project.SourceMassEnvelope.rareSource_admissible
+#print axioms Project.SourceMassEnvelope.rareSource_admissible
+#check @Project.SourceMassEnvelope.rareSource_deterministicPrice
+#print axioms Project.SourceMassEnvelope.rareSource_deterministicPrice
+#check @Project.SourceMassEnvelope.rareSource_stochasticPrice
+#print axioms Project.SourceMassEnvelope.rareSource_stochasticPrice
+#check @Project.SourceMassSharpOrder.massFactor_sqrt_log_bound
+#print axioms Project.SourceMassSharpOrder.massFactor_sqrt_log_bound
+#check @Project.SourceMassSharpOrder.family_lower_bounds
+#print axioms Project.SourceMassSharpOrder.family_lower_bounds
+#check @Project.SourceMassSharpOrder.rare_mass_log_inverse
+#print axioms Project.SourceMassSharpOrder.rare_mass_log_inverse
+#check @Project.SourceMassSharpOrder.log_inverse_ge_of_le_exp
+#print axioms Project.SourceMassSharpOrder.log_inverse_ge_of_le_exp
+#check @Project.SourceMassSharpOrder.sharp_source_mass_order
+#print axioms Project.SourceMassSharpOrder.sharp_source_mass_order

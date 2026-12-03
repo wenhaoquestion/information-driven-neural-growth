@@ -1,0 +1,40 @@
+{
+  "review_id": "F08-REPLAY-DESIGN",
+  "at_utc": "2026-10-14T06:30:24.109863+00:00",
+  "method": "Read entire pinned local LeanChecker.lean and Lean/Replay.lean; no checker/compiler execution",
+  "source_bindings": [
+    {
+      "path": "formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/src/lean/LeanChecker.lean",
+      "sha256": "2d18ec111d73c536b0bdee2533556bb9548c349f386797d3d3837b1f84d55dae",
+      "bytes": 4806,
+      "line_count": 114
+    },
+    {
+      "path": "formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/src/lean/Lean/Replay.lean",
+      "sha256": "c434b5b2bc5047ca58d4a095fcf1d9935d413c788ae98a4f21948e6a95ca3fb0",
+      "bytes": 7987,
+      "line_count": 197
+    }
+  ],
+  "source_findings": [
+    "replayFromFresh imports target and sends env.constants.map1 into an empty kernel environment: includes imported declarations, not just new Project modules.",
+    "replayFromImports loads target module data parts, imports initial environment, and replays only last/private-part new constants; this is not --fresh checking of the imported environment.",
+    "--verbose/-v prints target-start lines; no per-declaration progress is emitted by this unmodified checker.",
+    "replay uses addDeclCore to check definitions/theorems; constructors/recursors are checked against regenerated identities; unsafe/partial constants are skipped by the shipped implementation and cannot replace mathematical evidence.",
+    "Non-fresh mode can check a target prefix; exact observed target set and compiled artifact identities must be pinned. New-target sequential invocations avoid accidental parallelism."
+  ],
+  "inference": "The old scoped430s timeout need not imply B3-specific proof difficulty: fresh mode also rechecks the imported environment. This is a structural hypothesis, not measured runtime attribution. A bounded per-new-module diagnostic can distinguish local proof replay cost from imported-environment overhead without weakening final fresh acceptance.",
+  "proposed_next_batch": {
+    "new_formal_command_wall_seconds_max": 1800,
+    "diagnostic_module_total_seconds_max": 180,
+    "diagnostic_per_module_seconds_max": 45,
+    "fresh_scoped_attempts_max": 1,
+    "fresh_scoped_seconds_max": 1200,
+    "fresh_preconditions": "All4from-imports diagnostics exit0, source/object/import identities and failures reconciled, enough remaining budget reserved for cleanup/finalization. Otherwise stop with evidence.",
+    "new_storage_bytes_max": 268435456,
+    "compute_threads_max": 2,
+    "default_active_checker_processes": 1,
+    "no_new_math_proof_or_experiment": true
+  },
+  "does_not_change_acceptance": "From-imports diagnostics alone do not satisfy the promised fresh delta receipt gate. Baseline32 remains until actual final fresh evidence/intake. No experiment1200s or16GiB request is granted."
+}

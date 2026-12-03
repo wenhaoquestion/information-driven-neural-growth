@@ -1,0 +1,2048 @@
+{
+  "schema_version": 1,
+  "reviewer": "structural_proofs",
+  "review_kind": "delegated_complete_source_only_pass",
+  "created_utc": "2026-10-13T07:46:25.719677+00:00",
+  "control_mode": "active",
+  "stop_files_present": false,
+  "allowed_writes": "Only this isolated review JSON/Markdown; no registry,manualinventory,Lean,technical,paper or checkpoint edits.",
+  "compilers_or_experiments_run": false,
+  "comparison_inputs": {
+    "semantic_inventory": {
+      "path": "round4/source_semantic_inventory.json",
+      "sha256": "1ce93fd7e6fdfaddc9287d5010964c16d25141eb16e0498c9c4e1b33d90fd377",
+      "source_groups": 70
+    },
+    "registry": {
+      "path": "audit/claim_registry.json",
+      "sha256": "624403a23b68cd3ea23b1526c8451d92130001f0ecf7cf40f05599bbfbbfbb1c",
+      "source_records": 224
+    }
+  },
+  "sources": [
+    {
+      "path": "phase3/manuscript/betting_theory.tex",
+      "frozen_path": "audit/frozen_sources/phase3/manuscript/betting_theory.tex",
+      "sha256": "00370e7514048d5e546cae3d1801174b09a0b7b3a39871e25cc725261cd3932b",
+      "line_count": 72,
+      "read_scope": "Every line of frozen full file read, including prose, displayed mathematics, proof, resource claims, empirical qualifications and captions.",
+      "segments": [
+        {
+          "id": "SRC-F03-betting-motivation",
+          "lines": [
+            1,
+            10
+          ],
+          "classification": "scope_and_attribution",
+          "title": "Established bounded-mean betting alternative",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "EXT-F03-bounded-mean-betting"
+          ],
+          "original_passage": "\\subsection{A valid alternative to the conservative EB gate}\n\\label{sec:betting-gate}\n\nThe range-dependent term in the empirical Bernstein radius is a\nsufficient-bound cost, which need not be unavoidable. We therefore also\ntest a standard bounded-mean betting construction\n\\cite[Section 4]{waudby2024}. This changes the evidence mechanism while\nkeeping proposals and training fixed; it is not a new information score\nor a new statistical test.\n\n",
+          "passage_sha256": "89899fb6423d6deccbf2ba296668c03b5a4fe669a7c4eae747e781df64d606eb",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Attribution to waudby2024 section4; no novelty or empirical dominance theorem.",
+          "dependency_roles": {
+            "EXT-F03-bounded-mean-betting": "attributed_external_background_not_retrieved"
+          }
+        },
+        {
+          "id": "SRC-F03-betting-definition",
+          "lines": [
+            11,
+            19
+          ],
+          "classification": "definition",
+          "title": "Paired Brier differences, threshold-shift and fixed five-product mixture",
+          "hypotheses": "D_i in [-1,1]; initially tau in [0,1], implemented tau in {0,0.0005}.",
+          "complete_scoped_assertion": "Z_i=D_i-tau; grid {0.05,0.1,0.2,0.5,1/(1+tau)}; E_n is one fifth of the sum of products.",
+          "parent_claim_ids": [
+            "F03-betting-theory-prop-betting-gate"
+          ],
+          "dependencies": [],
+          "original_passage": "For one comparison with required gain $\\tau\\in[0,1]$, put $Z_i=D_i-\\tau$,\nwhere $D_i\\in[-1,1]$ is the paired Brier difference. Our implemented\nthresholds are $\\tau=0$ for continuation and $\\tau=0.0005$ for growth.\nFix\n\\[\n \\Lambda_\\tau=\\{0.05,0.1,0.2,0.5,(1+\\tau)^{-1}\\},\\qquad\n E_n=\\frac15\\sum_{\\lambda\\in\\Lambda_\\tau}\n          \\prod_{i=1}^n(1+\\lambda Z_i).\n\\]\n",
+          "passage_sha256": "9d866a07bd5afa8ca135f1c25940d2479c4441e897631e84dcc714fd53457d31",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "dependency_roles": {}
+        },
+        {
+          "id": "SRC-F03-betting-grid-and-mixture",
+          "lines": [
+            20,
+            25
+          ],
+          "classification": "derived_source_obligation_and_scope",
+          "title": "Valid betting fractions and fixed-mixture requirement",
+          "hypotheses": "Implemented tau in {0,0.0005}; alpha_pair>0.",
+          "complete_scoped_assertion": "Each fraction lies in [0,1/(1+tau)]; acceptance at E_n>=1/alpha_pair; zero factors make zero products.",
+          "parent_claim_ids": [
+            "F03-betting-theory-prop-betting-gate"
+          ],
+          "dependencies": [
+            "SRC-F03-betting-definition"
+          ],
+          "original_passage": "For these thresholds every $\\lambda\\in\\Lambda_\\tau$ belongs to\n$[0,(1+\\tau)^{-1}]$. The gate accepts when $E_n\\ge1/\\alpha_\\mathrm{pair}$.\nIt computes each product in logarithms and combines them by log-sum-exp;\nzero factors give a zero product. The average over the five fixed values\nis essential: selecting the best product without its mixture penalty\nwould not have this validity statement.\n",
+          "passage_sha256": "ad7b00ddd1f4ede34be4d731e66efa1ec034f73ea695e78fee9ea66e1a1bb1d7",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Five fractions are distinct for the implemented thresholds. General tau=1 would duplicate 0.5 in set notation; the proposition is deliberately narrower. Log-sum-exp is a real-arithmetic identity, not a proved floating-point implementation. The max-product warning states loss of the fixed-mixture guarantee, not a theorem that every max procedure fails.",
+          "dependency_roles": {
+            "SRC-F03-betting-definition": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "F03-betting-theory-prop-betting-gate",
+          "lines": [
+            26,
+            40
+          ],
+          "classification": "existing_registered_assertion",
+          "title": "Full conjunction of conditional fixed-time, anytime, and 24-comparison validity",
+          "hypotheses": "Arbitrary pre-audit training/decision history H; pair and implemented tau fixed given H; iid fresh audit observations; conditional mean D<=tau.",
+          "complete_scoped_assertion": "Conditional fixed-n false acceptance<=alpha_pair; any sample-size crossing bound for the unchanged pair; allocation 0.05/(3*8) gives <=0.05 probability of any false accepted inequality across eight fresh opportunities and three comparisons.",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "SRC-F03-betting-grid-and-mixture",
+            "EXT-F03-nonnegative-supermartingale-stopping",
+            "EXT-conditional-union"
+          ],
+          "original_passage": "\n\\begin{proposition}[Conditional validity of the implemented betting gate]\n\\label{prop:betting-gate}\nFor the implemented thresholds $\\tau\\in\\{0,0.0005\\}$,\nconditional on an arbitrary training and decision history $H$, suppose\nthe compared predictions and $\\tau$ are fixed, the audit observations\nare iid, and $\\mathbb E[D_i\\mid H]\\le\\tau$. Then\n$\\mathbb P(E_n\\ge1/\\alpha_\\mathrm{pair}\\mid H)\n\\le\\alpha_\\mathrm{pair}$. The same bound holds for crossing the threshold\nat any audit sample size, provided the prediction pair stays fixed.\nAllocation $\\alpha_\\mathrm{pair}=0.05/(3\\cdot8)$ gives probability at\nmost $0.05$ of any false accepted inequality during the eight-opportunity,\nthree-comparison implemented controller, with fresh audit data at each\nopportunity.\n\\end{proposition}\n",
+          "passage_sha256": "47d317467177d5b8d7c7fe867c36fea5074663a0cbb719ead920ca9de2831866",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "semantic_relation": {
+            "kind": "exact_registered_source",
+            "id": "F03-betting-theory-prop-betting-gate"
+          },
+          "dependency_roles": {
+            "SRC-F03-betting-grid-and-mixture": "mathematical_or_definition_dependency",
+            "EXT-F03-nonnegative-supermartingale-stopping": "mathematical_or_definition_dependency",
+            "EXT-conditional-union": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-betting-supermartingale",
+          "lines": [
+            41,
+            53
+          ],
+          "classification": "derived_source_obligation",
+          "title": "Each product and their fixed average are nonnegative supermartingales starting at one",
+          "hypotheses": "Conditional iid stream and null mean after conditioning H.",
+          "complete_scoped_assertion": "Nonnegative factors and conditional expectation recursion imply E[M_k|H,past]<=M_(k-1), then the same for fixed E_k.",
+          "parent_claim_ids": [
+            "F03-betting-theory-prop-betting-gate"
+          ],
+          "dependencies": [
+            "SRC-F03-betting-grid-and-mixture",
+            "EXT-F03-conditional-expectation-product"
+          ],
+          "original_passage": "\\begin{proof}\nWrite $M_{\\lambda,0}=1$ and\n$M_{\\lambda,k}=\\prod_{i=1}^k(1+\\lambda Z_i)$.\nSince $Z_i\\ge-1-\\tau$ and\n$0\\le\\lambda\\le(1+\\tau)^{-1}$, every factor is nonnegative.\nConditional on $H$ and the first $k-1$ audit observations,\n\\[\n \\mathbb E[M_{\\lambda,k}\\mid H,Z_1,\\ldots,Z_{k-1}]\n =M_{\\lambda,k-1}(1+\\lambda\\mathbb E[Z_k\\mid H])\n \\le M_{\\lambda,k-1}.\n\\]\nThus each product and their fixed average form nonnegative\nsupermartingales, with initial value one. In particular\n",
+          "passage_sha256": "1b7bda488faf158b3ede0114d4812730949cd68f9a888ef6edc2c1f00f3135b0",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "dependency_roles": {
+            "SRC-F03-betting-grid-and-mixture": "mathematical_or_definition_dependency",
+            "EXT-F03-conditional-expectation-product": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-betting-stopped-bound",
+          "lines": [
+            54,
+            61
+          ],
+          "classification": "derived_source_obligation",
+          "title": "Fixed-size Markov and unbounded-horizon crossing from bounded stopping",
+          "hypotheses": "alpha_pair>0; E_n nonnegative supermartingale with initial expectation one.",
+          "complete_scoped_assertion": "E[E_n|H]<=1; for every m, E[E_(T wedge m)|H]<=1 and P(T<=m|H)<=alpha_pair; monotone union over m yields crossing bound.",
+          "parent_claim_ids": [
+            "F03-betting-theory-prop-betting-gate"
+          ],
+          "dependencies": [
+            "SRC-F03-betting-supermartingale",
+            "EXT-F03-nonnegative-supermartingale-stopping"
+          ],
+          "original_passage": "$\\mathbb E[E_n\\mid H]\\le1$, and Markov's inequality proves the\nfixed-size claim. For the threshold-crossing claim, let $T$ be the first\ncrossing. For every finite $m$, the stopped average $E_{T\\wedge m}$ has\nexpectation at most one: this follows by summing its conditional\nnonpositive increments up to the bounded stopping time. On $\\{T\\le m\\}$\nit is at least $1/\\alpha_\\mathrm{pair}$, so\n$\\mathbb P(T\\le m\\mid H)\\le\\alpha_\\mathrm{pair}$.\nLet $m\\to\\infty$. Finally integrate the conditional comparison bounds\n",
+          "passage_sha256": "49a9f9eaa7ad97c7d7132913f97e1d27ddf152dc9153eb96fcc997894e6ff1a8",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Finite stopping is used for each truncation; no optional-stopping equality at an unbounded T is assumed.",
+          "dependency_roles": {
+            "SRC-F03-betting-supermartingale": "mathematical_or_definition_dependency",
+            "EXT-F03-nonnegative-supermartingale-stopping": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-betting-conditional-union",
+          "lines": [
+            62,
+            64
+          ],
+          "classification": "derived_source_obligation",
+          "title": "Adaptive-history integration and 24-way union",
+          "hypotheses": "Fresh block per opportunity; each pair frozen before its block; 24 possible tests.",
+          "complete_scoped_assertion": "Integrate valid conditional bounds and sum; the three tests may share a block and need not be independent.",
+          "parent_claim_ids": [
+            "F03-betting-theory-prop-betting-gate"
+          ],
+          "dependencies": [
+            "SRC-F03-betting-stopped-bound",
+            "EXT-conditional-union"
+          ],
+          "original_passage": "over $H$ and sum them over the 24 possible tests. The three comparisons\nmay share the current audit sample; their independence is not needed.\n\\end{proof}\n",
+          "passage_sha256": "bec575124adc2bc548eb57d01fdcf32427f59d951c3370df546af108a4740f47",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "dependency_roles": {
+            "SRC-F03-betting-stopped-bound": "mathematical_or_definition_dependency",
+            "EXT-conditional-union": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-betting-restart-scope",
+          "lines": [
+            65,
+            69
+          ],
+          "classification": "scope_and_nonclaim",
+          "title": "Accepted inequality guarantee and restart boundary",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "F03-betting-theory-prop-betting-gate"
+          ],
+          "original_passage": "\nThe proposition guarantees accepted inequalities, not the discovery of\nuseful candidates or high power. Products are restarted for each new\nprediction pair. Reusing a product after a feedback-dependent change in\nthe prediction pair is outside this implementation and proof. The gate\n",
+          "passage_sha256": "f784ebb789d8c021ca32c38440414529b796bf8e29a5c94864ad4560d6de0ca0",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "No power/candidate-discovery claim. A feedback-changed prediction pair restarts the product; carrying old products into changed pairs is outside the theorem.",
+          "dependency_roles": {
+            "F03-betting-theory-prop-betting-gate": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-betting-factor-cost",
+          "lines": [
+            70,
+            72
+          ],
+          "classification": "operational_assertion_pending_algorithm_correspondence",
+          "title": "15n additional factor evaluations per opportunity",
+          "hypotheses": "Three comparisons; five fractions per comparison; n audit examples; count multiplicative factors, not all runtime operations.",
+          "complete_scoped_assertion": "3*5*n=15n factor evaluations in addition to shared fitting/prediction work.",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "SRC-F03-betting-definition"
+          ],
+          "original_passage": "adds $15n$ factor evaluations across the three comparisons per opportunity,\nin addition to the branch fitting and prediction evaluations shared with\nthe EB procedure. The follow-up reports these extra operations.\n",
+          "passage_sha256": "e4b023fa6ee2faf54c10385b906525178a484b67f0bc1addfd54d1618e838af1",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Standalone resource accounting assertion; no code trace or runtime was replayed in this source-only pass.",
+          "dependency_roles": {
+            "SRC-F03-betting-definition": "mathematical_or_definition_dependency"
+          }
+        }
+      ]
+    },
+    {
+      "path": "phase3/manuscript/complementarity.tex",
+      "frozen_path": "audit/frozen_sources/phase3/manuscript/complementarity.tex",
+      "sha256": "d6be327161ad67d56f992ef8669b81baad75257639387159c5694e87f832dda1",
+      "line_count": 112,
+      "read_scope": "Every line of frozen full file read, including prose, displayed mathematics, proof, resource claims, empirical qualifications and captions.",
+      "segments": [
+        {
+          "id": "SRC-F03-complementarity-scope",
+          "lines": [
+            1,
+            9
+          ],
+          "classification": "scope_and_attribution",
+          "title": "Auxiliary exact-refit action-horizon boundary",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "EXT-F03-weak-submodularity"
+          ],
+          "original_passage": "\\section{Why a rejected singleton need not mean sufficient structure}\n\\label{app:complementarity}\nThis auxiliary investigation was developed independently of the main\ncontroller. It isolates an action-horizon boundary with full observations\nand exact convex refitting. The mechanism is a specialization of known\nweak-submodularity and covariance-conditioning results\n\\cite{das2011submodular,elenberg2018restricted}; it is not claimed as a new\ngeneral impossibility theorem.\n\n",
+          "passage_sha256": "5d21a1fa3cea6f133a14119fe22d893d7a31af5d221dde2ce07702a081dd0b42",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Established weak-submodularity/covariance mechanism, not a claimed novel impossibility result; cites das2011submodular and elenberg2018restricted.",
+          "dependency_roles": {
+            "EXT-F03-weak-submodularity": "attributed_external_background_not_retrieved"
+          }
+        },
+        {
+          "id": "SRC-F03-complementarity-model",
+          "lines": [
+            10,
+            14
+          ],
+          "classification": "definition",
+          "title": "Gaussian signal, complementary frozen features, affine oracle risk",
+          "hypotheses": "U,V,E independent standard Gaussian; Y=V+sigma E; 0<epsilon<1; real sigma; exact population affine least-squares decoder.",
+          "complete_scoped_assertion": "h_plus=U+epsilon V, h_minus=U-epsilon V; F is risk reduction from the intercept-only optimum.",
+          "parent_claim_ids": [
+            "F03-complementarity-complementary-actions-under-a-per-feature-charge"
+          ],
+          "dependencies": [],
+          "original_passage": "Let $U,V,E$ be independent standard Gaussians, $Y=V+\\sigma E$, and let the\navailable frozen features be $h_+=U+\\epsilon V$ and $h_-=U-\\epsilon V$,\nwhere $0<\\epsilon<1$. A structural action adds features and exactly refits\nan affine least-squares decoder. Let $F(S)$ be its population mean-squared\nrisk reduction relative to the intercept-only optimum.\n",
+          "passage_sha256": "83adef849b7d4b8239a367af41f59bd40aec07fee103e8628c7baa8cf52e66eb",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "dependency_roles": {}
+        },
+        {
+          "id": "F03-complementarity-complementary-actions-under-a-per-feature-charge",
+          "lines": [
+            15,
+            25
+          ],
+          "classification": "existing_registered_assertion",
+          "title": "Singleton trap and improving pair, with exact risk reductions",
+          "hypotheses": "Gaussian model; epsilon²/(1+epsilon²)<lambda<1/2; action rule insists on strict objective improvement per singleton.",
+          "complete_scoped_assertion": "Each singleton gain epsilon²/(1+epsilon²); joint gain1; repeated singleton opportunities cannot leave width0; pair improves risk+lambda*width by1-2lambda>0.",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "SRC-F03-complementarity-model"
+          ],
+          "original_passage": "\\begin{proposition}[Complementary actions under a per-feature charge]\nOne has\n\\[\n F(\\{+\\})=F(\\{-\\})=\\frac{\\epsilon^2}{1+\\epsilon^2},\\qquad\n F(\\{+,-\\})=1.\n\\]\nFor $\\epsilon^2/(1+\\epsilon^2)<\\lambda<1/2$, every rule that requires each\nsingleton addition to decrease risk plus $\\lambda$ times width stays at\nwidth zero, however many times the same opportunities recur. A two-feature\naddition decreases that objective by $1-2\\lambda>0$.\n\\end{proposition}\n",
+          "passage_sha256": "892d9dad2b053c4926088fd60baf66f723425e2338fd5b3125b88bd2163a2a10",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Retain all quantitative identities, repeated-opportunity trap, and profitable joint move as one conjunction.",
+          "semantic_relation": {
+            "kind": "exact_registered_source",
+            "id": "F03-complementarity-complementary-actions-under-a-per-feature-charge"
+          },
+          "dependency_roles": {
+            "SRC-F03-complementarity-model": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-complementarity-risk-proof",
+          "lines": [
+            26,
+            34
+          ],
+          "classification": "derived_source_obligation",
+          "title": "Exact covariance refit and recovery of V",
+          "hypotheses": "Same Gaussian model.",
+          "complete_scoped_assertion": "Var(h)=1+epsilon², Cov(Y,h)=±epsilon; optimum coefficient Cov/Var; singleton reduction Cov²/Var; pair represents V, leaving risk sigma² against baseline1+sigma².",
+          "parent_claim_ids": [
+            "F03-complementarity-complementary-actions-under-a-per-feature-charge"
+          ],
+          "dependencies": [
+            "SRC-F03-complementarity-model",
+            "EXT-independent-gaussian-second-moments",
+            "EXT-finite-hilbert-projection"
+          ],
+          "original_passage": "\\begin{proof}\nThe feature variances equal $1+\\epsilon^2$, while their covariances with\n$Y$ are $\\epsilon$ and $-\\epsilon$. Minimizing the quadratic\n$\\E(Y-bh)^2$ gives $b=\\E[Yh]/\\E[h^2]$ and reduction\n$(\\E[Yh])^2/\\E[h^2]$. This proves the singleton formulas. The pair can\nrepresent $V=(h_+-h_-)/(2\\epsilon)$, leaving only independent noise with\nrisk $\\sigma^2$. The initial risk is $1+\\sigma^2$, so the joint reduction\nis one. Subtracting the specified feature charges proves the claims.\n\\end{proof}\n",
+          "passage_sha256": "a7c9175fa51720947292943024570aea3fb1e37828048e7bb8ece14f371b02a4",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "dependency_roles": {
+            "SRC-F03-complementarity-model": "mathematical_or_definition_dependency",
+            "EXT-independent-gaussian-second-moments": "mathematical_or_definition_dependency",
+            "EXT-finite-hilbert-projection": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-complementarity-conditioning",
+          "lines": [
+            35,
+            40
+          ],
+          "classification": "new_standalone_candidate_pending_global_dedup",
+          "title": "Standardized correlation, minimum eigenvalue and singleton/joint ratio",
+          "hypotheses": "0<epsilon<1; standardized two-feature covariance; exact-refit gain definitions.",
+          "complete_scoped_assertion": "Singleton gains are strictly positive; correlation=(1-epsilon²)/(1+epsilon²); minimum covariance eigenvalue=2epsilon²/(1+epsilon²), equal to sum(singleton gains)/joint gain.",
+          "parent_claim_ids": [
+            "F03-complementarity-complementary-actions-under-a-per-feature-charge"
+          ],
+          "dependencies": [
+            "SRC-F03-complementarity-risk-proof"
+          ],
+          "original_passage": "The singleton gains are positive. This is a cost-threshold obstruction,\nnot a claim that a population gate with zero threshold must reject them.\nThe standardized feature correlation is\n$(1-\\epsilon^2)/(1+\\epsilon^2)$, so its smallest covariance eigenvalue is\n$2\\epsilon^2/(1+\\epsilon^2)$, exactly the sum of singleton gains divided\nby their joint gain. This is the established submodularity-ratio mechanism.\n",
+          "passage_sha256": "0e330bab08ae1f2614c1a2524745344904082fc53c867fcdd3fcc0a4d3fd6ae0",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Not contained in the registered proposition body. Distinct from F09 dictionary Gram construction; this source is a concrete Gaussian two-feature covariance/submodularity equality. Zero-threshold population rejection is expressly not asserted.",
+          "dependency_roles": {
+            "SRC-F03-complementarity-risk-proof": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-complementarity-block-bound",
+          "lines": [
+            41,
+            44
+          ],
+          "classification": "new_standalone_candidate_pending_global_dedup",
+          "title": "Conditioned dictionary turns singleton bounds into block bound",
+          "hypotheses": "A positive submodularity ratio gamma for the relevant current base and every considered block; every singleton marginal gain<=tau; block size<=k.",
+          "complete_scoped_assertion": "Every such block gain<=k*tau/gamma.",
+          "parent_claim_ids": [
+            "F03-complementarity-complementary-actions-under-a-per-feature-charge"
+          ],
+          "dependencies": [
+            "EXT-F03-weak-submodularity"
+          ],
+          "original_passage": "If a candidate dictionary has ratio at least $\\gamma>0$, all singleton\ngains at most $\\tau$ imply a block of at most $k$ features has gain at most\n$k\\tau/\\gamma$: sum the singleton bounds and apply the ratio definition.\nWithout such conditioning the conclusion degenerates.\n",
+          "passage_sha256": "faca9f24754d70fcf2b3fa1327798333215eccdc226434111e66aec76c8b5400",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "The source does not spell out the ratio convention; normalize sum of singleton marginals >= gamma * joint marginal at the same base. Distinct general guarantee, not merely the preceding two-feature numerical identity.",
+          "dependency_roles": {
+            "EXT-F03-weak-submodularity": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-complementarity-ridge",
+          "lines": [
+            45,
+            54
+          ],
+          "classification": "new_standalone_candidate_pending_global_dedup",
+          "title": "Cancellation norms and penalized optimal pair gain",
+          "hypotheses": "Same Gaussian model; rho is a nonnegative penalty coefficient (implicit source convention requiring explicit formalization).",
+          "complete_scoped_assertion": "Unpenalized pair coefficients (1/(2epsilon),-1/(2epsilon)) have l1=1/epsilon and squared l2=1/(2epsilon²); ridge optimum has antisymmetric coefficients (a,-a), a=epsilon/(2epsilon²+rho); penalized gain=2epsilon²/(2epsilon²+rho).",
+          "parent_claim_ids": [
+            "F03-complementarity-complementary-actions-under-a-per-feature-charge"
+          ],
+          "dependencies": [
+            "SRC-F03-complementarity-model",
+            "SRC-F03-complementarity-risk-proof"
+          ],
+          "original_passage": "\nThe pair decoder pays a further resource: its outgoing coefficients are\n$(1/(2\\epsilon),-1/(2\\epsilon))$, with $\\ell_1$ norm $1/\\epsilon$ and\nsquared $\\ell_2$ norm $1/(2\\epsilon^2)$. Adding a penalty $\\rho\\|b\\|_2^2$\nchanges the optimal penalized gain to $2\\epsilon^2/(2\\epsilon^2+\\rho)$.\nIndeed, antisymmetric coefficients $(a,-a)$ minimize\n$(1-2\\epsilon a)^2+2\\rho a^2$ at\n$a=\\epsilon/(2\\epsilon^2+\\rho)$. Substitution proves the formula.\nThus large cancellation and poor conditioning are not free.\n\n",
+          "passage_sha256": "dae6da5025d4d5f64b56a33b31be75f83f99cdd7b727eb369032e57cce7d1f64",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Must derive global optimum, including vanishing symmetric direction, not only substitute an assumed antisymmetric solution. Negative rho is not an authorized theorem domain.",
+          "dependency_roles": {
+            "SRC-F03-complementarity-model": "mathematical_or_definition_dependency",
+            "SRC-F03-complementarity-risk-proof": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-logloss-decoder-error",
+          "lines": [
+            55,
+            69
+          ],
+          "classification": "new_standalone_candidate_pending_global_dedup",
+          "title": "Realized log-loss improvement includes both decoder approximation errors",
+          "hypotheses": "Binary Y; observations H and candidate Z; arbitrary fitted q(H),q_prime(H,Z); integrable finite risks/KL for ordinary real subtraction, or an explicitly valid extended-real formulation.",
+          "complete_scoped_assertion": "R(q)-R(q_prime)=I(Y;Z|H)+A-A_prime with A=E KL(P(Y|H)||q), A_prime=E KL(P(Y|H,Z)||q_prime). CMI equals actual improvement iff errors cancel (in particular for two Bayes refits).",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "EXT-F03-conditional-cross-entropy-decomposition",
+            "EXT-conditional-kl-information"
+          ],
+          "original_passage": "In a separate binary-label prediction problem, an information decomposition\nalso cautions against promoting a representation score into realized learning\nbenefit. Under logarithmic\nloss, for current observations $H$, candidate observation $Z$, and fitted\npredictions $q(H),q'(H,Z)$,\n\\[\n R(q)-R(q')=I(Y;Z\\mid H)+A-A',\n\\]\nwhere $A=\\E D_{\\rm KL}(P(Y\\mid H)\\Vert q(H))$ and\n$A'=\\E D_{\\rm KL}(P(Y\\mid H,Z)\\Vert q'(H,Z))$. This is the standard\nconditional cross-entropy identity: condition each risk on its available\nobservations, obtain conditional entropy plus KL approximation error, and\nsubtract. CMI equals realized improvement only when those decoder errors\ncancel, in particular for two exact Bayes refits. The neural experiment\nuses Brier loss; this identity is an interpretative result, not its score.\n",
+          "passage_sha256": "7f9694c0afab06351579b1fb43e1399b9220f3ffb318a31c1dba252e722a4fdc",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "SRC-F01-total-risk-identities shares entropy+KL decomposition but only its finite partition/Bayes risk setup; this arbitrary two-decoder/nested observation statement is not a literal duplicate. Source does not explicitly exclude zero predictive probabilities or infinity-minus-infinity; preserve this domain qualification as unresolved, not silently totalize log0. Brier experiments do not implement CMI.",
+          "dependency_roles": {
+            "EXT-F03-conditional-cross-entropy-decomposition": "mathematical_or_definition_dependency",
+            "EXT-conditional-kl-information": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "EMP-F03-complementarity-protocol",
+          "lines": [
+            70,
+            83
+          ],
+          "classification": "empirical_protocol_and_scope",
+          "title": "Finite-sample diagnostic is separate and heuristic",
+          "hypotheses": "Twelve features: four complementary pairs plus four nuisances; 32 paired seeds, epsilon in{0.1,0.25}; 1024 fit labels, ten fresh512-label opportunities.",
+          "complete_scoped_assertion": "Best empirical validation gain minus0.03 per feature is selected among offered fitted candidates.",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "SRC-F03-complementarity-model",
+            "F03-main-prop-gate"
+          ],
+          "original_passage": "\n\\subsection{Executed finite-sample action-horizon diagnostic}\nThe separate diagnostic offers twelve fixed features: four independent\ncomplementary pairs and four independent nuisances. Signal targets combine\nfour independent $V$ coordinates with coefficients $(1,0.8,0.6,0.4)$ plus\nGaussian noise of standard deviation $0.5$; a null condition uses noise only.\nFor each of 32 paired seeds, $\\epsilon\\in\\{0.1,0.25\\}$, and singleton or\nup-to-pair actions, 1,024 labels fit the readout. Ten opportunities each\nreceive 512 fresh validation labels. All singleton or singleton-and-pair\ncandidates are fitted, then the best positive empirical validation gain\nminus $0.03$ per added feature is selected. The controller receives no\nlatent pairing identifiers or population risk. This gate is heuristic:\nit maximizes uncorrected validation scores and Gaussian squared losses are\nunbounded. Proposition~\\ref{prop:gate} does not apply.\n",
+          "passage_sha256": "21d37e615137e98c20611d8e0361e21864a16c66ba08a15d634a5d48b457a7a7",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "The source explicitly says prop:gate does not apply: Gaussian squared loss unbounded and maximized validation scores uncorrected. Dependency is a non-applicability comparison, not a valid inference from that theorem.",
+          "dependency_roles": {
+            "SRC-F03-complementarity-model": "mathematical_or_definition_dependency",
+            "F03-main-prop-gate": "explicit_non_applicability_comparison"
+          }
+        },
+        {
+          "id": "EMP-F03-complementarity-results",
+          "lines": [
+            84,
+            92
+          ],
+          "classification": "empirical_report_unverified_in_this_pass",
+          "title": "256 configurations, MSE/width summaries and null behavior",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [],
+          "original_passage": "\nThere are 256 executed configurations. At $\\epsilon=0.1$ on the signal\ntask, mean exact-population MSE is 1.6916 for singleton actions and 0.2520\nfor pair actions; final widths average 1.81 and 8. At $\\epsilon=0.25$,\nmean MSEs are 0.4405 and 0.2520. Bayes risk is 0.25. Both policies remain\nat width zero in all null configurations. Every fitted readout and candidate\nscore is saved. These deliberately complementary frozen features demonstrate\nan available-action boundary, not general neural proposal learnability.\n\n",
+          "passage_sha256": "f21d637a1967fbb105c1cd47345a652d1743432cfc559b644b9c51beff09fefd",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "All supplied numerical observations retained as empirical claims; no data or models rerun. Bayes risk0.25 follows sigma0.5 in protocol; empirical policy performance does not certify neural learnability.",
+          "dependency_roles": {}
+        },
+        {
+          "id": "EMP-F03-complementarity-work",
+          "lines": [
+            93,
+            97
+          ],
+          "classification": "empirical_resource_report_unverified_in_this_pass",
+          "title": "Extra pair-search fits and least-squares work",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [],
+          "original_passage": "The pair policy pays substantially more. At $\\epsilon=0.1$ signal, mean\nreadout fits are 251 versus 111.1, and the $n(k+1)^2$ least-squares proxy is\n12.23 million versus 1.06 million. On null data the pair policy fits 781\nreadouts versus 121, including the initial intercept fit, while rejecting all\ngrowth. Coefficient norms are recorded.\n",
+          "passage_sha256": "2455c1dff58cb254e6414a82fbce033b08efe7576c8a69dd1be7601b605a5ac7",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Reports251 vs111.1 fits and12.23m vs1.06m proxy for epsilon0.1 signal;781 vs121 null fits; proxy is not runtime or all operation cost.",
+          "dependency_roles": {}
+        },
+        {
+          "id": "SRC-F03-complementarity-first-move",
+          "lines": [
+            98,
+            102
+          ],
+          "classification": "derived_consequence_and_empirical_contrast",
+          "title": "Population singleton cost gate rejects initial moves but empirical noise can cross",
+          "hypotheses": "epsilon0.1; signal coefficients(1,0.8,0.6,0.4); charge0.03; independent nuisances.",
+          "complete_scoped_assertion": "Each first singleton signal gain<=0.01/1.01<0.03, nuisance gain0; exact population gate rejects. Reported empirical growth27/32 is distinct data evidence.",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "SRC-F03-complementarity-risk-proof"
+          ],
+          "original_passage": "An exact-population singleton cost gate would reject all first moves at\n$\\epsilon=0.1$, yet its empirical counterpart grows in 27 of 32 signal runs:\nnoise sometimes allows a weak first step whose complement later helps.\nThis is not a recommendation to accept false positives. It shows why a\nstrict per-step objective and an inadequate action horizon may conflict.\n",
+          "passage_sha256": "5a7ed84237e20c9a415784affd7bcb9c2fc7f3284621507a6261d73dab83c0e3",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "The first mathematical sentence is a scaled consequence;27/32 and causal narrative were not independently reproduced, and no recommendation to accept false positives is claimed.",
+          "dependency_roles": {
+            "SRC-F03-complementarity-risk-proof": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "EMP-F03-complementarity-caption",
+          "lines": [
+            103,
+            112
+          ],
+          "classification": "empirical_caption_and_scope",
+          "title": "Pointwise intervals and no evaluator leakage assertion",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [],
+          "original_passage": "\n\\begin{figure}[tb]\n\\centering\\includegraphics[width=\\linewidth]{complementarity_diagnostic.png}\n\\caption{Auxiliary frozen-feature/readout experiment, separate from neural\nhidden-parameter training. Analytic one-component quantities and measured\nrepeated trajectories are labelled separately. Bands are pointwise 95\\%\nStudent-$t$ intervals over 32 independent runs; the exact population evaluator\ndoes not enter selection. Pair enumeration\nuses more candidate fits and may require large cancelling output coefficients.}\n\\end{figure}\n",
+          "passage_sha256": "214c52b8add33da8e1c29b11b04c22319d37e8d5ef61de8fae1746f045ea89fb",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Caption says32 independent runs, pointwise95% Student-t intervals and exact evaluator excluded from selection; these are reported protocol facts, not mathematical independence checked here.",
+          "dependency_roles": {}
+        }
+      ]
+    },
+    {
+      "path": "phase3/manuscript/betting_findings.tex",
+      "frozen_path": "audit/frozen_sources/phase3/manuscript/betting_findings.tex",
+      "sha256": "b0fee60b1f09c3eec8828d1f12cba43867efbd69085ef4078be04facfe6fefdf",
+      "line_count": 74,
+      "read_scope": "Every line of frozen full file read, including prose, displayed mathematics, proof, resource claims, empirical qualifications and captions.",
+      "segments": [
+        {
+          "id": "EMP-F03-betting-followup-protocol",
+          "lines": [
+            1,
+            10
+          ],
+          "classification": "empirical_protocol_unverified_in_this_pass",
+          "title": "Frozen fresh-seed comparison with common audit budget",
+          "hypotheses": "Seeds63000..63015;4096-label fresh audit blocks; training/proposals/start matching asserted.",
+          "complete_scoped_assertion": "128 task-seed-gate configurations,256 controller trajectories,2048 opportunities.",
+          "parent_claim_ids": [],
+          "dependencies": [],
+          "original_passage": "\\subsection{Fresh-seed comparison at the smaller audit budget}\nAfter the original confirmation exposed the empirical-Bernstein linear floor,\nwe froze a separate protocol before running seeds 63000--63015. Both the\nbetting and original EB gates use the same ordinary starts, fitting data,\nfresh 4,096-label audit blocks, residual/random candidate proposals, and\nbranch training. This adds 128 task--seed--gate configurations, 256 controller\ntrajectories, and 2,048 opportunities. It is a new-seed follow-up motivated by\nan earlier finding, not a retroactive change to the original confirmation.\nThe first experiment runner and all original results remain unchanged.\n\n",
+          "passage_sha256": "fa3bc723d2cf55e72b94f2594e2d6f39880154ea49af9cadbf8f7f110c275da9",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Arithmetic counts depend on actual saved experimental design; source-only reading is not execution verification.",
+          "dependency_roles": {}
+        },
+        {
+          "id": "EMP-F03-betting-table-scope",
+          "lines": [
+            11,
+            20
+          ],
+          "classification": "empirical_caption_and_scope",
+          "title": "Paired descriptive intervals and excluded betting products",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [],
+          "original_passage": "\\begin{table}[tb]\n\\centering\\scriptsize\n\\resizebox{\\linewidth}{!}{\\input{betting_followup_table}}\n\\caption{New-seed gate comparison, 16 paired repetitions per task and proposal.\nBoth gates use 4,096 fresh audit labels per opportunity. Paired difference is\nbetting minus EB Brier risk, with a descriptive 95\\% Student-$t$ interval.\nWidth is the mean final hidden-unit count. The betting gate's extra products\nare not included in training parameter--example matching.}\n\\label{tab:betting}\n\\end{table}\n",
+          "passage_sha256": "1a03b740cba73cab2c9f1d24b3f842c54d196093ba5a7e1a0814a536c9edb4c3",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "16 paired repetitions per task/proposal; betting minus EB; descriptive Student-t intervals; product work excluded from parameter-example matching.",
+          "dependency_roles": {}
+        },
+        {
+          "id": "EMP-F03-betting-risk-results",
+          "lines": [
+            21,
+            32
+          ],
+          "classification": "empirical_report_with_statistical_dependency",
+          "title": "Brier risk/width observations and conditional validity claim",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "F03-betting-theory-prop-betting-gate"
+          ],
+          "original_passage": "\nThe alternative gate provides a substantial constructive improvement for\nboth proposal mechanisms. For the residual method, additive risk decreases\nfrom 0.14698 under EB to 0.13836 under betting, a paired change of\n$-0.00861$ with interval $[-0.01078,-0.00644]$. Interaction risk decreases\nfrom 0.17558 to 0.15209, a paired change of $-0.02349$ with interval\n$[-0.02628,-0.02070]$. Mean widths increase from 2 to 3.4375 on additive\ndata and from 3 to 5.3125 on interaction data. Null and linear networks\nremain at width two with identical predictions under both gates.\nThese are repeated trained histories with a finite-sample commitment\nguarantee, rather than forced-growth examples.\n\n",
+          "passage_sha256": "86b6e2f68515fe88220a3b9424f18402360ffb6242437db575097b85ff93b465",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Retain both proposal methods and null/linear no-change scope. Calling the histories commitment-guaranteed depends on actual satisfaction of frozen-pair/fresh-audit premises; this pass does not bridge the implementation to the theorem. The reported risk improvements themselves are empirical.",
+          "dependency_roles": {
+            "F03-betting-theory-prop-betting-gate": "claimed_conditional_guarantee_requires_unverified_implementation_premises"
+          }
+        },
+        {
+          "id": "SRC-F03-betting-total-cost",
+          "lines": [
+            33,
+            41
+          ],
+          "classification": "operational_assertion_and_empirical_scope",
+          "title": "Same labels versus unequal fitting effort and additional factor work",
+          "hypotheses": "Eight opportunities,4096 audits each, three comparisons,five fractions.",
+          "complete_scoped_assertion": "15*4096*8=491520 extra factors per trajectory;32768 audit labels plus2048 fitting labels; no shared-evidence gain asserted for restarted tests.",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "SRC-F03-betting-factor-cost",
+            "F03-theory-thm-shared-evidence"
+          ],
+          "original_passage": "The improvement is at the same audit-label budget, not the same final\ntraining effort. Accepted wider models require more later branch training:\nresidual training/probe parameter--example work rises by factors 1.206 and\n1.224 on additive and interaction data. The betting calculations add\n$15\\cdot4096\\cdot8=491{,}520$ factor evaluations per trajectory, including\nrejected comparisons. Current research instrumentation also computes EB\nstatistics in both arms. Both consume 32,768 audit labels plus 2,048 fitting\nlabels; no evidence-sharing gain from Theorem~\\ref{thm:shared-evidence} is\nclaimed for this restarted testing procedure.\n",
+          "passage_sha256": "d2965c7ffa4c32bc5303c4ba8fe2a606181136ab316d62eca578dd5d8aec3d7c",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "The shared-evidence dependency is explicitly a nontransfer boundary. Factors1.206/1.224 of extra fit/probe work are empirical, separate from exact arithmetic.",
+          "dependency_roles": {
+            "SRC-F03-betting-factor-cost": "mathematical_or_definition_dependency",
+            "F03-theory-thm-shared-evidence": "explicit_nontransfer_resource_boundary"
+          }
+        },
+        {
+          "id": "EMP-F03-betting-selector-comparison",
+          "lines": [
+            42,
+            54
+          ],
+          "classification": "empirical_report_unverified_in_this_pass",
+          "title": "Residual/random and retrospectively matched baselines",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [],
+          "original_passage": "\nThe follow-up also sharpens the adverse selector evidence. Under the betting\ngate, residual minus random is $-0.000789$ with interval\n$[-0.003284,0.001705]$ on additive data and $+0.002542$ with interval\n$[0.000242,0.004841]$ on interaction data. Random thus retains a favorable\ninteraction result while avoiding candidate optimization. Comparisons of\nthe residual method with its retrospectively matched fixed capacity and\ntraining/probe budget remain unresolved on both nonlinear tasks. The random\nbetting method has a modest favorable additive comparison against its own\nmatched fixed model, $-0.00194$ with interval $[-0.00353,-0.00035]$; that\npositive control result is retained. Larger full-label-pool networks still\nhave lower mean risks, with the capacity and offline-optimization caveats\ndescribed earlier.\n",
+          "passage_sha256": "126332f230366ed5bcc79e8bde3df87fac137a7f243f602c75c1c834157f121a",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Intervals are descriptive, residual matched-capacity/work comparisons unresolved, one favorable random additive control retained. No universal selector superiority or equal-cost claim.",
+          "dependency_roles": {}
+        },
+        {
+          "id": "EMP-F03-betting-independent-checks",
+          "lines": [
+            55,
+            64
+          ],
+          "classification": "reported_validation_not_reperformed",
+          "title": "Saved-parameter log-e checks and finite-binomial checks",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "F03-betting-theory-prop-betting-gate"
+          ],
+          "original_passage": "\nIndependent checks reconstruct all 1,024 betting-arm opportunities and\n3,072 product tests from saved parameters and regenerated audit examples;\nmaximum log-e discrepancy is $4.0\\cdot10^{-13}$. Finite-binomial null\ncalculations check the expectation and tail bound directly. No betting-arm\nretained step increases evaluator risk in this follow-up, but that finite\nobservation is not the proof of validity. The proof is\nProposition~\\ref{prop:betting-gate}, and evaluation remains Monte Carlo in\nthe input distribution.\n\n",
+          "passage_sha256": "7758cf25b4f2f5790b7a6ce03dbc4643835c1506dfff58b7e6208665670d821c",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Reports1024 opportunities/3072 tests and4e-13 discrepancy; no retained evaluator-risk increase is finite observation, explicitly not a proof of validity. Source-only pass does not certify these checks or Monte Carlo as exact population evaluation.",
+          "dependency_roles": {
+            "F03-betting-theory-prop-betting-gate": "claimed_conditional_guarantee_requires_unverified_implementation_premises"
+          }
+        },
+        {
+          "id": "EMP-F03-betting-caption",
+          "lines": [
+            65,
+            74
+          ],
+          "classification": "empirical_caption_and_scope",
+          "title": "Less conservative gate enables measured growth, with more training",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [],
+          "original_passage": "\\begin{figure}[tb]\n\\centering\\includegraphics[width=\\linewidth]{betting_followup.pdf}\n\\caption{Measured, fresh-seed gate follow-up at the same smaller audit budget.\nPaired intervals and trajectories show that a less conservative established\ntest can enable repeated growth. Extra accepted capacity raises subsequent\ntraining work. Both informative and random proposals benefit, so the result\nattributes progress to the evidence mechanism rather than validating the\nresidual proposal score.}\n\\label{fig:betting}\n\\end{figure}\n",
+          "passage_sha256": "53b12588ccf7d9c3876a9640cd751e637a6aa8d8d71875a7ee6cba28741e3d0e",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Both proposal families benefit; no validation of residual score or formal performance theorem follows.",
+          "dependency_roles": {}
+        }
+      ]
+    },
+    {
+      "path": "phase3/research/unsigned_diagnostic/manuscript__theory.tex",
+      "frozen_path": "audit/frozen_sources/phase3/research/unsigned_diagnostic/manuscript__theory.tex",
+      "sha256": "8702c369e20f4105f76b36c200b921fecd7459dacd633cdbdcf002ce81c5400a",
+      "line_count": 426,
+      "read_scope": "Every line of frozen full file read, including prose, displayed mathematics, proof, resource claims, empirical qualifications and captions.",
+      "segments": [
+        {
+          "id": "SRC-F03-scope",
+          "lines": [
+            1,
+            18
+          ],
+          "classification": "scope_and_nonclaim",
+          "title": "Paired loss evidence and specified audit-interface novelty",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-thm-reset-cost",
+            "F03-theory-thm-shared-evidence"
+          ],
+          "dependencies": [],
+          "original_passage": "% Included by main.tex. Requires amsmath, amssymb, amsthm and theorem,\n% proposition, lemma, remark environments. All notation is defined locally.\n\\section{Prediction movement, gain, and the evidence needed to grow}\n\\label{sec:movement-theory}\n\nThe information used here is evidence about a proposed change in task loss.\nIt is not the entropy of a neuron. Two candidates can have the same small\npositive gain and very different sampling difficulty, because they move\npredictions by different amounts. We first make this distinction precise,\nthen exhibit a whole sequence for which discarding evidence between\nstructural decisions imposes a quadratic label cost. The latter cost is a\nproperty of a specified audit interface; we also prove how it can be avoided.\nThe decomposition and statistical ingredients are classical. Our additional\nresult is their explicit repeated neural realization and the comparison of\nfresh and shared evidence, with a deliberately bounded novelty claim.\n\n\\subsection{The geometry of a paired Brier comparison}\n\n",
+          "passage_sha256": "e35dfbb5f819e4fd55cd08102f565fdd8801e6eeb0a5b7fa9bba86abdd286815",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "No neuron entropy criterion; prescribed neural realization and shared/fresh comparison are distinct from learned controller performance.",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              1,
+              18
+            ],
+            "existing_inventory_id": "SRC-F03-scope"
+          },
+          "dependency_roles": {}
+        },
+        {
+          "id": "SRC-F03-movement-definition",
+          "lines": [
+            19,
+            29
+          ],
+          "classification": "definition",
+          "title": "Brier paired improvement and movement",
+          "hypotheses": "Binary Y; p,q measurable[0,1] predictions fixed before independent audit data; eta conditional label mean.",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-prop-movement"
+          ],
+          "dependencies": [],
+          "original_passage": "Let $Y\\in\\{0,1\\}$ and $\\eta(x)=\\mathbb P(Y=1\\mid X=x)$.\nPredictions $p,q:\\mathcal X\\to[0,1]$ are fixed before independent audit data.\nWrite\n\\begin{equation}\n D=(Y-p(X))^2-(Y-q(X))^2,\\quad h=q-p,\\quad\n \\Delta=\\mathbb ED,\\quad S=\\mathbb E h^2.\n \\label{eq:movement-def}\n\\end{equation}\nPositive $\\Delta$ means that $q$ improves on $p$; $S$ measures prediction\nmovement on population inputs.\n\n",
+          "passage_sha256": "a10d6e16b7c20018526c4c52ba2b8bd00d41be274485e0a94058be9f51a986c7",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              19,
+              29
+            ],
+            "existing_inventory_id": "SRC-F03-movement-definition"
+          },
+          "dependency_roles": {}
+        },
+        {
+          "id": "F03-theory-prop-movement",
+          "lines": [
+            30,
+            45
+          ],
+          "classification": "existing_registered_assertion",
+          "title": "Gain, total variance, movement bounds and nested Bayes identity",
+          "hypotheses": "Optional noise floor0<a<=1/2; optional conditional expectations on nested sigma fields.",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "SRC-F03-movement-definition"
+          ],
+          "original_passage": "\\begin{proposition}[Movement and paired variance]\n\\label{prop:movement}\nOne has\n\\begin{align}\n D&=h(2Y-p-q), & \\Delta&=2\\mathbb E[h(\\eta-p)]-S,\\label{eq:gain-movement}\\\\\n \\operatorname{Var}(D)\n &=4\\mathbb E[h^2\\eta(1-\\eta)]\n   +\\operatorname{Var}\\{h(2\\eta-p-q)\\}.\\label{eq:variance-movement}\n\\end{align}\nIn particular, $|D|\\le1$ and $\\operatorname{Var}(D)\\le4S$.\nIf $a\\le\\eta\\le1-a$ almost surely, for $0<a\\le1/2$, then\n$\\operatorname{Var}(D)\\ge4a(1-a)S$.\nIf $p=\\mathbb E[Y\\mid\\mathcal A]$ and\n$q=\\mathbb E[Y\\mid\\mathcal B]$ for sigma fields\n$\\mathcal A\\subset\\mathcal B$, then $\\Delta=S$.\n\\end{proposition}\n",
+          "passage_sha256": "751571562ea7d058dfa877233bfec8bbd36b834178581bdf43abeedaf08e6a60",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              30,
+              45
+            ],
+            "existing_inventory_id": "F03-theory-prop-movement"
+          },
+          "dependency_roles": {
+            "SRC-F03-movement-definition": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-movement-expansion-variance",
+          "lines": [
+            46,
+            54
+          ],
+          "classification": "derived_source_obligation",
+          "title": "Expand paired losses and conditional variance decomposition",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-prop-movement"
+          ],
+          "dependencies": [
+            "SRC-F03-movement-definition",
+            "EXT-total-variance-conditional-expectation"
+          ],
+          "original_passage": "\\begin{proof}\nExpansion of the two squared losses gives \\eqref{eq:gain-movement}.\nConditional on $X$, $h,p,q$ are constants, so\n$\\operatorname{Var}(D\\mid X)=4h^2\\eta(1-\\eta)$ and\n$\\mathbb E[D\\mid X]=h(2\\eta-p-q)$.\nThe conditional-variance identity proves \\eqref{eq:variance-movement}.\nBoth squared losses lie in $[0,1]$, giving $|D|\\le1$; also\n$|2Y-p-q|\\le2$, hence $\\operatorname{Var}(D)\\le\\mathbb ED^2\\le4S$.\nThe noise lower bound follows from $\\eta(1-\\eta)\\ge a(1-a)$.\n",
+          "passage_sha256": "3c0c7cf16e9ab4287f94e6c61b73e5281c0be21732bcf40c196ab51938933293",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Bounded predictions give |D|<=1; |2Y-p-q|<=2 yields VarD<=ED²<=4S. Noise floor multiplies movement in conditional variance term.",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              46,
+              54
+            ],
+            "existing_inventory_id": "SRC-F03-movement-expansion-variance"
+          },
+          "dependency_roles": {
+            "SRC-F03-movement-definition": "mathematical_or_definition_dependency",
+            "EXT-total-variance-conditional-expectation": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-nested-projection-orthogonality",
+          "lines": [
+            55,
+            61
+          ],
+          "classification": "derived_source_obligation",
+          "title": "Conditional expectation orthogonality gives exact gain=movement",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-prop-movement"
+          ],
+          "dependencies": [
+            "EXT-conditional-expectation-projection"
+          ],
+          "original_passage": "Finally, $q-p$ is $\\mathcal B$-measurable and\n$\\mathbb E[Y-q\\mid\\mathcal B]=0$, so\n$\\mathbb E[(Y-q)(q-p)]=0$. Substituting\n$Y-p=(Y-q)+(q-p)$ in the difference of squared losses gives $\\Delta=S$.\n\\end{proof}\n\nThe final assertion is the familiar projection identity for nested Bayes\n",
+          "passage_sha256": "be44e3437c4c70bb3549a194f40ce3a0936ae94b882830889c5ad7a060457aa7",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "q-p is B-measurable and residualY-q orthogonal; trained nonlinear branches need not satisfy either conditional-expectation hypothesis.",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              55,
+              61
+            ],
+            "existing_inventory_id": "SRC-F03-nested-projection-orthogonality"
+          },
+          "dependency_roles": {
+            "EXT-conditional-expectation-projection": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-movement-ratio-scope",
+          "lines": [
+            62,
+            66
+          ],
+          "classification": "scope_and_nonclaim",
+          "title": "Cancellation and diagnostic S/Delta",
+          "hypotheses": "Population gainDelta>0 for ratio.",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-prop-movement"
+          ],
+          "dependencies": [
+            "F03-theory-prop-movement"
+          ],
+          "original_passage": "refits. A trained nonlinear branch need not satisfy it. Its gain can be\nsmall because two sizable terms in \\eqref{eq:gain-movement} nearly cancel.\nThe ratio $S/\\Delta$, when the population gain is positive, records this\ndiscrepancy. It is a diagnostic, not a universal control objective.\n\n",
+          "passage_sha256": "5db6c474dd278beba1e25852ba576765ef030705fe9d690f0efc5e5cc7ad0d25",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "No universal optimization rule follows from this diagnostic.",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              62,
+              66
+            ],
+            "existing_inventory_id": "SRC-F03-movement-ratio-scope"
+          },
+          "dependency_roles": {
+            "F03-theory-prop-movement": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "F03-theory-prop-movement-upper",
+          "lines": [
+            67,
+            85
+          ],
+          "classification": "existing_registered_assertion",
+          "title": "Bernstein movement-dependent sufficient audit size",
+          "hypotheses": "Positive integern, u>0, independently fixed upper boundSbar>=S; iid paired observations.",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "F03-theory-prop-movement"
+          ],
+          "original_passage": "\\begin{proposition}[A movement-dependent sufficient audit size]\n\\label{prop:movement-upper}\nSuppose an upper bound $S\\le\\bar S$ is fixed independently of the audit.\nFor $n$ iid paired observations and $u>0$, define\n\\[\n r_n=\\sqrt{\\frac{8\\bar S u}{n}}+\\frac{4u}{3n}.\n\\]\nEach tail probability\n$\\mathbb P(\\bar D_n-\\Delta>r_n)$ and\n$\\mathbb P(\\Delta-\\bar D_n>r_n)$ is at most $e^{-u}$.\nThe test $\\bar D_n>r_n$ therefore has false acceptance probability at most\n$e^{-u}$ for $\\Delta\\le0$. When $\\Delta>0$, the condition\n\\begin{equation}\n n>\\max\\left\\{\\frac{128\\bar S u}{\\Delta^2},\n                  \\frac{16u}{3\\Delta}\\right\\}\n \\label{eq:power-sample}\n\\end{equation}\ngives power at least $1-e^{-u}$.\n\\end{proposition}\n",
+          "passage_sha256": "8596bcccfc31c7f75b5dded83619e4eb7e1b52f22aaaef316571689000f6015d",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              67,
+              85
+            ],
+            "existing_inventory_id": "F03-theory-prop-movement-upper"
+          },
+          "dependency_roles": {
+            "F03-theory-prop-movement": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-bounded-mgf",
+          "lines": [
+            86,
+            96
+          ],
+          "classification": "derived_source_obligation",
+          "title": "Centered bounded-moment MGF estimate",
+          "hypotheses": "Z=D-Delta,|Z|<=2, variancev; 0<=lambda<3/2.",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-prop-movement-upper"
+          ],
+          "dependencies": [
+            "EXT-bounded-exponential-series"
+          ],
+          "original_passage": "\\begin{proof}\nPut $Z=D-\\Delta$ and $v=\\mathbb EZ^2$. Then $|Z|\\le2$.\nIf $v=0$, $D$ is almost surely constant and both tail bounds hold directly.\nAssume henceforth $v>0$.\nFor $0\\le\\lambda<3/2$, expanding the exponential and using\n$\\mathbb E|Z|^k\\le2^{k-2}v$ and\n$k!\\ge2\\,3^{k-2}$ for $k\\ge2$ yields\n\\[\n \\log\\mathbb Ee^{\\lambda Z}\n \\le\\frac{\\lambda^2v}{2(1-2\\lambda/3)}.\n\\]\n",
+          "passage_sha256": "9618b9b951b4afacf992c7d6ceb5a5b0ac3b515a6bd727e877a6c021d107fd61",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Handlev=0 separately; prove higher moment bound2^(k-2)v, factorialk!>=2*3^(k-2), interchange/absolute convergence and logMGF estimate.",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              86,
+              96
+            ],
+            "existing_inventory_id": "SRC-F03-bounded-mgf"
+          },
+          "dependency_roles": {
+            "EXT-bounded-exponential-series": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-bernstein-tail-and-power",
+          "lines": [
+            97,
+            108
+          ],
+          "classification": "derived_source_obligation",
+          "title": "Optimize Chernoff exponent and strict power constants",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-prop-movement-upper"
+          ],
+          "dependencies": [
+            "SRC-F03-bounded-mgf",
+            "EXT-exponential-markov-iid",
+            "F03-theory-prop-movement"
+          ],
+          "original_passage": "Apply Markov's inequality to the sum of $n$ independent copies and take\n$\\lambda=r/(v+2r/3)$ to obtain\n\\[\n \\mathbb P(\\bar Z_n\\ge r)\n \\le\\exp\\left\\{-\\frac{nr^2}{2(v+2r/3)}\\right\\}.\n\\]\nFor $r=\\sqrt{2vu/n}+4u/(3n)$ the exponent has magnitude at least $u$.\nUse $v\\le4\\bar S$ and repeat for $-Z$. Under\n\\eqref{eq:power-sample}, the square-root and linear terms of $r_n$ are\neach smaller than $\\Delta/4$, so $2r_n<\\Delta$. Except on the lower-tail\nfailure event, $\\bar D_n\\ge\\Delta-r_n>r_n$.\n\\end{proof}\n",
+          "passage_sha256": "351c6f68d0977f150111d38d4584246d53b8741f20cced42766074e6498b714b",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "lambda=r/(v+2r/3) valid forv>0; radius sqrt(2vu/n)+4u/(3n); usev<=4Sbar. Strictsampleinequalities yield2r<Delta and power>=1-exp(-u).",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              97,
+              108
+            ],
+            "existing_inventory_id": "SRC-F03-bernstein-tail-and-power"
+          },
+          "dependency_roles": {
+            "SRC-F03-bounded-mgf": "mathematical_or_definition_dependency",
+            "EXT-exponential-markov-iid": "mathematical_or_definition_dependency",
+            "F03-theory-prop-movement": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-audit-order",
+          "lines": [
+            109,
+            116
+          ],
+          "classification": "derived_consequence_and_scope",
+          "title": "Nested Bayes and unaligned sufficient sample orders",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-prop-movement-upper"
+          ],
+          "dependencies": [
+            "F03-theory-prop-movement-upper",
+            "F03-theory-prop-movement"
+          ],
+          "original_passage": "\nThis is a standard Bernstein argument with an explicit movement bound.\nReplacing $\\bar S$ by its same-sample empirical value without a confidence\nbound would not satisfy the proposition. The empirical gate instead uses\nan established empirical Bernstein inequality \\cite{maurer2009}.\nFor nested Bayes refits $S=\\Delta$, so the leading sufficient sample order\nis $1/\\Delta$; for unaligned changes it is $S/\\Delta^2$.\n\n",
+          "passage_sha256": "ebe190fa242e86dd778950811fe0dfefdcb2d9ad10c1106810b04be863a7f298",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Sbar cannot be replaced by same-sample empiricalS without its confidence argument. Leading1/Delta for nestedBayes versusS/Delta² does not establish eachpair lowerbound.",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              109,
+              116
+            ],
+            "existing_inventory_id": "SRC-F03-audit-order"
+          },
+          "dependency_roles": {
+            "F03-theory-prop-movement-upper": "mathematical_or_definition_dependency",
+            "F03-theory-prop-movement": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-testing-definition",
+          "lines": [
+            117,
+            123
+          ],
+          "classification": "definition",
+          "title": "Binary KL and nontrivial testing error domain",
+          "hypotheses": "alpha,beta in(0,1),alpha+beta<1; b=kl(1-beta,alpha)>0.",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-lem-stopped-kl"
+          ],
+          "dependencies": [],
+          "original_passage": "\\subsection{A matching pairwise lower-bound witness}\n\nWrite\n$\\operatorname{kl}(r,s)=r\\log(r/s)+(1-r)\\log\\{(1-r)/(1-s)\\}$.\nFor $\\alpha,\\beta\\in(0,1)$ with $\\alpha+\\beta<1$, let\n$b_{\\alpha,\\beta}=\\operatorname{kl}(1-\\beta,\\alpha)$.\n\n",
+          "passage_sha256": "b4c11e056bc84f45a29093e3c377519474c2a3a89a68d6cd4237ef7767172be0",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              117,
+              123
+            ],
+            "existing_inventory_id": "SRC-F03-testing-definition"
+          },
+          "dependency_roles": {}
+        },
+        {
+          "id": "F03-theory-lem-stopped-kl",
+          "lines": [
+            124,
+            134
+          ],
+          "classification": "existing_registered_assertion",
+          "title": "Stopped iid change of measure lower bound",
+          "hypotheses": "Finite positive observation laws; common sequential stopping/randomization, event measured from stopped transcript, no distinguishing initial information.",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "SRC-F03-testing-definition"
+          ],
+          "original_passage": "\\begin{lemma}[Sequential testing, established change of measure]\n\\label{lem:stopped-kl}\nLet $P,Q$ be finite observation laws with positive probabilities.\nA randomized procedure observes iid draws, stops at a common stopping rule\n$N$, and outputs an event $A$ determined by its stopped transcript.\nThere is no initial information whose distribution differs between the laws.\nIf $P(A)\\ge1-\\beta$ and $Q(A)\\le\\alpha$, then\n\\[\n \\mathbb E_PN\\,\\operatorname{KL}(P,Q)\\ge b_{\\alpha,\\beta}.\n\\]\n\\end{lemma}\n",
+          "passage_sha256": "cf00c1e77c77697bb1cb2b922a81d452c2741ddd3b873b4ebba89174d85527d5",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "The precise stopped transcript sample space must include nontermination if it is allowed under either law; finite expectation underP yields terminationP-a.s. Infinite-expectation case needs nonzero information from the power premise. Historical statement does not explicitly require almost-sure finite stopping under both laws; F03-theory-stopped-kl-as-finite is the separately registered later strengthened-hypothesis variant. Do not collapse them.",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              124,
+              134
+            ],
+            "existing_inventory_id": "F03-theory-lem-stopped-kl"
+          },
+          "dependency_roles": {
+            "SRC-F03-testing-definition": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-stopped-log-integrability",
+          "lines": [
+            135,
+            143
+          ],
+          "classification": "derived_source_obligation",
+          "title": "Bounded likelihood increments and finite expected stopping imply stopped expectation identity",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-lem-stopped-kl"
+          ],
+          "dependencies": [
+            "EXT-stopped-likelihood-chain"
+          ],
+          "original_passage": "\\begin{proof}\nIf $\\mathbb E_PN=\\infty$ there is nothing to prove. Otherwise the stopped\nlog-likelihood ratio is\n$L_N=\\sum_{i\\ge1}1_{\\{N\\ge i\\}}\\log\\{P(Z_i)/Q(Z_i)\\}$.\nThe increments are bounded, and the sum of their absolute expectations\nis finite because $\\mathbb E_PN<\\infty$. The indicator is determined\nbefore draw $i$, whose log-likelihood increment has mean\n$\\operatorname{KL}(P,Q)$. Thus\n$\\mathbb E_PL_N=\\mathbb E_PN\\operatorname{KL}(P,Q)$.\n",
+          "passage_sha256": "66eeec1e5651225ab0a67b2556b81886fbd91a23b48c43a0da0b0b4c6c25874c",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Predictability of{N>=i}, fresh iid increments, and summable expectedabsolutevalues justify exchanging sum and expectation. Infiniteexpectation branch must not silently use0*infinity.",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              135,
+              143
+            ],
+            "existing_inventory_id": "SRC-F03-stopped-log-integrability"
+          },
+          "dependency_roles": {
+            "EXT-stopped-likelihood-chain": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-stopped-data-processing",
+          "lines": [
+            144,
+            151
+          ],
+          "classification": "derived_source_obligation",
+          "title": "Likelihood cancellation, binary data processing and monotonicity",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-lem-stopped-kl"
+          ],
+          "dependencies": [
+            "EXT-stopped-likelihood-chain",
+            "EXT-kl-data-processing",
+            "SRC-F03-testing-definition"
+          ],
+          "original_passage": "The common stopping and randomization rules contribute no extra factor\nto the likelihood ratio of the stopped transcript. Its KL divergence is\ntherefore $\\mathbb E_PL_N$. Data processing to $1_A$ bounds this below by\n$\\operatorname{kl}(P(A),Q(A))$.\nFor $r>s$, binary KL increases with $r$ and decreases with $s$, as follows\nby differentiating its displayed formula. Hence this last divergence is\nat least $b_{\\alpha,\\beta}$.\n\\end{proof}\n",
+          "passage_sha256": "a1b47685680a04fca697865c62d6f49f3c82b493d2d26163c2874d5736a61027",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Common randomized procedure contributes no likelihood factors; stopped transcriptlaw and event must be defined. Positive finite one-step probabilities give bounded logratios.",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              144,
+              151
+            ],
+            "existing_inventory_id": "SRC-F03-stopped-data-processing"
+          },
+          "dependency_roles": {
+            "EXT-stopped-likelihood-chain": "mathematical_or_definition_dependency",
+            "EXT-kl-data-processing": "mathematical_or_definition_dependency",
+            "SRC-F03-testing-definition": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-stopped-kl-attribution",
+          "lines": [
+            152,
+            156
+          ],
+          "classification": "attribution_and_scope",
+          "title": "Established sequential change-of-measure attribution",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [],
+          "original_passage": "The lemma is the one-observation-channel case of the established\nchange-of-measure result of Kaufmann, Capp\\'e, and Garivier\n\\cite[Lemma 1 and Appendix A.1]{kaufmann2016}; its proof is included to\nmake the information restriction inspectable.\n\n",
+          "passage_sha256": "9e16615e82844c7082de71acede09c3b9da488abd982af5c0423202ab606388a",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              152,
+              156
+            ],
+            "existing_inventory_id": null
+          },
+          "dependency_roles": {}
+        },
+        {
+          "id": "F03-theory-thm-movement-lower",
+          "lines": [
+            157,
+            168
+          ],
+          "classification": "existing_registered_assertion",
+          "title": "Existential movement-dependent necessary audit size",
+          "hypotheses": "0<d<=1/2,0<Delta<=d/2; falseacceptancealpha and power1-beta; no initial distinguishing information.",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "F03-theory-lem-stopped-kl"
+          ],
+          "original_passage": "\\begin{theorem}[A movement-dependent necessary audit size]\n\\label{thm:movement-lower}\nFor every $0<d\\le1/2$ and $0<\\Delta\\le d/2$, there are two constant\npredictions with movement $S=d^2$ and two Bernoulli label laws such that\nthe proposed change is risk-neutral under the first law and improves\nBrier risk by $\\Delta$ under the second. Any audit with false acceptance\nat most $\\alpha$ under the first and power at least $1-\\beta$ under the\nsecond, with no initial distinguishing information, satisfies\n\\[\n \\mathbb E_1N\\ge b_{\\alpha,\\beta}\\frac{S}{\\Delta^2}.\n\\]\n\\end{theorem}\n",
+          "passage_sha256": "7d2a38a31c36ed085768991312a965990d1e2cb477bcff9b2694cad5691c2913",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Existential pair of fixed predictions/laws, not all neural pairs with the same movement and gain.",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              157,
+              168
+            ],
+            "existing_inventory_id": "F03-theory-thm-movement-lower"
+          },
+          "dependency_roles": {
+            "F03-theory-lem-stopped-kl": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-bernoulli-movement-witness",
+          "lines": [
+            169,
+            173
+          ],
+          "classification": "derived_source_obligation",
+          "title": "One-point predictions and two label laws realize given movement/gain",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-thm-movement-lower"
+          ],
+          "dependencies": [
+            "SRC-F03-movement-definition"
+          ],
+          "original_passage": "\\begin{proof}\nUse a one-point input space and predictions $p=(1-d)/2$, $q=(1+d)/2$.\nLet $P_0$ have label mean $1/2$ and $P_1$ mean\n$1/2+\\Delta/(2d)\\le3/4$. Then $D=d(2Y-1)$, so the gains are zero\nand $\\Delta$, while $S=d^2$.\n",
+          "passage_sha256": "567eebfa8545383adfbf5691e102c358c16c68e9c172aefb3c93d986383d2762",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "p=(1-d)/2,q=(1+d)/2; alternative mean1/2+Delta/(2d)<=3/4; D=d(2Y-1),movementd².",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              169,
+              173
+            ],
+            "existing_inventory_id": "SRC-F03-bernoulli-movement-witness"
+          },
+          "dependency_roles": {
+            "SRC-F03-movement-definition": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-bernoulli-kl-upper",
+          "lines": [
+            174,
+            179
+          ],
+          "classification": "derived_source_obligation",
+          "title": "Log domination bounds Bernoulli KL and implies audit lowerbound",
+          "hypotheses": "Bernoulliprobabilities strictlyinterior; KLdirectionalternative-to-null.",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-thm-movement-lower"
+          ],
+          "dependencies": [
+            "SRC-F03-bernoulli-movement-witness",
+            "F03-theory-lem-stopped-kl",
+            "EXT-log-upper-tangent"
+          ],
+          "original_passage": "The inequality $\\log u\\le u-1$ applied to both Bernoulli KL terms gives\n$\\operatorname{kl}(r,s)\\le(r-s)^2/[s(1-s)]$.\nConsequently $\\operatorname{KL}(P_1,P_0)\\le\\Delta^2/d^2$.\nLemma~\\ref{lem:stopped-kl} proves the claim.\n\\end{proof}\n\n",
+          "passage_sha256": "9b76194bd35a750ac8b2d6de81eb9337b0527d199ddb16a0f9606fd7a8c4a330",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "kl(r,s)<=(r-s)²/[s(1-s)] thenKL<=Delta²/d²; preserve orientation of expectedstoppinglaw.",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              174,
+              179
+            ],
+            "existing_inventory_id": "SRC-F03-bernoulli-kl-upper"
+          },
+          "dependency_roles": {
+            "SRC-F03-bernoulli-movement-witness": "mathematical_or_definition_dependency",
+            "F03-theory-lem-stopped-kl": "mathematical_or_definition_dependency",
+            "EXT-log-upper-tangent": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-lower-scope",
+          "lines": [
+            180,
+            194
+          ],
+          "classification": "scope_and_nonclaim",
+          "title": "Power requirement and prescribed-module realization boundary",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [
+            "F03-theory-thm-movement-lower",
+            "F03-theory-thm-reset-cost"
+          ],
+          "dependencies": [
+            "F03-theory-thm-movement-lower"
+          ],
+          "original_passage": "This is a worst-case pair construction with fixed predictions. It does not\nassert that every neural pair with the same movement and gain has this\ndifficulty. In particular, the gain alone gives no universal sample bound:\nsome restricted noiseless comparisons have deterministic positive loss\ndifferences. Also, a gate that always rejects is safe without any samples;\nthe lower bound depends essentially on the stated power requirement.\n\n\\section{The cost of resetting evidence across structural decisions}\n\\label{sec:reset-theory}\n\nWe now give a stationary neural sequence for which the event cost is\nsharp and all gains add to a fixed risk budget. This is an audit theorem\nwith supplied modules. It is separate from the experiments that must learn\ntheir own candidate directions and retrain all parameters.\n\n",
+          "passage_sha256": "a00ba96f32c2657713ef1fd997a70bbfdfaa819e32641adc47a2c5236a9c50df",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Alwaysreject is safe withoutlabels, so positivepower isessential. Riskgain alone does notuniversalize auditdifficulty. Laterneurons are supplied, notlearnedbySGD.",
+          "semantic_relation": {
+            "kind": "exact_text_and_context_duplicate",
+            "canonical_source": "phase3/manuscript/theory.tex",
+            "canonical_lines": [
+              180,
+              194
+            ],
+            "existing_inventory_id": "SRC-F03-lower-scope"
+          },
+          "dependency_roles": {
+            "F03-theory-thm-movement-lower": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-unsigned-module-model",
+          "lines": [
+            195,
+            208
+          ],
+          "classification": "definition_context_variant",
+          "title": "Unsigned local-module family permits every positive K",
+          "hypotheses": "K integer>=1;0<epsilon<=1/4; uniform X on1..K;theta_t in[0,epsilon].",
+          "complete_scoped_assertion": "eta(t)=1/2+theta_t; three-ReLU tent phi_t.",
+          "parent_claim_ids": [
+            "VAR-F03-unsigned-reset-cost",
+            "VAR-F03-unsigned-shared-evidence"
+          ],
+          "dependencies": [],
+          "original_passage": "\\subsection{Population, neural actions, and observation interface}\n\nFix $K\\ge1$ and $0<\\varepsilon\\le1/4$. Let $X$ be uniform on\n$\\{1,\\ldots,K\\}$ and\n\\begin{equation}\n \\mathbb P(Y=1\\mid X=t)=\\tfrac12+\\theta_t,\n \\qquad 0\\le\\theta_t\\le\\varepsilon.\n \\label{eq:module-law}\n\\end{equation}\nWith $\\rho(z)=\\max\\{z,0\\}$, define a three-ReLU module\n\\begin{equation}\n \\phi_t(x)=\\rho(x-t+1)-2\\rho(x-t)+\\rho(x-t-1).\n \\label{eq:relu-module}\n\\end{equation}\n",
+          "passage_sha256": "89b9668245746e094eff82092a8ecfac446066d16c239513c45d8738ef95cf05",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Canonical source assumes evenK>=2 and known s_t=(-1)^t, with eta=1/2+s_t*theta_t. This ambient difference is substantive although later theorem environment text is identical.",
+          "dependency_roles": {}
+        },
+        {
+          "id": "SRC-F03-unsigned-local-indicator",
+          "lines": [
+            209,
+            215
+          ],
+          "classification": "derived_source_obligation_context_variant",
+          "title": "Unsigned network range and supplied three-ReLU actions",
+          "hypotheses": "Unsigned module model.",
+          "complete_scoped_assertion": "phi_t(j)=1_{j=t}; f_A=1/2+epsilon*sum_(t in A)phi_t lies[1/2,3/4] on support; each installed action adds3ReLUs.",
+          "parent_claim_ids": [
+            "VAR-F03-unsigned-reset-cost",
+            "VAR-F03-unsigned-shared-evidence"
+          ],
+          "dependencies": [
+            "SRC-F03-unsigned-module-model"
+          ],
+          "original_passage": "At integer inputs $\\phi_t(j)=1_{\\{j=t\\}}$.\nAn installed set $A$ predicts\n$f_A=1/2+\\varepsilon\\sum_{t\\in A}\\phi_t$, within $[1/2,3/4]$ on the\npopulation support. The initial predictor is $f_\\varnothing=1/2$.\nEach action adds three actual hidden ReLUs. Their knots and amplitude\nare supplied; this construction gives no guarantee that SGD finds them.\n\n",
+          "passage_sha256": "d86f3f018b69ff7add5c7360aa72f070d8224a77f63c9ea052e27273f41bff81",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Indicator identity duplicates canonical SRC-F03-relu-local-indicator; unsigned network range/model is a context variant. Supplied knots/amplitudes do not imply learnability.",
+          "dependency_roles": {
+            "SRC-F03-unsigned-module-model": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-unsigned-paired-gain",
+          "lines": [
+            216,
+            225
+          ],
+          "classification": "derived_source_obligation_context_variant",
+          "title": "Unsigned paired observation with prior-decision independence",
+          "hypotheses": "Current t was not previously installed; disjoint local modules.",
+          "complete_scoped_assertion": "D_t=1_{X=t}(2epsilon(Y-1/2)-epsilon²);g_t=(2epsilon*theta_t-epsilon²)/K, independent of earlier acceptance.",
+          "parent_claim_ids": [
+            "VAR-F03-unsigned-reset-cost",
+            "VAR-F03-unsigned-shared-evidence"
+          ],
+          "dependencies": [
+            "SRC-F03-unsigned-local-indicator",
+            "SRC-F03-movement-definition"
+          ],
+          "original_passage": "At opportunity $t$, module $t$ is proposed, whether or not earlier modules\nwere accepted. The controller may retain the existing network. Its paired\nloss observation is\n\\begin{equation}\n D_t=1_{\\{X=t\\}}\\bigl(2\\varepsilon(Y-1/2)-\\varepsilon^2\\bigr),\n \\qquad g_t=\\mathbb ED_t\n   =\\frac{2\\varepsilon\\theta_t-\\varepsilon^2}{K}.\n \\label{eq:module-difference}\n\\end{equation}\nThese expressions are independent of earlier acceptance decisions.\n",
+          "passage_sha256": "73dc5a8e8dc64683659c3b27717c52db00d0288eb1d80ab9e10b6e90c0448dcd",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "dependency_roles": {
+            "SRC-F03-unsigned-local-indicator": "mathematical_or_definition_dependency",
+            "SRC-F03-movement-definition": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-unsigned-fresh-interface",
+          "lines": [
+            226,
+            248
+          ],
+          "classification": "definition_and_statistical_contract",
+          "title": "Fresh paired-only interface and conditional test requirements",
+          "hypotheses": "New iid population stream each stage; retain earlier D, decisions,times but no off-action labels; environment-independent randomness; every-history typeI<=alpha and power>=1-beta when theta_t=epsilon; alpha,beta in(0,1),alpha+beta<1; almost-sure finite stopping and finite expected count under positive law.",
+          "complete_scoped_assertion": "Every population draw counts, including D=0.",
+          "parent_claim_ids": [
+            "VAR-F03-unsigned-reset-cost"
+          ],
+          "dependencies": [],
+          "original_passage": "\nThe \\emph{fresh paired-audit interface} supplies a new iid population stream\nat each opportunity and reveals only the current $D_t$.\nThe controller may retain all previous paired observations, decisions,\nand sampling times. It does not retain labels at inputs on which the\ncurrent action makes no prediction change, nor otherwise acquire data\noutside this interface. Each audit may stop sequentially using the allowed\nhistory and environment-independent randomness. Its sample count $N_t$\nincludes every labelled population example drawn, including zero paired\ndifferences. Assume the following guarantees conditional on every possible\nearlier allowed transcript:\n\\begin{enumerate}\n \\item false acceptance is at most $\\alpha$ whenever $g_t\\le0$;\n \\item acceptance probability is at least $1-\\beta$ if\n $\\theta_t=\\varepsilon$;\n \\item the stopping rule is almost surely finite under the tested laws,\n with finite expectation under the all-positive law (otherwise the\n lower bound is immediate).\n\\end{enumerate}\nHere $\\alpha,\\beta\\in(0,1)$ and $\\alpha+\\beta<1$.\nThese are distribution-uniform audit requirements, not assertions about\nthe power of the implemented neural gate.\n\n",
+          "passage_sha256": "520fc10586940eb5b2186e6837b4059705f7d55d9051548ade289778a87ad972",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Full history restriction and all stopping/error premises preserved.",
+          "semantic_relation": {
+            "kind": "exact_text_shifted_context",
+            "canonical_lines": [
+              231,
+              252
+            ],
+            "related_id": "SRC-F03-fresh-interface"
+          },
+          "dependency_roles": {}
+        },
+        {
+          "id": "VAR-F03-unsigned-reset-cost",
+          "lines": [
+            249,
+            273
+          ],
+          "classification": "printed_theorem_duplicate_with_distinct_ambient_model",
+          "title": "Full unsigned serial-cost theorem variant",
+          "hypotheses": "Unsigned modelK>=1 and complete preceding fresh audit contract.",
+          "complete_scoped_assertion": "For all-positive theta: gain=movement=epsilon²/K, D0=epsilon²; E totalN>=K²*b(alpha,beta)/(2epsilon²); E accepted>=K(1-beta); E risk reduction>=(1-beta)D0; matching same-interface audit has E totalN=K²*ceil(8/epsilon²*log(1/min(alpha,beta))).",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "SRC-F03-unsigned-module-model",
+            "SRC-F03-unsigned-fresh-interface",
+            "F03-theory-lem-stopped-kl"
+          ],
+          "original_passage": "\\begin{theorem}[Serial evidence cost and a matching audit]\n\\label{thm:reset-cost}\nUnder \\eqref{eq:module-law}, take $\\theta_t=\\varepsilon$ for every $t$.\nEvery candidate has gain and movement\n$\\Delta_t=S_t=\\varepsilon^2/K$. The initial excess Brier risk above the\nBayes predictor is $D_0=\\varepsilon^2$.\nEvery fresh paired-audit controller satisfying the preceding requirements\nobeys\n\\begin{equation}\n \\mathbb E\\sum_{t=1}^K N_t\n \\ge\\frac{K^2}{2\\varepsilon^2}b_{\\alpha,\\beta}\n =\\frac{K^2}{2D_0}b_{\\alpha,\\beta}.\n \\label{eq:quadratic-reset}\n\\end{equation}\nThe expected number accepted is at least $K(1-\\beta)$, and expected risk\nreduction is at least $(1-\\beta)D_0$.\nConversely, the same interface admits an audit satisfying these guarantees\nwith\n\\begin{equation}\n \\mathbb E\\sum_{t=1}^K N_t\n =K^2\\left\\lceil\\frac8{\\varepsilon^2}\n       \\log\\frac1{\\min\\{\\alpha,\\beta\\}}\\right\\rceil.\n \\label{eq:quadratic-upper}\n\\end{equation}\n\\end{theorem}\n",
+          "passage_sha256": "d387f71d94d0b5a32836a7eaba84ec8d6c7cc76e39c62ed3eef35dd8faede9aa",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Do not count as independent new theorem automatically, but normalized_verbatim_duplicate is insufficient for inherited-domain fidelity. Both lower and upper, expected acceptance and total risk conclusions must survive any common generalization.",
+          "semantic_relation": {
+            "kind": "printed_environment_exact_duplicate_ambient_variant",
+            "existing_parent_id": "F03-theory-thm-reset-cost",
+            "canonical_lines": [
+              253,
+              277
+            ]
+          },
+          "dependency_roles": {
+            "SRC-F03-unsigned-module-model": "mathematical_or_definition_dependency",
+            "SRC-F03-unsigned-fresh-interface": "mathematical_or_definition_dependency",
+            "F03-theory-lem-stopped-kl": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-unsigned-risk-budget",
+          "lines": [
+            274,
+            280
+          ],
+          "classification": "derived_source_obligation_context_variant",
+          "title": "Exact Bayes excess and movement budget",
+          "hypotheses": "All theta=epsilon.",
+          "complete_scoped_assertion": "Each local module removes epsilon²/K; allK remove epsilon².",
+          "parent_claim_ids": [
+            "VAR-F03-unsigned-reset-cost"
+          ],
+          "dependencies": [
+            "SRC-F03-unsigned-local-indicator",
+            "SRC-F03-unsigned-paired-gain",
+            "EXT-conditional-expectation-projection"
+          ],
+          "original_passage": "\\begin{proof}\nThe identity\n$\\mathbb E(Y-f)^2=\\mathbb E[\\eta(1-\\eta)]+\\mathbb E(\\eta-f)^2$\nshows that each module removes exactly $\\varepsilon^2/K$ excess risk.\nAll $K$ remove $D_0=\\varepsilon^2$; prediction movement is also\n$\\varepsilon^2/K$.\n\n",
+          "passage_sha256": "6a8abb7102bf8135af4655b3f2e0db42fd13c0d70393e4a3a0ff8a3b14552781",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "dependency_roles": {
+            "SRC-F03-unsigned-local-indicator": "mathematical_or_definition_dependency",
+            "SRC-F03-unsigned-paired-gain": "mathematical_or_definition_dependency",
+            "EXT-conditional-expectation-projection": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-unsigned-common-history",
+          "lines": [
+            281,
+            290
+          ],
+          "classification": "derived_source_obligation_context_variant",
+          "title": "Earlier allowed transcript unchanged under current-coordinate alternative",
+          "hypotheses": "Q_t changes onlytheta_t fromepsilon toepsilon/2; prior permitted observations as specified.",
+          "complete_scoped_assertion": "Every earlier D_s law identical and composed stopped transcript law identical; conditional initial distinguishing information zero.",
+          "parent_claim_ids": [
+            "VAR-F03-unsigned-reset-cost"
+          ],
+          "dependencies": [
+            "SRC-F03-unsigned-paired-gain",
+            "SRC-F03-unsigned-fresh-interface",
+            "EXT-sequential-kernel-composition"
+          ],
+          "original_passage": "Fix $t$ and compare the all-positive environment $P$ to $Q_t$, which only\nreplaces $\\theta_t$ by $\\varepsilon/2$. The stage-$t$ move is risk-neutral\nunder $Q_t$. Every earlier observation $D_s$, $s<t$, has exactly the same\nlaw under both environments: it is zero at $X=t$, while its only\nlabel-dependent value occurs at $X=s$, whose label law did not change.\nInducting through the common stopping and decision rules shows that the\nentire earlier allowed transcript has the same law. Conditional on almost\nevery transcript under this common law, no initial information\ndistinguishes $P$ from $Q_t$.\n\n",
+          "passage_sha256": "63f92b80ba0f7f776ee14c26def66a53b3df946014ed6ce67f9fcee3f825fd52",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "dependency_roles": {
+            "SRC-F03-unsigned-paired-gain": "mathematical_or_definition_dependency",
+            "SRC-F03-unsigned-fresh-interface": "mathematical_or_definition_dependency",
+            "EXT-sequential-kernel-composition": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-unsigned-per-stage-kl",
+          "lines": [
+            291,
+            300
+          ],
+          "classification": "derived_source_obligation_context_variant",
+          "title": "Bernoulli pair KL<=2epsilon²/K",
+          "hypotheses": "0<epsilon<=1/4; full-pair source laws as defined.",
+          "complete_scoped_assertion": "KL(P,Q_t)=kl(1/2+epsilon,1/2+epsilon/2)/K<=2epsilon²/K; mapping toD_t cannot increase it.",
+          "parent_claim_ids": [
+            "VAR-F03-unsigned-reset-cost"
+          ],
+          "dependencies": [
+            "SRC-F03-unsigned-module-model",
+            "SRC-F03-bernoulli-kl-upper",
+            "EXT-kl-data-processing"
+          ],
+          "original_passage": "The one-sample full-pair divergence satisfies\n\\begin{align*}\n \\operatorname{KL}(P,Q_t)\n &=\\frac1K\\operatorname{kl}(1/2+\\varepsilon,1/2+\\varepsilon/2)\\\\\n &\\le\\frac1K\\frac{(\\varepsilon/2)^2}\n                    {(1/2+\\varepsilon/2)(1/2-\\varepsilon/2)}\n \\le\\frac{2\\varepsilon^2}{K}.\n\\end{align*}\nThe last denominator is at least $15/64$; the displayed factor two is\nconservative. Mapping full pairs to $D_t$ cannot increase KL.\n",
+          "passage_sha256": "382b994aa2eadaaac616186b524d044fa6ce66cf8d8d752bd322fc56d3731efa",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Canonical proof additionally uses invertible signed-label relabelling; the unsigned proof needs no such step.",
+          "dependency_roles": {
+            "SRC-F03-unsigned-module-model": "mathematical_or_definition_dependency",
+            "SRC-F03-bernoulli-kl-upper": "mathematical_or_definition_dependency",
+            "EXT-kl-data-processing": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-unsigned-conditional-sum",
+          "lines": [
+            301,
+            307
+          ],
+          "classification": "derived_source_obligation_context_variant",
+          "title": "Conditional stopped testing and expected-risk summation",
+          "hypotheses": "Finite expectation or trivial extended lower bound; same prior transcript law.",
+          "complete_scoped_assertion": "Per-stage expectedN>=K*b/(2epsilon²); sum with conditional power to obtain all lower conclusions.",
+          "parent_claim_ids": [
+            "VAR-F03-unsigned-reset-cost"
+          ],
+          "dependencies": [
+            "SRC-F03-unsigned-common-history",
+            "SRC-F03-unsigned-per-stage-kl",
+            "F03-theory-lem-stopped-kl",
+            "SRC-F03-unsigned-risk-budget"
+          ],
+          "original_passage": "Apply Lemma~\\ref{lem:stopped-kl} conditionally on the earlier transcript\nto obtain $\\mathbb E_P[N_t\\mid\\text{history}]\n\\ge Kb_{\\alpha,\\beta}/(2\\varepsilon^2)$.\nIntegration and summation prove \\eqref{eq:quadratic-reset}.\nConditional power and linearity of expectation give the remaining\nlower-bound assertions. The decisions need not be independent.\n\n",
+          "passage_sha256": "91cce002e2c8524610553ed5e285756583b7b21dba89b1760d5e94f67f9b1e1c",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "No independence of acceptance decisions required.",
+          "dependency_roles": {
+            "SRC-F03-unsigned-common-history": "mathematical_or_definition_dependency",
+            "SRC-F03-unsigned-per-stage-kl": "mathematical_or_definition_dependency",
+            "F03-theory-lem-stopped-kl": "mathematical_or_definition_dependency",
+            "SRC-F03-unsigned-risk-budget": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-unsigned-waiting-audit",
+          "lines": [
+            308,
+            316
+          ],
+          "classification": "derived_source_obligation_context_variant",
+          "title": "Wait for m informative examples and decode actual labels",
+          "hypotheses": "m=ceil(8epsilon^-2 log(1/min(alpha,beta))); nonzeroD iffX=t.",
+          "complete_scoped_assertion": "Accept mean labels>1/2+3epsilon/4; both relevant means are separated byepsilon/4; error<=exp(-m epsilon²/8)<=min(alpha,beta).",
+          "parent_claim_ids": [
+            "VAR-F03-unsigned-reset-cost"
+          ],
+          "dependencies": [
+            "SRC-F03-unsigned-paired-gain",
+            "EXT-bernoulli-hoeffding"
+          ],
+          "original_passage": "For the upper bound, let\n$m=\\lceil8\\varepsilon^{-2}\\log(1/\\min\\{\\alpha,\\beta\\})\\rceil$.\nAt stage $t$, wait for $m$ nonzero paired observations; these are exactly\nthe examples with $X=t$, and either nonzero value identifies $Y$.\nAccept if their mean label exceeds $1/2+3\\varepsilon/4$.\nFor $\\theta_t\\le\\varepsilon/2$ and for $\\theta_t=\\varepsilon$, the mean\nis at least $\\varepsilon/4$ from the threshold in the appropriate\ndirection. The Bernoulli Hoeffding bound gives either error at most\n$e^{-m\\varepsilon^2/8}\\le\\min\\{\\alpha,\\beta\\}$.\n",
+          "passage_sha256": "49e36c9ffff204de5d31e0587981a741c9d6cab1ea3d0ed03fec16168c2d8ccb",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "dependency_roles": {
+            "SRC-F03-unsigned-paired-gain": "mathematical_or_definition_dependency",
+            "EXT-bernoulli-hoeffding": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-unsigned-hoeffding-waiting",
+          "lines": [
+            317,
+            324
+          ],
+          "classification": "semantic_duplicate_shifted_source",
+          "title": "Bernoulli MGF tail and geometric waiting cost",
+          "hypotheses": "iid Bernoulli; event probability1/K.",
+          "complete_scoped_assertion": "Centered MGF<=exp(lambda²/8), Hoeffdingexp(-2ma²), E wait for m informative events=Km, summed costK²m.",
+          "parent_claim_ids": [
+            "VAR-F03-unsigned-reset-cost"
+          ],
+          "dependencies": [
+            "EXT-bernoulli-hoeffding",
+            "EXT-geometric-waiting-time"
+          ],
+          "original_passage": "For completeness, Hoeffding's bound follows by bounding the centered\nBernoulli moment generating function by $e^{\\lambda^2/8}$,\napplying Markov's inequality to $m$ independent samples, and optimizing\nat $\\lambda=4a$ for a deviation $a$; the result is $e^{-2ma^2}$.\nThe waiting time to $m$ occurrences of an event of probability $1/K$ has\nmean $Km$, being the sum of $m$ geometric waiting times of mean $K$.\nSumming over opportunities proves \\eqref{eq:quadratic-upper}.\n\\end{proof}\n",
+          "passage_sha256": "0a197cab5eb06df2d0eacd4dbcbad1c52f2d093dbd2c6a6e49115ba9767f8ff1",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "semantic_relation": {
+            "kind": "same_mathematical_statement",
+            "existing_inventory_id": "SRC-F03-hoeffding-and-waiting-cost",
+            "canonical_lines": [
+              324,
+              331
+            ]
+          },
+          "dependency_roles": {
+            "EXT-bernoulli-hoeffding": "mathematical_or_definition_dependency",
+            "EXT-geometric-waiting-time": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-unsigned-simultaneous",
+          "lines": [
+            325,
+            334
+          ],
+          "classification": "derived_consequence_and_scope",
+          "title": "Fixed-error quadratic order and simultaneous confidence",
+          "hypotheses": "Admissiblealpha=beta=delta/K consistent with preceding error domain.",
+          "complete_scoped_assertion": "Union bound gives simultaneous1-delta guarantee and logarithmic factor; paired-only interface and prescribed modules remain essential.",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "VAR-F03-unsigned-reset-cost",
+            "EXT-conditional-union"
+          ],
+          "original_passage": "\nFor fixed small error probabilities, the cost is quadratic in the number\nof useful proposed modules at fixed total removable risk. If all $K$\ndecisions must be simultaneously correct with probability at least\n$1-\\delta$, taking $\\alpha=\\beta=\\delta/K$ supplies that guarantee and\nadds the usual logarithmic factor. The lower bound is a change-of-measure\nargument over an entire stationary neural sequence, not a repeated union\nbound. Its limitation is equally central: the observation interface\ndiscards off-action information, and the modules are prescribed.\n\n",
+          "passage_sha256": "5676623cd7d6b1f0e9c71b612d040b5f950f37b77c3cddf7487d7d83dd214d23",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "For K=1, retaining alpha+beta<1 requiresdelta<1/2; largerdelta can use a smaller allocation. The source does not explicitly restate this inherited compatibility condition.",
+          "semantic_relation": {
+            "kind": "same_consequence_different_ambient_K_domain",
+            "existing_inventory_id": "SRC-F03-simultaneous-confidence",
+            "canonical_lines": [
+              332,
+              343
+            ]
+          },
+          "dependency_roles": {
+            "VAR-F03-unsigned-reset-cost": "mathematical_or_definition_dependency",
+            "EXT-conditional-union": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "VAR-F03-unsigned-shared-evidence",
+          "lines": [
+            335,
+            352
+          ],
+          "classification": "printed_theorem_duplicate_with_distinct_ambient_model",
+          "title": "Full unsigned precommitted shared-batch theorem variant",
+          "hypotheses": "UnsignedK>=1 model; fixed modules before labels; eachtheta<=epsilon/2 ortheta=epsilon; failuredelta in(0,1) implicit.",
+          "complete_scoped_assertion": "n=ceil(16K/epsilon² log(2K/delta)) common iid pairs classify all separated alternatives/nonpositive moves withprob>=1-delta; accepted modules install successively; ontheta in{0,epsilon} exactlyneededmodules selected, includingnone in allzero case.",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "SRC-F03-unsigned-module-model",
+            "SRC-F03-unsigned-paired-gain"
+          ],
+          "original_passage": "\\subsection{A constructive escape through shared evidence}\n\n\\begin{theorem}[Precommitted reuse removes a factor $K$]\n\\label{thm:shared-evidence}\nIn the same population, fix all modules before seeing labels and assume\neach $\\theta_t$ is either at most $\\varepsilon/2$ or exactly $\\varepsilon$.\nOne common batch of\n\\begin{equation}\n n=\\left\\lceil\\frac{16K}{\\varepsilon^2}\\log\\frac{2K}{\\delta}\\right\\rceil\n \\label{eq:shared-n}\n\\end{equation}\niid labelled pairs is sufficient to accept every positive separated\nalternative and reject every nonpositive proposed change with probability\nat least $1-\\delta$. The accepted modules can be installed successively.\nOn the subfamily $\\theta_t\\in\\{0,\\varepsilon\\}$ the resulting network\ncontains exactly the needed modules on this event, including no growth\nwhen all $\\theta_t=0$.\n\\end{theorem}\n",
+          "passage_sha256": "69b2437a41c8e0b817d489fb6753410c73c390daf73bf07b4828ba2ea66708d0",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Header included in this contiguous span; actual theorem environment is337–352. Preserve exact module-family adequacy; not minimal neural width or arbitrary fitted holdout reuse.",
+          "semantic_relation": {
+            "kind": "printed_environment_exact_duplicate_ambient_variant",
+            "existing_parent_id": "F03-theory-thm-shared-evidence",
+            "canonical_lines": [
+              344,
+              359
+            ]
+          },
+          "dependency_roles": {
+            "SRC-F03-unsigned-module-model": "mathematical_or_definition_dependency",
+            "SRC-F03-unsigned-paired-gain": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-unsigned-count-bound",
+          "lines": [
+            353,
+            361
+          ],
+          "classification": "derived_source_obligation_context_variant",
+          "title": "Binomial count failure bound for common batch",
+          "hypotheses": "Uniform iidX; C_t coordinatecount;m0=n/(2K).",
+          "complete_scoped_assertion": "P(C_t<m0)<=exp(-n/(8K)), derived from binomialMGF andlambda=log2.",
+          "parent_claim_ids": [
+            "VAR-F03-unsigned-shared-evidence"
+          ],
+          "dependencies": [
+            "SRC-F03-unsigned-module-model",
+            "EXT-binomial-counts"
+          ],
+          "original_passage": "\\begin{proof}\nFor each coordinate, use its labels in the common batch and accept if their\nmean exceeds $1/2+3\\varepsilon/4$. Let $C_t$ count examples at coordinate\n$t$ and put $m_0=n/(2K)$. A multiplicative binomial bound gives\n$\\mathbb P(C_t<m_0)\\le e^{-n/(8K)}$.\nIt follows directly from Markov's inequality applied to\n$e^{-\\lambda C_t}$: the binomial generating function is at most\n$\\exp\\{(n/K)(e^{-\\lambda}-1)\\}$; taking $\\lambda=\\log2$ gives\nan exponent no greater than $-n/(8K)$ at $C_t=n/(2K)$.\n",
+          "passage_sha256": "e61a77cc4ae065fe46880525c977a9760da81626ac93b447d74ca02301994941",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "dependency_roles": {
+            "SRC-F03-unsigned-module-model": "mathematical_or_definition_dependency",
+            "EXT-binomial-counts": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-unsigned-shared-union",
+          "lines": [
+            362,
+            370
+          ],
+          "classification": "derived_source_obligation_context_variant",
+          "title": "Conditional label error plus count union and locality",
+          "hypotheses": "Precommitted modules; conditional counts; epsilon<=1/4.",
+          "complete_scoped_assertion": "Each count/test failure<=delta/(2K); union2K failures; installation leaves all tested statements unchanged.",
+          "parent_claim_ids": [
+            "VAR-F03-unsigned-shared-evidence"
+          ],
+          "dependencies": [
+            "SRC-F03-unsigned-count-bound",
+            "EXT-bernoulli-hoeffding",
+            "SRC-F03-unsigned-paired-gain"
+          ],
+          "original_passage": "Conditional on counts and $C_t\\ge m_0$, Hoeffding's bound makes the\ntest error at most\n$e^{-m_0\\varepsilon^2/8}\\le\\delta/(2K)$.\nAlso $e^{-n/(8K)}\\le\\delta/(2K)$ by \\eqref{eq:shared-n} and\n$\\varepsilon\\le1/4$. A union bound over the $K$ count failures and $K$\ntest errors proves the claim. Locality makes each comparison independent\nof which other modules were installed, so sequential installation does\nnot change the statements being tested.\n\\end{proof}\n",
+          "passage_sha256": "4c264e14eabab2e79be5143c449612ea7a146da3d507863b030232558f140883",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "dependency_roles": {
+            "SRC-F03-unsigned-count-bound": "mathematical_or_definition_dependency",
+            "EXT-bernoulli-hoeffding": "mathematical_or_definition_dependency",
+            "SRC-F03-unsigned-paired-gain": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-input-screening-label-cost",
+          "lines": [
+            371,
+            380
+          ],
+          "classification": "semantic_duplicate_shifted_source",
+          "title": "Input screening uses Km labels butK²m expected input inspections",
+          "hypotheses": "UnlabeledX can be observed for free labelwise; label onlyX=t; no directconditional sampler.",
+          "complete_scoped_assertion": "Separate tests needKm labels while expectedinput inspectionsK²m; arbitrary adaptiveholdout reuse not validated.",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "SRC-F03-unsigned-waiting-audit",
+            "EXT-geometric-waiting-time"
+          ],
+          "original_passage": "\nThe reuse theorem is valid because the local candidates and tests were\nfixed independently of the labels. It does not validate arbitrary\nholdout reuse after neural fitting or feedback-dependent proposal changes;\nadaptive evaluation is a separate problem with established solutions and\nlimitations \\cite{blum2015}. Alternatively, screening inputs without\nrequesting labels and labelling only $X=t$ reduces the separate tests to\n$Km$ total labels. It still takes $K^2m$ expected input inspections unless\ndirect conditional input sampling is available. These resources should\nnot be conflated.\n",
+          "passage_sha256": "9c4058f65e91fbf4dcac63989ee4acbdcc3f6695ad67a4b5c4e8f38c9e1fd5c0",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Do not add a second global source claim merely because line numbers differ; family-specific model premises must remain linked.",
+          "semantic_relation": {
+            "kind": "same_resource_claim_context_variant",
+            "existing_registry_id": "SRC-F03-input-screening-label-cost",
+            "canonical_lines": [
+              380,
+              388
+            ]
+          },
+          "dependency_roles": {
+            "SRC-F03-unsigned-waiting-audit": "mathematical_or_definition_dependency",
+            "EXT-geometric-waiting-time": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-neutral-action-adequacy",
+          "lines": [
+            381,
+            389
+          ],
+          "classification": "semantic_duplicate_shifted_source",
+          "title": "Neutral full-amplitude move does not exclude smaller beneficial action",
+          "hypotheses": "theta_t=epsilon/2; unsigned localmodel.",
+          "complete_scoped_assertion": "Amplitudeepsilon move isneutral butepsilon/2 move improves; adequacy only for statedactionfamily and {0,epsilon} subfamily.",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "SRC-F03-unsigned-paired-gain"
+          ],
+          "original_passage": "\nThe exact sequence also explains why a rejected operation is not an\nadequacy certificate. At $\\theta_t=\\varepsilon/2$, adding amplitude\n$\\varepsilon$ is risk-neutral, while adding amplitude $\\varepsilon/2$\nwould improve risk. Our no-growth statement concerns a specified action\nfamily; it certifies complete adequacy only on the subfamily\n$\\theta_t\\in\\{0,\\varepsilon\\}$ stated in\nTheorem~\\ref{thm:shared-evidence}.\n\n",
+          "passage_sha256": "c1e796975a32ceff10b1906163dd21410646097450204fab71ddd6f1a5d77598",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "",
+          "semantic_relation": {
+            "kind": "same_claim_under_unsigned_model",
+            "existing_registry_id": "SRC-F03-neutral-action-adequacy",
+            "canonical_lines": [
+              389,
+              397
+            ]
+          },
+          "dependency_roles": {
+            "SRC-F03-unsigned-paired-gain": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-amortized-cauchy",
+          "lines": [
+            390,
+            403
+          ],
+          "classification": "exact_text_duplicate_shifted_source",
+          "title": "Cauchy-Schwarz aggregation conditional on true per-event premise",
+          "hypotheses": "PositiveDelta_t,D0; c>=0; sumDelta<=D0; E N_t>=c/Delta_t.",
+          "complete_scoped_assertion": "Sum E N_t>=c K²/D0; no automatic per-event premise for trained branches.",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "EXT-finite-cauchy-schwarz"
+          ],
+          "original_passage": "\\subsection{What transfers to a learned controller}\n\nThe elementary implication\n\\[\n \\sum_{t=1}^K\\Delta_t\\le D_0,\\quad\n \\mathbb EN_t\\ge c/\\Delta_t\n \\quad\\Longrightarrow\\quad\n \\sum_{t=1}^K\\mathbb EN_t\\ge cK^2/D_0\n\\]\nfollows from Cauchy--Schwarz. The per-event premise is not automatic;\nTheorem~\\ref{thm:reset-cost} supplies an exact realization. For more general\ncomparisons, the relevant terms may be $S_t/\\Delta_t^2$, and their observed\nvalues should be reported instead of asserting a universal exponent.\n\n",
+          "passage_sha256": "a35141e41e352bdaeb6bb6ddd18eb558502f4152580951aab6e8a3ede5a4ee11",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Already adjudicated as derived classical consequence in current inventory, not an added standalone record.",
+          "semantic_relation": {
+            "kind": "exact_text_duplicate",
+            "existing_inventory_id": "SRC-F03-amortized-cauchy",
+            "canonical_lines": [
+              398,
+              411
+            ]
+          },
+          "dependency_roles": {
+            "EXT-finite-cauchy-schwarz": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-initial-history-information",
+          "lines": [
+            404,
+            419
+          ],
+          "classification": "exact_text_duplicate_shifted_source",
+          "title": "Initial-history KL must be counted",
+          "hypotheses": "Newiidstream independent ofH ineachenvironment; commonstopping/randomization; appropriateintegrability.",
+          "complete_scoped_assertion": "KL(P_H,Q_H)+E_P N*KL(P,Q)>=kl(P(A),Q(A)); history-dependent sampling uses sumconditionaldivergences.",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "F03-theory-lem-stopped-kl",
+            "EXT-kl-chain-rule",
+            "EXT-stopped-likelihood-chain"
+          ],
+          "original_passage": "There is an additional information-accounting caveat. If initial history\n$H$ has different laws under the competing environments, the correct\ntesting constraint is\n\\begin{equation}\n \\operatorname{KL}(P_H,Q_H)+\n \\mathbb E_PN\\operatorname{KL}(P,Q)\n \\ge\\operatorname{kl}(P(A),Q(A)),\n \\label{eq:history-kl}\n\\end{equation}\nwhen the new iid stream is independent of $H$ under each environment.\nThis follows from the KL chain rule and the proof of\nLemma~\\ref{lem:stopped-kl}; history-dependent sampling replaces the second\nterm by a sum of conditional divergences. Initial training or retained\naudit data can pay for the decision. Dropping the first term while allowing\narbitrary historical information would make a fresh-audit lower bound\nfalse. The same labels cannot then be counted repeatedly as new purchases.\n",
+          "passage_sha256": "ee6a131cc2c2b60cded22cd4adf8532f231a5ac710e45758dfbb2efe4488d967",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "General information-accounting assertion unchanged by signed/unsignedmodel.",
+          "semantic_relation": {
+            "kind": "exact_text_duplicate",
+            "existing_registry_id": "SRC-F03-initial-history-information",
+            "canonical_lines": [
+              412,
+              427
+            ]
+          },
+          "dependency_roles": {
+            "F03-theory-lem-stopped-kl": "mathematical_or_definition_dependency",
+            "EXT-kl-chain-rule": "mathematical_or_definition_dependency",
+            "EXT-stopped-likelihood-chain": "mathematical_or_definition_dependency"
+          }
+        },
+        {
+          "id": "SRC-F03-experimental-nontransfer",
+          "lines": [
+            420,
+            426
+          ],
+          "classification": "scope_and_nonclaim",
+          "title": "Learned trajectories do not establish module-interface assumptions",
+          "hypotheses": "",
+          "complete_scoped_assertion": "",
+          "parent_claim_ids": [],
+          "dependencies": [
+            "VAR-F03-unsigned-reset-cost",
+            "VAR-F03-unsigned-shared-evidence"
+          ],
+          "original_passage": "\nConsequently the neural experiments below test movement, realized gain,\nand audit cost along ordinary trained trajectories; they are not numerical\nproofs that those trajectories satisfy the local-module lower bound.\nThe observation distinction survives this limitation: failure to accept\ncan mean either an ineffective operation or inadequate evidence for a useful\none. Recording both terms is necessary to tell these explanations apart.\n",
+          "passage_sha256": "d227c536074ba939aab8588f9e002a11fe114042b39308037c8948c8aa67d9f5",
+          "review_status": "source_context_read_only_no_kernel_credit",
+          "scope_notes": "Recording ineffectiveproposals versus evidenceinsufficiency is interpretative; no sample lowerbound transfer to learnedtrajectories.",
+          "semantic_relation": {
+            "kind": "same_scope_statement",
+            "existing_inventory_id": "SRC-F03-experimental-nontransfer",
+            "canonical_lines": [
+              428,
+              434
+            ]
+          },
+          "dependency_roles": {
+            "VAR-F03-unsigned-reset-cost": "mathematical_or_definition_dependency",
+            "VAR-F03-unsigned-shared-evidence": "mathematical_or_definition_dependency"
+          }
+        }
+      ]
+    }
+  ],
+  "external_dependency_nodes_proposed": [
+    {
+      "id": "EXT-F03-bounded-mean-betting",
+      "source_citation": "waudby2024,Section4",
+      "used_at": [
+        "phase3/manuscript/betting_theory.tex",
+        [
+          4,
+          9
+        ]
+      ],
+      "scope": "Establishedboundedmeanbetting construction; externaltextnotretrieved inthissourceonlypass."
+    },
+    {
+      "id": "EXT-F03-conditional-expectation-product",
+      "scope": "Givenpastmeasurableintegrableproductandconditionalindependence, factorconditionalexpectation;finiteproducts ofboundedfactorsintegrable."
+    },
+    {
+      "id": "EXT-F03-nonnegative-supermartingale-stopping",
+      "scope": "Boundedstopping inequalityplusMarkovandmonotoneunion fornonnegative supermartingale."
+    },
+    {
+      "id": "EXT-F03-weak-submodularity",
+      "source_citations": [
+        "das2011submodular",
+        "elenberg2018restricted"
+      ],
+      "used_at": [
+        "phase3/manuscript/complementarity.tex",
+        [
+          5,
+          8
+        ]
+      ],
+      "scope": "Submodularity-ratio definition must comparejointmarginal tosumofsame-basesingletonmarginals."
+    },
+    {
+      "id": "EXT-independent-gaussian-second-moments",
+      "scope": "IndependentcenteredunitvarianceGaussians havezerocrosscovariances; linearcombinations have statedsecondmoments."
+    },
+    {
+      "id": "EXT-F03-conditional-cross-entropy-decomposition",
+      "scope": "Conditionalexpectedlogloss=conditionalentropy+expectedposteriorKL, withsupport/integrability conventions preserved."
+    }
+  ],
+  "findings": [
+    {
+      "id": "PHASE3-CONTEXT-DUPLICATE",
+      "severity": "source_occurrence_fidelity_correction",
+      "affected_parent_ids": [
+        "F03-theory-thm-reset-cost",
+        "F03-theory-thm-shared-evidence"
+      ],
+      "unsigned_occurrences": [
+        [
+          249,
+          273
+        ],
+        [
+          337,
+          352
+        ]
+      ],
+      "canonical_occurrences": [
+        [
+          253,
+          277
+        ],
+        [
+          344,
+          359
+        ]
+      ],
+      "printed_bodies_byte_identical": true,
+      "unsigned_hypotheses": "K>=1; eta=1/2+theta; f_A=1/2+epsilon sum phi, range[1/2,3/4]; raw labels in upper tests.",
+      "canonical_hypotheses": "evenK>=2; knownalternatings_t=(-1)^t; eta=1/2+s_t theta; f_A=1/2+epsilon sum s_t phi, range[1/4,3/4]; signed labels in uppertests.",
+      "canonical_extra_assertion_absent_unsigned": "Signed all-positive Bayes predictor alternates and cannot be an intercept (canonical226–230).",
+      "disposition": "Propose context_variant_of, not normalized_verbatim_duplicate, for these two occurrences; either retain two variant obligations or prove a shared all-positive-K/known-sign generalization. No new proof credit and no automatic denominator increment.",
+      "reviewer_inference_not_source_assertion": "Unsigned all-theta=epsilon Bayes predictor is constant. This does not falsify the paired-only/supplied-local-action theorem; it prevents transferring the canonical intercept-insufficiency claim."
+    },
+    {
+      "id": "PHASE3-NEW-COMPLEMENTARITY",
+      "severity": "consequential_unnumbered_source_assertions",
+      "candidate_ids": [
+        "SRC-F03-complementarity-conditioning",
+        "SRC-F03-complementarity-block-bound",
+        "SRC-F03-complementarity-ridge",
+        "SRC-F03-logloss-decoder-error"
+      ],
+      "disposition": "Four separate candidate claims not found in current registry/inventory under equivalent full hypotheses; global semantic dedup still required. Do not treat the registered single complementary-actions proposition as covering them."
+    },
+    {
+      "id": "PHASE3-IMPLICIT-DOMAINS",
+      "severity": "formalization_domain_qualification",
+      "items": [
+        "Ridge penalty requiresrho>=0, implicit in penalty language; derive fullglobalminimum.",
+        "Log-loss difference needs finite risks or explicit extended-real treatment; infinity-minus-infinity is not a validreal identity.",
+        "Unsigned simultaneous allocationdelta/K must respectalpha+beta<1, especiallyK=1; source does not restate.",
+        "Historical stopped-KL lemma omits the later explicit almost-sure-finite condition; keep the registered strengthened-hypothesis variant distinct."
+      ],
+      "disposition": "Preserve source scope and open qualifications; no silently added hypotheses or artificial totalization."
+    },
+    {
+      "id": "PHASE3-EMPIRICAL-SEPARATION",
+      "severity": "scope_boundary",
+      "disposition": "Both findings files/captions contain saved-run/protocol/numerical claims. None was reproduced here; they are not kernel claims or proofcredit. Exact factor-count arithmetic is distinguished from algorithm/runtime correspondence."
+    }
+  ],
+  "summary": {
+    "full_files_read": 4,
+    "lines_read": 684,
+    "segments": 68,
+    "complete_contiguous_coverage": true,
+    "mathematical_standalone_candidates": 4,
+    "context_variant_occurrence_corrections": 2,
+    "operational_cost_assertion_family": 1,
+    "new_kernel_proof_credit": 0,
+    "canonical_records_added": 0,
+    "semantic_denominator_complete": false
+  },
+  "checkpoint_preserved": {
+    "manifest": "round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z/MANIFEST.json",
+    "sha256": "743bc925a9c6ac514613115e5609bfc267ed9f7212c17dce1eff438b87545360"
+  },
+  "context_comparison_sources": [
+    {
+      "path": "phase3/manuscript/theory.tex",
+      "frozen_path": "audit/frozen_sources/phase3/manuscript/theory.tex",
+      "sha256": "82e0fc6249986c9c2404eb2dc6768c05518752b12f582d7bd6a92fe4096a3aba",
+      "comparison_scope": "First194 lines exact; full diff plus canonical inventory annotations used for all later model/statement/proof variants."
+    }
+  ]
+}

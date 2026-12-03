@@ -1,0 +1,242 @@
+import VerifyGaugeTranslation
+set_option format.width 160
+set_option pp.universes true
+#check @Project.GaugeTranslationBasic.shiftCoordinate
+#print axioms Project.GaugeTranslationBasic.shiftCoordinate
+#print Project.GaugeTranslationBasic.shiftCoordinate
+#check @Project.GaugeTranslationBasic.translate
+#print axioms Project.GaugeTranslationBasic.translate
+#print Project.GaugeTranslationBasic.translate
+#check @Project.GaugeTranslationGradient.logitShift
+#print axioms Project.GaugeTranslationGradient.logitShift
+#print Project.GaugeTranslationGradient.logitShift
+#check @Project.GaugeTranslationGradient.logits_translate
+#print axioms Project.GaugeTranslationGradient.logits_translate
+#check @Project.GaugeTranslationGradient.softmax_add
+#print axioms Project.GaugeTranslationGradient.softmax_add
+#check @Project.GaugeTranslationGradient.crossEntropy_add
+#print axioms Project.GaugeTranslationGradient.crossEntropy_add
+#check @Project.GaugeTranslationGradient.residual_add
+#print axioms Project.GaugeTranslationGradient.residual_add
+#check @Project.GaugeTranslationGradient.residual_sum_zero
+#print axioms Project.GaugeTranslationGradient.residual_sum_zero
+#check @Project.GaugeTranslationGradient.maxLogit
+#print axioms Project.GaugeTranslationGradient.maxLogit
+#print Project.GaugeTranslationGradient.maxLogit
+#check @Project.GaugeTranslationGradient.centeredLogits
+#print axioms Project.GaugeTranslationGradient.centeredLogits
+#print Project.GaugeTranslationGradient.centeredLogits
+#check @Project.GaugeTranslationGradient.maxLogit_add
+#print axioms Project.GaugeTranslationGradient.maxLogit_add
+#check @Project.GaugeTranslationGradient.centeredLogits_add
+#print axioms Project.GaugeTranslationGradient.centeredLogits_add
+#check @Project.GaugeTranslationGradient.stable_softmax_eq
+#print axioms Project.GaugeTranslationGradient.stable_softmax_eq
+#check @Project.GaugeTranslationGradient.stable_crossEntropy_eq
+#print axioms Project.GaugeTranslationGradient.stable_crossEntropy_eq
+#check @Project.GaugeTranslationGradient.maximizers
+#print axioms Project.GaugeTranslationGradient.maximizers
+#print Project.GaugeTranslationGradient.maximizers
+#check @Project.GaugeTranslationGradient.maximizers_add
+#print axioms Project.GaugeTranslationGradient.maximizers_add
+#check @Project.GaugeTranslationGradient.tie_selection_add
+#print axioms Project.GaugeTranslationGradient.tie_selection_add
+#check @Project.GaugeTranslationGradient.inputGradient_translate
+#print axioms Project.GaugeTranslationGradient.inputGradient_translate
+#check @Project.GaugeTranslationGradient.outputGradient_translate
+#print axioms Project.GaugeTranslationGradient.outputGradient_translate
+#check @Project.GaugeTranslationGradient.biasGradient_translate
+#print axioms Project.GaugeTranslationGradient.biasGradient_translate
+#check @Project.GaugeTranslationGradient.batchLoss_translate
+#print axioms Project.GaugeTranslationGradient.batchLoss_translate
+#check @Project.GaugeTranslationGradient.batchInputGradient_translate
+#print axioms Project.GaugeTranslationGradient.batchInputGradient_translate
+#check @Project.GaugeTranslationGradient.batchOutputGradient_translate
+#print axioms Project.GaugeTranslationGradient.batchOutputGradient_translate
+#check @Project.GaugeTranslationGradient.batchBiasGradient_translate
+#print axioms Project.GaugeTranslationGradient.batchBiasGradient_translate
+#check @Project.GaugeTranslationGradient.stateLogits_translate
+#print axioms Project.GaugeTranslationGradient.stateLogits_translate
+#check @Project.GaugeTranslationGradient.evaluationCE_translate
+#print axioms Project.GaugeTranslationGradient.evaluationCE_translate
+#check @Project.GaugeTranslationGradient.rawGradient_translate
+#print axioms Project.GaugeTranslationGradient.rawGradient_translate
+#check @Project.GaugeTranslationGradient.rawGradient_norm_translate
+#print axioms Project.GaugeTranslationGradient.rawGradient_norm_translate
+#check @Project.GaugeTranslationGradient.clippedGradient_translate
+#print axioms Project.GaugeTranslationGradient.clippedGradient_translate
+#check @Project.GaugeTranslationGradient.rawGradient_is_meanCE_derivative
+#print axioms Project.GaugeTranslationGradient.rawGradient_is_meanCE_derivative
+#check @Project.GaugeTranslationAdam.shifted_optimizer_fields
+#print axioms Project.GaugeTranslationAdam.shifted_optimizer_fields
+#check @Project.GaugeTranslationAdam.nextFirst_shift
+#print axioms Project.GaugeTranslationAdam.nextFirst_shift
+#check @Project.GaugeTranslationAdam.nextSecond_shift
+#print axioms Project.GaugeTranslationAdam.nextSecond_shift
+#check @Project.GaugeTranslationAdam.denominator_shift
+#print axioms Project.GaugeTranslationAdam.denominator_shift
+#check @Project.GaugeTranslationAdam.coordinateStep_shift
+#print axioms Project.GaugeTranslationAdam.coordinateStep_shift
+#check @Project.GaugeTranslationAdam.applyGradient_translate
+#print axioms Project.GaugeTranslationAdam.applyGradient_translate
+#check @Project.GaugeTranslationAdam.ValidAges
+#print axioms Project.GaugeTranslationAdam.ValidAges
+#print Project.GaugeTranslationAdam.ValidAges
+#check @Project.GaugeTranslationAdam.translate_valid_ages
+#print axioms Project.GaugeTranslationAdam.translate_valid_ages
+#check @Project.GaugeTranslationAdam.translate_variance
+#print axioms Project.GaugeTranslationAdam.translate_variance
+#check @Project.GaugeTranslationAdam.applyGradient_valid_ages
+#print axioms Project.GaugeTranslationAdam.applyGradient_valid_ages
+#check @Project.GaugeTranslationAdam.bias_correction_positive
+#print axioms Project.GaugeTranslationAdam.bias_correction_positive
+#check @Project.GaugeTranslationAdam.coordinate_real_domain
+#print axioms Project.GaugeTranslationAdam.coordinate_real_domain
+#check @Project.GaugeTranslationAdam.train_clock
+#print axioms Project.GaugeTranslationAdam.train_clock
+#check @Project.GaugeTranslationAdam.train_valid_ages
+#print axioms Project.GaugeTranslationAdam.train_valid_ages
+#check @Project.GaugeTranslationAdam.train_counter_bound
+#print axioms Project.GaugeTranslationAdam.train_counter_bound
+#check @Project.GaugeTranslationAdam.floor_clipping_domain
+#print axioms Project.GaugeTranslationAdam.floor_clipping_domain
+#check @Project.GaugeTranslationAdam.train_step_domain
+#print axioms Project.GaugeTranslationAdam.train_step_domain
+#check @Project.GaugeTranslationAdam.update_translate
+#print axioms Project.GaugeTranslationAdam.update_translate
+#check @Project.GaugeTranslationAdam.train_translate
+#print axioms Project.GaugeTranslationAdam.train_translate
+#check @Project.GaugeTranslationAdam.trained_rawGradient_equal
+#print axioms Project.GaugeTranslationAdam.trained_rawGradient_equal
+#check @Project.GaugeTranslationSource.SourceBatch
+#print axioms Project.GaugeTranslationSource.SourceBatch
+#print Project.GaugeTranslationSource.SourceBatch
+#check @Project.GaugeTranslationSource.liftBatch
+#print axioms Project.GaugeTranslationSource.liftBatch
+#print Project.GaugeTranslationSource.liftBatch
+#check @Project.GaugeTranslationSource.rowTranslate
+#print axioms Project.GaugeTranslationSource.rowTranslate
+#print Project.GaugeTranslationSource.rowTranslate
+#check @Project.GaugeTranslationSource.W
+#print axioms Project.GaugeTranslationSource.W
+#print Project.GaugeTranslationSource.W
+#check @Project.GaugeTranslationSource.hiddenBias
+#print axioms Project.GaugeTranslationSource.hiddenBias
+#print Project.GaugeTranslationSource.hiddenBias
+#check @Project.GaugeTranslationSource.incoming_parameter_bridge
+#print axioms Project.GaugeTranslationSource.incoming_parameter_bridge
+#check @Project.GaugeTranslationSource.explicit_tanh_logits
+#print axioms Project.GaugeTranslationSource.explicit_tanh_logits
+#check @Project.GaugeTranslationSource.four_block_squared_norm
+#print axioms Project.GaugeTranslationSource.four_block_squared_norm
+#check @Project.GaugeTranslationSource.NaturalValid
+#print axioms Project.GaugeTranslationSource.NaturalValid
+#print Project.GaugeTranslationSource.NaturalValid
+#check @Project.GaugeTranslationSource.int64Max
+#print axioms Project.GaugeTranslationSource.int64Max
+#print Project.GaugeTranslationSource.int64Max
+#check @Project.GaugeTranslationSource.SourceValid
+#print axioms Project.GaugeTranslationSource.SourceValid
+#print Project.GaugeTranslationSource.SourceValid
+#check @Project.GaugeTranslationSource.sourceFactor
+#print axioms Project.GaugeTranslationSource.sourceFactor
+#print Project.GaugeTranslationSource.sourceFactor
+#check @Project.GaugeTranslationSource.source_floor_positive
+#print axioms Project.GaugeTranslationSource.source_floor_positive
+#check @Project.GaugeTranslationSource.source_clipping_denominator_positive
+#print axioms Project.GaugeTranslationSource.source_clipping_denominator_positive
+#check @Project.GaugeTranslationSource.sourceStep
+#print axioms Project.GaugeTranslationSource.sourceStep
+#print Project.GaugeTranslationSource.sourceStep
+#check @Project.GaugeTranslationSource.sourceTrain
+#print axioms Project.GaugeTranslationSource.sourceTrain
+#print Project.GaugeTranslationSource.sourceTrain
+#check @Project.GaugeTranslationSource.sourceTrain_core
+#print axioms Project.GaugeTranslationSource.sourceTrain_core
+#check @Project.GaugeTranslationSource.sourceTrain_metadata
+#print axioms Project.GaugeTranslationSource.sourceTrain_metadata
+#check @Project.GaugeTranslationSource.rowTranslate_natural_valid
+#print axioms Project.GaugeTranslationSource.rowTranslate_natural_valid
+#check @Project.GaugeTranslationSource.rowTranslate_source_valid
+#print axioms Project.GaugeTranslationSource.rowTranslate_source_valid
+#check @Project.GaugeTranslationSource.sourceTrain_natural_valid
+#print axioms Project.GaugeTranslationSource.sourceTrain_natural_valid
+#check @Project.GaugeTranslationSource.sourceTrain_source_valid
+#print axioms Project.GaugeTranslationSource.sourceTrain_source_valid
+#check @Project.GaugeTranslationSource.sourceTrain_next_step_admitted
+#print axioms Project.GaugeTranslationSource.sourceTrain_next_step_admitted
+#check @Project.GaugeTranslationSource.maximalIndices
+#print axioms Project.GaugeTranslationSource.maximalIndices
+#print Project.GaugeTranslationSource.maximalIndices
+#check @Project.GaugeTranslationSource.maximalIndices_nonempty
+#print axioms Project.GaugeTranslationSource.maximalIndices_nonempty
+#check @Project.GaugeTranslationSource.firstArgmax
+#print axioms Project.GaugeTranslationSource.firstArgmax
+#print Project.GaugeTranslationSource.firstArgmax
+#check @Project.GaugeTranslationSource.firstArgmax_spec
+#print axioms Project.GaugeTranslationSource.firstArgmax_spec
+#check @Project.GaugeTranslationSource.maximalIndices_add
+#print axioms Project.GaugeTranslationSource.maximalIndices_add
+#check @Project.GaugeTranslationSource.firstArgmax_add
+#print axioms Project.GaugeTranslationSource.firstArgmax_add
+#check @Project.GaugeTranslationSource.source_forward_observations
+#print axioms Project.GaugeTranslationSource.source_forward_observations
+#check @Project.GaugeTranslationSource.source_mean_CE
+#print axioms Project.GaugeTranslationSource.source_mean_CE
+#check @Project.GaugeTranslationSource.source_all_gradients
+#print axioms Project.GaugeTranslationSource.source_all_gradients
+#check @Project.GaugeTranslationSource.source_norm_and_clipping
+#print axioms Project.GaugeTranslationSource.source_norm_and_clipping
+#check @Project.GaugeTranslationSource.sourceStep_rowTranslate
+#print axioms Project.GaugeTranslationSource.sourceStep_rowTranslate
+#check @Project.GaugeTranslationSource.sourceTrain_rowTranslate
+#print axioms Project.GaugeTranslationSource.sourceTrain_rowTranslate
+#check @Project.GaugeTranslationSource.coordinateMemory
+#print axioms Project.GaugeTranslationSource.coordinateMemory
+#print Project.GaugeTranslationSource.coordinateMemory
+#check @Project.GaugeTranslationSource.SameMemory
+#print axioms Project.GaugeTranslationSource.SameMemory
+#print Project.GaugeTranslationSource.SameMemory
+#check @Project.GaugeTranslationSource.SameMetadata
+#print axioms Project.GaugeTranslationSource.SameMetadata
+#print Project.GaugeTranslationSource.SameMetadata
+#check @Project.GaugeTranslationSource.rowTranslate_memory_metadata
+#print axioms Project.GaugeTranslationSource.rowTranslate_memory_metadata
+#check @Project.GaugeTranslationSource.CoordinateDomain
+#print axioms Project.GaugeTranslationSource.CoordinateDomain
+#print Project.GaugeTranslationSource.CoordinateDomain
+#check @Project.GaugeTranslationSource.source_coordinate_domain
+#print axioms Project.GaugeTranslationSource.source_coordinate_domain
+#check @Project.GaugeTranslationSource.StepDomain
+#print axioms Project.GaugeTranslationSource.StepDomain
+#print Project.GaugeTranslationSource.StepDomain
+#check @Project.GaugeTranslationSource.source_step_domain
+#print axioms Project.GaugeTranslationSource.source_step_domain
+#check @Project.GaugeTranslationSource.dg1_finite_natural
+#print axioms Project.GaugeTranslationSource.dg1_finite_natural
+#check @Project.GaugeTranslationSource.dg1_finite_source
+#print axioms Project.GaugeTranslationSource.dg1_finite_source
+#check @Project.GaugeTranslationSource.SourceState
+#print axioms Project.GaugeTranslationSource.SourceState
+#print Project.GaugeTranslationSource.SourceState
+#check @Project.GaugeTranslationSource.SourceState.mk
+#print axioms Project.GaugeTranslationSource.SourceState.mk
+#print Project.GaugeTranslationSource.SourceState.mk
+#check @Project.GaugeTranslationSource.SourceState.core
+#print axioms Project.GaugeTranslationSource.SourceState.core
+#print Project.GaugeTranslationSource.SourceState.core
+#check @Project.GaugeTranslationSource.SourceState.ids
+#print axioms Project.GaugeTranslationSource.SourceState.ids
+#print Project.GaugeTranslationSource.SourceState.ids
+#check @Project.GaugeTranslationSource.SourceState.born
+#print axioms Project.GaugeTranslationSource.SourceState.born
+#print Project.GaugeTranslationSource.SourceState.born
+#check @Project.GaugeTranslationSource.SourceState.nextId
+#print axioms Project.GaugeTranslationSource.SourceState.nextId
+#print Project.GaugeTranslationSource.SourceState.nextId
+#check @Project.GaugeTranslationSource.SourceState.ext
+#print axioms Project.GaugeTranslationSource.SourceState.ext
+#print Project.GaugeTranslationSource.SourceState.ext
+#check @Project.GaugeTranslationSource.SourceState.ext_iff
+#print axioms Project.GaugeTranslationSource.SourceState.ext_iff
+#print Project.GaugeTranslationSource.SourceState.ext_iff

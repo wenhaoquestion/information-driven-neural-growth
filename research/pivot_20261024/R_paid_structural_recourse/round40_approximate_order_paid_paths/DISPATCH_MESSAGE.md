@@ -1,0 +1,1 @@
+请开始 R40，仅写 research/pivot_20261024/R_paid_structural_recourse/round40_approximate_order_paid_paths。R39 已接收。回到 R37 的后验内箱和隐藏质量，只放宽真实后验严格依物理位置排序的条件，禁止重排。以真质量下最佳保序报告的额外 KL 损失 η 衡量错序，检验 η≤c ε^(3/2) 时能否仍以与 N 无关的标签数选出全层风险合格、逐条满足搬运预算的同一历史。真 U_k 始终包含所有非连续分区。区分结构障碍、统计代价和容差锐性；该指数仅是假说。先读 QUESTION.md、DISPATCH.json 及继承协议。纯解析；保留首稿、稳定原件、唯一非作者复核及全部修正。更新暂停与 live STOP 优先。

@@ -1,0 +1,60 @@
+{
+  "task_id": "R04-E05-CACHE-THEORY-01",
+  "request_message": "R04-E05-M001",
+  "disposition": "conditional_source_pass_carry_forward_execution_hold",
+  "new_cache_source_defect_found": false,
+  "inherited_blockers": [
+    {
+      "id": "E04-TF-01",
+      "state": "unresolved_unchanged_source"
+    },
+    {
+      "id": "E04-TF-02",
+      "state": "unresolved_contract_and_implementation"
+    }
+  ],
+  "findings": [
+    {
+      "id": "E05-CR-01",
+      "kind": "prospective_coverage_gap",
+      "priority": 2,
+      "source": "source/tests/test_metadata_cache_v3.py",
+      "scope": "New TypedRef fast path and warm-cache negative cases",
+      "evidence": "Source inspection only; no failing execution observed.",
+      "requested_action": "Before an executable freeze, add bounded cases for TypedRef id/dtype/shape/nbytes mismatch and strict-type rejection; warmed dangling/orphan/open-admission and reference-overflow rejection; cumulative reference-slot eviction; and warmed on-disk stage mutation.",
+      "does_not_claim": "A demonstrated cache integrity bypass or executed pass/fail."
+    },
+    {
+      "id": "E05-CR-02",
+      "kind": "hold_claim_scope",
+      "priority": 3,
+      "source": "source/run_checks.py",
+      "lines": [
+        55,
+        56,
+        135,
+        143,
+        168,
+        174
+      ],
+      "evidence": "Both documented CLI branches hit checked_admission's unconditional hold; worker() helper itself only checks active control.",
+      "requested_action": "Keep the hold claim scoped to documented CLI entry paths, or add a helper-local hold in a new freeze if every callable worker entry is intended to enforce it.",
+      "not_execution_permission": true
+    },
+    {
+      "id": "E05-CR-03",
+      "kind": "documentation_subtotal_drift",
+      "priority": 3,
+      "source": "source/SOURCE_CACHE_DESIGN.md",
+      "line": 39,
+      "evidence": "Calls the prospective pipeline 6312 calls; other E05 documents distinguish historical subtotal from a single-root completion certificate total of6313.",
+      "requested_action": "Align terminology in a later revision; coordinator/resource owner retains responsibility for the complete derivation and admission.",
+      "independent_full_envelope_recalculation": false
+    }
+  ],
+  "test_results": null,
+  "numerical_results": null,
+  "execution_clearance": false,
+  "research_gate": "not_met",
+  "full_formal_gate": "not_met"
+}

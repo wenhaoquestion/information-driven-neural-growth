@@ -1,0 +1,1524 @@
+{
+  "schema_version": 1,
+  "proposal_only": true,
+  "sources": [
+    {
+      "path": "phase2/manuscript/experiments.tex",
+      "sha256": "da3cede73ec0cea748342b90aa085c996f81fe470202e0c434e46fc41ef16f1f",
+      "line_count": 355,
+      "read_scope": "Every original line read, including protocol, formulas, empirical results, includes, table cells and all explicit limitations; source text only, no execution or raw-data access.",
+      "exact_byte_paths": [
+        {
+          "path": "phase2/manuscript/experiments.tex",
+          "sha256": "da3cede73ec0cea748342b90aa085c996f81fe470202e0c434e46fc41ef16f1f",
+          "mapping": "exact_bytes_same_group"
+        }
+      ],
+      "segments": [
+        {
+          "lines": [
+            1,
+            12
+          ],
+          "id": "SRC-F02-F12-scope",
+          "title": "Questions tested by sampled neural growth",
+          "classification": "scope_and_model_boundary",
+          "dependencies": [
+            "SRC-F02-main-experiments-include"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Actual fitted neurons are distinguished from representation states. Population theorems do not by themselves establish these empirical outcomes.",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\section{Finite-sample neural growth: realized effects and failed extensions}\n\\label{sec:experiments}\n\nThe preceding statements concern population risks and prescribed operations.\nWe therefore conducted actual neural training experiments in which the controller\nobserves only sampled labels. These experiments test three different questions:\ncan sampled operational statistics recover the useful split direction; does that\ninitial advantage survive optimization; and can an empirical gate avoid\nunnecessary growth? A separate exploration tests a conditional-information\noperation score under ordinary random neural initialization. None of these\nexperiments identifies representation states with neurons.\n\n",
+          "passage_sha256": "a83475d353fb90aeb021c7106310dbf4d9a2db7889490f8d5915cf4e1dff67e4",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-main-experiments-include": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            13,
+            29
+          ],
+          "id": "SRC-F02-F12-model",
+          "title": "Four parameter blocks and symmetric split",
+          "classification": "definition_and_model_identity",
+          "dependencies": [
+            "SRC-F02-axis-model",
+            "SRC-F02-axis-split"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Biases, input weights, output coefficients and common intercept are untied after growth. Zero-displacement preservation is a stated algebraic identity; positive displacement is a perturbation. Retraining does not imply a nested partition.",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\subsection{Parameterized system and controller information}\n\nThe trained predictor is\n\\[\n p_\\theta(x)=\\operatorname{sigmoid}\\left(c+\\sum_{j=1}^k\n a_j\\tanh(b_j+w_j^\\top x)\\right).\n\\]\nThe trainable objects are actual hidden units with input weights $w_j$, biases\n$b_j$, output coefficients $a_j$, and a common intercept $c$. A split duplicates\nunit $j$, halves its output coefficient, and replaces its two input weights by\n$w_j+\\varepsilon v$ and $w_j-\\varepsilon v$. All input weights, hidden biases,\noutput coefficients, and the intercept are subsequently trained without a tying\nconstraint. At $\\varepsilon=0$ this operation preserves the predictor exactly;\nfor positive $\\varepsilon$ it is a controlled perturbation, followed by a real\nchange in parameter count. Retraining may change predictions at every old input.\nIt need not create a nested discrete partition.\n\n",
+          "passage_sha256": "c2b4533b5f50fd85b35f6691935947511d892de5c94b24940a2679da520bade5",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-axis-model": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-axis-split": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            30,
+            46
+          ],
+          "id": "SRC-F02-F12-controller",
+          "title": "Residual-weighted curvature and information access",
+          "classification": "definition_and_controller_access",
+          "dependencies": [
+            "SRC-F02-F12-model",
+            "SRC-F02-axis-splitting-expansion"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "The learned statistic sees inputs, residuals and parameters. Population curvature is a separately privileged diagnostic; normalized Gaussian direction is the uninformed control. Scalar activation entropy is not the implemented direction optimizer.",
+          "complete_scoped_assertion": "",
+          "original_passage": "For the theory-linked experiment, the learned direction is the smallest\neigenvector of\n\\[\n \\widehat S_j=\\frac1n\\sum_{i=1}^n\n [p_\\theta(x_i)-y_i]a_j\\tanh''(b_j+w_j^\\top x_i)x_ix_i^\\top.\n\\]\nThis is an operation-specific curvature statistic, not marginal activation\nentropy. Its implementation observes input coordinates, residuals, and the\ncurrent parameters. It receives neither the population conditional label\nprobabilities nor a supplied signal direction. The random-direction control\nuses a normalized standard Gaussian vector. A separately labelled population\ncurvature oracle computes $S_j$ from the complete known synthetic population;\nit is a diagnostic and does not enter either learned controller. At the\nconstant start, an activation-only scalar statistic has no directional\ninformation; the random control is the deliberately uninformative directional\ncomparison, rather than an invented entropy optimizer.\n\n",
+          "passage_sha256": "4e60ff6a689a6546ee7bd65a43086c7a3caa2eef05a0c2b11a2486997eaf3811",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-model": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-axis-splitting-expansion": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            47,
+            64
+          ],
+          "id": "SRC-F02-F12-regimes",
+          "title": "Five synthetic regimes and checkpoint construction",
+          "classification": "empirical_protocol",
+          "dependencies": [
+            "SRC-F02-F12-model",
+            "SRC-F02-F12-controller"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Retain stationary four-state, rotated nuisance, sample-pretrained, random-start and no-signal regimes. The four-state population statement does not transfer to arbitrary trained checkpoints.",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\subsection{The controlled bridge and its validity tests}\n\nWe use five regimes. The four-state regime is uniform on\n$\\{\\pm e_1,\\pm e_2\\}$ with conditional label probabilities $0.65$ on the first\naxis and $0.35$ on the second. The width-one initial parameters are\n$w=0$, $b=0.5$, $a=1$, and $c=-\\tanh(0.5)$, so the initial prediction is $1/2$.\nThe rotated regime is uniform on the sixteen points $\\{\\pm Qe_j:1\\leq j\\leq8\\}$,\nwhere each repetition draws a new orthogonal matrix by QR factorization of a\nGaussian matrix. Label probabilities are $0.65$ and $0.35$ on its first two\naxes and $0.5$ on the remaining axes. Thus the controller must discover the\ninput geometry amid six irrelevant axes. The sample-pretrained regime uses\nthis rotated task but first trains the width-one model for 100 updates from\nthe special initialization. The random-start regime instead initializes all\nwidth-one weights randomly and trains for 100 updates. The no-signal regime\nuses the rotated inputs with every label probability equal to $0.5$.\nThese tests distinguish a deliberately designed stationary start from a\ncheckpoint obtained through ordinary sample training.\n\n",
+          "passage_sha256": "0a7bede596a6b731587e37c08ecdc5532e56c97e9fa73e0827f3cee20a7dcff2",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-model": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-controller": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            65,
+            79
+          ],
+          "id": "SRC-F02-F12-optimization",
+          "title": "Branch training, moment reset and clipping caveat",
+          "classification": "empirical_protocol_and_report",
+          "dependencies": [
+            "SRC-F02-F12-regimes"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "n=256 or1024; disjoint equal-sized validation; epsilon=.6; separate30/300-step runs; Adam .02/.9/.999/1e-8; fresh moments for every branch. The saved maximum logit6.852 and clip inactivity are reported observations, not independently rechecked here. Shared helper implementation remains unread.",
+          "complete_scoped_assertion": "",
+          "original_passage": "Each regime uses $n\\in\\{256,1024\\}$ IID training examples and an independent\nvalidation sample of the same size. A sample contains ordinary Bernoulli labels;\nthere is no importance sampling or enumerated-label training. The split uses\n$\\varepsilon=0.6$. Each branch receives either $T=30$ or $T=300$ full-batch Adam\nupdates with learning rate $0.02$, standard momentum coefficients $0.9,0.999$,\nand numerical denominator constant $10^{-8}$. Optimizer moments are reset at\neach branch, including the continuation control. The shared pre-split checkpoint\nis identical for the spectral, random, and oracle branches. All parameters are\nuntied and trained after the split. The two budgets are separate runs, not\nselected stopping times. For numerical stability, the code clips\npredicted probabilities to $[10^{-9},1-10^{-9}]$ for evaluation; the\nmaximum absolute logit across all saved fitted bridge branches is 6.852,\nwell inside the clipping threshold of 20.723. Thus that clip does not\nalter their reported population losses.\n\n",
+          "passage_sha256": "afcae5ad1aa92ebfb53a90f6ecc92b2270620a53b95c7b18af6607ce3194f069",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-regimes": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            80,
+            89
+          ],
+          "id": "SRC-F02-F12-inference",
+          "title": "Paired seed inference and exact finite-population evaluation",
+          "classification": "empirical_inference_boundary",
+          "dependencies": [
+            "SRC-F02-F12-optimization"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "64 seeds27100-27163 per configuration;1280 configurations. Student-t intervals use paired seed-level differences, are descriptive and lack multiplicity coverage. Finite inputs and conditional label law are integrated exactly in this bridge, unlike the later Gaussian probe.",
+          "complete_scoped_assertion": "",
+          "original_passage": "There are 64 independent repetitions per regime, sample size, and budget,\nusing seeds 27100 through 27163. This gives 1280 completed training configurations.\nShared random seeds make within-configuration method comparisons paired;\nconfidence intervals never treat the methods or input points as independent\nreplicates. We report Student-$t$ intervals across the 64 seed-level paired\nrisk differences. They are descriptive intervals for these synthetic regimes,\nwithout a multiple-comparison claim. Risk evaluation integrates both the finite\ninput distribution and the conditional label law exactly. This exact evaluation\nis distinct from the finite-sample learning that produced each network.\n\n",
+          "passage_sha256": "ce7cfb2aee8da3e5d32478003030ec458e85f1391f78289c486641ce4db77671",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-optimization": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            90,
+            100
+          ],
+          "id": "SRC-F02-F12-gate",
+          "title": "Heuristic holdout gate and two-branch cost",
+          "classification": "empirical_protocol_and_scope",
+          "dependencies": [
+            "SRC-F02-F12-optimization",
+            "SRC-F02-F12-inference"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Accept paired mean validation improvement above1.96 standard errors. This is a normal-approximation heuristic, not a finite-sample safety theorem; it adds labels and a fitted continuation branch.",
+          "complete_scoped_assertion": "",
+          "original_passage": "The autonomous variant fits both the grown model and a width-one continuation.\nOn the disjoint validation sample it computes their paired per-example log-loss\nimprovements $D_i$, accepting growth only if\n$\\overline D>1.96\\,s_D/\\sqrt n$. Otherwise it keeps the continuation.\nThis fixed normal-approximation rule is a heuristic gate, not a theorem-level\nfinite-sample confidence guarantee. Both spectral and random proposals use the\nsame rule and validation sample. The gate therefore does not silently borrow\npopulation information, but it does pay for two fitted branches and additional\nlabelled validation data. Its comparison with an ungated continuation does not\nby itself isolate the value of the spectral principle.\n\n",
+          "passage_sha256": "dee7be55396ac33b16bea986c15e263d870b10e2c667fc6612df87f176d33f26",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-optimization": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-inference": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            101,
+            110
+          ],
+          "id": "SRC-F02-F12-capacity",
+          "title": "Parameter counts and unequal controller overhead",
+          "classification": "resource_accounting",
+          "dependencies": [
+            "SRC-F02-F12-model",
+            "SRC-F02-F12-controller"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Parameter formula k(d+2)+1 gives d+3 to2d+5. Matrix O(nd^2), eigensolver O(d^3), random direction O(d). Equal architecture/data/updates does not equal controller compute.",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\subsection{Capacity, compute, data, and implementation controls}\n\nA width-$k$ model in dimension $d$ has $k(d+2)+1$ trainable parameters. The bridge\ntherefore grows from $d+3$ to $2d+5$ parameters. Spectral and random growth have\nidentical final architecture, shared initialization, training data, update count,\nand optimizer. Their additional controller costs differ: forming the spectral\nmatrix costs $O(nd^2)$ arithmetic and its eigendecomposition costs $O(d^3)$;\nrandom direction generation costs $O(d)$. These overheads are explicitly\nadditional, although small in these low-dimensional experiments.\n\n",
+          "passage_sha256": "2e8884d1f0a7807b64f438ac22ccacf8e6a35b027104fa31bce015e0852dced5",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-model": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-controller": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            111,
+            127
+          ],
+          "id": "SRC-F02-F12-fixed-control",
+          "title": "Fixed-width comparison and parameter-update proxy",
+          "classification": "resource_accounting",
+          "dependencies": [
+            "SRC-F02-F12-capacity",
+            "SRC-F02-F12-optimization"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Fixed width uses distinct random initialization. T+floor(P(d+3)/(2d+5)),P=0or100 is an operation-count proxy, not measured FLOPs or wall time. Additional validation labels belong only to gated comparisons.",
+          "complete_scoped_assertion": "",
+          "original_passage": "We also train fixed width-two networks from standard random initialization.\nOne comparison matches the number of optimization updates, including any\nwidth-one pretraining. A second matches the approximate number of\nparameter-example updates: after $P$ pretraining steps and $T$ growth steps,\nthe fixed model receives\n\\[\n T+\\left\\lfloor\\frac{P(d+3)}{2d+5}\\right\\rfloor\n\\]\nupdates. This is an operation-count proxy, not a claim of identical measured\nFLOPs, optimizer cost, or wall time. $P=0$ for the prescribed stationary starts\nand $P=100$ for the two pretrained regimes. We do not call equal updates and\nequal compute the same comparison. All methods use the same training examples;\nonly gated decisions consume the separate validation labels. Raw records retain\nthese resource formulas, controller costs, selected directions, split matrices,\nimmediate and post-training risks, validation events, prediction changes,\nparameter displacements, and fitted network parameters.\n\n",
+          "passage_sha256": "86d094e28185ef9db748ac1963d748dcb7fca6c30233fa0a05f6aa900935a429",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-capacity": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-optimization": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            128,
+            136
+          ],
+          "id": "SRC-F02-F12-memory",
+          "title": "Live branch memory and aggregate runtime",
+          "classification": "empirical_resource_report",
+          "dependencies": [
+            "SRC-F02-F12-gate",
+            "SRC-F02-F12-fixed-control"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Individual predictor size is not peak memory; candidates, continuation and optimizer state coexist. Oracle/comparator research costs are not free adaptation.85.53s is an aggregate historical report, not a per-method timing comparison.",
+          "complete_scoped_assertion": "",
+          "original_passage": "The reported parameter counts describe individual predictors, not total live\nprocess memory. A gate retains a continuation and a growth candidate, together\nwith optimizer state during fitting; its peak memory and branch-training cost\nexceed the final predictor size. The implementation additionally fits every\ncomparison and oracle for measurement. Those research costs cannot be credited\nas free online adaptation. The entire 1280-configuration bridge run took\n85.53 seconds on the local CPU environment; this aggregate wall time is not a\nper-method runtime comparison.\n\n",
+          "passage_sha256": "0d562e66eabc3a0c4849bcbf50fb9ab5bb3ff55e5c47e5f0a546ee5513f2a238",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-gate": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-fixed-control": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            137,
+            143
+          ],
+          "id": "SRC-F02-F12-implementation-checks",
+          "title": "Reported gradient and small-split diagnostics",
+          "classification": "empirical_or_computational_report",
+          "dependencies": [
+            "SRC-F02-F12-model",
+            "SRC-F02-axis-splitting-expansion"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Reported finite-difference error8.16e-11 and risk-ratio1.000000199 at1e-4 support implementation only. No diagnostic script or model was executed in this intake.",
+          "complete_scoped_assertion": "",
+          "original_passage": "Independent implementation checks compare analytic gradients against central\nfinite differences (maximum absolute error $8.16\\times10^{-11}$), verify exact\nfunction preservation at zero split displacement, and compare the actual\nsmall-displacement risk change with the derived quadratic term. At\n$\\varepsilon=10^{-4}$ their ratio is $1.000000199$. These checks support the\nimplementation; they do not replace the mathematical proofs.\n\n",
+          "passage_sha256": "7a351d884d2bcce144b8c2e220708dc0b6ceb90f9e0ce996e1d83612182d8e50",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-model": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-axis-splitting-expansion": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            144,
+            145
+          ],
+          "id": "SRC-F02-F12-bridge-table-include",
+          "title": "Bridge table inclusion",
+          "classification": "include_contract",
+          "dependencies": [],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "The included table receives a complete separate read and all cells are retained.",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\input{learning_tables.tex}\n\n",
+          "passage_sha256": "dc060b6412cb9bc0e005da9750568c983396797bda2d2e27dee7c0db916ef9eb",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {}
+        },
+        {
+          "lines": [
+            146,
+            159
+          ],
+          "id": "SRC-F02-F12-bridge-figure",
+          "title": "Paired bridge contrast figure caption",
+          "classification": "empirical_figure_component",
+          "dependencies": [
+            "SRC-F02-F12-inference",
+            "SRC-F02-F12-gate",
+            "SRC-F02-F12-capacity"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Caption reviewed as text; figure pixels and result archives were not inspected. Extra gate labels and branch compute remain explicit.",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\begin{figure}[tb]\n \\centering\n \\includegraphics[width=\\textwidth]{../figures/learning_curvature_differences.pdf}\n \\caption{Measured neural training results at $n=1024$. Left: spectral minus\n random split risk at identical architecture and training budgets. Right: the\n heuristic validation-gated spectral model minus width-one continuation; this\n latter comparison additionally uses validation labels and branch-training\n compute. Points average 64 paired repetitions; bars are 95\\% Student-$t$\n intervals. Every risk is evaluated exactly on the finite population after\n fitting from IID labelled samples. Negative values favor the spectral or\n gated method.}\n \\label{fig:bridge-differences}\n\\end{figure}\n\n",
+          "passage_sha256": "47ba51f8890eedcab3fdd633946ade2dcda386c06e136f8805c0b1d92a33cdae",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-inference": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-gate": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-capacity": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            160,
+            174
+          ],
+          "id": "SRC-F02-F12-four-state-result",
+          "title": "Short-budget direction advantage and long-budget erasure",
+          "classification": "empirical_result_with_scope",
+          "dependencies": [
+            "SRC-F02-F12-regimes",
+            "SRC-F02-F12-inference",
+            "SRC-F02-F12-capacity"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Preserve64/64 axis recovery and.00759820 immediate gain, plus30-step.656061/.668094 and300-step.649278/.649280 risks. This is a constructed-regime result subject to matrix-estimation cost, not persistent representational superiority.",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\subsection{What the bridge established, and where it failed}\n\nAt the prescribed four-state start the learned spectral direction selects the\ncorrect axis in all 64 repetitions at both sample sizes. Its immediate\npopulation loss reduction is $0.00759820$ nats; random directions have negative\nmean reductions, i.e. they initially increase the loss. At $n=1024$ and 30\nupdates, spectral growth has mean risk $0.656061$, compared with $0.668094$ for\nrandom growth. Because those branches share the same capacity, data, training\nbudget, and initial checkpoint, this is evidence for the operational direction\nchoice in the designed regime, subject to its extra matrix-estimation cost.\nAfter 300 updates their risks are $0.649278$ and $0.649280$; the directional\nadvantage has essentially disappeared. Thus the local geometric advantage is\nnot a persistent representational advantage when later optimization can\nreorganize both models.\n\n",
+          "passage_sha256": "139787eee007059cbdfbc90f6152c3257b5cdafeac4fad18ba43656a66aaf746",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-regimes": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-inference": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-capacity": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            175,
+            184
+          ],
+          "id": "SRC-F02-F12-rotated-result",
+          "title": "Rotated-input partial success and overfitting",
+          "classification": "empirical_result_with_scope",
+          "dependencies": [
+            "SRC-F02-F12-regimes",
+            "SRC-F02-F12-inference"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Retain44/64 versus61/64 immediate improvements; oracle comparison; shrinking30/300-step advantage; n256 longer-training risk.709556 to.722064 above log2. Negative cases are not dropped.",
+          "complete_scoped_assertion": "",
+          "original_passage": "On the rotated task, the spectral proposal immediately improves population\nloss in 44 of 64 repetitions at $n=256$ and 61 of 64 at $n=1024$. Its immediate\nmean gain rises from $0.001245$ to $0.001795$ nats, compared with $0.001900$ for\nthe population curvature oracle. At $n=1024$ its 30-update advantage over random\nsplitting is $0.002827$ nats; it shrinks to $0.000162$ after 300 updates.\nAt $n=256$, longer retraining instead overfits: spectral population risk grows\nfrom $0.709556$ after 30 updates to $0.722064$ after 300, both above the\nconstant-predictor risk $\\log 2$. This is not hidden by reporting only ratios or\ntraining accuracy.\n\n",
+          "passage_sha256": "410be7ae42720c65ac6c4d59c32d7dc8bcdc2fb3830b4f67d4b48e3ef4b81b88",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-regimes": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-inference": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            185,
+            196
+          ],
+          "id": "SRC-F02-F12-pretraining-limit",
+          "title": "Random and pretrained checkpoints limit generality",
+          "classification": "empirical_result_with_scope",
+          "dependencies": [
+            "SRC-F02-F12-regimes",
+            "SRC-F02-F12-inference",
+            "SRC-F02-axis-uniform-local-min"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Ordinary checkpoints lose reliable alignment; random-start30-step.694734 exceeds.694498 and300-step difference is unresolved. Finite-sample movement along neutral directions does not refute a local population statement at a specified point.",
+          "complete_scoped_assertion": "",
+          "original_passage": "The sample-pretrained and random-start tests are essential limitations.\nAfter ordinary width-one sample training, the selected spectral direction is\nno longer reliably aligned with the designed signal. In the random-start\nregime at $n=1024$, its 30-update risk is slightly higher than random growth\n($0.694734$ versus $0.694498$). At 300 updates there is no resolved difference.\nThe experiment therefore does not establish a generally useful growth rule at\narbitrary trained checkpoints. Moreover, finite-sample training can move along\ninitially neutral parameter directions and escape the particular population\nlocal minimum: width-one continuation is not required to remain constant.\nThe observed continuation improvements do not contradict a local population\nstatement at a specified parameter point.\n\n",
+          "passage_sha256": "12e4d38b5472bc01297eaa89f42b5f0272ded7738e461eeaa3599c77bae6e5f2",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-regimes": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-inference": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-axis-uniform-local-min": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            197,
+            206
+          ],
+          "id": "SRC-F02-F12-null-gate-limit",
+          "title": "Forced-growth harm and empirical gate rejections",
+          "classification": "empirical_result_with_scope",
+          "dependencies": [
+            "SRC-F02-F12-regimes",
+            "SRC-F02-F12-gate"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All immediate no-signal spectral splits are harmful. Acceptance0/64 atn1024 and1/64 atn256 is an observed finite suite, not universal safety. Continuation can itself overfit.",
+          "complete_scoped_assertion": "",
+          "original_passage": "Every forced spectral split in the no-signal task increases the immediate\npopulation loss. At $n=1024$ the validation gate accepts zero of 64 spectral\nproposals at both budgets; at $n=256$ it accepts one of 64 at each budget.\nOn the rotated $n=256$, 300-update condition it rejects all 64 proposals,\npreventing selection of the heavily overfit grown networks. Rejection is\nrelative to a fitted continuation, which may itself overfit; the gate does not\nrecover the unknown Bayes predictor or prove universally safe adaptation.\nThese are empirical gate diagnostics, not an automatic conversion of the\ncurvature theorem into a finite-sample acceptance guarantee.\n\n",
+          "passage_sha256": "680a4cc447f9b382ab65256fe8cf0646d59397117beeaaaa38037f105ee622b3",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-regimes": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-gate": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            207,
+            225
+          ],
+          "id": "SRC-F02-F12-aligned-feature",
+          "title": "Audit repair from antisymmetric contrast to symmetric deformation",
+          "classification": "definition_and_research_history",
+          "dependencies": [
+            "SRC-F02-F12-model"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "The original contrast is not the symmetric predictor deformation, so its failure cannot establish aligned-score failure. Exact initial logit deformation is fixed before fresh seeds; original runs are preserved.",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\subsection{Independent random-initialization information-score probe}\n\\label{sec:information-probe}\n\nBefore choosing the theory-linked experiment, an independent investigation\nimplemented actual width-two to width-three growth on continuous Gaussian\ninputs. It initially used the conditional label information of the\n\\emph{antisymmetric child-activation contrast}\n$\\tanh(a+\\delta u)-\\tanh(a-\\delta u)$, where\n$a=b_j+w_j^\\top x$ and $u=v^\\top x$.\nIndependent adversarial review identified a material limitation: this feature\ncontrast is not the symmetric predictor deformation caused by the prescribed\ninitial split. Its negative result cannot establish failure of an\noperation-aligned information score. We retain all original runs and add a\nfresh-seed ablation with the exact initial logit deformation\n\\[\n Z_v(x)=a_j\\left\\{\\frac{\\tanh(a+\\delta u)+\\tanh(a-\\delta u)}2-\\tanh(a)\\right\\}.\n\\]\nThe corrected feature definition was fixed before drawing its new seeds.\n\n",
+          "passage_sha256": "07cd17f8f25c2eec6d278ed82d03e7aedebcb305d71973d6d57e833511ce5d89",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-model": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            226,
+            237
+          ],
+          "id": "SRC-F02-F12-quantized-cmi",
+          "title": "Three-bin scores and lossy conditioning boundary",
+          "classification": "definition_and_information_scope",
+          "dependencies": [
+            "SRC-F02-F12-aligned-feature"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Aligned features use empirical quantile bins; old contrast thresholds are-.08,.08. Entropy is the specified discrete histogram, not differential entropy. Three-bin current prediction is not full representation, and no Bayes-refitting guarantee follows.",
+          "complete_scoped_assertion": "",
+          "original_passage": "Each candidate is scored by the plug-in conditional mutual information between\nits three-bin feature and the binary target, conditional on a three-quantile-bin\ncurrent prediction. The aligned feature uses three empirical quantile bins.\nThe original antisymmetric feature instead uses the fixed thresholds\n$-0.08,0.08$; its marginal entropy is retained as a separate baseline. Thus\n``entropy'' here refers to that specified three-state activation-contrast\nhistogram, not differential entropy. The conditioning variable is a lossy\nquantization of the current prediction, not the full neural representation.\nConsequently neither score is automatically the recoverable predictive\ninformation of the full model, and neither provides a Bayes-refitting guarantee\nfor the trained network.\n\n",
+          "passage_sha256": "2781ac722521e458d7cb52e6d48c5da5858ca1240b006be00ff0c2f02ab4e1af",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-aligned-feature": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            238,
+            247
+          ],
+          "id": "SRC-F02-F12-probe-evaluation",
+          "title": "Disjoint samples and Monte Carlo input evaluation",
+          "classification": "empirical_protocol_and_scope",
+          "dependencies": [
+            "SRC-F02-F12-quantized-cmi"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "512 train/512 labelled score/8192 held-out Gaussian inputs. Conditional Bernoulli labels are integrated but input expectation is Monte Carlo. Same-input minimum-risk evaluation oracle is optimistic and privileged, not an implementable or exact population optimizer.",
+          "complete_scoped_assertion": "",
+          "original_passage": "For each run, 512 examples train the network, 512 disjoint labelled examples\nscore candidate operations, and 8192 independent inputs evaluate it using the\nknown teacher label probabilities. This evaluation integrates the conditional\nBernoulli label law exactly but only Monte Carlo averages the continuous input\ndistribution; it is not an exact population calculation. Population probabilities\nare never passed to learned selectors. The deliberately optimistic evaluation\noracle chooses the candidate with minimum loss on those same 8192 evaluation\ninputs, and is labelled as an evaluation oracle rather than an implementable\ncontroller or an exact population optimizer.\n\n",
+          "passage_sha256": "a1b3ea1180cf88d0281169baee05861e28a0892bd9cb3fffd0a81ea9e2b814e9",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-quantized-cmi": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            248,
+            271
+          ],
+          "id": "SRC-F02-F12-probe-design",
+          "title": "Gaussian tasks, candidate fitting and resource controls",
+          "classification": "empirical_protocol_and_resource_accounting",
+          "dependencies": [
+            "SRC-F02-F12-aligned-feature",
+            "SRC-F02-F12-probe-evaluation"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Three teacher tasks; width2-to3;300pretrain/.025Adam;8 directions;delta.25;150poststeps. Trained validation fitsall8; CMI uses512 extra score labels, random none and entropy onlyinputs. Fixed width uses2/3 leading-width proxy, not exact parameter/FLOP matching.",
+          "complete_scoped_assertion": "",
+          "original_passage": "All three tasks use $X\\sim N(0,I_3)$ and\n$P(Y=1\\mid X)=0.05+0.90\\operatorname{sigmoid}(g(X))$.\nThe linear-null task has $g(x)=2x_1$. The localized task has\n$g(x)=1.5x_1+4\\tanh(2x_2+1)\\tanh(2x_3-1)$.\nThe teacher task uses four tanh units with fixed weights, biases, and output\ncoefficients specified exactly in the released code. Width-two students start\nrandomly and receive 300 full-batch Adam updates with learning rate $0.025$.\nEach of the two units has four independently drawn Gaussian split directions,\nnormalized to unit length, for eight candidate operations. The perturbation\nscale is $\\delta=0.25$ and each candidate then receives 150 updates of all\nparameters. Random choice, the two information scores, and marginal entropy\nselect among the same candidates before retraining. A separately labelled\ntrained-validation control trains all eight candidates and selects by score-set\nlog loss. It has an eightfold candidate-fitting cost; that benefit cannot be\ncredited to a cheap information score. Width-two continuation and fixed\nwidth-three controls receive the corresponding prescribed update budgets.\nInformation scoring uses 512 additional labelled score examples; random\nselection does not use those labels, and the entropy proxy uses only score\ninputs. Therefore any positive comparison with random selection would also\nhave to account for this extra supervised information. Here no resolved aligned\nCMI advantage survives even with that access. The fixed-width approximate\ncompute comparator scales the width-two pretraining budget by $2/3$, explicitly a leading-width proxy rather than exact\nparameter/FLOP matching.\n\n",
+          "passage_sha256": "88018f3131530d2a5834c8f31ab035bf4de8aeef774ebf16e81829f644d3ea8b",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-aligned-feature": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-probe-evaluation": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            272,
+            280
+          ],
+          "id": "SRC-F02-F12-probe-seeds",
+          "title": "Pilot changes and fresh-seed audit provenance",
+          "classification": "empirical_protocol_and_research_history",
+          "dependencies": [
+            "SRC-F02-F12-probe-design"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Pilot4seeds/250presteps differs from32seed/300presteps; old seeds17000-17031 and new aligned41000-41031 are distinct. No broad benchmark or universal rejection is supported. Fresh-seed precommitment is a source report, not independently reconstructed.",
+          "complete_scoped_assertion": "",
+          "original_passage": "The original four-seed pilot used 250 pretraining updates and is preserved;\nsubsequent exploratory and aligned runs use 300. Thus the pilot-to-expanded\ncomparison does not change only the repetition count. The 32-seed exploratory\nrun is also preserved, with seeds $17000,\\ldots,17031$. The aligned ablation uses 32 new seeds\n$41000,\\ldots,41031$ after the audit-triggered definition change. No fresh evaluation\nresult was used to tune that feature definition, the bin count, the optimizer,\nor the candidate perturbation. It remains a small synthetic mechanism study,\nnot a broad benchmark or a universal rejection of information-guided growth.\n\n",
+          "passage_sha256": "8ce0a6d36d1f9c904904451bb6b91fabf3aa6856b3e467c3f2ad5a2f734eab89",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-probe-design": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            281,
+            295
+          ],
+          "id": "SRC-F02-F12-teacher-parameters",
+          "title": "Exact teacher matrix and Gaussian initialization",
+          "classification": "definition_and_model_specification",
+          "dependencies": [
+            "SRC-F02-F12-probe-design"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All twelve W entries, four biases, four output coefficients and initialization distributions are preserved in the raw passage. Shared helper source is not fully inspected in this tranche.",
+          "complete_scoped_assertion": "",
+          "original_passage": "For complete specification, the teacher function is\n$g(x)=\\tanh(x^\\top W+\\beta^\\top)\\alpha$ with\n\\[\n W=\\begin{pmatrix}\n 1.8&-1.4&0.4&1.2\\\\\n 0.4&1.8&-1.7&0.8\\\\\n -1.5&0.3&1.3&-1.2\n \\end{pmatrix},\\qquad\n \\beta=(0.4,-0.5,0.2,1)^\\top,\\qquad\n \\alpha=(2,-2,2,-1.5)^\\top.\n\\]\nStandard random initialization in both studies uses independent input weights\n$N(0,0.8^2)$, hidden biases $N(0,0.1^2)$, output coefficients\n$N(0,0.5^2)$, and intercept zero.\n\n",
+          "passage_sha256": "32e53b5caef7b5c369356ee28b516537b032ed804d6d2410d6be943003976b6f",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-probe-design": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            296,
+            297
+          ],
+          "id": "SRC-F02-F12-aligned-table-include",
+          "title": "Aligned information table inclusion",
+          "classification": "include_contract",
+          "dependencies": [],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "The included table receives a complete separate read and all cells are retained.",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\input{learning_aligned_table.tex}\n\n",
+          "passage_sha256": "e8cd59c11731d476542911aec969e17c1ce711d0d5a4628ae24075261912e921",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {}
+        },
+        {
+          "lines": [
+            298,
+            311
+          ],
+          "id": "SRC-F02-F12-aligned-figure",
+          "title": "Fresh-seed information comparison figure caption",
+          "classification": "empirical_figure_component",
+          "dependencies": [
+            "SRC-F02-F12-probe-evaluation",
+            "SRC-F02-F12-probe-design",
+            "SRC-F02-F12-probe-seeds"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Paired32-seed intervals;8192held-outGaussian inputs; eight-candidate validation and fixed-width initialization/compute caveats. Text only; saved figure/data were not read.",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\begin{figure}[tb]\n \\centering\n \\includegraphics[width=\\textwidth]{../figures/learning_information_aligned.pdf}\n \\caption{Fresh-seed information-score ablation: paired risk differences from\n random growth over 32 independent repetitions, with 95\\% Student-$t$ intervals.\n Aligned CMI uses the exact initial symmetric split logit deformation; contrast\n CMI uses the original antisymmetric activation contrast. Trained validation\n fits all eight candidates; fixed width 3 has a distinct initialization and a\n leading-width compute proxy. Risks average the true conditional label loss\n over 8192 held-out Gaussian inputs, not an exactly enumerated population.\n This plot is generated solely from saved experimental outputs.}\n \\label{fig:aligned-information}\n\\end{figure}\n\n",
+          "passage_sha256": "17cb3b5de121921882d1943dee95bac616a91b60135749d4b63277203ac574c1",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-probe-evaluation": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-probe-design": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-probe-seeds": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            312,
+            328
+          ],
+          "id": "SRC-F02-F12-aligned-result",
+          "title": "Unresolved aligned CMI and retained positive entropy control",
+          "classification": "empirical_result_with_scope",
+          "dependencies": [
+            "SRC-F02-F12-probe-evaluation",
+            "SRC-F02-F12-probe-design",
+            "SRC-F02-F12-probe-seeds",
+            "SRC-F02-F12-quantized-cmi"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Preserve all three paired aligned-minus-random intervals including nulls; localized entropy advantage.022459±.011681 excludeszero. This observed positive control does not establish invariant entropy validity or generalize to all information scores.",
+          "complete_scoped_assertion": "",
+          "original_passage": "The aligned score does not show a resolved advantage over random growth in\nany of these three tests. Its paired mean differences are\n$+0.000999\\pm0.001588$ nats on the teacher task,\n$+0.002634\\pm0.009912$ on the localized task, and\n$-0.000666\\pm0.002350$ on the linear-null task, where each uncertainty is a\n95\\% Student-$t$ interval half-width across the 32 fresh seeds.\nThe localized task offers clear scope for improvement from additional capacity,\nbut the aligned information score does not identify the most useful operation:\nits mean risk is $0.518572$, compared with $0.493478$ for the specified entropy\nproxy and $0.488745$ for the fixed-width approximate-compute control.\nThe entropy proxy has a paired advantage over random growth of\n$0.022459\\pm0.011681$ nats on this task, whose interval excludes zero; this\npositive measured finding is retained alongside the information-score nulls.\nThis observation does not make marginal activation entropy a valid invariant\nprinciple. It shows that, in this experiment, the proposed label-information\nproxy failed even to outperform a simple competing score.\n\n",
+          "passage_sha256": "a8c99b1e40bae0a49b9a67a1680a46a337348f3c31f23e96b3d98c2fb0e20711",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-probe-evaluation": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-probe-design": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-probe-seeds": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-quantized-cmi": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            329,
+            338
+          ],
+          "id": "SRC-F02-F12-forced-growth-limit",
+          "title": "Continuation and selection-cost limitations",
+          "classification": "empirical_result_with_scope",
+          "dependencies": [
+            "SRC-F02-F12-probe-design",
+            "SRC-F02-F12-aligned-result",
+            "SRC-F02-F12-aligned-feature"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Width2continuation.529499 is below aligned growth.535339 on linear-null. Forced candidate selection does not decide whether to grow; trained validation is not a cheap score. Preserve the original adverse proxy audit.",
+          "complete_scoped_assertion": "",
+          "original_passage": "On the linear-null task, continuing width two achieves mean risk $0.529499$,\nbelow the aligned-growth risk $0.535339$. Information-score selection in this\nstudy was forced to grow and therefore did not itself solve the decision of\nwhether to grow. Trained validation often improves candidate selection, but it\npays to fit all candidates and is not evidence for a cheap information-based\ncontroller. The original 32-seed antisymmetric-proxy run is also preserved:\nits apparent four-seed localized-task benefit did not become a resolved\nconditional-information advantage after expansion. The audit-triggered aligned\nablation prevents that initially flawed proxy from carrying the conclusion.\n\n",
+          "passage_sha256": "ceef714bdf02b5508f805ff42768e426fe525e1c1df34a1293b035b362bf15c9",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-probe-design": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-aligned-result": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-aligned-feature": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            339,
+            349
+          ],
+          "id": "SRC-F02-F12-conclusion",
+          "title": "Narrow mechanism bridge and explicit failure boundaries",
+          "classification": "empirical_conclusion_with_scope",
+          "dependencies": [
+            "SRC-F02-F12-four-state-result",
+            "SRC-F02-F12-rotated-result",
+            "SRC-F02-F12-pretraining-limit",
+            "SRC-F02-F12-null-gate-limit",
+            "SRC-F02-F12-aligned-result",
+            "SRC-F02-F12-forced-growth-limit"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Short-budget constructed-checkpoint benefit does not establish general autonomous architecture learning. The empirical conclusion is not promoted to a new theorem or full global dedup.",
+          "complete_scoped_assertion": "",
+          "original_passage": "The supported advance is consequently narrow and explicit. Input--residual\ngeometry can identify a beneficial real neuronal operation from finite samples\nat a constructed stationary checkpoint, whereas unit-local scalar observables\ncannot identify its direction. Equal-capacity neural training verifies that\nthis matters under a short optimization budget. Longer training, ordinary\npretraining, irrelevant inputs, and no-signal tasks expose its limitations.\nThe information-score experiments further show that defining and estimating a\nconditional label-information quantity does not by itself supply an effective\nneural structural controller. These findings establish a testable bridge and\nits failure boundaries, not a general autonomous architecture-learning method.\n\n",
+          "passage_sha256": "ddb9d87546718211eaf9e2b682a38ed16745c3b8af6918e81c794d606a97e3bf",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-four-state-result": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-rotated-result": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-pretraining-limit": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-null-gate-limit": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-aligned-result": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-forced-growth-limit": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            350,
+            355
+          ],
+          "id": "SRC-F02-F12-resources-limit",
+          "title": "Artifact availability and one-event limitation",
+          "classification": "empirical_resource_and_scope_report",
+          "dependencies": [
+            "SRC-F02-F12-conclusion"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Historical local NumPy/SciPy CPU and artifact availability are source reports. One structural decision per run does not establish repeated lifelong growth. No data/results/model execution was performed here.",
+          "complete_scoped_assertion": "",
+          "original_passage": "All raw runs, failed or unfavorable conditions, seed ranges, learned matrices,\nmodel parameters, resource proxies, and rerunnable figure scripts are included.\nThe main neural studies use only the existing local NumPy/SciPy environment;\nno GPU, cloud resource, paid API, external dataset, or system-wide installation\nwas used. The experiments contain one structural decision per run and do not\nestablish the behavior of repeated, lifelong growth.\n",
+          "passage_sha256": "ec68fd6f6577f7dfe8e2655fd45f71db7d82df2e3c7a452bccb17bc5e186e959",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-conclusion": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        }
+      ],
+      "source_record_credit": 0,
+      "proof_credit": 0
+    },
+    {
+      "path": "phase2/manuscript/learning_tables.tex",
+      "sha256": "249c93be95c7144654614cb2a9a93fbdb66640e56d4efa3ec65f0d81bc727c46",
+      "line_count": 19,
+      "read_scope": "Every original line read, including protocol, formulas, empirical results, includes, table cells and all explicit limitations; source text only, no execution or raw-data access.",
+      "exact_byte_paths": [
+        {
+          "path": "phase2/manuscript/learning_tables.tex",
+          "sha256": "249c93be95c7144654614cb2a9a93fbdb66640e56d4efa3ec65f0d81bc727c46",
+          "mapping": "exact_bytes_same_group"
+        }
+      ],
+      "segments": [
+        {
+          "lines": [
+            1,
+            8
+          ],
+          "id": "SRC-F02-F12-bridge-table-columns",
+          "title": "Caption, comparator and reported-risk columns",
+          "classification": "empirical_table_definition",
+          "dependencies": [
+            "SRC-F02-F12-bridge-table-include",
+            "SRC-F02-F12-inference",
+            "SRC-F02-F12-fixed-control",
+            "SRC-F02-F12-regimes"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Caption and complete parent source fix the evaluation, paired intervals and compute caveats. No raw-outcome verification.",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\begin{table}[tb]\n\\centering\\footnotesize\\setlength{\\tabcolsep}{4pt}\n\\caption{Actual finite-sample neural training at $n=1024$. Entries are exact population log loss after fitting; $\\Delta$ is the paired spectral-minus-random mean with a 95\\% Student-$t$ interval half-width across 64 independent seeds. $T$ is the post-growth update budget. Fixed width uses the approximate parameter-update budget described in the text. Lower is better.}\n\\label{tab:neural-results}\n\\begin{tabular}{@{}llrrrrr@{}}\n\\toprule\nRegime & $T$ & Spectral & Random & Fixed 2 & Continue 1 & $\\Delta\\pm$ half-width\\\\\n\\midrule\n",
+          "passage_sha256": "c88a1e4b0e9779fe50270ae60924d8150362d774269beca7777c88b337c52c19",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-bridge-table-include": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-inference": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-fixed-control": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-regimes": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            9,
+            9
+          ],
+          "id": "SRC-F02-F12-bridge-table-row-1",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F02-F12-bridge-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells are preserved, including sign and interval half-width. Rounded table means cannot reconstruct higher-precision paired differences. No theorem credit or raw-data reconstruction.",
+          "complete_scoped_assertion": "",
+          "original_passage": "Four states & 30 & 0.65606 & 0.66809 & 0.68782 & 0.69323 & $-0.012033 \\pm 0.003104$ \\\\\n",
+          "passage_sha256": "20f77cda8d8e4e2288fdfa621d1a31b9398ce32473592dd9bd48c08acb7231d8",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-bridge-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Four states",
+            "30",
+            "0.65606",
+            "0.66809",
+            "0.68782",
+            "0.69323",
+            "$-0.012033 \\pm 0.003104$"
+          ]
+        },
+        {
+          "lines": [
+            10,
+            10
+          ],
+          "id": "SRC-F02-F12-bridge-table-row-2",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F02-F12-bridge-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells are preserved, including sign and interval half-width. Rounded table means cannot reconstruct higher-precision paired differences. No theorem credit or raw-data reconstruction.",
+          "complete_scoped_assertion": "",
+          "original_passage": "Four states & 300 & 0.64928 & 0.64928 & 0.65256 & 0.68002 & $-0.000002 \\pm 0.000003$ \\\\\n",
+          "passage_sha256": "1ab30f8db99d66d15fb74e6943cfb41f0909618578e8127abbb29ae6d47700c9",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-bridge-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Four states",
+            "300",
+            "0.64928",
+            "0.64928",
+            "0.65256",
+            "0.68002",
+            "$-0.000002 \\pm 0.000003$"
+          ]
+        },
+        {
+          "lines": [
+            11,
+            11
+          ],
+          "id": "SRC-F02-F12-bridge-table-row-3",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F02-F12-bridge-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells are preserved, including sign and interval half-width. Rounded table means cannot reconstruct higher-precision paired differences. No theorem credit or raw-data reconstruction.",
+          "complete_scoped_assertion": "",
+          "original_passage": "Rotated 8D & 30 & 0.69175 & 0.69458 & 0.69526 & 0.69744 & $-0.002827 \\pm 0.000588$ \\\\\n",
+          "passage_sha256": "eddabb630ed266d9136c8c2ed7887b3c9bb5a8eb93df4f3f7950538e966c499e",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-bridge-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Rotated 8D",
+            "30",
+            "0.69175",
+            "0.69458",
+            "0.69526",
+            "0.69744",
+            "$-0.002827 \\pm 0.000588$"
+          ]
+        },
+        {
+          "lines": [
+            12,
+            12
+          ],
+          "id": "SRC-F02-F12-bridge-table-row-4",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F02-F12-bridge-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells are preserved, including sign and interval half-width. Rounded table means cannot reconstruct higher-precision paired differences. No theorem credit or raw-data reconstruction.",
+          "complete_scoped_assertion": "",
+          "original_passage": "Rotated 8D & 300 & 0.68955 & 0.68971 & 0.69159 & 0.69488 & $-0.000162 \\pm 0.000251$ \\\\\n",
+          "passage_sha256": "5c08b517e28837f723a570b49b8fcd24d90e1f64c2f3c8e02119f19b1d47dd8e",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-bridge-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Rotated 8D",
+            "300",
+            "0.68955",
+            "0.68971",
+            "0.69159",
+            "0.69488",
+            "$-0.000162 \\pm 0.000251$"
+          ]
+        },
+        {
+          "lines": [
+            13,
+            13
+          ],
+          "id": "SRC-F02-F12-bridge-table-row-5",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F02-F12-bridge-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells are preserved, including sign and interval half-width. Rounded table means cannot reconstruct higher-precision paired differences. No theorem credit or raw-data reconstruction.",
+          "complete_scoped_assertion": "",
+          "original_passage": "Random start & 30 & 0.69473 & 0.69450 & 0.69352 & 0.69450 & $+0.000236 \\pm 0.000180$ \\\\\n",
+          "passage_sha256": "22b81c7b5c7a41c03119127e5e6d352aedc8508c6663fb9e7a7075c697cb733d",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-bridge-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Random start",
+            "30",
+            "0.69473",
+            "0.69450",
+            "0.69352",
+            "0.69450",
+            "$+0.000236 \\pm 0.000180$"
+          ]
+        },
+        {
+          "lines": [
+            14,
+            14
+          ],
+          "id": "SRC-F02-F12-bridge-table-row-6",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F02-F12-bridge-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells are preserved, including sign and interval half-width. Rounded table means cannot reconstruct higher-precision paired differences. No theorem credit or raw-data reconstruction.",
+          "complete_scoped_assertion": "",
+          "original_passage": "Random start & 300 & 0.69373 & 0.69371 & 0.69124 & 0.69421 & $+0.000019 \\pm 0.000609$ \\\\\n",
+          "passage_sha256": "1467cca4681702073073bd7447c521c2c18dab1aef280f9edce12d31a6a656bc",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-bridge-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "Random start",
+            "300",
+            "0.69373",
+            "0.69371",
+            "0.69124",
+            "0.69421",
+            "$+0.000019 \\pm 0.000609$"
+          ]
+        },
+        {
+          "lines": [
+            15,
+            15
+          ],
+          "id": "SRC-F02-F12-bridge-table-row-7",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F02-F12-bridge-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells are preserved, including sign and interval half-width. Rounded table means cannot reconstruct higher-precision paired differences. No theorem credit or raw-data reconstruction.",
+          "complete_scoped_assertion": "",
+          "original_passage": "No signal & 30 & 0.69866 & 0.69797 & 0.69640 & 0.69770 & $+0.000691 \\pm 0.000179$ \\\\\n",
+          "passage_sha256": "0350535af0754d0b02ca0bbfc9d911b5858508306d23f12d7d81b34088e1b1ef",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-bridge-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "No signal",
+            "30",
+            "0.69866",
+            "0.69797",
+            "0.69640",
+            "0.69770",
+            "$+0.000691 \\pm 0.000179$"
+          ]
+        },
+        {
+          "lines": [
+            16,
+            16
+          ],
+          "id": "SRC-F02-F12-bridge-table-row-8",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F02-F12-bridge-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells are preserved, including sign and interval half-width. Rounded table means cannot reconstruct higher-precision paired differences. No theorem credit or raw-data reconstruction.",
+          "complete_scoped_assertion": "",
+          "original_passage": "No signal & 300 & 0.70064 & 0.70068 & 0.70008 & 0.69805 & $-0.000046 \\pm 0.000064$ \\\\\n",
+          "passage_sha256": "737ed681ce588aa173dab483f79d86c2e1a4a2bb9d440857b0a6f078acfc521e",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-bridge-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "No signal",
+            "300",
+            "0.70064",
+            "0.70068",
+            "0.70008",
+            "0.69805",
+            "$-0.000046 \\pm 0.000064$"
+          ]
+        },
+        {
+          "lines": [
+            17,
+            19
+          ],
+          "id": "SRC-F02-F12-bridge-table-closing",
+          "title": "Table closing structure",
+          "classification": "layout",
+          "dependencies": [],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\bottomrule\n\\end{tabular}\n\\end{table}\n",
+          "passage_sha256": "bdd327755bdcaaa52bd15503e6a7d4f6f62ab408ec0baa5fab38ef9c76975b7a",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {}
+        }
+      ],
+      "source_record_credit": 0,
+      "proof_credit": 0
+    },
+    {
+      "path": "phase2/manuscript/learning_aligned_table.tex",
+      "sha256": "17f1224e911ed30b25582312b6c37a6da14cc7c89f8d28e4634c567ee3912fd3",
+      "line_count": 14,
+      "read_scope": "Every original line read, including protocol, formulas, empirical results, includes, table cells and all explicit limitations; source text only, no execution or raw-data access.",
+      "exact_byte_paths": [
+        {
+          "path": "phase2/manuscript/learning_aligned_table.tex",
+          "sha256": "17f1224e911ed30b25582312b6c37a6da14cc7c89f8d28e4634c567ee3912fd3",
+          "mapping": "exact_bytes_same_group"
+        }
+      ],
+      "segments": [
+        {
+          "lines": [
+            1,
+            8
+          ],
+          "id": "SRC-F02-F12-aligned-table-columns",
+          "title": "Caption, comparator and reported-risk columns",
+          "classification": "empirical_table_definition",
+          "dependencies": [
+            "SRC-F02-F12-aligned-table-include",
+            "SRC-F02-F12-probe-evaluation",
+            "SRC-F02-F12-probe-design",
+            "SRC-F02-F12-probe-seeds"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "Caption and complete parent source fix the evaluation, paired intervals and compute caveats. No raw-outcome verification.",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\begin{table}[tb]\n\\centering\\footnotesize\\setlength{\\tabcolsep}{5pt}\n\\caption{Fresh-seed operation-aligned information-score ablation. Risks integrate the teacher label probability on 8192 held-out Gaussian inputs, and are averaged across 32 seeds. The last column gives aligned-CMI minus random-growth risk with a paired 95\\% Student-$t$ interval half-width. Fixed width 3 uses the leading-width compute proxy; its initialization differs from the grown model.}\n\\label{tab:aligned-probe}\n\\begin{tabular}{@{}lrrrrr@{}}\n\\toprule\nTask & Aligned CMI & Random & Entropy & Fixed 3 & Difference $\\pm$ half-width\\\\\n\\midrule\n",
+          "passage_sha256": "2d8e7aafd56d00def602693953dcbc496230b9bcb9a27cc4cc9884ff22531a90",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-aligned-table-include": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-probe-evaluation": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-probe-design": "source_definition_or_component_dependency_no_proof_transfer",
+            "SRC-F02-F12-probe-seeds": "source_definition_or_component_dependency_no_proof_transfer"
+          }
+        },
+        {
+          "lines": [
+            9,
+            9
+          ],
+          "id": "SRC-F02-F12-aligned-table-row-1",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F02-F12-aligned-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells are preserved, including sign and interval half-width. Rounded table means cannot reconstruct higher-precision paired differences. No theorem credit or raw-data reconstruction.",
+          "complete_scoped_assertion": "",
+          "original_passage": "teacher & 0.40350 & 0.40250 & 0.40364 & 0.40093 & $+0.00100 \\pm 0.00159$ \\\\\n",
+          "passage_sha256": "1b71b129df9ac1a5a66f0333daffe35b8bf0bfed50f0873d35656d9a63381962",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-aligned-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "teacher",
+            "0.40350",
+            "0.40250",
+            "0.40364",
+            "0.40093",
+            "$+0.00100 \\pm 0.00159$"
+          ]
+        },
+        {
+          "lines": [
+            10,
+            10
+          ],
+          "id": "SRC-F02-F12-aligned-table-row-2",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F02-F12-aligned-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells are preserved, including sign and interval half-width. Rounded table means cannot reconstruct higher-precision paired differences. No theorem credit or raw-data reconstruction.",
+          "complete_scoped_assertion": "",
+          "original_passage": "localized & 0.51857 & 0.51594 & 0.49348 & 0.48874 & $+0.00263 \\pm 0.00991$ \\\\\n",
+          "passage_sha256": "1bd82376e9b2636f20e18e51e6b6e405259013c8717fb4800b732039514b9dd5",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-aligned-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "localized",
+            "0.51857",
+            "0.51594",
+            "0.49348",
+            "0.48874",
+            "$+0.00263 \\pm 0.00991$"
+          ]
+        },
+        {
+          "lines": [
+            11,
+            11
+          ],
+          "id": "SRC-F02-F12-aligned-table-row-3",
+          "title": "Verbatim reported risk row",
+          "classification": "empirical_component_no_theorem_credit",
+          "dependencies": [
+            "SRC-F02-F12-aligned-table-columns"
+          ],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "All printed cells are preserved, including sign and interval half-width. Rounded table means cannot reconstruct higher-precision paired differences. No theorem credit or raw-data reconstruction.",
+          "complete_scoped_assertion": "",
+          "original_passage": "linear null & 0.53534 & 0.53601 & 0.53724 & 0.53359 & $-0.00067 \\pm 0.00235$ \\\\\n",
+          "passage_sha256": "96edf49305ea39a225acc926044c2265cfa0e7fc100b8044337cda5a921a5ac2",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {
+            "SRC-F02-F12-aligned-table-columns": "source_definition_or_component_dependency_no_proof_transfer"
+          },
+          "empirical_cells_verbatim": [
+            "linear null",
+            "0.53534",
+            "0.53601",
+            "0.53724",
+            "0.53359",
+            "$-0.00067 \\pm 0.00235$"
+          ]
+        },
+        {
+          "lines": [
+            12,
+            14
+          ],
+          "id": "SRC-F02-F12-aligned-table-closing",
+          "title": "Table closing structure",
+          "classification": "layout",
+          "dependencies": [],
+          "parent_claim_ids": [],
+          "hypotheses": "",
+          "scope_notes": "",
+          "complete_scoped_assertion": "",
+          "original_passage": "\\bottomrule\n\\end{tabular}\n\\end{table}\n",
+          "passage_sha256": "bdd327755bdcaaa52bd15503e6a7d4f6f62ab408ec0baa5fab38ef9c76975b7a",
+          "review_status": "full_source_context_read_only_no_kernel_credit",
+          "formal_status": "not_reviewed_against_lean",
+          "dependency_roles": {}
+        }
+      ],
+      "source_record_credit": 0,
+      "proof_credit": 0
+    }
+  ],
+  "external_dependency_nodes": {},
+  "comparison_evidence": [],
+  "existing_parent_context": {
+    "source": "phase2/manuscript/main.tex",
+    "segments": [
+      "SRC-F02-main-experiments-include",
+      "SRC-F02-main-trainable-bridge"
+    ],
+    "new_source_lines": 0,
+    "historical_records_unchanged": true
+  },
+  "generated_table_provenance": {
+    "sources": [
+      {
+        "path": "phase2/code/learning_summarize.py",
+        "source_sha256": "ba811429b594f043c5b7026387cd88402ccd503cd95ec01e8cc134d7816e8ed9",
+        "lines": [
+          1,
+          100
+        ],
+        "original_passage": "\"\"\"Create all neural-study summary tables and figures from saved raw runs.\"\"\"\nimport csv,json\nfrom pathlib import Path\nimport numpy as np\nfrom scipy.stats import t as student_t\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nROOT=Path(__file__).resolve().parents[1]\nR=ROOT/'results'\nF=ROOT/'figures';F.mkdir(parents=True,exist_ok=True)\n\ndef stat(x):\n x=np.asarray(x,dtype=float);return {'mean':float(x.mean()),'t95_halfwidth':float(student_t.ppf(.975,len(x)-1)*x.std(ddof=1)/np.sqrt(len(x))),'n':len(x)}\n\ndef summarize_bridge(path):\n a=json.loads(path.read_text());groups={}\n for r in a['runs']:\n  key=(r['regime'],r['ntrain'],r['poststeps']);groups.setdefault(key,[]).append(r)\n rows=[]\n for (regime,n,steps),rr in groups.items():\n  row={'regime':regime,'ntrain':n,'poststeps':steps,'nseeds':len(rr)}\n  for method in ['spectral','random','oracle']:\n   for metric in ['post_risk','gated_risk','initial_gain','negative_axis_alignment','accepted']:\n    st=stat([r['events'][method][metric] for r in rr])\n    row[f'{method}_{metric}']=st['mean'];row[f'{method}_{metric}_95half']=st['t95_halfwidth']\n  for method in ['continued_width1','fixed_width2_equal_steps','fixed_width2_approx_equal_compute']:\n   st=stat([r[method] for r in rr]);row[method]=st['mean'];row[method+'_95half']=st['t95_halfwidth']\n  for other in ['random','oracle']:\n   st=stat([r['events']['spectral']['post_risk']-r['events'][other]['post_risk'] for r in rr])\n   row[f'spectral_minus_{other}']=st['mean'];row[f'spectral_minus_{other}_95half']=st['t95_halfwidth']\n   gst=stat([r['events']['spectral']['gated_risk']-r['events'][other]['gated_risk'] for r in rr])\n   row[f'gated_spectral_minus_{other}']=gst['mean'];row[f'gated_spectral_minus_{other}_95half']=gst['t95_halfwidth']\n  st=stat([r['events']['spectral']['gated_risk']-r['continued_width1'] for r in rr])\n  row['gated_minus_continued']=st['mean'];row['gated_minus_continued_95half']=st['t95_halfwidth']\n  rows.append(row)\n with (R/(path.stem+'_summary.csv')).open('w') as f:\n  w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)\n return rows,groups\n\ndef plot_bridge(rows,groups):\n plt.rcParams.update({'font.size':9,'axes.spines.right':False,'axes.spines.top':False})\n fig,ax=plt.subplots(1,3,figsize=(12.3,3.7),layout='constrained')\n names=['four_state','rotated_nuisance','no_signal']\n labels=['Four states','Rotated 8-dimensional inputs','No target signal']\n styles=[('spectral_post_risk','Spectral split','#2171b5'),('random_post_risk','Random split','#ef8a62'),\n  ('continued_width1','Continue width 1','#777777'),('fixed_width2_approx_equal_compute','Fixed width 2','#238b45')]\n for axis,name,title in zip(ax,names,labels):\n  rr=[r for r in rows if r['regime']==name and r['poststeps']==300]\n  for key,label,c in styles:\n   axis.errorbar([r['ntrain'] for r in rr],[r[key] for r in rr],\n     yerr=[r[key+'_95half'] for r in rr],marker='o',color=c,label=label,capsize=3)\n  axis.axhline(np.log(2),ls=':',lw=1,color='black',label='Constant population risk' if name=='four_state' else None)\n  axis.set(xscale='log',xlabel='IID training examples (validation same size)',ylabel='Exact population log loss (nats)',title=title)\n fig.legend(*ax[0].get_legend_handles_labels(),loc='outside lower center',ncol=3,frameon=False)\n fig.savefig(F/'learning_curvature_risks.pdf');fig.savefig(F/'learning_curvature_risks.png',dpi=180);plt.close(fig)\n fig,ax=plt.subplots(1,2,figsize=(10.2,3.7),layout='constrained')\n rg=['four_state','rotated_nuisance','sample_pretrained','random_start','no_signal']\n labels=['4 states','Rotated','Pretrained','Random init.','No signal']\n xx=np.arange(len(rg))\n for delta,steps,c in [(-.1,30,'#2171b5'),(.1,300,'#ef8a62')]:\n  rr=[next(r for r in rows if r['regime']==z and r['ntrain']==1024 and r['poststeps']==steps) for z in rg]\n  ax[0].errorbar(xx+delta,[r['spectral_minus_random'] for r in rr],yerr=[r['spectral_minus_random_95half'] for r in rr],\n   fmt='o',color=c,capsize=3,label=f'{steps} post-growth updates')\n  ax[1].errorbar(xx+delta,[r['gated_minus_continued'] for r in rr],yerr=[r['gated_minus_continued_95half'] for r in rr],\n   fmt='o',color=c,capsize=3)\n for a in ax:a.axhline(0,color='black',lw=1);a.set_xticks(xx,labels,rotation=15);a.set_ylabel('Paired population risk difference (nats)')\n ax[0].set_title('Direction advantage: spectral minus random')\n ax[1].set_title('Heuristic validation gate minus continuation')\n ax[0].legend(frameon=False)\n fig.savefig(F/'learning_curvature_differences.pdf');fig.savefig(F/'learning_curvature_differences.png',dpi=180);plt.close(fig)\n\ndef summarize_probe(filename='learning_neural_probe32.json', figure='learning_information_probe'):\n a=json.loads((R/filename).read_text());rows=[]\n for regime in ['teacher','localized','linear_null']:\n  rr=[r for r in a['runs'] if r['regime']==regime]\n  for method in list(rr[0]['selected'])+['continued_width2','fixed_width3_steps','fixed_width3_parameter_compute']:\n   vals=np.array([r['selected'][method]['risk'] if method in r['selected'] else r[method] for r in rr])\n   rand=np.array([r['selected']['random']['risk'] for r in rr]);st=stat(vals);diff=stat(vals-rand)\n   rows.append({'regime':regime,'method':method,**st,'minus_random':diff['mean'],'paired95_halfwidth':diff['t95_halfwidth']})\n with (R/(Path(filename).stem+'_summary.csv')).open('w') as f:\n  w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)\n fig,ax=plt.subplots(1,3,figsize=(12,3.8),layout='constrained',sharey=True)\n methods=['conditional_information','activation_entropy','trained_validation','continued_width2','fixed_width3_parameter_compute']\n labels=['Contrast CMI','Activation entropy','Trained validation','Continue width 2','Fixed width 3']\n if 'aligned_information' in a['runs'][0]['selected']:\n  methods.insert(1,'aligned_information');labels.insert(1,'Aligned CMI')\n for a,regime in zip(ax,['teacher','localized','linear_null']):\n  rr=[next(r for r in rows if r['method']==m and r['regime']==regime) for m in methods]\n  a.errorbar([r['minus_random'] for r in rr],np.arange(len(rr)),xerr=[r['paired95_halfwidth'] for r in rr],fmt='o',capsize=3)\n  a.xaxis.set_major_locator(plt.MaxNLocator(4));a.axvline(0,color='black',lw=1);a.set_yticks(np.arange(len(rr)),labels);a.set(title=regime.replace('_',' '),xlabel='Risk minus random growth (nats)');a.invert_yaxis()\n fig.savefig(F/(figure+'.pdf'));fig.savefig(F/(figure+'.png'),dpi=180)\n plt.close(fig)\n return rows\n\nif __name__=='__main__':\n rows,groups=summarize_bridge(R/'learning_curvature_bridge64.json');plot_bridge(rows,groups);probe=summarize_probe()\n for r in rows:\n  print(r['regime'],r['ntrain'],r['poststeps'],'risk spec/rand/fixed/continue',*[round(r[k],6) for k in ['spectral_post_risk','random_post_risk','fixed_width2_approx_equal_compute','continued_width1']],\n  'diff95',round(r['spectral_minus_random'],6),round(r['spectral_minus_random_95half'],6),'gate',round(r['spectral_accepted'],3),'gatediff95',round(r['gated_minus_continued'],6),round(r['gated_minus_continued_95half'],6))\n",
+        "passage_sha256": "ba811429b594f043c5b7026387cd88402ccd503cd95ec01e8cc134d7816e8ed9",
+        "role": "entire_code_file_read_for_source_provenance_only_no_import_or_execution_no_manuscript_group_credit"
+      },
+      {
+        "path": "phase2/code/plot_learning.py",
+        "source_sha256": "703b1fe5589be87993b304af91bcb7061ffabff17b6a61980d3969ef9265296f",
+        "lines": [
+          1,
+          27
+        ],
+        "original_passage": "\"\"\"Regenerate neural study figures and manuscript tables from saved raw runs.\"\"\"\nfrom pathlib import Path\nfrom learning_summarize import summarize_bridge, plot_bridge, summarize_probe, R\nM=R.parent/'manuscript';M.mkdir(exist_ok=True)\nrows,groups=summarize_bridge(R/'learning_curvature_bridge64.json')\nplot_bridge(rows,groups)\nsummarize_probe()\nprobe=summarize_probe('learning_neural_aligned32.json','learning_information_aligned')\n\nout=[r'\\begin{table}[tb]',r'\\centering\\footnotesize\\setlength{\\tabcolsep}{4pt}',r'\\caption{Actual finite-sample neural training at $n=1024$. Entries are exact population log loss after fitting; $\\Delta$ is the paired spectral-minus-random mean with a 95\\% Student-$t$ interval half-width across 64 independent seeds. $T$ is the post-growth update budget. Fixed width uses the approximate parameter-update budget described in the text. Lower is better.}',r'\\label{tab:neural-results}',r'\\begin{tabular}{@{}llrrrrr@{}}',r'\\toprule',r'Regime & $T$ & Spectral & Random & Fixed 2 & Continue 1 & $\\Delta\\pm$ half-width\\\\',r'\\midrule']\nfor rg,label in [('four_state','Four states'),('rotated_nuisance','Rotated 8D'),('random_start','Random start'),('no_signal','No signal')]:\n for st in [30,300]:\n  z=next(a for a in rows if a['regime']==rg and a['ntrain']==1024 and a['poststeps']==st)\n  v=[float(z[k]) for k in ['spectral_post_risk','random_post_risk','fixed_width2_approx_equal_compute','continued_width1','spectral_minus_random','spectral_minus_random_95half']]\n  out.append(f\"{label} & {st} & {v[0]:.5f} & {v[1]:.5f} & {v[2]:.5f} & {v[3]:.5f} & ${v[4]:+.6f} \\\\pm {v[5]:.6f}$ \"+r'\\\\')\nout+= [r'\\bottomrule',r'\\end{tabular}',r'\\end{table}']\n(M/'learning_tables.tex').write_text('\\n'.join(out)+'\\n')\n\nout=[r'\\begin{table}[tb]',r'\\centering\\footnotesize\\setlength{\\tabcolsep}{5pt}',r'\\caption{Fresh-seed operation-aligned information-score ablation. Risks integrate the teacher label probability on 8192 held-out Gaussian inputs, and are averaged across 32 seeds. The last column gives aligned-CMI minus random-growth risk with a paired 95\\% Student-$t$ interval half-width. Fixed width 3 uses the leading-width compute proxy; its initialization differs from the grown model.}',r'\\label{tab:aligned-probe}',r'\\begin{tabular}{@{}lrrrrr@{}}',r'\\toprule',r'Task & Aligned CMI & Random & Entropy & Fixed 3 & Difference $\\pm$ half-width\\\\',r'\\midrule']\nfor task in ['teacher','localized','linear_null']:\n rr={r['method']:r for r in probe if r['regime']==task}\n vals=[rr[m]['mean'] for m in ['aligned_information','random','activation_entropy','fixed_width3_parameter_compute']]\n d=rr['aligned_information']['minus_random'];hw=rr['aligned_information']['paired95_halfwidth']\n out.append(f\"{task.replace('_',' ')} & \"+' & '.join(f'{v:.5f}' for v in vals)+f' & ${d:+.5f} \\\\pm {hw:.5f}$ '+r'\\\\')\n print(task,'aligned minus random',d,hw)\nout+=[r'\\bottomrule',r'\\end{tabular}',r'\\end{table}']\n(M/'learning_aligned_table.tex').write_text('\\n'.join(out)+'\\n')\n",
+        "passage_sha256": "703b1fe5589be87993b304af91bcb7061ffabff17b6a61980d3969ef9265296f",
+        "role": "entire_code_file_read_for_source_provenance_only_no_import_or_execution_no_manuscript_group_credit"
+      },
+      {
+        "path": "phase2/code/learning_curvature_bridge.py",
+        "source_sha256": "054538a4ce26159863ee001b3d887b3031c398d144bd61d61e35c828615376e8",
+        "lines": [
+          1,
+          130
+        ],
+        "original_passage": "\"\"\"Finite-sample neural growth at the local-observation obstruction.\n\nAll methods see the same training and disjoint validation examples. Evaluation\nuses only the known finite population, never exposed to fitted selectors.\nRun: .venv/bin/python phase2/code/learning_curvature_bridge.py --seeds 64\n\"\"\"\nfrom __future__ import annotations\nimport argparse, json, time, platform\nfrom pathlib import Path\nimport numpy as np\nfrom learning_neural_probe import forward, loss, train, expand, init\nROOT=Path(__file__).resolve().parents[1]\n\ndef base(d):\n    return {'w':np.zeros((d,1)), 'b':np.array([.5]),'v':np.array([1.]),'c':np.asarray(-np.tanh(.5))}\n\ndef task(rng,d,signal=True,rotate=True):\n    q=np.linalg.qr(rng.normal(size=(d,d)))[0] if rotate else np.eye(d)\n    x=np.r_[q.T,-q.T]\n    p=np.full(2*d,.5)\n    if signal:\n        p[[0,d]]+=.15;p[[1,d+1]]-=.15\n    return x,p,q\n\ndef draw(rng,n,x,p):\n    i=rng.integers(len(x),size=n)\n    return x[i],rng.binomial(1,p[i])\n\ndef spectral(x,y,par):\n    pred,h=forward(x,par)\n    a=par['v'][0]*(-2*h[:,0]*(1-h[:,0]**2))*(pred-y)\n    s=(x.T*a)@x/len(x)\n    eig,vec=np.linalg.eigh(s)\n    return vec[:,0],eig,s\n\ndef point_loss(x,y,p):\n    pred=np.clip(forward(x,p)[0],1e-9,1-1e-9)\n    return -y*np.log(pred)-(1-y)*np.log1p(-pred)\n\ndef validate(basepar,cand,x,y):\n    # One prespecified proposal per method, conditional on its training data.\n    d=point_loss(x,y,basepar)-point_loss(x,y,cand)\n    gain=float(d.mean());se=float(d.std(ddof=1)/np.sqrt(len(y)))\n    return gain>1.96*se,gain,se # heuristic normal gate, not a proved confidence guarantee\n\ndef relchange(p,cp):\n    return float(np.sqrt(sum(np.sum((p[k]-cp[k])**2) for k in p)))\n\ndef run(seed,regime,n,steps,presteps):\n    rng=np.random.default_rng(seed)\n    d=2 if regime=='four_state' else 8\n    xp,pop,q=task(rng,d,regime!='no_signal',regime!='four_state')\n    x,y=draw(rng,n,xp,pop);xv,yv=draw(rng,n,xp,pop)\n    par=base(d)\n    if regime=='random_start':\n        par=init(rng,d,1)\n        par=train(x,y,par,presteps,lr=.02)\n    elif regime=='sample_pretrained':\n        par=train(x,y,par,presteps,lr=.02)\n    v,eig,s=spectral(x,y,par)\n    vr=rng.normal(size=d);vr/=np.linalg.norm(vr)\n    # All directions are decided before looking at validation samples.\n    oracle_v,oracle_eig,_=spectral(xp,pop,par)\n    dirs={'spectral':v,'random':vr,'oracle':oracle_v}\n    before=loss(xp,pop,par)\n    cont=train(x,y,par,steps,lr=.02)\n    continued=loss(xp,pop,cont)\n    events={}\n    for name,direction in dirs.items():\n        cp=expand(par,0,direction,delta=.6)\n        fitted=train(x,y,cp,steps,lr=.02)\n        accepted,vg,vse=validate(cont,fitted,xv,yv)\n        immediate_gain=before-loss(xp,pop,cp)\n        events[name]={'direction':direction.tolist(),'negative_axis_alignment':float((direction@q[:,1])**2),\n           'initial_split_risk':loss(xp,pop,cp),'initial_gain':immediate_gain,\n           'initial_curvature':float(direction@s@direction),\n           'post_risk':loss(xp,pop,fitted),'gated_risk':loss(xp,pop,fitted) if accepted else continued,\n           'accepted':bool(accepted),'validation_paired_gain':vg,'validation_se':vse,\n           'parameter_displacement':relchange(cp,fitted),\n           'prediction_change':float(np.mean(np.abs(forward(xp,par)[0]-forward(xp,fitted)[0]))),\n           'post_params':{k:a.tolist() for k,a in fitted.items()}}\n    # Wide controls: same post-branch updates; extra pretraining given fixed width.\n    wide0=init(rng,d,2)\n    fixed_steps=train(x,y,wide0,steps+presteps,lr=.02)\n    fixed_compute=train(x,y,wide0,steps+(presteps*(d+3))//(2*d+5),lr=.02)\n    return {'seed':seed,'regime':regime,'ntrain':n,'nvalidation':n,'poststeps':steps,\n       'presteps':presteps if regime in ['random_start','sample_pretrained'] else 0,\n       'population_inputs':xp.tolist(),'population_probability':pop.tolist(),\n       'initial_risk':before,'continued_width1':continued,\n       'fixed_width2_equal_steps':loss(xp,pop,fixed_steps),\n       'fixed_width2_approx_equal_compute':loss(xp,pop,fixed_compute),\n       'matrix_eigenvalues':eig.tolist(),'estimated_split_matrix':s.tolist(),\n       'training_count_per_state':[(np.all(x==row,axis=1)).sum().item() for row in xp],\n       'events':events,'initial_params':{k:a.tolist() for k,a in par.items()},\n       'final_and_peak_parameters':{'continued':d+3,'grown':2*d+5,\n          'gate_live_final':{'spectral':2*d+5 if events['spectral']['accepted'] else d+3,\n                           'random':2*d+5 if events['random']['accepted'] else d+3}},\n       'resource_units':{'single_grown_fit':n*steps*(2*d+5),'continued_fit':n*steps*(d+3),\n         'spectral_matrix_formation':n*d*d,'spectral_eigendecomposition_order':d**3,\n         'validation_pairs':n,'note':'gate trains continuation and growth branch; those costs count for both spectral and random; oracle is separately labeled'}}\n\ndef main():\n    p=argparse.ArgumentParser();p.add_argument('--seeds',type=int,default=64)\n    p.add_argument('--output',default='learning_curvature_bridge.json')\n    p.add_argument('--ns',default='256,1024');p.add_argument('--steps',default='30,300')\n    a=p.parse_args();t=time.time()\n    ns=[int(x) for x in a.ns.split(',')];steps=[int(x) for x in a.steps.split(',')]\n    out={'kind':'finite_sample_neural_training','config':{\n      'seed_base':27100,'seeds':a.seeds,'ns':ns,'poststeps':steps,'presteps':100,\n      'b':.5,'eta':.15,'delta':.6,'optimizer':'full-batch Adam, lr .02, fresh moments at each branch',\n      'all_parameter_training':True,'growth':'clone unit, half outgoing coefficient, opposite input-weight perturbation',\n      'controller':'residual-weighted input second moment times tanh second derivative, minimum eigenvector',\n      'validation_gate':'paired holdout loss improvement >1.96 estimated standard errors; heuristic normal approximation, no claimed finite-sample guarantee',\n      'oracle':'minimum eigenvector of exact population split matrix at current base; separate privileged diagnostic',\n      'evaluation':'exact uniform finite input population and true conditional label probabilities; training and validation labels sampled IID',\n      'selection':'no test labels/population parameters to learned spectral or random controller',\n      'fixed_control_warning':'For stationary regimes no pretraining was executed, so equal-step/equal-compute labels apply after excluding presteps; fixed controls currently use presteps argument 0 there',\n      'measurement_warning':'operation-count proxies, not measured FLOPs; only total wallclock measured'},\n      'environment':{'python':platform.python_version(),'numpy':np.__version__},'runs':[]}\n    for regime in ['four_state','rotated_nuisance','sample_pretrained','random_start','no_signal']:\n        for n in ns:\n            for st in steps:\n                for j in range(a.seeds):\n                    r=run(27100+j,regime,n,st,100 if regime in ['sample_pretrained','random_start'] else 0)\n                    out['runs'].append(r)\n                print(regime,n,st,'spectral',np.mean([r['events']['spectral']['post_risk'] for r in out['runs'][-a.seeds:]]),flush=True)\n    out['wall_seconds']=time.time()-t\n    path=ROOT/'results'/a.output;path.parent.mkdir(parents=True,exist_ok=True)\n    path.write_text(json.dumps(out,indent=2)); print(path, out['wall_seconds'],flush=True)\nif __name__=='__main__':main()\n",
+        "passage_sha256": "054538a4ce26159863ee001b3d887b3031c398d144bd61d61e35c828615376e8",
+        "role": "entire_code_file_read_for_source_provenance_only_no_import_or_execution_no_manuscript_group_credit"
+      }
+    ],
+    "execution_performed": false,
+    "data_or_result_archives_read": false,
+    "claims": [
+      {
+        "table": "phase2/manuscript/learning_tables.tex",
+        "generator": "phase2/code/plot_learning.py",
+        "route": "plot_learning.py:5 calls summarize_bridge on learning_curvature_bridge64.json; learning_summarize.py:16-39 groups regime/ntrain/poststeps, computes seed means and paired spectral-minus-random t intervals, and writes CSV. plot_learning.py:10-17 renders the same in-memory summary at n1024, four selected regimes and30/300steps; no CSV read-back.",
+        "support_lines": [
+          [
+            5,
+            5
+          ],
+          [
+            10,
+            17
+          ]
+        ],
+        "summary_source_lines": [
+          [
+            13,
+            14
+          ],
+          [
+            16,
+            39
+          ]
+        ]
+      },
+      {
+        "table": "phase2/manuscript/learning_aligned_table.tex",
+        "generator": "phase2/code/plot_learning.py",
+        "route": "plot_learning.py:8 calls summarize_probe for learning_neural_aligned32.json. learning_summarize.py:73-82 groups32-seed tasks, computes selected/control risks and paired differences with stat:13-14. plot_learning.py:19-27 renders aligned/random/entropy/fixed-width means and the paired aligned-minus-random interval.",
+        "support_lines": [
+          [
+            8,
+            8
+          ],
+          [
+            19,
+            27
+          ]
+        ],
+        "summary_source_lines": [
+          [
+            13,
+            14
+          ],
+          [
+            73,
+            82
+          ]
+        ]
+      }
+    ],
+    "bridge_source_support": {
+      "path": "phase2/code/learning_curvature_bridge.py",
+      "lines": [
+        [
+          14,
+          34
+        ],
+        [
+          36,
+          44
+        ],
+        [
+          49,
+          100
+        ],
+        [
+          102,
+          130
+        ]
+      ],
+      "scope": "Source implements prescribed finite populations, input/residual eigenvector, heuristic paired holdout, branch calls, parameter proxies, and64seed loop. Imported helpers forward/loss/train/expand/init are outside this complete read."
+    },
+    "unread_shared_helper_boundary": {
+      "path": "phase2/code/learning_neural_probe.py",
+      "sha256": "9209527e825cdd5538c997c19d633b9227591388c8d36a76fb47fc3559b8f27c",
+      "line_start": 1,
+      "line_end": 174,
+      "read_in_this_tranche": false
+    },
+    "limitation": "Generator text establishes an explicit source route only. No current raw outcomes, historical execution hashes, clipping inactivity, optimizer helper behavior, neural fit or figure pixels were independently reconstructed. This is not full executable verification."
+  },
+  "qualified_variants": [],
+  "standalone_candidate_obligations": [
+    {
+      "id": "CAND-F10-uniform-objective-transfer",
+      "source_segment": "SRC-F05-F10-main-uniform-objective",
+      "related_maximization_segment": "SRC-F05-F10-main-uniform-score",
+      "disposition": "Retain the literal elementary common-event transfer as a source obligation pending global dedup; no immediate canonical record requested. The historical text itself attributes the surrounding uniform-objective meaning to coresets.",
+      "registry_keyword_candidates": [
+        {
+          "id": "F09-round3-C5",
+          "title": "Abstain/refit conditional local endpoint regret",
+          "statement_sha256": "a0979b0d8e4f7d7d1ee75d6d1e938eee1c099757da9c425ad4bba3cda32ea2e8"
+        }
+      ],
+      "global_dedup_complete": false,
+      "F11_disposition": "Explicitly retained pending. The four new empirical files do not establish global equivalence/dedup. The whole corpus denominator and pending sources remain unresolved; no keyword search is promoted to semantic global dedup.",
+      "F12_disposition": "Explicitly retained pending global semantic dedup. Three empirical files and source-provenance reads neither establish global equivalence nor complete the unresolved whole-corpus denominator. No keyword lookup is treated as global dedup."
+    }
+  ],
+  "orientation_intake_queue": {
+    "path": "ORIENTATION_INTAKE_QUEUE.json",
+    "sha256": "3c5e10c32243b169e02a04e5be3fa418042b2732e3b9f2a1ab8e00409fe893cc",
+    "registration_credit": 0,
+    "proof_credit": 0
+  },
+  "empirical_table_components": [
+    {
+      "path": "phase2/manuscript/learning_tables.tex",
+      "rows": 8,
+      "columns": 7,
+      "all_cells_verbatim": true,
+      "source_record_credit": 0,
+      "proof_credit": 0
+    },
+    {
+      "path": "phase2/manuscript/learning_aligned_table.tex",
+      "rows": 3,
+      "columns": 6,
+      "all_cells_verbatim": true,
+      "source_record_credit": 0,
+      "proof_credit": 0
+    }
+  ],
+  "recommended_immediate_new_canonical_records": [],
+  "historical_baseline": {
+    "full_read_groups": 98,
+    "full_read_paths": 144,
+    "full_read_lines": 23908,
+    "immutable": true,
+    "manual_sha256": "5bcf7c1468b4b3beb7262a149827ea7160928f25ad1d63ef12237d7ec5704183"
+  },
+  "proposed_added_full_reads": {
+    "groups": 3,
+    "paths": 3,
+    "lines": 388
+  },
+  "proposed_totals_after_intake": {
+    "groups": 101,
+    "paths": 147,
+    "lines": 24296
+  },
+  "new_line_accounting": {
+    "full_source_lines": 388,
+    "unique_supporting_provenance_code_lines": 257,
+    "primary_total": 645,
+    "incidental_search_lines": 0,
+    "additional_incidental_lines": 0,
+    "conservative_total_max": 645,
+    "cap": 650,
+    "parent_reserved_source_lines": 350,
+    "whole_F12_cap": 1000,
+    "existing_parent_context_new_credit": 0,
+    "orientation_new_source_lines": 0,
+    "metadata_only_does_not_grant_semantic_credit": true,
+    "unique_source_spans": [
+      {
+        "path": "phase2/manuscript/experiments.tex",
+        "sha256": "da3cede73ec0cea748342b90aa085c996f81fe470202e0c434e46fc41ef16f1f",
+        "lines": [
+          1,
+          355
+        ],
+        "role": "full_manuscript"
+      },
+      {
+        "path": "phase2/manuscript/learning_tables.tex",
+        "sha256": "249c93be95c7144654614cb2a9a93fbdb66640e56d4efa3ec65f0d81bc727c46",
+        "lines": [
+          1,
+          19
+        ],
+        "role": "full_manuscript"
+      },
+      {
+        "path": "phase2/manuscript/learning_aligned_table.tex",
+        "sha256": "17f1224e911ed30b25582312b6c37a6da14cc7c89f8d28e4634c567ee3912fd3",
+        "lines": [
+          1,
+          14
+        ],
+        "role": "full_manuscript"
+      },
+      {
+        "path": "phase2/code/learning_summarize.py",
+        "sha256": "ba811429b594f043c5b7026387cd88402ccd503cd95ec01e8cc134d7816e8ed9",
+        "lines": [
+          1,
+          100
+        ],
+        "role": "full_support_code_no_manuscript_credit"
+      },
+      {
+        "path": "phase2/code/plot_learning.py",
+        "sha256": "703b1fe5589be87993b304af91bcb7061ffabff17b6a61980d3969ef9265296f",
+        "lines": [
+          1,
+          27
+        ],
+        "role": "full_support_code_no_manuscript_credit"
+      },
+      {
+        "path": "phase2/code/learning_curvature_bridge.py",
+        "sha256": "054538a4ce26159863ee001b3d887b3031c398d144bd61d61e35c828615376e8",
+        "lines": [
+          1,
+          130
+        ],
+        "role": "full_support_code_no_manuscript_credit"
+      }
+    ],
+    "note": "All six source files were read completely. Repeated display of already-read text adds no unique lines. Filename/hash/line-count metadata, accepted historical semantic records and coordinator acceptance metadata are not new scientific source reads. No data/results archive read."
+  },
+  "live_priority_replacement": {
+    "old_paths_already_complete": [
+      "phase2/manuscript/experiments.tex",
+      "phase2/manuscript/learning_tables.tex",
+      "phase2/manuscript/learning_aligned_table.tex"
+    ],
+    "new_paths": [
+      "phase3/manuscript/betting_followup_table.tex",
+      "phase3/manuscript/paired_table.tex",
+      "phase3/manuscript/results_table.tex"
+    ],
+    "next_precise_unread_boundary": {
+      "path": "phase3/manuscript/betting_followup_table.tex",
+      "sha256": "cb75d4f38839866e1fe6652c0f07b9a09cd7d404353349c02e19fcb53e810042",
+      "line_start": 1,
+      "line_end": 14,
+      "status": "pending_individual_pass",
+      "read_in_this_tranche": false,
+      "reason": "Next small frozen empirical include; reuse accepted Phase3 parent semantic context and then read paired_table.tex:1-15 and results_table.tex:1-30 without assuming table-alone scientific completeness."
+    },
+    "do_not_edit_historical_snapshots": true
+  },
+  "remaining_frozen_pending_groups_after_proposed_intake": 39,
+  "unfrozen_initial_text_files_still_unresolved": 809,
+  "changed_original_source_hashes": [],
+  "source_record_credit_applied": 0,
+  "proof_credit_applied": 0,
+  "canonical_mutations": 0,
+  "semantic_denominator_complete": false,
+  "parent_intake_requirements": [
+    "Validate all six current source bytes and every raw span.",
+    "Keep the98 historical manual source objects and98 inventory source objects exactly unchanged; append only three manuscript groups.",
+    "Retain both explicit orientation intake queue and uniform-objective candidate pending genuine global dedup.",
+    "Apply zero original-record/proof credit to inventory and provenance components.",
+    "Keep39 frozen pending groups and809 unresolved unfrozen initial text files explicit; do not equate source index coverage with proof coverage."
+  ],
+  "dependency_validation": {
+    "segment_ids_unique": true,
+    "all_dependencies_resolve": true,
+    "dangling": []
+  }
+}

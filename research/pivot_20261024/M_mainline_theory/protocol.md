@@ -1,0 +1,15 @@
+# M1 finite diagnostic protocol — frozen before computation
+
+The main deliverable is an analytic six-state restriction theorem for deficits 3/2. Computation is exploratory and an implementation check, not its proof. No old experiments are rerun.
+
+All calculations use the existing `.venv`, one process and one BLAS/OpenMP thread. The runner checks the three STOP paths and current task registration, then takes the shared `TRAINING.lock` with nonblocking `flock`. Lock contention means exit, not poll. Numerical elapsed time includes topology construction and failures; first smoke <=30 s, cumulative <=300 s; artifacts <=128 MiB. Stop files are checked between cases. No retuned repeat after a failed check.
+
+Enumerate every coarse partition with deficit 3: one four-point block, one triple plus a disjoint pair, or three disjoint pairs. For each block enumerate all binary splits. The cheapest fine refinement is obtained by the largest split gain. This covers every nested exact-capacity hierarchy, including noncontiguous blocks. Fine OPT is the minimum compatible fine cost over all coarse partitions (every fine partition can be coarsened once). Independently compare partition sets against a Bell-partition generator for N=4,5,6. Flat optima must match minima over contiguous partitions.
+
+Shannon negative binary entropy, unnormalized positive integer masses. Cell costs use weighted Bernoulli KL to the cell mean. Main ratios use excess costs only. A floating result is only a diagnostic; an asserted explicit example requires a separate rational log-series enclosure certificate.
+
+Smoke: N=4,5,6 Bell-set checks, followed by one fixed equal-mass six-point chain t_i=(100+2 z_i-13)/200, z=(0,3,5,8,10,13), and 8 random sources, N cycling 7..10, PCG64 seed 2610253101. Random t are distinct integer points from 1..999 divided by 1000; masses are integers 1..100. Save every case, including failures.
+
+Main diagnostic, only after smoke succeeds: 256 additional sources, seed 2610253102, N cycling 7..10. Alternate (i) uniform integer posterior positions with masses 1..100, (ii) masses powers of 10 with integer exponents 0..5 and the same posterior grid. Every source is compared with all retained-mass subsets of sizes 4..6. Record any violation of six-subset domination >1e-9, and also five-subset domination where meaningful, without treating absence of violations as proof. No search optimization or selected restarts. Hard wall budget for this batch 180 s, checked between cases.
+
+Optional certificate: evaluate the one prespecified six-point chain, all its exact-capacity hierarchies and subsets, using rational bounds for log: log(x)=2 sum_{j=0}^{K-1} z^(2j+1)/(2j+1)+remainder, z=(x−1)/(x+1), after powers-of-two range reduction to [1,2]. Bound the absolute tail by 2 |z|^(2K+1)/((2K+1)(1−z²)), and similarly enclose log 2. K=50. This verifies actual values without identifying rounded floats with exact numbers. Certificate costs count toward the same budget. This is a post-proof demonstration, not an independent random confirmation.

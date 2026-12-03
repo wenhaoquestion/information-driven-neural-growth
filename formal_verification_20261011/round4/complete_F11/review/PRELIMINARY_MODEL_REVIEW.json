@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "claim_id": "F09-round4-DG1",
+  "reviewer": "/root/corpus_f11",
+  "review_type": "independent_source_model_preflight_only",
+  "final_fidelity_pass": false,
+  "kernel_pass_claimed": false,
+  "proof_credit": 0,
+  "reviewed_file_bindings": [
+    {
+      "path": "formal_verification_20261011/round4/complete_F11/ORIGINAL_RECORD.json",
+      "sha256": "996d050b3d68933a400de6e20e77cffe30a2353d45b57a393854cf4730e0af6e"
+    },
+    {
+      "path": "formal_verification_20261011/round4/complete_F11/PRE_VERIFICATION_CLAUSE_MAP.json",
+      "sha256": "8d453f92392860d9d38559b3f4b003b513c90b175b97ed38fec8dfd1b836cce6"
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/GaugeTranslationBasic.lean",
+      "sha256": "43d9544dba33cadc1cea12e3e8702217b58359a7f59ae13a90f32b92f5bcff64"
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/GaugeTranslationGradient.lean",
+      "sha256": "c13a09910564e766b53bdb22776c60c5abb50b81cf839b221d685bb0c432babf"
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/GaugeTranslationAdam.lean",
+      "sha256": "48da29591eabe2803f4ee57c01a1a0dfcba1c0db6d0e828035362691b568bc39"
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/GaugeTranslationSource.lean",
+      "sha256": "682d3074c5e7341ef9a42dd50748a86aeffa3a0b74120a16ec88c3308e0a545d"
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/DuplicationConjugacy.lean",
+      "sha256": "795b880bad6334a838d1d6faf36ccc1eb1bf6808e02121800804d8276676fb23"
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/NeuralGradients.lean",
+      "sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662"
+    },
+    {
+      "path": "formal_verification_20261011/round4/complete_F11/sources/PROOF_NOTE.md",
+      "sha256": "cdb695cc306bc89e3ddcf26789727ee7538e8ec0211488ef1c607cb36dd14b86"
+    },
+    {
+      "path": "formal_verification_20261011/round4/complete_F11/sources/SOURCE_INTERFACE.md",
+      "sha256": "42e27b49ec0f20c3911e6f9cac814fb6807dfd3f0ad29a969d4e472aacf8d8e3"
+    },
+    {
+      "path": "formal_verification_20261011/round4/complete_F11/sources/numerics.py",
+      "sha256": "1842400e32cb01fd341d08b8682bd57125fb148bd34c6df101b672f032c12512"
+    }
+  ],
+  "source_code_spans_reread": [
+    [
+      76,
+      110
+    ],
+    [
+      282,
+      320
+    ],
+    [
+      323,
+      332
+    ],
+    [
+      335,
+      422
+    ]
+  ],
+  "new_unique_corpus_source_lines": 0,
+  "scope_findings": [
+    {
+      "clause": "model",
+      "finding": "SourceState specializes classes toFin6 and incoming coordinates toFin d\u2295Unit. W uses transpose-indexed core.incoming j(inl i), independent hidden bias usesinr(). This matches d\u00d7h W andh bias. Real coordinate fields independently carry parameter,first,second,age; finite shapes/values are enforced by their mathematical types. Source-state model does not certify float64 representability or unaliased runtime storage."
+    },
+    {
+      "clause": "forward",
+      "finding": "Explicit augmented-logit equality and class-commonlogit shift are present. Stable centered-logit identity, softmax/CE algebra and meanCE translation are derived; all maximizer ties are invariant. Final mapping should identify source first-index argmax with one fixed selector of the unchanged maximizer set."
+    },
+    {
+      "clause": "gradients",
+      "finding": "Residual sumzero is derived from normalized softmax. inputGradient translation expands V+a and cancels a*sum residual. Accepted batchInputGradient is the samplemean; inr() has input1, so it gives the hidden-bias block. Outgoing and output-bias means separately agree. The new directional-derivative bridge connects the accepted explicit formulas to actual meanCE."
+    },
+    {
+      "clause": "clipping",
+      "finding": "four_block_squared_norm separates allW,b,V,c entries; exact real order of sums is irrelevant. sourceFactor is min(1,5/max(N,10^-300)); arbitrary-factor gradient equality covers both activeclip andzeroN. Positivefloor establishes domain."
+    },
+    {
+      "clause": "adam",
+      "finding": "coordinateStep uses nextFirst \u03b2M+(1-\u03b2)G, nextSecond \u03b2Q+(1-\u03b2)G\u00b2, age+1, two biascorrections, sqrt plus epsilon and subtracts rate-scaled update. source constants match .9,.999,1e-8,.003. coordinateStep_shift preserves parameterdifference without assuming zero-sum outgoing updates."
+    },
+    {
+      "clause": "validity_metadata",
+      "finding": "NaturalValid encodespositived,h,Q\u22650,ages\u2264clock,injective naturalIDs<nextID. SourceValid addsclock/nextID/born\u2264int64max;ids/ages follow their bounds. Validator only requiresborn nonnegative boundedint64, notborn\u2264clock. sourceTrain_metadata preservesids,born,nextID and incrementsclockonceperstep. This matches reviewed code."
+    },
+    {
+      "clause": "sequence_counter",
+      "finding": "Generic train_translate independently recurses bothstates for every naturalprefix. SourceTrain_core and metadata establish sourceiteration linkage. sourceTrain_source_valid and sourceTrain_next_step_admitted carryinitialclock+K\u22642^63\u22121 through everyprefix; no sourceallK beyondint64 claim."
+    }
+  ],
+  "pending_final_review_requirements": [
+    "Read finalsource-level commutation/matched moment-age exports once completed; current Source file as read ended after sourceTrain_next_step_admitted.",
+    "Bind coordinate_real_domain at fixedsource constants and eachprefix; generic train_step_domain alone allows\u03b2\u2082=1 and doesnot exportpositivebias corrections.",
+    "Include accepted softmax normalization/positive-exponential-sum dependency as the stableforward domain evidence.",
+    "Confirm source first-indexargmax corresponds to fixedselector in tie_selection_add; equality of maximizer sets handles ties.",
+    "Review final actualdeclarationtypes/definitionbodies,axiomsets,directdependency export,strictsuccessreceipts,exactsourcehashes and fullclause proofgroup beforepassing fidelity.",
+    "Scopedfreshreplay andpostidentityclosure remainseparate requiredowner gates."
+  ],
+  "blocking_model_counterexample_found": false,
+  "forbidden_scope_extensions": [
+    "DG2/DG3 completion credit",
+    "float64/runtime guards refinement",
+    "zero-sum Adam updates assumption",
+    "wholecontroller equivariance",
+    "reachability or empirical advantage"
+  ],
+  "canonical_mutations": 0,
+  "lean_authorship": false,
+  "compiler_checker_execution": false,
+  "command_budget": {
+    "allocation_seconds": 65,
+    "conservative_seconds_used": 5,
+    "recorded_inner_seconds": 0.01221708299999591,
+    "remaining_conservative_seconds": 60
+  }
+}

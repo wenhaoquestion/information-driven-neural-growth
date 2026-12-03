@@ -1,0 +1,100 @@
+{
+  "actual_provider_provenance_tested": false,
+  "expected_record_bytes": [
+    4352,
+    4347
+  ],
+  "fake_only": true,
+  "groups": [
+    {
+      "fsync_calls": 4,
+      "group": "success_short_IO_and_exact_provider_fields",
+      "pass": true,
+      "read_calls": 672,
+      "write_calls": 512
+    },
+    {
+      "group": "second_file_failure_prefix_retained",
+      "pass": true,
+      "reason": "OSError:injected second-file failure"
+    },
+    {
+      "cases": [
+        {
+          "case": "zero",
+          "reason": "ValueError:positive bounded write progress"
+        },
+        {
+          "case": "fsync",
+          "reason": "OSError:injected file fsync failure"
+        },
+        {
+          "case": "mismatch",
+          "reason": "ValueError:complete readback equality; no truncation"
+        }
+      ],
+      "group": "zero_write_fsync_readback_failure",
+      "pass": true
+    },
+    {
+      "cases": [
+        "existing",
+        "dangling"
+      ],
+      "group": "existing_regular_and_dangling_refused",
+      "pass": true
+    },
+    {
+      "cases": [
+        {
+          "case": "raw",
+          "input_bytes": 135169,
+          "reason": "ValueError:bounded complete input"
+        },
+        {
+          "case": "ascii_record",
+          "input_bytes": 70814,
+          "reason": "ValueError:complete receipt exceeds64KiB; no truncated success"
+        },
+        {
+          "case": "nonBMP_record",
+          "input_bytes": 30803,
+          "reason": "ValueError:complete receipt exceeds64KiB; no truncated success"
+        }
+      ],
+      "group": "input_and_ASCII_nonBMP_encoding_caps",
+      "pass": true
+    },
+    {
+      "cases": [
+        {
+          "case": "parents",
+          "reason": "ValueError:same authority/source and three directory identities across prepare/verify"
+        },
+        {
+          "case": "failed_provider",
+          "reason": "ValueError:complete successful provider return"
+        },
+        {
+          "case": "truncated_output",
+          "reason": "JSONDecodeError:Expecting value: line 1 column 350 (char 349)"
+        },
+        {
+          "case": "contradictory_helper",
+          "reason": "ValueError:no contradictory failure or uncertainty"
+        }
+      ],
+      "group": "identity_and_provider_helper_failure_rejection",
+      "pass": true
+    }
+  ],
+  "groups_passed": 6,
+  "main_or_parent_helper_invoked": false,
+  "output_bytes_before_report": 21773,
+  "plan_sha256": "ff46c365c6f0a2e0bf53a52f09cd68494d1cf3dfd58f3816716367ce7285ae22",
+  "raw_input_bytes": 6792,
+  "raw_input_sha256": "6f2efac894f0f3a2143a7154d19b03d8d5bd4dafa77996e978c7fac16cd81998",
+  "schema": "E23-isolated-fake-fixture-result-v1",
+  "target_invocations": 0,
+  "writer_sha256": "d6a81ca5f4bce3f86db5f5578141390f38b466ca8add41795648f118f7ed1285"
+}

@@ -1,0 +1,3 @@
+请开始 R25，唯一工作目录 research/pivot_20261024/R_paid_structural_recourse/round25_fixed_accuracy_interior_anchor_cost。R24 的全否定结论依赖精度随族趋零。本轮固定精度再比较源：对每个 ε 是否存在只依赖 ε 的有限 B(ε)，统一控制零搬运源上原 C_int 完整证书的最小实际搬运？反例必须在同一 ε_* 上覆盖全部 C_int，并逐源给出同精度的完整纯 S 树。
+
+先完整读本轮 QUESTION.md、OPERATION_PROTOCOL.md、QUALITY_ADDENDUM.md 与 DISPATCH.json。R24 的内部插入及全部其他规则逐项继承，保留原非连续 at-most 分母、真实缓冲、永久 token、各次实际费用。优先查明 H0→0 下的障碍。纯解析，科学数值、训练均为零。不安装、付费或上传。只写本目录；保留实际原稿、送审原件、原报告及所有修正，稳定后至多一次非作者正式复核。更新的人类指令及 live STOP 优先；完成后交协调接收。

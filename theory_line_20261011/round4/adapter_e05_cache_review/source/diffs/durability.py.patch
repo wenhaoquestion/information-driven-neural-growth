@@ -1,0 +1,30 @@
+--- adapter_io_v2/durability.py
++++ adapter_io_v3/durability.py
+@@ -456,15 +456,18 @@
+         return envelope
+ 
+     def _verify_bundle(self, directory, stem, hashes, *, output=False):
+-        envelope = self._checked_bundle(directory, stem, hashes)
+-        refs = collect_references(envelope, self.pool.limits)
+-        # Full structural validation without reconstructing historical array copies.
+-        self.pool.validate_tree(envelope, self._pool_view)
+-        if output:
+-            tree = envelope['tree']
+-            if tree.get('t') != 'dict' or {pair[0] for pair in tree['v']} != {'value', 'state'}:
+-                raise Blocked('invalid output envelope')
+-        self._validated_refs.extend(refs)
++        # Cache only parsed immutable metadata, after freshly reading and hashing
++        # its exact bytes. Current references still meet this guard's fresh pool
++        # view in validate_references/validate_tail below. No historical byte,
++        # pathname, stat result, PoolView or decoded array is trusted from cache.
++        metadata = self._bytes(directory / (stem + '.json'))
++        self._metadata_quota(directory / (stem + '.json'), metadata)
++        if set(hashes) != {'json'}:
++            raise Blocked('snapshot hash schema mismatch: ' + stem)
++        summary = self.pool.summarize_bytes(metadata, expected_sha256=hashes['json'])
++        if output and (summary.root_kind != 'dict' or summary.root_keys != ('state', 'value')):
++            raise Blocked('invalid output envelope')
++        self._validated_refs.extend(summary.refs)
+ 
+     def _bundle(self, directory, stem, hashes):
+         # The entry guard read fresh pool bytes; every logical ref is detached here.

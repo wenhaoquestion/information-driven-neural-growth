@@ -1,0 +1,189 @@
+@Project.FiniteChannels.vectorMass_nonnegative : ∀ {Y : Type u_1} [inst : Fintype Y] (v : Y → ℝ),
+  (∀ (y : Y), 0 ≤ v y) → 0 ≤ Project.FiniteChannels.vectorMass v
+'Project.FiniteChannels.vectorMass_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.vector_zero_of_mass_zero : ∀ {Y : Type u_1} [inst : Fintype Y] (v : Y → ℝ),
+  (∀ (y : Y), 0 ≤ v y) → Project.FiniteChannels.vectorMass v = 0 → ∀ (y : Y), v y = 0
+'Project.FiniteChannels.vector_zero_of_mass_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.entropyMass_zero : ∀ {Y : Type u_1} [inst : Fintype Y],
+  (Project.FiniteChannels.entropyMass fun x => 0) = 0
+'Project.FiniteChannels.entropyMass_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.entropy_concavity : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype I] [inst_1 : Fintype Y]
+  (μ : I → ℝ) (P : I → Y → ℝ),
+  (∀ (i : I), 0 ≤ μ i) →
+    ∑ i, μ i = 1 →
+      (∀ (i : I) (y : Y), 0 ≤ P i y) →
+        ∑ i, μ i * Project.SourceMassHierarchy.entropy (P i) ≤
+          Project.SourceMassHierarchy.entropy fun y => ∑ i, μ i * P i y
+'Project.FiniteChannels.entropy_concavity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.entropyMass_scale : ∀ {Y : Type u_1} [inst : Fintype Y] (s : ℝ) (v : Y → ℝ),
+  (Project.FiniteChannels.entropyMass fun y => s * v y) = s * Project.FiniteChannels.entropyMass v
+'Project.FiniteChannels.entropyMass_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.entropyMass_sum : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype I] [inst_1 : Fintype Y]
+  (v : I → Y → ℝ),
+  (∀ (i : I) (y : Y), 0 ≤ v i y) →
+    ∑ i, Project.FiniteChannels.entropyMass (v i) ≤ Project.FiniteChannels.entropyMass fun y => ∑ i, v i y
+'Project.FiniteChannels.entropyMass_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.compose_isDistribution : ∀ {X : Type u_1} {Z : Type u_2} {W : Type u_3} [inst : Fintype Z]
+  [inst_1 : Fintype W] (K : Project.FiniteChannels.Channel X Z) (G : Project.FiniteChannels.Channel Z W) (x : X),
+  Project.FiniteKLDistortion.IsDistribution (Project.FiniteChannels.compose (↑K) (↑G) x)
+'Project.FiniteChannels.compose_isDistribution' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.tableWeight_nonnegative : ∀ {X : Type u_1} {Z : Type u_2} [inst : Fintype X]
+  [inst_1 : Fintype Z] (K : Project.FiniteChannels.Channel X Z) (f : X → Z),
+  0 ≤ Project.FiniteChannels.tableWeight (↑K) f
+'Project.FiniteChannels.tableWeight_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.tableWeight_sum : ∀ {X : Type u_1} {Z : Type u_2} [inst : Fintype X] [inst_1 : Fintype Z]
+  [inst_2 : DecidableEq X] (K : Project.FiniteChannels.Channel X Z), ∑ f, Project.FiniteChannels.tableWeight (↑K) f = 1
+'Project.FiniteChannels.tableWeight_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.channel_mixture_risk : ∀ {I : Type u_1} {X : Type u_2} {Y : Type u_3} {Z : Type u_4}
+  [inst : Fintype I] [inst_1 : Fintype X] [inst_2 : Fintype Y] [inst_3 : Fintype Z] (p : X → ℝ) (P : X → Y → ℝ)
+  (K : I → X → Z → ℝ) (μ : I → ℝ),
+  (∀ (x : X), 0 ≤ p x) →
+    (∀ (x : X) (y : Y), 0 ≤ P x y) →
+      (∀ (i : I) (x : X) (z : Z), 0 ≤ K i x z) →
+        (∀ (i : I), 0 ≤ μ i) →
+          ∑ i, μ i * Project.FiniteChannels.channelRisk p P (K i) ≤
+            Project.FiniteChannels.channelRisk p P fun x z => ∑ i, μ i * K i x z
+'Project.FiniteChannels.channel_mixture_risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.table_expectation : ∀ {X : Type u_1} {Z : Type u_2} [inst : Fintype X] [inst_1 : Fintype Z]
+  [inst_2 : DecidableEq X] (K : Project.FiniteChannels.Channel X Z) (i : X) (h : Z → ℝ),
+  ∑ f, Project.FiniteChannels.tableWeight (↑K) f * h (f i) = ∑ z, ↑K i z * h z
+'Project.FiniteChannels.table_expectation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.deterministic_isDistribution : ∀ {X : Type u_1} {Z : Type u_2} [inst : Fintype Z] (f : X → Z)
+  (x : X), Project.FiniteKLDistortion.IsDistribution (Project.FiniteChannels.deterministic f x)
+'Project.FiniteChannels.deterministic_isDistribution' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.table_reproduces : ∀ {X : Type u_1} {Z : Type u_2} [inst : Fintype X] [inst_1 : Fintype Z]
+  [inst_2 : DecidableEq X] (K : Project.FiniteChannels.Channel X Z) (x : X) (z : Z),
+  ∑ f, Project.FiniteChannels.tableWeight (↑K) f * Project.FiniteChannels.deterministic f x z = ↑K x z
+'Project.FiniteChannels.table_reproduces' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.pairTableWeight_nonnegative : ∀ {X : Type u_1} {Z : Type u_2} {W : Type u_3} [inst : Fintype X]
+  [inst_1 : Fintype Z] [inst_2 : Fintype W] (K : Project.FiniteChannels.Channel X Z)
+  (G : Project.FiniteChannels.Channel Z W) (U : (X → Z) × (Z → W)),
+  0 ≤ Project.FiniteChannels.pairTableWeight (↑K) (↑G) U
+'Project.FiniteChannels.pairTableWeight_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.pairTableWeight_sum : ∀ {X : Type u_1} {Z : Type u_2} {W : Type u_3} [inst : Fintype X]
+  [inst_1 : Fintype Z] [inst_2 : Fintype W] [inst_3 : DecidableEq X] [inst_4 : DecidableEq Z]
+  (K : Project.FiniteChannels.Channel X Z) (G : Project.FiniteChannels.Channel Z W),
+  ∑ U, Project.FiniteChannels.pairTableWeight (↑K) (↑G) U = 1
+'Project.FiniteChannels.pairTableWeight_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.pair_fine_reproduces : ∀ {X : Type u_1} {Z : Type u_2} {W : Type u_3} [inst : Fintype X]
+  [inst_1 : Fintype Z] [inst_2 : Fintype W] [inst_3 : DecidableEq X] [inst_4 : DecidableEq Z]
+  (K : Project.FiniteChannels.Channel X Z) (G : Project.FiniteChannels.Channel Z W) (x : X) (z : Z),
+  ∑ U, Project.FiniteChannels.pairTableWeight (↑K) (↑G) U * Project.FiniteChannels.deterministic U.1 x z = ↑K x z
+'Project.FiniteChannels.pair_fine_reproduces' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.pair_coarse_reproduces : ∀ {X : Type u_1} {Z : Type u_2} {W : Type u_3} [inst : Fintype X]
+  [inst_1 : Fintype Z] [inst_2 : Fintype W] [inst_3 : DecidableEq X] [inst_4 : DecidableEq Z]
+  (K : Project.FiniteChannels.Channel X Z) (G : Project.FiniteChannels.Channel Z W) (x : X) (w : W),
+  ∑ U, Project.FiniteChannels.pairTableWeight (↑K) (↑G) U * Project.FiniteChannels.deterministic (U.2 ∘ U.1) x w =
+    Project.FiniteChannels.compose (↑K) (↑G) x w
+'Project.FiniteChannels.pair_coarse_reproduces' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.pair_joint_reproduces : ∀ {X : Type u_1} {Z : Type u_2} {W : Type u_3} [inst : Fintype X]
+  [inst_1 : Fintype Z] [inst_2 : Fintype W] [inst_3 : DecidableEq X] [inst_4 : DecidableEq Z]
+  (K : Project.FiniteChannels.Channel X Z) (G : Project.FiniteChannels.Channel Z W) (x : X) (z : Z) (w : W),
+  ∑ U,
+      Project.FiniteChannels.pairTableWeight (↑K) (↑G) U *
+        (Project.FiniteChannels.deterministic U.1 x z * Project.FiniteChannels.deterministic (U.2 ∘ U.1) x w) =
+    ↑K x z * ↑G z w
+'Project.FiniteChannels.pair_joint_reproduces' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.random_function_risk_bounds : ∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3} {W : Type u_4}
+  [inst : Fintype X] [inst_1 : Fintype Y] [inst_2 : Fintype Z] [inst_3 : Fintype W] [inst_4 : DecidableEq X]
+  [inst_5 : DecidableEq Z] (p : X → ℝ) (P : X → Y → ℝ),
+  (∀ (x : X), 0 ≤ p x) →
+    (∀ (x : X) (y : Y), 0 ≤ P x y) →
+      ∀ (K : Project.FiniteChannels.Channel X Z) (G : Project.FiniteChannels.Channel Z W),
+        ∑ U,
+              Project.FiniteChannels.pairTableWeight (↑K) (↑G) U *
+                Project.FiniteChannels.channelRisk p P (Project.FiniteChannels.deterministic U.1) ≤
+            Project.FiniteChannels.channelRisk p P ↑K ∧
+          ∑ U,
+              Project.FiniteChannels.pairTableWeight (↑K) (↑G) U *
+                Project.FiniteChannels.channelRisk p P (Project.FiniteChannels.deterministic (U.2 ∘ U.1)) ≤
+            Project.FiniteChannels.channelRisk p P (Project.FiniteChannels.compose ↑K ↑G)
+'Project.FiniteChannels.random_function_risk_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.output_mass : ∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3} [inst : Fintype X]
+  [inst_1 : Fintype Y] (p : X → ℝ) (P : X → Y → ℝ) (K : X → Z → ℝ),
+  (∀ (x : X), ∑ y, P x y = 1) →
+    ∀ (z : Z), Project.FiniteChannels.vectorMass (Project.FiniteChannels.outputJoint p P K z) = ∑ x, p x * K x z
+'Project.FiniteChannels.output_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.deterministic_risk_pointwise : ∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3} [inst : Fintype X]
+  [inst_1 : Fintype Y] [inst_2 : Fintype Z] (p : X → ℝ) (P : X → Y → ℝ) (f : X → Z),
+  (∀ (x : X), ∑ y, P x y = 1) →
+    Project.FiniteChannels.channelRisk p P (Project.FiniteChannels.deterministic f) =
+      ∑ x,
+        p x *
+          Project.SourceMassHierarchy.entropy fun y =>
+            Project.FiniteChannels.outputJoint p P (Project.FiniteChannels.deterministic f) (f x) y /
+              Project.FiniteChannels.vectorMass
+                (Project.FiniteChannels.outputJoint p P (Project.FiniteChannels.deterministic f) (f x))
+'Project.FiniteChannels.deterministic_risk_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.deterministic_joint_fiber : ∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3} [inst : Fintype X]
+  [inst_1 : DecidableEq Z] (p : X → ℝ) (P : X → Y → ℝ) (f : X → Z) (z : Z) (y : Y),
+  Project.FiniteChannels.outputJoint p P (Project.FiniteChannels.deterministic f) z y =
+    Project.FiniteKLDistortion.moment p P {x | f x = z} y
+'Project.FiniteChannels.deterministic_joint_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.deterministic_mass_fiber : ∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3} [inst : Fintype X]
+  [inst_1 : Fintype Y] [inst_2 : DecidableEq Z] (p : X → ℝ) (P : X → Y → ℝ) (f : X → Z),
+  (∀ (x : X), ∑ y, P x y = 1) →
+    ∀ (z : Z),
+      Project.FiniteChannels.vectorMass
+          (Project.FiniteChannels.outputJoint p P (Project.FiniteChannels.deterministic f) z) =
+        Project.FiniteKLDistortion.mass p {x | f x = z}
+'Project.FiniteChannels.deterministic_mass_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.pushWeight_nonnegative : ∀ {I : Type u_1} {Z : Type u_2} [inst : Fintype I] (μ : I → ℝ)
+  (f : I → Z), (∀ (i : I), 0 ≤ μ i) → ∀ (z : Z), 0 ≤ Project.FiniteChannels.pushWeight μ f z
+'Project.FiniteChannels.pushWeight_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.pushWeight_sum : ∀ {I : Type u_1} {Z : Type u_2} [inst : Fintype I] [inst_1 : Fintype Z]
+  (μ : I → ℝ) (f : I → Z), ∑ z, Project.FiniteChannels.pushWeight μ f z = ∑ i, μ i
+'Project.FiniteChannels.pushWeight_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteChannels.pushWeight_expectation : ∀ {I : Type u_1} {Z : Type u_2} [inst : Fintype I] [inst_1 : Fintype Z]
+  (μ : I → ℝ) (f : I → Z) (g : Z → ℝ), ∑ z, Project.FiniteChannels.pushWeight μ f z * g z = ∑ i, μ i * g (f i)
+'Project.FiniteChannels.pushWeight_expectation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.RareSourceStochasticConverse.partition_risk_pointwise : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ) (Q : Project.SourceMassHierarchy.Partition),
+  Project.SourceMassHierarchy.totalRisk p P Q =
+    ∑ i, p i * Project.SourceMassHierarchy.entropy (Project.FiniteKLDistortion.centroid p P (Finpartition.part Q i))
+'Project.RareSourceStochasticConverse.partition_risk_pointwise' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.RareSourceStochasticConverse.deterministic_risk_eq_partition : ∀ {Y : Type u_1} [inst : Fintype Y]
+  (p : Fin 4 → ℝ) (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), ∑ y, P i y = 1) →
+    ∀ {k : ℕ} (f : Fin 4 → Fin k),
+      Project.FiniteChannels.channelRisk p P (Project.FiniteChannels.deterministic f) =
+        Project.SourceMassHierarchy.totalRisk p P (Project.FiniteNestedExtension.functionPartition f)
+'Project.RareSourceStochasticConverse.deterministic_risk_eq_partition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceStochasticConverse.tableHierarchy_refines : ∀ (U : Project.RareSourceStochasticConverse.Tables),
+  ↑(Project.RareSourceStochasticConverse.tableHierarchy U) 1 ≤
+      Project.FiniteNestedExtension.functionPartition (U.2 ∘ U.1) ∧
+    ↑(Project.RareSourceStochasticConverse.tableHierarchy U) 2 ≤ Project.FiniteNestedExtension.functionPartition U.1
+'Project.RareSourceStochasticConverse.tableHierarchy_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.RareSourceStochasticConverse.tableHierarchy_risk : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), 0 < p i) →
+    (∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ (U : Project.RareSourceStochasticConverse.Tables),
+        Project.SourceMassHierarchy.totalRisk p P (↑(Project.RareSourceStochasticConverse.tableHierarchy U) 1) ≤
+            Project.FiniteChannels.channelRisk p P (Project.FiniteChannels.deterministic (U.2 ∘ U.1)) ∧
+          Project.SourceMassHierarchy.totalRisk p P (↑(Project.RareSourceStochasticConverse.tableHierarchy U) 2) ≤
+            Project.FiniteChannels.channelRisk p P (Project.FiniteChannels.deterministic U.1)
+'Project.RareSourceStochasticConverse.tableHierarchy_risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceStochasticConverse.stochastic_converse : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      ∀ (K : Project.FiniteChannels.Channel (Fin 4) (Fin 3)) (G : Project.FiniteChannels.Channel (Fin 3) (Fin 2)),
+        Project.RareSourceMixtures.mixedPrice L ≤ Project.RareSourceStochasticConverse.stochasticObjective L K G
+'Project.RareSourceStochasticConverse.stochastic_converse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceStochasticConverse.eventual_stochastic_converse : ∀ᶠ (L : ℝ) in Filter.atTop,
+  ∀ (K : Project.FiniteChannels.Channel (Fin 4) (Fin 3)) (G : Project.FiniteChannels.Channel (Fin 3) (Fin 2)),
+    Project.RareSourceMixtures.mixedPrice L ≤ Project.RareSourceStochasticConverse.stochasticObjective L K G
+'Project.RareSourceStochasticConverse.eventual_stochastic_converse' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceStochasticConverse.stochasticPrice_lower_bound : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      Project.RareSourceMixtures.mixedPrice L ≤ Project.RareSourceStochasticConverse.stochasticPrice L
+'Project.RareSourceStochasticConverse.stochasticPrice_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

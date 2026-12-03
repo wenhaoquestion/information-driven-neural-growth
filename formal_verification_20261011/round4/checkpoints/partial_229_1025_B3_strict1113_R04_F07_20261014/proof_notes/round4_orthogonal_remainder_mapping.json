@@ -1,0 +1,611 @@
+{
+  "module": "Project.OrthogonalBirthRemainder",
+  "source_sha256": "7e3b87233f5bd1f9b07d8157a413b212f989f40d64fa13e42d5890c8f7c3d696",
+  "source_parent_id": "F09-round4-O2",
+  "source": "theory_line_20261011/round4/research/BLOCK_ORIENTATION_ASSESSMENT.md",
+  "source_original_sha256": "bca8598d4277c1a8db5bb063111a7509de8cd1707376f475716e300def1f9d73",
+  "source_interface": "theory_line_20261011/round4/FORMALIZATION_DELTA_ORIENTATION.md",
+  "source_interface_sha256": "af8d212e5a5c65629411ef7bae6f673460e3dad43a739dfcc3d8c291dfe641ba",
+  "interface_lines": [
+    22,
+    30
+  ],
+  "source_statement_lines": [
+    170,
+    206
+  ],
+  "audit": "round4/audits/orthogonal_remainder_20261013T062923568600Z",
+  "status": "frozen_strict_build_actual_type_axiom_pass",
+  "independent_fidelity": "passed_full_exact_original_O2_with_sharpness",
+  "domain_correspondence": [
+    "Finite arbitrary B,A,K,C; B and C nonempty. A is the augmented input index including the trained bias row. No row or class is dropped; zero block/input directions are included.",
+    "Frame D stores the source C-by-K orthonormal columns as outgoing rows K-by-C. Source transposition is a storage convention only.",
+    "Z is an arbitrary fixed old-logit array. Both Z and outgoing directions are fixed along these loss paths; the actual FrozenBirthLoss definition is reused.",
+    "EuclideanSpace ℝ (K×A) vectorizes the full incoming block; squaredNorm_euclidean proves its norm equals the source Frobenius norm.",
+    "The genuine second Frechet derivative is differentiated from the actual C² loss. Its symmetric-bilinear norm equals the Riesz-represented Euclidean operator norm, with no dimension multiplier.",
+    "No curvature constant, Hessian formula, pointwise variance bound, or final remainder is assumed. Softmax norm1/2, orthonormal column range sqrt2*s, and tanh second derivative bound are derived.",
+    "General curvature/remainder components hold for s>=0 and all real rates; final Adam source theorem retains s>0, epsilon>0, alpha>0 and eta>=0 explicitly.",
+    "Rotated fresh-step theorem derives outgoing-frame rotation and residual gradient GQ from the same actual fixed batch. Phi and F_tau use frozen actual BirthStep definitions."
+  ],
+  "boundaries": [
+    "O2 is the fixed-old-logit, fixed-output block result. It makes no finite-rate claim for arbitrary moving inherited old networks from O1.",
+    "The numerical initialized witness and strict .003018 gap of O3 remain a separate original record.",
+    "No floating-point/controller-program execution correspondence, dataset occurrence, generalization or training improvement is asserted.",
+    "Independent source-fidelity review passed; parent unified replay remains pending; no canonical registry status is changed here."
+  ],
+  "declarations": [
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.frame_pairing",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        170,
+        194
+      ],
+      "scoped_claim": "Orthonormal columns imply exact Euclidean pairing preservation for all finite coefficient vectors.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 18,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.coordinate_range_sq",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        194,
+        194
+      ],
+      "scoped_claim": "Squared difference of any two class coordinates is at most twice the full squared Euclidean norm.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 38,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.classRange_sq",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        194,
+        194
+      ],
+      "scoped_claim": "Attained finite maximum/minimum give squared class range at most twice squared Euclidean norm.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 51,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.variance_euclidean_bound",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        194,
+        194
+      ],
+      "scoped_claim": "Actual finite-distribution variance is at most one half the squared Euclidean norm, derived via Popoviciu and finite extrema.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 57,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.frame_column_range",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        196,
+        199
+      ],
+      "scoped_claim": "Every scaled orthonormal output column has range at most sqrt(2)*s.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 65,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.frame_residual_bound",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        196,
+        199
+      ],
+      "scoped_claim": "Actual probability-minus-onehot pairing with a scaled frame column is bounded by sqrt(2)*s.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 84,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.blockLogits_hasDerivAt",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        170,
+        191
+      ],
+      "scoped_claim": "Actual fixed-old nonlinear tanh-block logits have the explicit first directional derivative.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 118,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.logitSlope_hasDerivAt",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        185,
+        191
+      ],
+      "scoped_claim": "Actual first logit derivative has the explicit tanh second derivative.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 129,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.softmax_path_hasDerivAt",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        185,
+        194
+      ],
+      "scoped_claim": "Differentiates actual softmax along an arbitrary differentiable finite logit path.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 140,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.blockLoss_hasDerivAt",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        185,
+        191
+      ],
+      "scoped_claim": "Differentiates actual CE composed with the nonlinear block logit path.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 152,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.blockSlope_hasDerivAt",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        185,
+        191
+      ],
+      "scoped_claim": "Second CE directional derivative is actual softmax variance plus residual pairing with logit curvature.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 160,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.blockLoss_second_deriv",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        185,
+        191
+      ],
+      "scoped_claim": "Identifies actual iterated scalar derivative with the explicit nonlinear curvature formula.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 186,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.logitSlope_norm",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        194,
+        194
+      ],
+      "scoped_claim": "Orthonormality and actual tanh slope bound give first logit derivative squared norm <=s²*||a||².",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 196,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.curvature_expansion",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        185,
+        191
+      ],
+      "scoped_claim": "Reorders the exact second derivative into equation(13): softmax variance and each output-column residual times tanh second derivative.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 220,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.blockCurvature_bound",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        194,
+        202
+      ],
+      "scoped_claim": "Derives exact per-example global absolute curvature bound [s²/2+4sqrt(2)s/(3sqrt(3))]*||a||².",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 240,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.blockLoss_contDiff",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        170,
+        202
+      ],
+      "scoped_claim": "The actual nonlinear finite log-sum-exp/tanh line loss is C².",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 275,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.lineLoss_eq",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        170,
+        185
+      ],
+      "scoped_claim": "Actual FrozenBirthLoss on incoming U+tE equals the per-example tanh-block path after actual input multiplication.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 305,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.lineLoss_hasDerivAt",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        185,
+        202
+      ],
+      "scoped_claim": "The finite empirical mean loss has the averaged actual first directional derivative.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 331,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.lineSlope_hasDerivAt",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        185,
+        202
+      ],
+      "scoped_claim": "The averaged actual first derivative has the averaged explicit curvature derivative.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 341,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.lineLoss_second_deriv",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        185,
+        202
+      ],
+      "scoped_claim": "Actual second derivative of the empirical line loss equals averaged explicit nonlinear curvature.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 349,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.lineLoss_contDiff",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        170,
+        202
+      ],
+      "scoped_claim": "Actual empirical finite-batch loss along every affine incoming path is C².",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 359,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.preactivation_norm_bound",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        202,
+        202
+      ],
+      "scoped_claim": "Finite Cauchy-Schwarz gives ||E^T x||² <=||x||²||E||F² on every augmented coordinate.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 365,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.lineCurvature_bound",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        176,
+        202
+      ],
+      "scoped_claim": "Nonempty finite averaging derives H_block*||E||F² from actual sample curvatures and input second moment.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 373,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.lineLoss_remainder",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        202,
+        206
+      ],
+      "scoped_claim": "Actual C² Taylor theorem yields uniform absolute remainder for every affine incoming direction and real rate.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 405,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.fresh_direction_remainder",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        202,
+        206
+      ],
+      "scoped_claim": "At zero incoming initialization, actual source residual moments identify the first coefficient, yielding the finite-rate remainder for arbitrary update directions.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 428,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.newborn_block_adam_remainder",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        202,
+        206
+      ],
+      "scoped_claim": "Fresh positive-epsilon/positive-clip-multiplier Adam direction yields source equation(14) for the unrotated frame, including actual F_tau coefficient.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 453,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.frame_rotate",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        170,
+        206
+      ],
+      "scoped_claim": "Orthogonal coefficient rotation preserves actual orthonormal output columns.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 470,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.euclideanLoss_contDiff",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        170,
+        202
+      ],
+      "scoped_claim": "Actual fixed-old block empirical CE is C² on Euclidean vectorized incoming coordinates.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 484,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.euclideanLoss_line",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        170,
+        185
+      ],
+      "scoped_claim": "The Euclidean affine restriction is exactly the actual incoming-array line loss.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 497,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.squaredNorm_euclidean",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        176,
+        202
+      ],
+      "scoped_claim": "Euclidean vectorization norm is exactly the complete incoming Frobenius norm.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 505,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.softmax_hessian_norm",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        194,
+        194
+      ],
+      "scoped_claim": "The actual Euclidean CE Hessian operator norm is at most one half; derived from its actual variance second derivative and the Riesz/Rayleigh bridge.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 511,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.newborn_block_hessian_norm",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        176,
+        202
+      ],
+      "scoped_claim": "Full equation(12): genuine second Frechet derivative operator norm of the actual empirical block CE <= A_X*[s²/2+4sqrt(2)s/(3sqrt(3))] globally in incoming U.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 531,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Project.OrthogonalBirthRemainder.rotated_newborn_adam_remainder",
+      "source_parent_id": "F09-round4-O2",
+      "source_lines": [
+        202,
+        206
+      ],
+      "scoped_claim": "Full equation(14): actual rotated output frame yields actual gradient GQ, actual Phi_(epsilon/alpha)(GQ), coefficient F_tau(GQ), and the exact H_block eta²||Phi||F²/2 remainder.",
+      "scope_status": "full_scoped_component",
+      "lean_source_line": 549,
+      "type_log": "round4/audits/orthogonal_remainder_20261013T062923568600Z/types_axioms.log",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "full_source_assembly": [
+    "Project.OrthogonalBirthRemainder.newborn_block_hessian_norm",
+    "Project.OrthogonalBirthRemainder.rotated_newborn_adam_remainder"
+  ],
+  "additional_source_dependency_closure": {
+    "claim": "sup absolute actual tanh second derivative =4/(3sqrt3), including finite-point attainment",
+    "module": "Project.TanhSharpness",
+    "source_sha256": "4ef0c0c7a2a80ed8a274d766d8f116fc4f15510c4c0264e1af817dee00e14c62",
+    "mapping": "proof_notes/round4_tanh_sharpness_mapping.json",
+    "audit": "round4/audits/tanh_sharpness_20261013T063539758506Z"
+  },
+  "independent_fidelity_review": "round4/pending_fidelity_reviews/orthogonal_remainder_complete_20261013.json"
+}

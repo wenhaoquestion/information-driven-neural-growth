@@ -1,0 +1,6 @@
+import Project.SourceMassCorollaries
+set_option format.width 140
+#check @Project.SourceMassCorollaries.logarithmic_factor_dominates
+#print axioms Project.SourceMassCorollaries.logarithmic_factor_dominates
+#check @Project.SourceMassCorollaries.historical_source_mass_bound
+#print axioms Project.SourceMassCorollaries.historical_source_mass_bound

@@ -1,0 +1,26 @@
+Project.CenteredRowGauge.average_add_const : ∀ (v : Fin 6 → ℝ) (a : ℝ),
+  Eq.{1} (Project.EndpointSelection.average fun i => HAdd.hAdd.{0, 0, 0} (v i) a)
+    (HAdd.hAdd.{0, 0, 0} (Project.EndpointSelection.average v) a)
+'Project.CenteredRowGauge.average_add_const' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredRowGauge.centered_add_const : ∀ (v : Fin 6 → ℝ) (a : ℝ),
+  Eq.{1} (Project.EndpointSelection.centered fun i => HAdd.hAdd.{0, 0, 0} (v i) a)
+    (Project.EndpointSelection.centered v)
+'Project.CenteredRowGauge.centered_add_const' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredRowGauge.centered_sum_zero : ∀ (v : Fin 6 → ℝ),
+  Eq.{1} (∑ i, WithLp.ofLp.{0} (Project.EndpointSelection.centered v) i) 0
+'Project.CenteredRowGauge.centered_sum_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredRowGauge.translated_norm_sq : ∀ (v : Fin 6 → ℝ) (a : ℝ),
+  Eq.{1} (HPow.hPow.{0, 0, 0} (norm.{0} (WithLp.toLp.{0} 2 fun i => HAdd.hAdd.{0, 0, 0} (v i) a)) 2)
+    (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} (norm.{0} (Project.EndpointSelection.centered v)) 2)
+      (HMul.hMul.{0, 0, 0} 6 (HPow.hPow.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (Project.EndpointSelection.average v) a) 2)))
+'Project.CenteredRowGauge.translated_norm_sq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredRowGauge.dg4 : ∀ (v : Fin 6 → ℝ) (a : ℝ),
+  have m := HDiv.hDiv.{0, 0, 0} (∑ i, v i) 6;
+  Eq.{1} (HPow.hPow.{0, 0, 0} (norm.{0} (WithLp.toLp.{0} 2 fun i => HAdd.hAdd.{0, 0, 0} (v i) a)) 2)
+      (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} (norm.{0} (WithLp.toLp.{0} 2 fun i => HSub.hSub.{0, 0, 0} (v i) m)) 2)
+        (HMul.hMul.{0, 0, 0} 6 (HPow.hPow.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} m a) 2))) ∧
+    Eq.{1} (Project.EndpointSelection.centered fun i => HAdd.hAdd.{0, 0, 0} (v i) a)
+        (Project.EndpointSelection.centered v) ∧
+      Eq.{1} (norm.{0} (Project.EndpointSelection.centered fun i => HAdd.hAdd.{0, 0, 0} (v i) a))
+        (norm.{0} (Project.EndpointSelection.centered v))
+'Project.CenteredRowGauge.dg4' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

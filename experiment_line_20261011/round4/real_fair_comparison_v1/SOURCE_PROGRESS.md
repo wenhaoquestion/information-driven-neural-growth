@@ -1,0 +1,23 @@
+# E14 actual source progress — not executable admission
+
+This package prepares the first real Landsat seed (20114300), execution order screened, candidate, then candidate-selected-width fresh scratch. The frozen theory design is `design/DESIGN_MANIFEST_v1.json`; F19 approved that exact scientific design in `design/F19_PROTOCOL_DESIGN_REVIEW.json` (R04-F19-DESIGN-APPROVAL01). This is not executable/resource admission. It remains the authority for the unchanged 20-fit full plan and later utilities. This checkpoint contains no numerical result, raw training read, NumPy/project import, numerical probe, issued execution approval, or consumed physical fit slot.
+
+Implemented source surfaces:
+
+- `real_data.py`: no import-time numerical/data access; current real trial plus independent entry approval before raw reading; exact training/split hashes, saved row order, saved fit-only mean/std, historical per-partition/row-index hashes, explicit real provenance, one raw load per fit process. The fit-only recomputation verifies saved scaling; the transformation uses the saved arrays. No split RNG or official test access exists.
+- `entry_gate.py`: fail-closed prospective approval interface. `admissions/ENTRY_APPROVAL.json` is absent. A current unpoisoned real TrialCapability and exact external design/F19/executable/resource/observer/reader/failure approvals are required. This module does not mint that approval.
+- `engine.py`: inherited 120-epoch scientific fitting logic; real-data boundary, separate authentic candidate dependency for scratch, observation wrappers. No fixed-control or utility execution is exported in this allocation.
+- `numerics.py` / `observation.py`: observation-only successful minibatch and cached/physical ranking callbacks and bounded packed witnesses. Original numerical formulas, operation order, decisions and return summaries are retained. This is source review scope, not a bitwise/exception-trace equivalence claim.
+- `relation_audit.py` / `journal_bridge.py`: all actual minibatches, coordinate Adam ages/moments/parameters, exact saved streams, gate/development forwards, midpoint and final selectors, ranking/fallback, factor identities, complete checkpoint/selected-state lineage. Readback requires real retained tensors; it does not rerun a learner/RNG/SVD/QR. The independent executable review is still required.
+- `partial_export.py`: separately typed partial-fit projection, bounded content-addressed arrays, original journal inventory, actual input rows, matching strict reader. Complete-cohort/scientific flags stay false. It is a source-level exporter/reader; its existence does not accept an actual fit.
+- `dependency_reader.py`: actual candidate export plus independent process/evidence acceptance pinned in the scratch attempt; validates exact seed/data/algorithm/full selected state/width. It never fabricates a prerequisite Journal record or copies candidate weights into scratch initialization.
+
+Explicit unresolved execution boundary:
+
+1. No new real `outer.py` / `launcher.py` / `observer.py` / driver/worker command chain is frozen or admitted. Existing E13 32MiB worker/24MiB aggregate/16MiB Journal defaults cannot hold these real witnesses.
+2. The exact new writer/pack/admission/metadata/reader/export/temporary/failure partition and matching RSS/readback amplification are not independently accepted. Packed tensors have a different shape from endpoint arrays and cannot rely on endpoint CAS deduplication.
+3. E13 source guards rehash the complete historical pack and source map. Packing reduces per-object fsyncs but does not remove whole-history reads. Source-derived proxy/storage ceilings do not certify the 300-second end-to-end envelope, especially with all-minibatch numerical readback.
+4. Per-fit external acceptance must include returned-value equality, actual immutable input export, complete prior-cost inventory, timings, full process reap/group clearance, durable failure residuals and strict normalized export readback. The partial bridge alone cannot supply these outside facts.
+5. Future implementation/review must bind the exact saved F19 approval predicates and the independent entry approval, source/runtime/environment/command pins and per-slot request hashes, preserving the theory's `FAIR01/main/20114300/{arm}/attempt01` identities. No admission file is created as a placeholder.
+
+Only source and literal metadata checks are permitted at this checkpoint. Any failed/timed-out future fit consumes its declared slot and blocks automatic dependent continuation. No practice target or replacement run is authorized. No claim about performance, selected size advantage, cost advantage, or full cohort completion follows from these files.

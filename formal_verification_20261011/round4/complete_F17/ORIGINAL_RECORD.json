@@ -1,0 +1,114 @@
+{
+  "id": "F09-round4-CU1",
+  "source_stable_id": "CU1",
+  "family": "F09",
+  "title": "CU1. Exact instantaneous CE identity",
+  "kind": "unnumbered_mathematical_claim",
+  "original_statement": "## CU1. Exact instantaneous CE identity\n\nLet z be a finite C-dimensional logit vector, y its true class, and p=softmax(z). For a hidden unit with scalar activation a and outgoing row v, define its class-centered row v̄=v−mean(v)·1 and its centered contribution u=a v̄. Physically deleting this unit gives logits z−a v. Since z−a v and z−u differ by a class-common constant, their softmax probabilities and cross-entropies agree in exact real arithmetic. With CE(z,y)=log(Σ_c exp(z_c))−z_y,\n\n    Δ(z,y,u) := CE(z−u,y)−CE(z,y)\n              = u_y + log(Σ_c p_c exp(−u_c)).                 (CU1)\n\nProof: subtract the two log-sum-exp expressions and factor Σ_c exp(z_c) out of the numerator. Its value is positive and finite mathematically, so logarithm rules apply. This is an identity for one example, before any fitting, survivor reselection, or other parameter update. The dataset immediate effect is the arithmetic mean of these identities on the same fixed nonempty evaluation set.\n\nThe right side depends on the current predictive probabilities p, the label y, and the full signed class-centered contribution u. A row norm alone omits activation magnitude/sign and direction relative to p and y. The states below even fix the complete outgoing rows, p and y; only two hidden activations change. Optimizer memory does not enter CU1.\n\n",
+  "statement_sha256": "d5ee25b7a15e0a495ad3c32662bfb316732cb9ac2e0f33e09c54c2cf4cac6565",
+  "canonical_source": {
+    "path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+    "sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+    "line_start": 5,
+    "line_end": 15,
+    "anchor": "CU1"
+  },
+  "canonical_proof_source": {
+    "path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+    "sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+    "line_start": 5,
+    "line_end": 15,
+    "anchor": "CU1"
+  },
+  "source_occurrences": [
+    {
+      "path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+      "sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+      "line_start": 5,
+      "line_end": 15,
+      "anchor": "CU1",
+      "mapping": "exact_full_source_section"
+    }
+  ],
+  "definitions": {
+    "status": "full_frozen_source_context_read_formal_bridge_pending",
+    "items": [
+      "# Exact-real source interface\n\nTask R04-T-CENTERED-UTILITY01. All source is read as text; none is imported or executed. SOURCE_PINS.json binds original paths and immutable local snapshots. `dg_*` files are the accepted deletion-gauge source and `e07_*` files are the later adapter_witness_bridge_v1 source. This is an interface theorem over real counterparts of the source arrays, not a validated executable float64 checkpoint.\n\n| Obligation | Source snapshot and lines | Binding and limit |\n|---|---|---|\n| Complete state geometry, values, clocks, identities | dg_numerics.py and e07_numerics.py 76–110 | All four p/M/Q/age blocks have the required shapes; Q nonnegative, finite values, ages≤step, unique nonnegative IDs, next_id exceeds them. Real counterparts replace float64 dtype, not metadata values. |\n| tanh hidden activation and affine logits | both numerics 282–287 | W=0 and b=atanh(a) give a for every finite real x. No fixed-seed initialization claim. |\n| CE and probabilities | both numerics 290–320 | Softmax, stable CE, and mean CE have the real formulas in CU1. Stable float64 operations may round differently. |\n| Physical unit removal | both numerics 242–272 | Slice W,b,V in every p/M/Q/age group and slice ids/born. Preserve output biases and their optimizer arrays, step and next_id. Width 8→7. |\n| Eligibility and selector | dg_engine.py 189–224; e07_engine.py 199–234 | At event 8, born0 is older than probation2; h8>4. Norm selection is conditional on full admission. Frozen selector still uses raw squared row norms. This task does not modify it. |\n| Instantaneous endpoint and sign | dg_engine.py 470–488; e07_engine.py 484–502 | Evaluate deleted selected state before refit; immediate_delta=deleted CE−selected CE. Recovery uses deleted refit minus full continuation, a different endpoint. |\n| Frozen geometry and thresholds | e07_engine.py 16–19 | initial width8, min4, max48, probation2, deletion tolerance .002; no changes. |\n\n`checks/SOURCE_FUNCTION_COMPARISON.json` records a stdlib AST comparison. validate_state, physical remove, _hidden_logits, _forward, _stable_ce, gate, norms, and candidate_event are AST-identical between the two snapshots (line offsets excluded). shared_metrics differs by explicitly returning the per-row correctness mask; the underlying CE expression is unchanged. E07 _utility_model adds journal request metadata for partition/row order; direct inspection confirms the same immediate and recovered subtraction semantics. The comparison makes no assertion about unexamined code, latest future repairs, the entire engine's equivalence, journal execution, or cached-CE floating tolerance.\n\nCU2 supplies M=Q=age=0 for each of W,b,V,c, step0, IDs0…7, born0 and next_id8. These satisfy the listed state invariants. Event8 is the supplied eligibility clock, not evidence of a completed training schedule. In particular, an initialized-seed state has its own W/b/V convention; no atanh bias is asserted to arise there or be exactly representable in binary64.\n\nAll units have nonzero class-centered contributions, despite constant input dependence from W=0. This is the intended active-unit condition: it excludes zero-contribution padding, not constant features. Mathematical labels all0 define the counterexample; no experimental evaluation payload is opened. The conclusion applies to immediate physical deletion with surviving parameters fixed. No optimizer trajectory, recovered ranking, controller adoption, useful-unit count, numerical witness equivalence, or formal coverage credit follows.\n\n## Claim handoff\n\nCU1 is an exact CE identity; CU2 is a complete explicit two-state counterexample; CU3 is its deterministic-observation corollary; CU4 is an elementary deterministic envelope. These are related source claims, not four independent originality or canonical formal-coverage credits. Formalization is pending and outside this task. The coordinator owns any later source register or acceptance update.\n",
+      "## Scope and handoff\n\nAll claims are elementary exact-real arguments on explicitly supplied states. Source float64 validation, atanh representation, bitwise equality, strict rounding-aware order, seed reachability, empirical frequency, generalization, recovery ordering, and controller superiority remain unproved. A scalar stdlib sanity check may illustrate the identities but cannot establish those excluded claims. No training, model, NumPy, official data, heldout access, Lean proof, or numerical adapter execution is authorized by this package. Existing experimental arms, thresholds and acceptance gates remain unchanged. See SOURCE_INTERFACE.md, DEDUP.md, and NEXT_DIAGNOSTIC.md for source assumptions, bounded local comparison, and a proposal requiring separate adoption.\n"
+    ],
+    "source_path": "theory_line_20261011/round4/centered_utility_v1/SOURCE_INTERFACE.md",
+    "source_sha256": "a4df3ae6b0d2455a56958de298be48e329f7f01925c166902cb884749ae5351c",
+    "source_package_manifest_sha256": "e70beacf5f5e3dd0599b2272fc4b16cbb6b3d023632b23b4f871017e7fe3c3bd",
+    "source_model_bridge": "round4/complete_F16/registration/SOURCE_CONTEXT.json",
+    "implementation_correspondence_claimed": false
+  },
+  "hypotheses": {
+    "status": "exact_complete_source_section_and_common_scope",
+    "items": [
+      "## CU1. Exact instantaneous CE identity\n\nLet z be a finite C-dimensional logit vector, y its true class, and p=softmax(z). For a hidden unit with scalar activation a and outgoing row v, define its class-centered row v̄=v−mean(v)·1 and its centered contribution u=a v̄. Physically deleting this unit gives logits z−a v. Since z−a v and z−u differ by a class-common constant, their softmax probabilities and cross-entropies agree in exact real arithmetic. With CE(z,y)=log(Σ_c exp(z_c))−z_y,\n\n    Δ(z,y,u) := CE(z−u,y)−CE(z,y)\n              = u_y + log(Σ_c p_c exp(−u_c)).                 (CU1)\n\nProof: subtract the two log-sum-exp expressions and factor Σ_c exp(z_c) out of the numerator. Its value is positive and finite mathematically, so logarithm rules apply. This is an identity for one example, before any fitting, survivor reselection, or other parameter update. The dataset immediate effect is the arithmetic mean of these identities on the same fixed nonempty evaluation set.\n\nThe right side depends on the current predictive probabilities p, the label y, and the full signed class-centered contribution u. A row norm alone omits activation magnitude/sign and direction relative to p and y. The states below even fix the complete outgoing rows, p and y; only two hidden activations change. Optimizer memory does not enter CU1.\n\n",
+      "# Exact-real source interface\n\nTask R04-T-CENTERED-UTILITY01. All source is read as text; none is imported or executed. SOURCE_PINS.json binds original paths and immutable local snapshots. `dg_*` files are the accepted deletion-gauge source and `e07_*` files are the later adapter_witness_bridge_v1 source. This is an interface theorem over real counterparts of the source arrays, not a validated executable float64 checkpoint.\n\n| Obligation | Source snapshot and lines | Binding and limit |\n|---|---|---|\n| Complete state geometry, values, clocks, identities | dg_numerics.py and e07_numerics.py 76–110 | All four p/M/Q/age blocks have the required shapes; Q nonnegative, finite values, ages≤step, unique nonnegative IDs, next_id exceeds them. Real counterparts replace float64 dtype, not metadata values. |\n| tanh hidden activation and affine logits | both numerics 282–287 | W=0 and b=atanh(a) give a for every finite real x. No fixed-seed initialization claim. |\n| CE and probabilities | both numerics 290–320 | Softmax, stable CE, and mean CE have the real formulas in CU1. Stable float64 operations may round differently. |\n| Physical unit removal | both numerics 242–272 | Slice W,b,V in every p/M/Q/age group and slice ids/born. Preserve output biases and their optimizer arrays, step and next_id. Width 8→7. |\n| Eligibility and selector | dg_engine.py 189–224; e07_engine.py 199–234 | At event 8, born0 is older than probation2; h8>4. Norm selection is conditional on full admission. Frozen selector still uses raw squared row norms. This task does not modify it. |\n| Instantaneous endpoint and sign | dg_engine.py 470–488; e07_engine.py 484–502 | Evaluate deleted selected state before refit; immediate_delta=deleted CE−selected CE. Recovery uses deleted refit minus full continuation, a different endpoint. |\n| Frozen geometry and thresholds | e07_engine.py 16–19 | initial width8, min4, max48, probation2, deletion tolerance .002; no changes. |\n\n`checks/SOURCE_FUNCTION_COMPARISON.json` records a stdlib AST comparison. validate_state, physical remove, _hidden_logits, _forward, _stable_ce, gate, norms, and candidate_event are AST-identical between the two snapshots (line offsets excluded). shared_metrics differs by explicitly returning the per-row correctness mask; the underlying CE expression is unchanged. E07 _utility_model adds journal request metadata for partition/row order; direct inspection confirms the same immediate and recovered subtraction semantics. The comparison makes no assertion about unexamined code, latest future repairs, the entire engine's equivalence, journal execution, or cached-CE floating tolerance.\n\nCU2 supplies M=Q=age=0 for each of W,b,V,c, step0, IDs0…7, born0 and next_id8. These satisfy the listed state invariants. Event8 is the supplied eligibility clock, not evidence of a completed training schedule. In particular, an initialized-seed state has its own W/b/V convention; no atanh bias is asserted to arise there or be exactly representable in binary64.\n\nAll units have nonzero class-centered contributions, despite constant input dependence from W=0. This is the intended active-unit condition: it excludes zero-contribution padding, not constant features. Mathematical labels all0 define the counterexample; no experimental evaluation payload is opened. The conclusion applies to immediate physical deletion with surviving parameters fixed. No optimizer trajectory, recovered ranking, controller adoption, useful-unit count, numerical witness equivalence, or formal coverage credit follows.\n\n## Claim handoff\n\nCU1 is an exact CE identity; CU2 is a complete explicit two-state counterexample; CU3 is its deterministic-observation corollary; CU4 is an elementary deterministic envelope. These are related source claims, not four independent originality or canonical formal-coverage credits. Formalization is pending and outside this task. The coordinator owns any later source register or acceptance update.\n",
+      "## Scope and handoff\n\nAll claims are elementary exact-real arguments on explicitly supplied states. Source float64 validation, atanh representation, bitwise equality, strict rounding-aware order, seed reachability, empirical frequency, generalization, recovery ordering, and controller superiority remain unproved. A scalar stdlib sanity check may illustrate the identities but cannot establish those excluded claims. No training, model, NumPy, official data, heldout access, Lean proof, or numerical adapter execution is authorized by this package. Existing experimental arms, thresholds and acceptance gates remain unchanged. See SOURCE_INTERFACE.md, DEDUP.md, and NEXT_DIAGNOSTIC.md for source assumptions, bounded local comparison, and a proposal requiring separate adoption.\n"
+    ],
+    "additional_preceding_hypotheses_possible": false
+  },
+  "conclusion": {
+    "status": "exact_full_source_section",
+    "text": "## CU1. Exact instantaneous CE identity\n\nLet z be a finite C-dimensional logit vector, y its true class, and p=softmax(z). For a hidden unit with scalar activation a and outgoing row v, define its class-centered row v̄=v−mean(v)·1 and its centered contribution u=a v̄. Physically deleting this unit gives logits z−a v. Since z−a v and z−u differ by a class-common constant, their softmax probabilities and cross-entropies agree in exact real arithmetic. With CE(z,y)=log(Σ_c exp(z_c))−z_y,\n\n    Δ(z,y,u) := CE(z−u,y)−CE(z,y)\n              = u_y + log(Σ_c p_c exp(−u_c)).                 (CU1)\n\nProof: subtract the two log-sum-exp expressions and factor Σ_c exp(z_c) out of the numerator. Its value is positive and finite mathematically, so logarithm rules apply. This is an identity for one example, before any fitting, survivor reselection, or other parameter update. The dataset immediate effect is the arithmetic mean of these identities on the same fixed nonempty evaluation set.\n\nThe right side depends on the current predictive probabilities p, the label y, and the full signed class-centered contribution u. A row norm alone omits activation magnitude/sign and direction relative to p and y. The states below even fix the complete outgoing rows, p and y; only two hidden activations change. Optimizer memory does not enter CU1.\n\n"
+  },
+  "quantifier_order": {
+    "status": "source_read_formal_pending",
+    "text": "## CU1. Exact instantaneous CE identity\n\nLet z be a finite C-dimensional logit vector, y its true class, and p=softmax(z). For a hidden unit with scalar activation a and outgoing row v, define its class-centered row v̄=v−mean(v)·1 and its centered contribution u=a v̄. Physically deleting this unit gives logits z−a v. Since z−a v and z−u differ by a class-common constant, their softmax probabilities and cross-entropies agree in exact real arithmetic. With CE(z,y)=log(Σ_c exp(z_c))−z_y,\n\n    Δ(z,y,u) := CE(z−u,y)−CE(z,y)\n              = u_y + log(Σ_c p_c exp(−u_c)).                 (CU1)\n\nProof: subtract the two log-sum-exp expressions and factor Σ_c exp(z_c) out of the numerator. Its value is positive and finite mathematically, so logarithm rules apply. This is an identity for one example, before any fitting, survivor reselection, or other parameter update. The dataset immediate effect is the arithmetic mean of these identities on the same fixed nonempty evaluation set.\n\nThe right side depends on the current predictive probabilities p, the label y, and the full signed class-centered contribution u. A row norm alone omits activation magnitude/sign and direction relative to p and y. The states below even fix the complete outgoing rows, p and y; only two hidden activations change. Optimizer memory does not enter CU1.\n\n"
+  },
+  "dependencies": {
+    "status": "bounded_local_source_relationships_read_formal_pending",
+    "claim_ids": [
+      "F09-round4-DG2"
+    ],
+    "source_labels": [
+      "CU1"
+    ],
+    "unresolved_labels": [],
+    "required_model_bridges_status": "pending_full_statement"
+  },
+  "source_proof": {
+    "path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+    "sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+    "line_start": 5,
+    "line_end": 15,
+    "anchor": "CU1",
+    "verbatim_section": "## CU1. Exact instantaneous CE identity\n\nLet z be a finite C-dimensional logit vector, y its true class, and p=softmax(z). For a hidden unit with scalar activation a and outgoing row v, define its class-centered row v̄=v−mean(v)·1 and its centered contribution u=a v̄. Physically deleting this unit gives logits z−a v. Since z−a v and z−u differ by a class-common constant, their softmax probabilities and cross-entropies agree in exact real arithmetic. With CE(z,y)=log(Σ_c exp(z_c))−z_y,\n\n    Δ(z,y,u) := CE(z−u,y)−CE(z,y)\n              = u_y + log(Σ_c p_c exp(−u_c)).                 (CU1)\n\nProof: subtract the two log-sum-exp expressions and factor Σ_c exp(z_c) out of the numerator. Its value is positive and finite mathematically, so logarithm rules apply. This is an identity for one example, before any fitting, survivor reselection, or other parameter update. The dataset immediate effect is the arithmetic mean of these identities on the same fixed nonempty evaluation set.\n\nThe right side depends on the current predictive probabilities p, the label y, and the full signed class-centered contribution u. A row norm alone omits activation magnitude/sign and direction relative to p and y. The states below even fix the complete outgoing rows, p and y; only two hidden activations change. Optimizer memory does not enter CU1.\n\n",
+    "passage_sha256": "d5ee25b7a15e0a495ad3c32662bfb316732cb9ac2e0f33e09c54c2cf4cac6565",
+    "mathematical_status": "frozen_source_proof_and_coordinator_scope_accepted",
+    "kernel_status": "pending"
+  },
+  "provenance_status": "R04_F16_frozen_CU_full_source_intake",
+  "status": "pending_formalization",
+  "lean": {
+    "module": [],
+    "declaration": [],
+    "compilation_status": "pending",
+    "axiom_status": "pending"
+  },
+  "fidelity": {
+    "status": "source_read_formal_pending"
+  },
+  "paper": {
+    "status": "not_integrated",
+    "warning": "Existing167-page paper unchanged; registration does not imply manuscript or kernel completion."
+  },
+  "notes": [
+    "Exact full section is preserved with the complete shared scope/interface.",
+    "No external novelty or exhaustive corpus dedup assertion.",
+    "CU2 is pairwise reversal only; all six other IDs have smaller positive damage, so no global argmin reversal."
+  ],
+  "blocker": "Full source-clause theorem and independent fidelity review pending.",
+  "original_component_relationship": {
+    "role": "supporting_exact_CE_identity",
+    "independent_original_completion_eligible": false,
+    "independent_original_completion_credit": 0,
+    "pending": true,
+    "basis": "Frozen DEDUP attributes the bounded project contribution to the explicit same-output counterexample and missing-information interpretation. CU1 and CU4 remain separate supporting assertions; CU3 is a direct CU2 corollary. Zero separate credit does not mean CU4 follows from CU2 or that elementary statements automatically duplicate earlier proofs.",
+    "source_dedup_sha256": "c253bfe9d5245496cdcda5e0ed2bb43e31710d621d161fbf45cd6c78bff7d75d",
+    "full_statement_must_be_proved_separately": true
+  }
+}

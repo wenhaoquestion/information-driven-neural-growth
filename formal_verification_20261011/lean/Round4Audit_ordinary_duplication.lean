@@ -1,0 +1,72 @@
+import Project.OrdinaryDuplicationWitness
+set_option format.width 140
+#check @Project.OrdinaryDuplicationWitness.tanh_positive
+#print axioms Project.OrdinaryDuplicationWitness.tanh_positive
+#check @Project.OrdinaryDuplicationWitness.hidden_bounds
+#print axioms Project.OrdinaryDuplicationWitness.hidden_bounds
+#check @Project.OrdinaryDuplicationWitness.residualSize_bounds
+#print axioms Project.OrdinaryDuplicationWitness.residualSize_bounds
+#check @Project.OrdinaryDuplicationWitness.incomingSize_bounds
+#print axioms Project.OrdinaryDuplicationWitness.incomingSize_bounds
+#check @Project.OrdinaryDuplicationWitness.fresh_parameter
+#print axioms Project.OrdinaryDuplicationWitness.fresh_parameter
+#check @Project.OrdinaryDuplicationWitness.fresh_denominator
+#print axioms Project.OrdinaryDuplicationWitness.fresh_denominator
+#check @Project.OrdinaryDuplicationWitness.fresh_step_negative
+#print axioms Project.OrdinaryDuplicationWitness.fresh_step_negative
+#check @Project.OrdinaryDuplicationWitness.fresh_step_positive
+#print axioms Project.OrdinaryDuplicationWitness.fresh_step_positive
+#check @Project.OrdinaryDuplicationWitness.signed_exp_sum
+#print axioms Project.OrdinaryDuplicationWitness.signed_exp_sum
+#check @Project.OrdinaryDuplicationWitness.signed_softmax_one
+#print axioms Project.OrdinaryDuplicationWitness.signed_softmax_one
+#check @Project.OrdinaryDuplicationWitness.signed_residual
+#print axioms Project.OrdinaryDuplicationWitness.signed_residual
+#check @Project.OrdinaryDuplicationWitness.initial_logits
+#print axioms Project.OrdinaryDuplicationWitness.initial_logits
+#check @Project.OrdinaryDuplicationWitness.initial_activation
+#print axioms Project.OrdinaryDuplicationWitness.initial_activation
+#check @Project.OrdinaryDuplicationWitness.initial_rawGradient
+#print axioms Project.OrdinaryDuplicationWitness.initial_rawGradient
+#check @Project.OrdinaryDuplicationWitness.duplicate_rawGradient
+#print axioms Project.OrdinaryDuplicationWitness.duplicate_rawGradient
+#check @Project.OrdinaryDuplicationWitness.gradient_sizes_below_one
+#print axioms Project.OrdinaryDuplicationWitness.gradient_sizes_below_one
+#check @Project.OrdinaryDuplicationWitness.ordinary_squared_norms
+#print axioms Project.OrdinaryDuplicationWitness.ordinary_squared_norms
+#check @Project.OrdinaryDuplicationWitness.ordinary_norms_below_five
+#print axioms Project.OrdinaryDuplicationWitness.ordinary_norms_below_five
+#check @Project.OrdinaryDuplicationWitness.clippedGradient_inactive
+#print axioms Project.OrdinaryDuplicationWitness.clippedGradient_inactive
+#check @Project.OrdinaryDuplicationWitness.clipping_inactive
+#print axioms Project.OrdinaryDuplicationWitness.clipping_inactive
+#check @Project.OrdinaryDuplicationWitness.all_gradients_nonzero
+#print axioms Project.OrdinaryDuplicationWitness.all_gradients_nonzero
+#check @Project.OrdinaryDuplicationWitness.inputCopy_fresh
+#print axioms Project.OrdinaryDuplicationWitness.inputCopy_fresh
+#check @Project.OrdinaryDuplicationWitness.outputCopy_fresh
+#print axioms Project.OrdinaryDuplicationWitness.outputCopy_fresh
+#check @Project.OrdinaryDuplicationWitness.original_parameters
+#print axioms Project.OrdinaryDuplicationWitness.original_parameters
+#check @Project.OrdinaryDuplicationWitness.duplicate_parameters
+#print axioms Project.OrdinaryDuplicationWitness.duplicate_parameters
+#check @Project.OrdinaryDuplicationWitness.positive_updated_denominators
+#print axioms Project.OrdinaryDuplicationWitness.positive_updated_denominators
+#check @Project.OrdinaryDuplicationWitness.symmetric_logits
+#print axioms Project.OrdinaryDuplicationWitness.symmetric_logits
+#check @Project.OrdinaryDuplicationWitness.updated_logits
+#print axioms Project.OrdinaryDuplicationWitness.updated_logits
+#check @Project.OrdinaryDuplicationWitness.exact_logit_departure
+#print axioms Project.OrdinaryDuplicationWitness.exact_logit_departure
+#check @Project.OrdinaryDuplicationWitness.signed_crossEntropy
+#print axioms Project.OrdinaryDuplicationWitness.signed_crossEntropy
+#check @Project.OrdinaryDuplicationWitness.binary_observation_strict
+#print axioms Project.OrdinaryDuplicationWitness.binary_observation_strict
+#check @Project.OrdinaryDuplicationWitness.singleton_evaluation
+#print axioms Project.OrdinaryDuplicationWitness.singleton_evaluation
+#check @Project.OrdinaryDuplicationWitness.probability_loss_departure
+#print axioms Project.OrdinaryDuplicationWitness.probability_loss_departure
+#check @Project.OrdinaryDuplicationWitness.ordinary_duplication_counterexample
+#print axioms Project.OrdinaryDuplicationWitness.ordinary_duplication_counterexample
+#check @Project.OrdinaryDuplicationWitness.finite_epsilon_incoming_obstruction
+#print axioms Project.OrdinaryDuplicationWitness.finite_epsilon_incoming_obstruction

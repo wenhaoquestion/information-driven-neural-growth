@@ -1,0 +1,94 @@
+{
+  "review_id": "F08-RUNTIME-RESOLUTION-SOURCE-REVIEW-v1",
+  "reviewer": "/root/source_delta_review",
+  "scope": "Pinned checker and import implementation; requirements for owner's metadata preflight. No replay, checker, compiler, build or test executed by reviewer.",
+  "disposition": "DESIGN_SUPPORTED_RUNTIME_BINDINGS_PENDING",
+  "launch_clearance": false,
+  "proof_promotion_clearance": false,
+  "canonical_original_proofs_unchanged": 32,
+  "resolved_design_findings": [
+    {
+      "id": "search-path",
+      "source": "Lean/Util/Path.lean:95-110,180-187; Lake/Config/Env.lean:254-255,287-316; Lake/Config/Workspace.lean:355-357,381-392,417-426",
+      "finding": "Checker calls initSearchPath(findSysroot) with empty initial path. Effective object search order is parsed runtime LEAN_PATH followed by the resolved sysroot/lib/lean. LEAN_SYSROOT wins; otherwise findSysroot spawns lean --print-prefix through PATH. Lake env prepends workspace package libraries and Lake library to inherited Lean paths and sets LEAN_SYSROOT; shell PATH alone is not a complete identity binding.",
+      "requirement": "Record exact child cwd and environment values relevant to executable/module resolution, actual leanchecker/lean/lake executable realpaths and hashes, resolved sysroot, and ordered raw plus realpath-normalized search entries. Launch helper and checker under the same captured environment. If LEAN_SYSROOT is absent, bind and charge the implicit lean --print-prefix subprocess; preferably make the pinned explicit sysroot part of the frozen launch contract."
+    },
+    {
+      "id": "first-package-root",
+      "source": "Lean/Util/Path.lean:58-72,116-125",
+      "finding": "findOLean does not search for the first existing full module path. It chooses the first search root containing the top-level package directory OR root-module .olean, constructs the full module path there, and the caller then checks existence. An earlier Project directory can mask a valid later Project/BirthWitnessGeometry.olean.",
+      "requirement": "Use actual findOLean for each target and each imported module, preserve ordered root selection and resolved realpath, and reject a mismatch, masked/missing target or an unreviewed earlier package root."
+    },
+    {
+      "id": "enumeration-singletons",
+      "source": "LeanChecker.lean:87-108; Lean/Util/Path.lean:74-79,145-169; Lean/Data/Name.lean:55-58; Init/System/FilePath.lean:296-297",
+      "finding": "Non-fresh target matching uses component-based Name.isPrefixOf, not string prefix. Enumeration walks every existing search directory for extension exactly olean, maps realpath-contained filenames to module names using the first containing root, and deduplicates names. Duplicate artifact copies do not produce distinct target names, so a singleton module set does not itself prove the loaded object. Fresh matching is exact equality and requires exactly one module name.",
+      "requirement": "Enumerate using the same library APIs and require the four separate non-fresh target sets to be their exact singleton names. Require fresh target set exactly VerifyBirthWitness. Bind all candidate paths/aliases and the findOLean-selected path; resolve symlinks/casing using the same realpath behavior. Do not silently normalize away empty or relative search entries; either bind them with cwd or reject them."
+    },
+    {
+      "id": "direct-target-parts",
+      "source": "LeanChecker.lean:12-33; Lean/Environment.lean:1778-1790,1820-1823",
+      "finding": "Default replay reads main .olean, then server if it exists, and private only inside that server-present branch. It takes imports from the first part and new constants from the last part. Parts must be the ordered prefix of one compiled module's saveModuleDataParts output and cannot safely be treated as independent arbitrary files.",
+      "requirement": "For each diagnostic target record .olean, .olean.server and .olean.private presence, bytes/hash/mtime and selected order. Reject private-without-server or unreviewed unexpected parts. Bind all parts to the same frozen source/build provenance; read exported part imports and last-part constant identity when available."
+    },
+    {
+      "id": "imported-parts",
+      "source": "Lean/Environment.lean:2023-2053,2078-2105,2107-2114,2177-2246,2438-2460",
+      "finding": "Fresh withImportModules uses private level with loadExts=false and no supplied artifact overrides/plugins. Import loading differs from diagnostic target loading: legacy ModuleData.isModule=false uses main only, while isModule=true reads main, server and private as an ordered trio. At private level IR is requested; if base.withExtension(ir.sig) exists, both ir.sig and ir are read. Merely recording optional olean sidecars omits possible imported artifacts.",
+      "requirement": "For every actual imported module, bind actual findOLean path, isModule, selected data-part set, both IR part presence/hash/mtime, and whether the artifacts are loaded versus merely present. For isModule=true require the complete data trio; if ir.sig exists require its matching ir. Preserve absence evidence and recheck after each diagnostic and after fresh replay."
+    },
+    {
+      "id": "actual-import-graph",
+      "source": "Lean/Environment.lean:109-175,182-183,2312-2372",
+      "finding": "Environment header.modules and header.moduleData share module index order. header.moduleNames derives names from modules. EffectiveImport records hasData and inherited import flags/IR phases. Selected moduleData gives isModule and the actual serialized import array. Header does not directly enumerate every loaded part filename; that must be combined with resolved paths and the loader rules.",
+      "requirement": "The owner metadata helper should use a separate withImportModules #[VerifyBirthWitness] result, rather than its own Lean import environment, and record all modules (including Lean/Init/Std/Mathlib/package dependencies), all actual import arrays/flags, selected data identities and artifact hashes. Require all four new modules, the full expected22 Project-module closure plus entrypoint, and all97 B3 group declarations; reject unexpected Project modules or omissions. A text-only .lean import recursion is an additional comparison, not the runtime import proof."
+    },
+    {
+      "id": "source-object-provenance",
+      "source": "F07 frozen strict build/actual-export package and post-exit artifact observation; F08 design bindings",
+      "finding": "A current source SHA and successful replay of an object are two different facts. Runtime loading does not recompile the source or establish source-to-object provenance. Lake trace hashes and timestamps are useful provenance but are not substitutes for the SHA256-bound build/source/object receipts.",
+      "requirement": "Bind each new source and every loaded project object to the unchanged F07 frozen strict build, actual1113 types/axioms/direct-dependency exports and recorded .olean SHA256 observations; bind the import-only VerifyBirthWitness source to its successful F07 strict import-compile receipt and object hash. Preserve the61 unchanged baseline source identities and1025 old types/axioms plus F06 successful replay. Bind toolchain/library/package artifacts to pinned accepted versions and current runtime identities. No rebuild is needed if these exact identities match; an unexplained mismatch is a launch blocker."
+    },
+    {
+      "id": "execution-semantics",
+      "source": "LeanChecker.lean:75-77,103-114; Lean/Replay.lean:59-62,74-99,148-189",
+      "finding": "Default-mode -v output occurs in the wait loop after all matching module tasks have spawned. It is not a start/completion/per-declaration progress receipt. Fresh -v emits a label before replay. The CLI only interprets verbose and fresh flags; -j2 is not a checker runtime cap. Same-kernel replay skips unsafe/partial input declarations and still accepts axioms as axioms.",
+      "requirement": "Use one exact singleton diagnostic invocation at a time, the independently established runtime thread-limit mechanism and its recorded effective value, completed/reaped command receipts and the unchanged axiom audit. Four ordinary successes remain diagnostics only; one intact fresh exit0 is still mandatory. Do not assert an OS-thread maximum solely from an ignored CLI flag or from the metadata helper's compiler thread option."
+    }
+  ],
+  "concrete_launch_blockers_until_evidence_arrives": [
+    "No reviewed exact child environment/search path/executable/sysroot binding yet.",
+    "No reviewed runtime singleton enumeration and actual selected object binding yet.",
+    "No reviewed full serialized import closure and data/IR part identity manifest yet.",
+    "No reviewed source-to-object linkage from the unchanged F07 strict build and prior observations to the runtime-selected files yet.",
+    "No reviewed launch runner showing sequential reaping, budget/storage accounting, thread configuration and pre/post identity gates yet."
+  ],
+  "metadata_helper_assessment": "Owner-proposed metadata-only Lean --run helper can establish actual resolution/import facts without replay if its frozen source only uses the specified read/import APIs, does not emit object artifacts, invokes no replay/addDeclCore, and emits the full resolved metadata under the exact checker environment. Its source, command, wall time and any failed attempt must be charged/preserved by owner. It does not itself grant proof credit.",
+  "resource_and_scope_constraints": {
+    "reviewer_helper_seconds_max": 30,
+    "diagnostic_each_seconds_max": 45,
+    "diagnostic_total_seconds_max": 180,
+    "fresh_attempts_max": 1,
+    "fresh_seconds_max": 1200,
+    "aggregate_owner_seconds_max": 1800,
+    "new_storage_bytes_max": 268435456,
+    "max_active_checker_processes": 1,
+    "configured_compute_threads_max": 2,
+    "canonical_promotion_requires_coordinator_independent_intake": true,
+    "research_expansion": false
+  },
+  "source_files_to_bind": [
+    "research/continuous_20261012/reviews/F08_REPLAY_DESIGN_REVIEW.md",
+    "research/continuous_20261012/reviews/F08_REPLAY_DESIGN_REVIEW.json",
+    "research/continuous_20261012/reviews/F08_REPLAY_DESIGN_SOURCE_AUDIT.json",
+    "research/continuous_20261012/reviews/HB11_COMPOSED_REPLAY_CRITERIA_EN.md",
+    "formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/src/lean/LeanChecker.lean",
+    "formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/src/lean/Lean/Replay.lean",
+    "formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/src/lean/Lean/Util/Path.lean",
+    "formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/src/lean/Lean/Environment.lean",
+    "formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/src/lean/Lean/Data/Name.lean",
+    "formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/src/lean/Init/System/FilePath.lean",
+    "formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/src/lean/lake/Lake/Config/Env.lean",
+    "formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/src/lean/lake/Lake/Config/Workspace.lean"
+  ]
+}

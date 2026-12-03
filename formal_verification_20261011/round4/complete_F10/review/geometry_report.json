@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "task": "R04-F10-O3-AND-CORPUS01",
+  "owner": "/root/b1_spectral",
+  "created_utc": "2026-10-15T08:25:30.786863+00:00",
+  "status": "LOCAL_GEOMETRY_COMPILED_HANDOFF_NO_SOURCE_PROMOTION",
+  "source": {
+    "path": "lean/Project/OrientationWitnessGeometry.lean",
+    "sha256": "f2f09f59f1997fd5b06deb940419ed66336b3952c97336deb20a2cac87e080b9",
+    "bytes": 8764
+  },
+  "source_passage": {
+    "path": "theory_line_20261011/round4/research/BLOCK_ORIENTATION_ASSESSMENT.md",
+    "sha256": "bca8598d4277c1a8db5bb063111a7509de8cd1707376f475716e300def1f9d73",
+    "line_start": 120,
+    "line_end": 223,
+    "sections": [
+      4,
+      5
+    ],
+    "complete_source_read": true
+  },
+  "definitions": [
+    "D",
+    "Q",
+    "rotated",
+    "g",
+    "gRot"
+  ],
+  "public_theorems": [
+    "frame_D",
+    "orthogonal_Q",
+    "rotation_determinant",
+    "frame_rotated",
+    "g_eq",
+    "actual_incoming_D",
+    "actual_incoming_rotated",
+    "gRot_rotate",
+    "gRot_eq",
+    "gradient_squaredNorm",
+    "score_D",
+    "score_rotated",
+    "score_strict",
+    "score_zero",
+    "score_limits",
+    "score_gap_lower",
+    "epsilon_score_gap",
+    "phi_square_le_one",
+    "phi_norm_bounds"
+  ],
+  "public_theorem_count": 19,
+  "clauses": [
+    {
+      "source": "Section4 eq8 actual residual moment",
+      "coverage": [
+        "actual_incoming_D",
+        "actual_incoming_rotated"
+      ],
+      "dependencies": [
+        "BirthWitnessGeometry.actual_moment",
+        "BirthWitnessGeometry.zero_residual",
+        "BirthWitnessGeometry.gradient"
+      ],
+      "hypotheses": "Specified Fin3 batch/labels/zero old logits only; actual moment is computed, not assumed. Old full-state bridge is delegated to Model."
+    },
+    {
+      "source": "Section4 D,Q, determinant-one rotation and same orthonormal outgoing frame",
+      "coverage": [
+        "frame_D",
+        "orthogonal_Q",
+        "rotation_determinant",
+        "frame_rotated"
+      ],
+      "dependencies": [
+        "BirthWitnessGeometry.orthonormal",
+        "OrthogonalBirthRemainder.frame_rotate"
+      ],
+      "hypotheses": "No hypotheses; D stores source columns as outgoing rows and Q has source sign convention."
+    },
+    {
+      "source": "Section4 eq9 actual G and GQ including zero augmented-bias row",
+      "coverage": [
+        "g_eq",
+        "gRot_rotate",
+        "gRot_eq",
+        "actual_incoming_D",
+        "actual_incoming_rotated"
+      ],
+      "dependencies": [
+        "OrthogonalBirthControl.incoming_rotate"
+      ],
+      "hypotheses": "No supplied-gradient premise. Arrays are transposes of displayed source p-by-k matrices: g j a and gRot j a."
+    },
+    {
+      "source": "Section4 incoming Frobenius norm squared5 in both branches",
+      "coverage": [
+        "gradient_squaredNorm"
+      ],
+      "hypotheses": "No hypotheses. Complete raw gradient norm also requires Model proof that all old/outgoing gradients vanish."
+    },
+    {
+      "source": "Section4 eq10 exact coefficient formulas and strict advantage for every finite tau>=0",
+      "coverage": [
+        "score_D",
+        "score_rotated",
+        "score_strict"
+      ],
+      "hypotheses": "Formulas hold for every real tau under total division; strict comparison requires0<=tau, ensuring all nonzero-coordinate denominators positive."
+    },
+    {
+      "source": "Section4 tau0 values and continuous epsilon interpretation",
+      "coverage": [
+        "score_zero",
+        "score_limits"
+      ],
+      "dependencies": [
+        "OrthogonalBirthControl.blockScore_epsilon_limit"
+      ],
+      "hypotheses": "Limits of scalar coefficients as epsilon→0; no zero-epsilon optimizer execution or denominator interpretation is claimed."
+    },
+    {
+      "source": "Section4 eq11 elementary lower gap and actual epsilon gap>1.24",
+      "coverage": [
+        "score_gap_lower",
+        "epsilon_score_gap"
+      ],
+      "dependencies": [
+        "BirthStep.coefficient_lower",
+        "BirthStep.coefficient_upper"
+      ],
+      "hypotheses": "Lower inequality assumes tau>0. Final epsilon theorem is hypothesis-free at exact1/100000000 and exact31/25."
+    },
+    {
+      "source": "Section5 squared update norm bounds2 and4",
+      "coverage": [
+        "phi_square_le_one",
+        "phi_norm_bounds"
+      ],
+      "hypotheses": "Every positive tau; applies to actual epsilon after Model proves common clipping factor1."
+    }
+  ],
+  "checks": {
+    "final_compile_exit_zero": true,
+    "final_logs_empty": true,
+    "source_matches_successful_snapshot": true,
+    "compiler_threads": 1,
+    "sorry_or_custom_axiom_source_occurrences": false,
+    "local_type_axiom_export": "SKIPPED_ON_PARENT_REQUEST; root combined export authoritative",
+    "compiler_slot": "RELEASED; no further local compiler/checker admission",
+    "actual_model_or_full_O3_completion_claimed": false
+  },
+  "dependency_source_bindings": [
+    {
+      "path": "lean/Project/BirthWitnessGeometry.lean",
+      "sha256": "cb3766064bfc517f8e820544fa8fc0f363790eb18c3846bb5b98c17aafea3535"
+    },
+    {
+      "path": "lean/Project/OrthogonalBirthControl.lean",
+      "sha256": "e97fb9baa562186cd8d85e0fedbf714d7220bebab9bcd84b207a9e98cd272eb2"
+    },
+    {
+      "path": "lean/Project/OrthogonalBirthRemainder.lean",
+      "sha256": "7e3b87233f5bd1f9b07d8157a413b212f989f40d64fa13e42d5890c8f7c3d696"
+    },
+    {
+      "path": "lean/Project/BirthStep.lean",
+      "sha256": "9b714da267f40d835f148bc9d058ae29dbc0e1e49a5a2571e30deb36b0ceb89a"
+    }
+  ],
+  "attempts": [
+    {
+      "receipt": "round4/complete_F10/runs/geometry-001/RECEIPT.json",
+      "receipt_sha256": "4244f742ed4b7bff9857e190f02406fb571a38899c2b2bb4d22a4257d32596a6",
+      "source_snapshot": "round4/complete_F10/review/geometry_attempt001.lean",
+      "source_sha256": "096041ee3105dfdddab0f089082c0fa75ad2ec228c09bc86bb0ca1d29666c963",
+      "stdout_sha256": "09f5e394973864c5030c746a962cdb87f4ad897b167a1323feea5478cb7de783",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "owner": "geometry",
+      "tag": "001",
+      "command": [
+        "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/bin/lean",
+        "-o",
+        ".lake/build/lib/lean/Project/OrientationWitnessGeometry.olean",
+        "Project/OrientationWitnessGeometry.lean"
+      ],
+      "elapsed_seconds": 21.769777917012107,
+      "cap_seconds": 55.0,
+      "returncode": 1,
+      "reason": null,
+      "process_reaped": true,
+      "group_absent": true,
+      "success": false,
+      "environment_policy_reference": "../replay_F08/env_recovery03/ENVIRONMENT_POLICY.json",
+      "override": {
+        "LEAN_NUM_THREADS": "1"
+      },
+      "completed_utc": "2026-10-15T08:15:44.642825+00:00"
+    },
+    {
+      "receipt": "round4/complete_F10/runs/geometry-002/RECEIPT.json",
+      "receipt_sha256": "79890cca3cb31405fd593165a12aa3f99df8899513ba6c0d0d68964680b945f0",
+      "source_snapshot": "round4/complete_F10/review/geometry_attempt002.lean",
+      "source_sha256": "efebb27f137b44baceb415b04c9087f85a53e8d71fc5f4c5d4f61ca0d3562622",
+      "stdout_sha256": "cb45b0a9e4f478cddfbfbed181c05b6f3a98ce1aa94e8e3ba61eb8cc03018f40",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "owner": "geometry",
+      "tag": "002",
+      "command": [
+        "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/bin/lean",
+        "-o",
+        ".lake/build/lib/lean/Project/OrientationWitnessGeometry.olean",
+        "Project/OrientationWitnessGeometry.lean"
+      ],
+      "elapsed_seconds": 27.027442042017356,
+      "cap_seconds": 55.0,
+      "returncode": 1,
+      "reason": null,
+      "process_reaped": true,
+      "group_absent": true,
+      "success": false,
+      "environment_policy_reference": "../replay_F08/env_recovery03/ENVIRONMENT_POLICY.json",
+      "override": {
+        "LEAN_NUM_THREADS": "1"
+      },
+      "completed_utc": "2026-10-15T08:17:24.517139+00:00"
+    },
+    {
+      "receipt": "round4/complete_F10/runs/geometry-003/RECEIPT.json",
+      "receipt_sha256": "c9366b4fcbfcba9a061e9731b2a8bf747616633d2e80511681596f3843e49cd1",
+      "source_snapshot": "round4/complete_F10/review/geometry_attempt003.lean",
+      "source_sha256": "1065a4fd45cb7b8808a519a933ca1f026e4c0aa8414fab374c7ed29be9c93d54",
+      "stdout_sha256": "6b79a6b4a9db29de101d9e66c1844b063cb92dae222a49d14154faef32ef1427",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "owner": "geometry",
+      "tag": "003",
+      "command": [
+        "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/bin/lean",
+        "-o",
+        ".lake/build/lib/lean/Project/OrientationWitnessGeometry.olean",
+        "Project/OrientationWitnessGeometry.lean"
+      ],
+      "elapsed_seconds": 19.63780820800457,
+      "cap_seconds": 55.0,
+      "returncode": 1,
+      "reason": null,
+      "process_reaped": true,
+      "group_absent": true,
+      "success": false,
+      "environment_policy_reference": "../replay_F08/env_recovery03/ENVIRONMENT_POLICY.json",
+      "override": {
+        "LEAN_NUM_THREADS": "1"
+      },
+      "completed_utc": "2026-10-15T08:18:51.634027+00:00"
+    },
+    {
+      "receipt": "round4/complete_F10/runs/geometry-004/RECEIPT.json",
+      "receipt_sha256": "abd9d9142294263099b5521096120362cc5504b17660f086a9784a098b817c86",
+      "source_snapshot": "round4/complete_F10/review/geometry_attempt004.lean",
+      "source_sha256": "f2f09f59f1997fd5b06deb940419ed66336b3952c97336deb20a2cac87e080b9",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "owner": "geometry",
+      "tag": "004",
+      "command": [
+        "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/bin/lean",
+        "-o",
+        ".lake/build/lib/lean/Project/OrientationWitnessGeometry.olean",
+        "Project/OrientationWitnessGeometry.lean"
+      ],
+      "elapsed_seconds": 15.10581491701305,
+      "cap_seconds": 55.0,
+      "returncode": 0,
+      "reason": null,
+      "process_reaped": true,
+      "group_absent": true,
+      "success": true,
+      "environment_policy_reference": "../replay_F08/env_recovery03/ENVIRONMENT_POLICY.json",
+      "override": {
+        "LEAN_NUM_THREADS": "1"
+      },
+      "completed_utc": "2026-10-15T08:19:47.389487+00:00"
+    }
+  ],
+  "resources": {
+    "compile_command_wall_seconds": 83.54084308404708,
+    "conservative_auxiliary_read_edit_review_reserve_seconds": 10,
+    "charged_local_upper_bound_seconds": 93.54084308404708,
+    "allocation_seconds": 330,
+    "parent_may_charge_full_reserved_allocation": true,
+    "remaining_local_allocation_seconds": 236.45915691595292,
+    "no_dependency_builds": true,
+    "no_checker_launches": true
+  },
+  "remaining_parent_work": [
+    "Actual full old/new optimizer-state and complete-gradient bridge in OrientationWitnessModel.",
+    "Accepted O2 remainder instantiation and exact finite-step CE gap in OrientationWitnessBounds.",
+    "Combined actual theorem/definition type and transitive-axiom export, source-fidelity review and separately admitted one fresh replay.",
+    "Canonical integration remains root-owned; this report changes no registry or accepted scope."
+  ]
+}

@@ -1,0 +1,39 @@
+--- v2/object_pool.py
++++ v3/object_pool.py
+@@ -6,6 +6,7 @@
+ set. Public strict guards never trust a preceding guard's hashes. No learner,
+ legacy journal, dataset, or numerical kernel is imported here.
+ """
++import codec_bounds
+ from dataclasses import asdict, dataclass
+ from collections import OrderedDict
+ from pathlib import Path
+@@ -83,6 +84,7 @@
+ 
+ 
+ def _canonical(value):
++    codec_bounds.take('codec')
+     try:
+         return json.dumps(value, sort_keys=True, separators=(',', ':'),
+                           ensure_ascii=False, allow_nan=False).encode('utf-8')
+@@ -100,6 +102,7 @@
+ 
+ 
+ def _parse(raw):
++    codec_bounds.take('codec')
+     try:
+         result = json.loads(raw.decode('utf-8'), object_pairs_hook=_pairs,
+                             parse_constant=lambda value: (_ for _ in ()).throw(
+@@ -433,10 +436,12 @@
+         return summary
+ 
+     def _hash(self, payload):
++        codec_bounds.take('array_hash')
+         self.io['hashed_bytes'] += len(payload)
+         return hashlib.sha256(payload).hexdigest()
+ 
+     def _object_hash(self, header, raw, *, verify):
++        codec_bounds.take('array_hash')
+         prefix = _DOMAIN + struct.pack('>Q', len(header)) + header
+         self.io['hashed_bytes'] += len(prefix) + len(raw)
+         digest = hashlib.sha256(prefix)

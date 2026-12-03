@@ -1,0 +1,156 @@
+{
+  "schema": "E21-entry-host-wiring-source-delta-v1",
+  "task": "R04-E21-CANDIDATE-HOST-BOUNDARY01",
+  "logical_task": "R04-E19-CANDIDATE-INTEGRATION01",
+  "decision": "source_delta_only_no_execution_approval",
+  "files": [
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/entry_dispatch.py",
+      "before_sha256": "d759fa0a7ae574ba2b189281c8360602e2f5dbd40121ccdb4467e35d6eff38cf",
+      "sha256": "5debe9d2ca1c6b484a5b34a2264dab96f3bcc29ce61b9a6384bf378f0d4d3ecb",
+      "bytes": 33448,
+      "diff": "--- v6-before/entry_dispatch.py\n+++ v6-after/entry_dispatch.py\n@@ -1,10 +1,11 @@\n-\"\"\"Frozen prospective S -> D -> L entry; importing this file grants nothing.\n-\n-S authenticates genuine future approvals, commits once, then launches D. D owns\n-shared locks and publishes ACTIVE; L inherits descriptors, never reacquires locks.\n-The execution host must retain its physical invocation receipt before/after S;\n-S cannot measure its own interpreter bootstrap, final receipt write and exit.\n-No absent file after an uncertain prior invocation authorizes another attempt.\n+\"\"\"Frozen prospective H -> S -> D -> L entry; importing grants nothing.\n+\n+H has consumed the coordinator launch intent before S starts. S authenticates\n+the bounded host handoff and genuine approvals, then commits its D dispatch.\n+D owns shared locks; L inherits descriptors and never reacquires those locks.\n+The coordinator retains the actual external request/receipt. Neither S nor H\n+claims its own internal checkpoint measures every trusted bootstrap/exit cost.\n+No missing file after uncertain invocation authorizes another attempt.\n \"\"\"\n import time\n BOOTSTRAP_ANCHOR_NS = time.monotonic_ns()  # after trusted interpreter/time bootstrap\n@@ -27,10 +28,11 @@\n COORD = BASE.parent / 'real_fair_execution_v2/coordination'\n CONTROL_ROOT = PROJECT / 'research/continuous_20261012'\n TASK = 'R04-E19-CANDIDATE-INTEGRATION01'\n-PREPARATION_TASK = 'R04-E20-CANDIDATE-ADMISSION-CLOSURE01'\n+PREPARATION_TASK = 'R04-E21-CANDIDATE-HOST-BOUNDARY01'\n SLOT = 'FAIR01/main/20114300/candidate/attempt01'\n HISTORY_SHA = 'c4985e0a6702f0e907ee143c4d1a21b02b93461f73328decd54260818ce79b91'\n ONCE = COORD / 'CANDIDATE_20114300_ONCE'\n+HOST_ROOT = COORD / 'CANDIDATE_20114300_HOST_ONCE'\n ACTIVE = COORD / 'ACTIVE_CANDIDATE_20114300.json'\n LOCK_PATHS = [str(COORD/n) for n in ('phase.lock','slot0.lock','slot1.lock')]\n DOCS = {'grant':BASE/'admissions/RUNTIME_ADMISSION.json',\n@@ -102,6 +104,7 @@\n         self.reads=0;self.read_bytes=0;self.hash_bytes=0;self.parses=0\n         self.publications=0;self.write_bytes=0;self.fsyncs=0\n         self.read_bytes_unknown=False;self.write_bytes_unknown=False\n+        self.pipe_polls=0;self.pipe_reads=0;self.pipe_read_bytes=0;self.pipe_read_bytes_unknown=False\n     def check(self,cutoff=None):\n         need(time.monotonic_ns()<(self.deadline_ns if cutoff is None else min(cutoff,self.deadline_ns)),'absolute invocation deadline')\n     def read(self,path,cap):\n@@ -147,7 +150,8 @@\n         saved=self.hashed(p,RECORD_CAP,digest(raw));need(saved==raw,'publication readback')\n         return digest(raw)\n     def snapshot(self):\n-        return {k:getattr(self,k) for k in ('reads','read_bytes','hash_bytes','parses','publications','write_bytes','fsyncs','read_bytes_unknown','write_bytes_unknown')}\n+        return {k:getattr(self,k) for k in ('reads','read_bytes','hash_bytes','parses','publications','write_bytes','fsyncs','read_bytes_unknown','write_bytes_unknown',\n+            'pipe_polls','pipe_reads','pipe_read_bytes','pipe_read_bytes_unknown')}\n \n \n def live(budget):\n@@ -184,7 +188,8 @@\n         raw=budget.hashed(p,2097152,h);source_bytes+=len(raw);need(source_bytes<=SOURCE_CAP-sum(DOC_CAPS.values()),'effective source byte reserve')\n         need(review.get('bindings',{}).get(p)==h,'formal source binding')\n     need(review.get('bindings',{}).get(str(DOCS['spec']))==pins['spec']['sha256'],'formal exact spec binding')\n-    need(str(BASE/'entry_dispatch.py') in sources and str(BASE/'command_lease.py') in sources,'entry source inventory')\n+    need(all(str(BASE/name) in sources for name in ('entry_dispatch.py','command_lease.py','host_boundary.py')),\n+         'entry and finite host source inventory')\n     policy_path=BASE/'admission_policy.py';raw=budget.hashed(policy_path,2097152,sources[str(policy_path)])\n     policy=types.ModuleType('_e20_checked_policy');policy.__file__=str(policy_path)\n     exec(compile(raw,str(policy_path),'exec',dont_inherit=True),policy.__dict__)\n@@ -219,9 +224,14 @@\n     raw=bytearray();os.set_blocking(fd,False)\n     try:\n         for _ in range(8192):\n-            budget.check();ready,_,_=select.select([fd],[],[],min(.05,max(0,(budget.deadline_ns-time.monotonic_ns())/NS)))\n+            budget.pipe_polls+=1;budget.check();ready,_,_=select.select([fd],[],[],min(.05,max(0,(budget.deadline_ns-time.monotonic_ns())/NS)))\n             if not ready:continue\n-            chunk=os.read(fd,65-len(raw))\n+            budget.pipe_reads+=1\n+            try:chunk=os.read(fd,65-len(raw))\n+            except BlockingIOError:continue\n+            except BaseException:\n+                budget.pipe_read_bytes_unknown=True;raise\n+            budget.pipe_read_bytes+=len(chunk)\n             if not chunk:\n                 need(len(raw)==64 and all(c in b'0123456789abcdef' for c in raw),'pipe hash envelope');return raw.decode('ascii')\n             raw.extend(chunk);need(len(raw)<=64,'pipe overflow')\n@@ -313,11 +323,65 @@\n     for sig,handler in old.items():signal.signal(sig,handler)\n \n \n-def scheduler(grant_sha):\n-    budget=Budget(BOOTSTRAP_ANCHOR_NS);bundle=authority(budget,grant_sha)\n-    # Before this point no candidate invocation has been admitted. The caller must\n-    # retain rejected administrative requests; no real ACTIVE/attempt is invented.\n-    need(not ONCE.exists() and not ACTIVE.exists(),'prior physical dispatch forbids retry')\n+def host_handoff(grant_sha,launch_id,read_fd,preliminary):\n+    \"\"\"Read only bounded host evidence; H already consumed HOST_STARTED.\"\"\"\n+    need(type(launch_id) is str and len(launch_id)==32 and all(c in '0123456789abcdef' for c in launch_id),\n+         'host launch ID syntax')\n+    need(type(grant_sha) is str and len(grant_sha)==64 and all(c in '0123456789abcdef' for c in grant_sha),\n+         'host grant digest syntax')\n+    expected=pipe_hash(read_fd,preliminary)\n+    root_stat=HOST_ROOT.lstat();need(stat.S_ISDIR(root_stat.st_mode),'fixed host directory')\n+    handoff,_=preliminary.obj(HOST_ROOT/'HANDOFF.json',RECORD_CAP,expected)\n+    keys={'schema','id','host_pid','scheduler_pid','intent_sha256','admission_sha256',\n+          'entry_source_sha256','start_monotonic_ns','deadline_monotonic_ns'}\n+    need(set(handoff)==keys and handoff['schema']=='E21-host-handoff-v1' and handoff['id']==launch_id,\n+         'exact host handoff schema/ID')\n+    for key in ('host_pid','scheduler_pid','start_monotonic_ns','deadline_monotonic_ns'):\n+        need(type(handoff[key]) is int and 0<handoff[key]<2**63,'host handoff integer')\n+    for key in ('intent_sha256','admission_sha256','entry_source_sha256'):\n+        need(type(handoff[key]) is str and len(handoff[key])==64 and\n+             all(c in '0123456789abcdef' for c in handoff[key]),'host handoff digest')\n+    need(handoff['host_pid']==os.getppid() and handoff['scheduler_pid']==os.getpid() and\n+         handoff['admission_sha256']==grant_sha,'host/scheduler/grant identity')\n+    need(handoff['deadline_monotonic_ns']==handoff['start_monotonic_ns']+900*NS and\n+         handoff['start_monotonic_ns']<=BOOTSTRAP_ANCHOR_NS and\n+         time.monotonic_ns()<handoff['deadline_monotonic_ns'],'host whole-invocation clock')\n+    intent,_=preliminary.obj(HOST_ROOT/'INTENT.json',RECORD_CAP,handoff['intent_sha256'])\n+    need(intent.get('schema')=='E21-host-intent-v1' and intent.get('id')==launch_id and\n+         intent.get('task')==TASK and intent.get('slot')==SLOT and\n+         intent.get('original_slot_entered_no_retry') is True and\n+         intent.get('admission_sha256')==grant_sha and\n+         intent.get('entry_source_sha256')==handoff['entry_source_sha256'],'consumed host intent identity')\n+    for key in ('start_monotonic_ns','deadline_monotonic_ns'):\n+        need(type(intent.get(key)) is int and intent[key]==handoff[key],'intent/handoff absolute clock')\n+    started,_=preliminary.obj(HOST_ROOT/'HOST_STARTED',RECORD_CAP)\n+    need(started.get('schema')=='E21-host-started-v1' and started.get('id')==launch_id and\n+         type(started.get('host_pid')) is int and started['host_pid']==handoff['host_pid'] and\n+         started.get('intent_sha256')==handoff['intent_sha256'],'host exclusive arrival identity')\n+    preliminary.check();need(os.getppid()==handoff['host_pid'],'host parent disappeared during handoff')\n+    return handoff\n+\n+\n+def scheduler(grant_sha,launch_id,read_fd):\n+    preliminary=Budget(BOOTSTRAP_ANCHOR_NS,30);budget=None\n+    try:\n+        host=host_handoff(grant_sha,launch_id,read_fd,preliminary)\n+        budget=Budget(host['start_monotonic_ns'])\n+        need(budget.deadline_ns==host['deadline_monotonic_ns'],'host inherited whole deadline')\n+        bundle=authority(budget,grant_sha)\n+        need(host['entry_source_sha256']==bundle['spec']['source_files'][str(BASE/'entry_dispatch.py')],\n+             'host handoff reviewed entry source')\n+        need(os.getppid()==host['host_pid'],'host parent disappeared before dispatch')\n+        # H already permanently consumed the authorized launch. An administrative\n+        # or source rejection here does not restore it, even before S mkdir.\n+        need(not ONCE.exists() and not ACTIVE.exists(),'prior physical dispatch forbids retry')\n+    except BaseException as exc:\n+        diagnostic={'schema':'E21-scheduler-pre-dispatch-failure-v1','failure':error(exc),\n+            'preliminary_budget_checkpoint':preliminary.snapshot(),\n+            'budget_checkpoint':None if budget is None else budget.snapshot(),\n+            'host_receipt_required':True,'local_dispatch_started':False}\n+        print('S_PRE_DISPATCH_FAILURE '+checked_record(diagnostic).decode('utf-8').rstrip(),file=sys.stderr)\n+        raise\n     token=uuid.uuid4().hex\n     commitment={'schema':'E20-once-commitment-v1','id':token,'task':TASK,'slot':SLOT,\n         'scheduler_pid':os.getpid(),'original_slot_entered_no_retry':True,\n@@ -325,7 +389,9 @@\n         'admission_sha256':grant_sha,'spec_sha256':bundle['pins']['spec']['sha256'],\n         'dispatcher_sha256':bundle['spec']['source_files'][str(BASE/'entry_dispatch.py')],\n         'historical_phase_sha256':HISTORY_SHA,'coordinator_pin':bundle['pins']['coordinator'],\n-        'bootstrap_time_scope':'trusted time import completed before anchor; external physical invocation receipt required',\n+        'host_launch_id':launch_id,'host_intent_sha256':host['intent_sha256'],\n+        'host_parent_pid':host['host_pid'],'preliminary_budget_checkpoint':preliminary.snapshot(),\n+        'bootstrap_time_scope':'t0 inherited from coordinator intent; H observes S bootstrap/exit; actual external receipt still required',\n         'recovery_policy':'Any prior launch or uncertain persistence prohibits another physical invocation, even if files disappear.'}\n     proc=None;fds=[];spawn_attempted=False;result={};failure=None;old=install_signals();ownership={}\n     try:\n@@ -352,14 +418,16 @@\n         for fd in fds:\n             try:os.close(fd)\n             except OSError:pass\n-        child=cleanup(proc,budget.start_ns+899*NS)\n+        child=cleanup(proc,budget.start_ns+898*NS)\n         terminal={'schema':'E20-host-observed-terminal-v1','id':token,'task':TASK,'slot':SLOT,\n             'original_slot_entered_no_retry':True,'spawn_attempted':spawn_attempted,'failure':failure,\n             'start_monotonic_ns':budget.start_ns,'deadline_monotonic_ns':budget.deadline_ns,\n             'observed_after_D_exit_cleanup_ns':time.monotonic_ns(),'child':child,\n             'result':{k:v for k,v in result.items() if k!='captured_hex'},\n             'elapsed_scope':'Through observed D exit/reap/cleanup; includes D final I/O. This record publication and S exit require external receipt.',\n-            'external_whole_receipt_required':True,'full_success':False,'budget_checkpoint':budget.snapshot()}\n+            'external_whole_receipt_required':True,'full_success':False,'budget_checkpoint':budget.snapshot(),\n+            'preliminary_budget_checkpoint':preliminary.snapshot(),'host_launch_id':launch_id,\n+            'host_intent_sha256':host['intent_sha256'],'host_parent_pid':host['host_pid']}\n         try:\n             if ownership.get('created'):\n                 st=ONCE.lstat()\n@@ -452,10 +520,8 @@\n     modes=ap.add_mutually_exclusive_group(required=True);modes.add_argument('--schedule',action='store_true');modes.add_argument('--invoke',action='store_true')\n     ap.add_argument('grant_sha256');ap.add_argument('invocation_id',nargs='?');ap.add_argument('read_fd',nargs='?',type=int)\n     args=ap.parse_args()\n-    if args.schedule:\n-        need(args.invocation_id is None and args.read_fd is None,'exact schedule arguments')\n-        return scheduler(args.grant_sha256)\n-    need(type(args.invocation_id) is str and len(args.invocation_id)==32 and all(c in '0123456789abcdef' for c in args.invocation_id) and type(args.read_fd) is int,'exact invoke arguments')\n+    need(type(args.invocation_id) is str and len(args.invocation_id)==32 and all(c in '0123456789abcdef' for c in args.invocation_id) and type(args.read_fd) is int,'exact host/invoke arguments')\n+    if args.schedule:return scheduler(args.grant_sha256,args.invocation_id,args.read_fd)\n     return dispatcher(args.grant_sha256,args.invocation_id,args.read_fd)\n \n \n"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/admission_policy.py",
+      "before_sha256": "edb330795e3358b77a36b4854a3800b6c147ffcedc25ad6529d28c8ddf23ccae",
+      "sha256": "885740476e9393407f0b8e8902b491e22c9800e648d8e8ee1fed8eb390c4ac2b",
+      "bytes": 6905,
+      "diff": "--- v6-before/admission_policy.py\n+++ v6-after/admission_policy.py\n@@ -26,10 +26,15 @@\n ENTRY_KEYS = {'schema','task','seed','arms','decision','conditions','reviewer','acceptance_id',\n  'design_manifest','design_approval','execution_review','theory_addendum','runtime_spec',\n  'raw_read_allowlist','source_bindings'}\n-COORDINATOR_KEYS = {'schema','task','slot','decision','stage2_authorized','runtime_spec','execution_review','entry_execution'}\n+COORDINATOR_KEYS = {'schema','task','slot','decision','stage2_authorized','runtime_spec','execution_review','entry_execution','host_execution'}\n ENTRY_EXECUTION = {'schema':'E20-entry-execution-policy-v1','publisher_path':str(BASE/'entry_dispatch.py'),\n  'whole_seconds':900,'once_commit_before_entry':True,'no_retry_on_unknown':True,\n  'historical_residual_policy':'acknowledged_unknown_no_global_clearance_claim','external_whole_receipt_required':True}\n+HOST_EXECUTION = {'schema':'E21-finite-host-policy-v1',\n+ 'journal_and_supervisor_path':str(BASE/'host_boundary.py'),'whole_seconds':900,\n+ 'durable_intent_before_host':True,'no_retry_on_unknown':True,'external_tool_receipt_required':True,\n+ 'trusted_boundary':'coordinator_journal_single_stdlib_supervisor',\n+ 'timing_coverage_required_for_pass':True,'final_admin_cost_separate':True}\n \n def need(ok, message):\n  if not ok: raise RuntimeError(message)\n@@ -89,4 +94,8 @@\n  need(type(policy) is dict and set(policy)==set(ENTRY_EXECUTION) and\n       all(type(policy[k]) is type(value) and policy[k]==value for k,value in ENTRY_EXECUTION.items()),\n       'exact whole-invocation once-entry policy required')\n+ host=record['host_execution']\n+ need(type(host) is dict and set(host)==set(HOST_EXECUTION) and\n+      all(type(host[k]) is type(value) and host[k]==value for k,value in HOST_EXECUTION.items()),\n+      'exact finite host-boundary policy required')\n  return record\n"
+    }
+  ],
+  "checks": {
+    "both_AST_pass": true,
+    "dispatcher_AST_unchanged": true,
+    "D_L_required_interface_unchanged": true,
+    "other_unmodified_helpers_AST_identical": true,
+    "project_import_or_fixture_or_target_executed": false
+  },
+  "host_interface": {
+    "root": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v2/coordination/CANDIDATE_20114300_HOST_ONCE",
+    "records": [
+      "HANDOFF.json",
+      "INTENT.json",
+      "HOST_STARTED"
+    ],
+    "schedule_tail": [
+      "--schedule",
+      "GRANT_SHA",
+      "HOST_LAUNCH_ID",
+      "READ_FD"
+    ],
+    "handoff_fields": [
+      "schema",
+      "id",
+      "host_pid",
+      "scheduler_pid",
+      "intent_sha256",
+      "admission_sha256",
+      "entry_source_sha256",
+      "start_monotonic_ns",
+      "deadline_monotonic_ns"
+    ],
+    "handoff_exact_fields": true,
+    "intent_and_started_allow_other_metadata": true,
+    "commitment_and_terminal_added_fields": [
+      "host_launch_id",
+      "host_intent_sha256",
+      "host_parent_pid",
+      "preliminary_budget_checkpoint"
+    ]
+  },
+  "finite_cost_delta": {
+    "S_preliminary_record_reads": 3,
+    "record_cap_bytes_each": 65536,
+    "pipe_iterations_max": 8192,
+    "pipe_bytes_observed_max": 65,
+    "preliminary_seconds": 30,
+    "budget_new_fields": [
+      "pipe_polls",
+      "pipe_reads",
+      "pipe_read_bytes",
+      "pipe_read_bytes_unknown"
+    ],
+    "new_normal_S_publication_sites": 0,
+    "failure_diagnostic": "bounded checked_record to stderr, H must retain actual capture; does not publish inside host root",
+    "S_cleanup_absolute_seconds": 898,
+    "D_monitor_cleanup_seconds_unchanged": [
+      895,
+      896
+    ],
+    "S_monitor_D_seconds_unchanged": 897,
+    "H_monitor_cleanup_publish_expected": [
+      898,
+      899,
+      900
+    ]
+  },
+  "trust_boundary": [
+    "S uses coordinator INTENT t0; preliminary handshake timer does not reset global deadline.",
+    "H has already exclusively consumed HOST_STARTED before S bootstrap. S cannot authorize retry if its local dispatch was not created.",
+    "Missing handoff/authority evidence remains failure with retained preliminary counters, not zero cost or successful whole-clock coverage.",
+    "Host supervisor and trusted coordinator/tool implementation are separately owned; source wiring is not independent execution approval."
+  ],
+  "receipt_accounting": {
+    "commands_used_including_this": 4,
+    "maximum_commands": 4,
+    "prior_two_closed_in_exclusive_window": [
+      {
+        "id": "884dab3295c6466993a206e07d8f904b",
+        "sha256": "8dbd21e7ead4c483d4fed50b650fcb3b3ce837a5e072d92fdc231957335d6144",
+        "start_monotonic_ns": 68429983901208,
+        "charge_seconds": 2
+      },
+      {
+        "id": "367918c177d341c9b01262f53e48de2f",
+        "sha256": "45ea17acf3b0bea9a389759c6889315296911b81ea32facdbaad41f17c9a2ff2",
+        "start_monotonic_ns": 68434005293333,
+        "charge_seconds": 2
+      }
+    ],
+    "closed_charge_seconds": 6,
+    "current_open_receipts": [
+      {
+        "id": "52138f10cdac468da691b84a5765012a",
+        "sha256": "86c149d568e478dd3a46a233b1c62c7c768ead122bf3a81413ab5cab76d0ef9a",
+        "start_monotonic_ns": 68521486495666
+      }
+    ],
+    "final_command_receipt_must_be_read_after_exit": true,
+    "prior_three_closed_in_exclusive_window": [
+      {
+        "id": "884dab3295c6466993a206e07d8f904b",
+        "sha256": "8dbd21e7ead4c483d4fed50b650fcb3b3ce837a5e072d92fdc231957335d6144",
+        "start_monotonic_ns": 68429983901208,
+        "charge_seconds": 2
+      },
+      {
+        "id": "367918c177d341c9b01262f53e48de2f",
+        "sha256": "45ea17acf3b0bea9a389759c6889315296911b81ea32facdbaad41f17c9a2ff2",
+        "start_monotonic_ns": 68434005293333,
+        "charge_seconds": 2
+      },
+      {
+        "id": "52138f10cdac468da691b84a5765012a",
+        "sha256": "963ded52070582a481a778d293104b1273c992b6f58e030e8bf55f3c43f7333e",
+        "start_monotonic_ns": 68521486495666,
+        "charge_seconds": 2
+      }
+    ],
+    "final_open_receipts": [
+      {
+        "id": "b3409db56c2444bfb9913eb718504fab",
+        "sha256": "5f3192d7b879affda2fa380c52ae1143f992f378b0949f32d46c73fa68f86cd4",
+        "start_monotonic_ns": 68557595501332
+      }
+    ]
+  },
+  "final_static_check": {
+    "source_pins_unchanged": true,
+    "handoff_record_reads_exactly_three": true,
+    "shared_clock_not_reset": true,
+    "S_cleanup_898_D_895_896": true,
+    "both_coordinator_policies_required": true,
+    "project_code_executed": false
+  }
+}

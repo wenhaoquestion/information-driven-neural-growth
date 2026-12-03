@@ -1,0 +1,125 @@
+@Project.BirthGeneralRemainder.rankOneBilinear : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] → [inst_1 : InnerProductSpace ℝ E] → E → E →L[ℝ] E →L[ℝ] ℝ
+'Project.BirthGeneralRemainder.rankOneBilinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.rankOneBilinear_apply : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] (x a b : E),
+  ((Project.BirthGeneralRemainder.rankOneBilinear x) a) b = inner ℝ x a * inner ℝ x b
+'Project.BirthGeneralRemainder.rankOneBilinear_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.rankOneBilinear_norm : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] (x : E), ‖Project.BirthGeneralRemainder.rankOneBilinear x‖ = ‖x‖ ^ 2
+'Project.BirthGeneralRemainder.rankOneBilinear_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.rankOne_operator_norm : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] (x : E), ‖((InnerProductSpace.rankOne ℝ) x) x‖ = ‖x‖ ^ 2
+'Project.BirthGeneralRemainder.rankOne_operator_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.rankOneBilinear_operator : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] (x a b : E),
+  ((Project.BirthGeneralRemainder.rankOneBilinear x) a) b = inner ℝ ((((InnerProductSpace.rankOne ℝ) x) x) a) b
+'Project.BirthGeneralRemainder.rankOneBilinear_operator' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.exampleLoss : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [InnerProductSpace ℝ E] → {C : Type u_2} → [Fintype C] → E → (C → ℝ) → (C → ℝ) → C → E → ℝ
+'Project.BirthGeneralRemainder.exampleLoss' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.exampleLoss_hasFDerivAt : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] {C : Type u_2} [inst_2 : Fintype C] [DecidableEq C] (x u : E) (z v : C → ℝ) (y : C),
+  HasFDerivAt (Project.BirthGeneralRemainder.exampleLoss x z v y)
+    (Project.FrozenBirthRemainder.slope z v y (inner ℝ x u) • (innerSL ℝ) x) u
+'Project.BirthGeneralRemainder.exampleLoss_hasFDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.exampleLoss_fderiv : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] {C : Type u_2} [inst_2 : Fintype C] [DecidableEq C] (x : E) (z v : C → ℝ) (y : C),
+  fderiv ℝ (Project.BirthGeneralRemainder.exampleLoss x z v y) = fun u =>
+    Project.FrozenBirthRemainder.slope z v y (inner ℝ x u) • (innerSL ℝ) x
+'Project.BirthGeneralRemainder.exampleLoss_fderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.exampleLoss_fderiv_hasFDerivAt : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] {C : Type u_2} [inst_2 : Fintype C] [DecidableEq C] (x u : E) (z v : C → ℝ) (y : C),
+  HasFDerivAt (fderiv ℝ (Project.BirthGeneralRemainder.exampleLoss x z v y))
+    (Project.FrozenBirthRemainder.curvature z v y (inner ℝ x u) • Project.BirthGeneralRemainder.rankOneBilinear x) u
+'Project.BirthGeneralRemainder.exampleLoss_fderiv_hasFDerivAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.BirthGeneralRemainder.exampleLoss_hessian : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] {C : Type u_2} [inst_2 : Fintype C] [DecidableEq C] (x u : E) (z v : C → ℝ) (y : C),
+  fderiv ℝ (fderiv ℝ (Project.BirthGeneralRemainder.exampleLoss x z v y)) u =
+    Project.FrozenBirthRemainder.curvature z v y (inner ℝ x u) • Project.BirthGeneralRemainder.rankOneBilinear x
+'Project.BirthGeneralRemainder.exampleLoss_hessian' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.exampleLoss_hessian_apply : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] {C : Type u_2} [inst_2 : Fintype C] [DecidableEq C] (x u a b : E) (z v : C → ℝ)
+  (y : C),
+  ((fderiv ℝ (fderiv ℝ (Project.BirthGeneralRemainder.exampleLoss x z v y)) u) a) b =
+    Project.FrozenBirthRemainder.curvature z v y (inner ℝ x u) * (inner ℝ x a * inner ℝ x b)
+'Project.BirthGeneralRemainder.exampleLoss_hessian_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.exampleLoss_hessian_norm : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] {C : Type u_2} [inst_2 : Fintype C] [inst_3 : Nonempty C] [DecidableEq C] (x u : E)
+  (z v : C → ℝ) (y : C),
+  ‖fderiv ℝ (fderiv ℝ (Project.BirthGeneralRemainder.exampleLoss x z v y)) u‖ ≤
+    Project.FrozenBirthRemainder.curvatureConstant (Project.FrozenBirthRemainder.classRange v) * ‖x‖ ^ 2
+'Project.BirthGeneralRemainder.exampleLoss_hessian_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.meanLoss : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [InnerProductSpace ℝ E] →
+      {B : Type u_2} → {C : Type u_3} → [Fintype B] → [Fintype C] → (B → E) → (B → C) → (B → C → ℝ) → (C → ℝ) → E → ℝ
+'Project.BirthGeneralRemainder.meanLoss' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.meanLoss_hasFDerivAt : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] {B : Type u_2} {C : Type u_3} [inst_2 : Fintype B] [inst_3 : Fintype C]
+  [DecidableEq C] (X : B → E) (Y : B → C) (Z : B → C → ℝ) (v : C → ℝ) (u : E),
+  HasFDerivAt (Project.BirthGeneralRemainder.meanLoss X Y Z v)
+    ((↑(Fintype.card B))⁻¹ •
+      ∑ b, Project.FrozenBirthRemainder.slope (Z b) v (Y b) (inner ℝ (X b) u) • (innerSL ℝ) (X b))
+    u
+'Project.BirthGeneralRemainder.meanLoss_hasFDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.meanLoss_fderiv : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] {B : Type u_2} {C : Type u_3} [inst_2 : Fintype B] [inst_3 : Fintype C]
+  [DecidableEq C] (X : B → E) (Y : B → C) (Z : B → C → ℝ) (v : C → ℝ),
+  fderiv ℝ (Project.BirthGeneralRemainder.meanLoss X Y Z v) = fun u =>
+    (↑(Fintype.card B))⁻¹ • ∑ b, fderiv ℝ (Project.BirthGeneralRemainder.exampleLoss (X b) (Z b) v (Y b)) u
+'Project.BirthGeneralRemainder.meanLoss_fderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.meanLoss_hessian : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] {B : Type u_2} {C : Type u_3} [inst_2 : Fintype B] [inst_3 : Fintype C]
+  [DecidableEq C] (X : B → E) (Y : B → C) (Z : B → C → ℝ) (v : C → ℝ) (u : E),
+  fderiv ℝ (fderiv ℝ (Project.BirthGeneralRemainder.meanLoss X Y Z v)) u =
+    (↑(Fintype.card B))⁻¹ •
+      ∑ b,
+        Project.FrozenBirthRemainder.curvature (Z b) v (Y b) (inner ℝ (X b) u) •
+          Project.BirthGeneralRemainder.rankOneBilinear (X b)
+'Project.BirthGeneralRemainder.meanLoss_hessian' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.meanLoss_hessian_norm : ∀ {B : Type u_1} {A : Type u_2} {C : Type u_3} [inst : Fintype B]
+  [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype C] [inst_4 : Nonempty C] [DecidableEq C]
+  (X : B → EuclideanSpace ℝ A) (Y : B → C) (Z : B → C → ℝ) (v : C → ℝ) (u : EuclideanSpace ℝ A),
+  ‖fderiv ℝ (fderiv ℝ (Project.BirthGeneralRemainder.meanLoss X Y Z v)) u‖ ≤
+    (∑ b, ‖X b‖ ^ 2) / ↑(Fintype.card B) *
+      Project.FrozenBirthRemainder.curvatureConstant (Project.FrozenBirthRemainder.classRange v)
+'Project.BirthGeneralRemainder.meanLoss_hessian_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.euclideanLoss : {B : Type u_1} →
+  {A : Type u_2} →
+    {C : Type u_3} →
+      [Fintype B] → [Fintype A] → [Fintype C] → (B → A → ℝ) → (B → C) → (B → C → ℝ) → (C → ℝ) → EuclideanSpace ℝ A → ℝ
+'Project.BirthGeneralRemainder.euclideanLoss' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.euclideanLoss_eq_mean : ∀ {B : Type u_1} {A : Type u_2} {C : Type u_3} [inst : Fintype B]
+  [inst_1 : Fintype A] [inst_2 : Fintype C] (X : B → A → ℝ) (Y : B → C) (Z : B → C → ℝ) (v : C → ℝ),
+  Project.BirthGeneralRemainder.euclideanLoss X Y Z v =
+    Project.BirthGeneralRemainder.meanLoss (fun b => WithLp.toLp 2 (X b)) Y Z v
+'Project.BirthGeneralRemainder.euclideanLoss_eq_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.frozenLoss_hessian_norm : ∀ {B : Type u_1} {A : Type u_2} {C : Type u_3}
+  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype C] [inst_4 : Nonempty C] [DecidableEq C]
+  (X : B → A → ℝ) (Y : B → C) (Z : B → C → ℝ) (v : C → ℝ) (u : EuclideanSpace ℝ A),
+  ‖fderiv ℝ (fderiv ℝ (Project.BirthGeneralRemainder.euclideanLoss X Y Z v)) u‖ ≤
+    Project.FrozenBirthRemainder.inputMoment X *
+      Project.FrozenBirthRemainder.curvatureConstant (Project.FrozenBirthRemainder.classRange v)
+'Project.BirthGeneralRemainder.frozenLoss_hessian_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthGeneralRemainder.newborn_adam_full_B2 : ∀ {B : Type u_1} {A : Type u_2} {C : Type u_3} [inst : Fintype B]
+  [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype C] [inst_4 : Nonempty C] [inst_5 : DecidableEq C] (X : B → A → ℝ)
+  (Y : B → C) (Z : B → C → ℝ) (v : C → ℝ) (ε α η : ℝ),
+  0 < ε →
+    0 < α →
+      0 ≤ η →
+        have g := Project.FrozenBirthRemainder.incoming X Y Z v;
+        have ψ := fun a => Project.BirthStep.phi (ε / α) (g a);
+        have H :=
+          Project.FrozenBirthRemainder.inputMoment X *
+            Project.FrozenBirthRemainder.curvatureConstant (Project.FrozenBirthRemainder.classRange v);
+        (∀ (u : EuclideanSpace ℝ A),
+            ‖fderiv ℝ (fderiv ℝ (Project.BirthGeneralRemainder.euclideanLoss X Y Z v)) u‖ ≤ H) ∧
+          |((Project.FrozenBirthLoss.loss X Y Z (fun x a => -η * ψ a) fun x => v) -
+                  Project.FrozenBirthLoss.loss X Y Z (fun x x_1 => 0) fun x => v) +
+                η * Project.BirthStep.score (ε / α) g| ≤
+            H / 2 * η ^ 2 * ∑ a, ψ a ^ 2
+'Project.BirthGeneralRemainder.newborn_adam_full_B2' depends on axioms: [propext, Classical.choice, Quot.sound]

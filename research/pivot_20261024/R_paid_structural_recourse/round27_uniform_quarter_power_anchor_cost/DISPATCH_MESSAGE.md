@@ -1,0 +1,3 @@
+请开始 R27，只写 research/pivot_20261024/R_paid_structural_recourse/round27_uniform_quarter_power_anchor_cost。R26 已完整接收，平方根界及一条 O(ε^(-1/3) ln(2/ε)) 的完整证书可作对照。本轮问严格等权全域上原 C_int 的实际费用能否达到不含 H0 和额外对数的 M≤A ε^(-1/4)。全肯定也给 F 的等权四次根；否定需在真实源族上使 ε^(1/4) inf_Cint M 发散，按实际范围解释。
+
+先完整读本轮 QUESTION.md、OPERATION_PROTOCOL.md、QUALITY_ADDENDUM.md 和 DISPATCH.json，保留真实整数弦、全部原非连续 at-most 基准、内部熵、永久 token、真实缓冲和重复费用。优先解决 R26 粗前缀与长批统一收费的损失。纯解析、科学数值训练 0，不安装、付费或上传。保留实际首稿与版本修正，稳定稿至多一次非作者正式复核。新暂停优先，不自行开后继。

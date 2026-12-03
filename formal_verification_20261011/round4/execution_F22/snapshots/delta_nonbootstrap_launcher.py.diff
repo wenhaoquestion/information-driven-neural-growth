@@ -1,0 +1,89 @@
+--- E15/launcher.py
++++ E16/launcher.py
+@@ -18,7 +18,7 @@
+ def _bind_runtime(admission_path,admission_sha256):
+     rc=bootstrap_runtime(admission_path,admission_sha256)
+     for name in ('NS','SLOT','Partition','control','inventory','load_admission','members','need',
+-                 'parse','read','summary','verify_sources','check_report','error_summary'):
++                 'parse','read','summary','verify_sources','check_report','error_summary','poll_step','poll_snapshot'):
+         globals()[name]=getattr(rc,name)
+     globals()['verify_environment']=sys.modules['startup_env'].verify_environment
+     return rc
+@@ -31,12 +31,17 @@
+ 
+ 
+ def guardian(readfd,statusfd,claim,r,environment):
++    poll_budgets={}
+     os.setpgid(0,0);verify_environment(environment,'G')
+     for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGHUP):signal.signal(sig,signal.SIG_IGN)
+     os.set_blocking(readfd,False);selector=selectors.DefaultSelector()
+     selector.register(readfd,selectors.EVENT_READ);os.write(statusfd,b'READY\n')
+     cleanup_at=None
+     while True:
++        try:poll_step(poll_budgets,'guardian',262144)
++        except BaseException:
++            os.killpg(os.getpgrp(),signal.SIGKILL)
++            raise
+         now=time.monotonic_ns()
+         if now>=claim['work_deadline_ns'] and cleanup_at is None:cleanup_at=now
+         for _,_ in selector.select(r['sample_interval_seconds']):
+@@ -50,6 +55,7 @@
+ 
+ 
+ def coordinator_launch(admission_path,admission_sha256,claim_path):
++    poll_budgets={}
+     entered=time.monotonic_ns();_bind_runtime(admission_path,admission_sha256)
+     a=load_admission(admission_path,admission_sha256)
+     r=a['resources'];claim=parse(read(claim_path))
+@@ -78,6 +84,7 @@
+         os.set_blocking(status_r,False);selector.register(status_r,selectors.EVENT_READ,'guardian')
+         ready=b'';ready_deadline=min(claim['work_deadline_ns'],time.monotonic_ns()+int(r['startup_seconds']*NS))
+         while b'\n' not in ready:
++            poll_step(poll_budgets,'startup',8192)
+             control();need(interrupted[0] is None and time.monotonic_ns()<ready_deadline,'guardian readiness cutoff')
+             for key,_ in selector.select(r['sample_interval_seconds']):
+                 raw=os.read(key.fd,64);need(bool(raw),'guardian died before ready');ready+=raw
+@@ -102,6 +109,7 @@
+         os.close(console_w);console_w=None
+         os.set_blocking(console_r,False);selector.register(console_r,selectors.EVENT_READ,'console');pipe_open=True
+         while True:
++            poll_step(poll_budgets,'work',262144)
+             control();need(os.getppid()==claim['outer_pid'],'outer lifeline parent disappeared')
+             need(interrupted[0] is None,'coordinator interruption')
+             need(time.monotonic_ns()<claim['work_deadline_ns'],'coordinator absolute work cutoff')
+@@ -130,6 +138,7 @@
+                 kill_at=min(time.monotonic_ns()+int(r['term_grace_seconds']*NS),claim['cleanup_deadline_ns'])
+                 killed=False
+                 while time.monotonic_ns()<claim['cleanup_deadline_ns']:
++                    poll_step(poll_budgets,'cleanup_1',8192)
+                     cexit=poll(c,cexit);current=members(g);seen.update(current)
+                     if set(current).issubset({g}) and (c is None or cexit is not None):clear=True;break
+                     if not killed and time.monotonic_ns()>=kill_at:
+@@ -143,6 +152,7 @@
+                     except BrokenPipeError:pass
+                 # No group signal/census after G is reaped.
+                 while time.monotonic_ns()<claim['cleanup_deadline_ns']:
++                    poll_step(poll_budgets,'cleanup_2',8192)
+                     cexit=poll(c,cexit);gexit=poll(g,gexit)
+                     if gexit is not None and (c is None or cexit is not None):break
+                     time.sleep(r['sample_interval_seconds'])
+@@ -152,6 +162,10 @@
+                     try:os.killpg(g,signal.SIGKILL)
+                     except ProcessLookupError:pass
+                     while time.monotonic_ns()<claim['cleanup_deadline_ns']:
++                        try:poll_step(poll_budgets,'cleanup_3',8192)
++                        except BaseException as loop_exc:
++                            failure=(failure or '')+'; cleanup iteration ceiling: '+error_summary(loop_exc,128)
++                            break
+                         cexit=poll(c,cexit);gexit=poll(g,gexit)
+                         if gexit is not None and (c is None or cexit is not None):break
+                         time.sleep(r['sample_interval_seconds'])
+@@ -182,7 +196,7 @@
+         started_ns=entered,observed_end_ns=observed_end,receipt_prewrite_ns=time.monotonic_ns(),
+         owned_group_clear=clear,observed_group_pids=sorted(seen),signals=signals,
+         unknown_residual=not(clear and gexit is not None and (c is None or cexit is not None)),
+-        failure=failure,console_truncated=truncated,complete=complete,
++        failure=failure,console_truncated=truncated,complete=complete,poll_events=poll_snapshot(poll_budgets),
+         audit_result_sha256=audit_hash,worker_inventory=None if worker_inv is None else summary(worker_inv),
+         scientific_acceptance=False)
+     part.write('COORDINATOR_TERMINAL.json',terminal,32768)

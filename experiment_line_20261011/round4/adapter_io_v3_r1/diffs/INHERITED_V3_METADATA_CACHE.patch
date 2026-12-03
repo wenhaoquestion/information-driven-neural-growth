@@ -1,0 +1,177 @@
+--- adapter_io_v2/object_pool.py
++++ adapter_io_v3/object_pool.py
+@@ -1,10 +1,13 @@
+-"""Cohort-local append-only typed-array CAS; see BYTE_FORMAT.md.
++"""Cohort-local typed-array CAS with the R04-E05 snapshot-summary proposal.
++
++Persisted bytes retain the v2 format; see SOURCE_CACHE_DESIGN.md.
+ 
+ The owner supplies an exclusive operation and checks the full retained reference
+ set. Public strict guards never trust a preceding guard's hashes. No learner,
+ legacy journal, dataset, or numerical kernel is imported here.
+ """
+ from dataclasses import asdict, dataclass
++from collections import OrderedDict
+ from pathlib import Path
+ import copy
+ import hashlib
+@@ -67,7 +70,16 @@
+              'strict_guards', 'unique_objects_hashed', 'object_bytes_hashed',
+              'encoded_objects_hashed', 'encoded_array_bytes', 'new_objects',
+              'reused_objects', 'detached_array_bytes', 'retained_bytes',
+-             'max_retained_bytes', 'append_peak_bytes', 'temporary_peak_bytes')
++             'max_retained_bytes', 'append_peak_bytes', 'temporary_peak_bytes',
++             'snapshot_metadata_hash_bytes', 'metadata_cache_hits',
++             'metadata_cache_misses', 'metadata_cache_parses', 'snapshot_schema_walks',
++             'metadata_cache_evictions', 'metadata_cache_oversize',
++             'metadata_cache_entries', 'metadata_cache_ref_slots')
++
++# In-memory policy only; persisted v2 byte format and Limits are unchanged.
++SNAPSHOT_CACHE_DOMAIN = 'R04-E05-SNAPSHOT-SUMMARY-v1'
++SNAPSHOT_CACHE_MAX_ENTRIES = 2 * 6400
++SNAPSHOT_CACHE_MAX_REF_SLOTS = 1048576
+ 
+ 
+ def _canonical(value):
+@@ -252,6 +264,28 @@
+     return _walk_envelope(envelope, _limits(limits))
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class TypedRef:
++    """Immutable metadata only; existence/content must match the fresh view."""
++    id: str
++    dtype: str
++    shape: tuple
++    nbytes: int
++
++
++@dataclass(frozen=True, slots=True)
++class SnapshotSummary:
++    """No arrays, raw bytes, mutable tree, or old view validation is stored."""
++    digest: str
++    domain: str
++    limits_key: tuple
++    raw_length: int
++    refs: tuple
++    root_kind: str
++    # Exact only for dictionaries with <=2 keys. None cannot be an output wrapper.
++    root_keys: tuple | None
++
++
+ @dataclass(frozen=True)
+ class _Entry:
+     identifier: str
+@@ -315,6 +349,9 @@
+         self.fault_hook = fault_hook
+         self.io = {key: 0 for key in _COUNTERS}
+         self._generation = 0
++        self._metadata_cache = OrderedDict()
++        self._metadata_cache_ref_slots = 0
++        self._summary_limits_key = tuple(sorted(asdict(self._limits).items()))
+         self._format = {'version': 2, 'directory': str(self.directory),
+                         'limits': asdict(self._limits), 'domain': 'R04-E04-TYPED-ARRAY-v2-NUL'}
+         self._format_bytes = _canonical(self._format)
+@@ -329,6 +366,71 @@
+         retained = self.io['retained_bytes']
+         self.io = {key: 0 for key in _COUNTERS}
+         self.io['retained_bytes'] = self.io['max_retained_bytes'] = retained
++        # Counter reset is neither a cache reset nor an old-byte trust grant.
++        self.io['metadata_cache_entries'] = len(self._metadata_cache)
++        self.io['metadata_cache_ref_slots'] = self._metadata_cache_ref_slots
++
++    def clear_metadata_cache(self):
++        """Drop only an optimization; fresh durable validation remains mandatory."""
++        self._metadata_cache.clear()
++        self._metadata_cache_ref_slots = 0
++        self.io['metadata_cache_entries'] = 0
++        self.io['metadata_cache_ref_slots'] = 0
++
++    def summarize_bytes(self, raw, *, expected_sha256):
++        """Fresh hash first, then reuse immutable schema interpretation only.
++
++        The Journal supplies freshly read current bytes and its receipt hash.
++        Every returned TypedRef must still be checked against the current view.
++        Unlike _parse for admission lines, raw snapshot JSON need not itself be
++        canonical: the v2 parser accepted alternate whitespace with a bound hash.
++        """
++        if type(raw) is not bytes:
++            raise PoolCorrupt('Snapshot summary input must be immutable bytes')
++        digest = self._hash(raw)
++        self.io['snapshot_metadata_hash_bytes'] += len(raw)
++        if digest != _hex(expected_sha256):
++            raise PoolCorrupt('Snapshot byte hash mismatch before summary lookup')
++        if len(raw) > self._limits.max_metadata_bytes:
++            raise PoolQuota('Snapshot metadata byte limit exceeded')
++        key = (SNAPSHOT_CACHE_DOMAIN, self._summary_limits_key, digest, len(raw))
++        cached = self._metadata_cache.get(key)
++        if cached is not None:
++            self._metadata_cache.move_to_end(key)
++            self.io['metadata_cache_hits'] += 1
++            return cached
++        self.io['metadata_cache_misses'] += 1
++        self.io['metadata_cache_parses'] += 1
++        try:
++            envelope = json.loads(raw, object_pairs_hook=_pairs,
++                                  parse_constant=lambda value: (_ for _ in ()).throw(
++                                      PoolCorrupt('Nonfinite JSON token')))
++        except (ValueError, UnicodeError, RecursionError) as exc:
++            raise PoolCorrupt('Malformed snapshot JSON') from exc
++        self.io['snapshot_schema_walks'] += 1
++        refs = _walk_envelope(envelope, self._limits)
++        immutable_refs = tuple(TypedRef(ref['id'], ref['dtype'], tuple(ref['shape']), ref['nbytes'])
++                               for ref in refs)
++        root = envelope['tree']
++        root_keys = (tuple(pair[0] for pair in root['v'])
++                     if root['t'] == 'dict' and len(root['v']) <= 2 else None)
++        summary = SnapshotSummary(digest, SNAPSHOT_CACHE_DOMAIN, self._summary_limits_key,
++                                  len(raw), immutable_refs, root['t'], root_keys)
++        # Failed schema parses never reach insertion. Logical limits are not RSS.
++        slots = len(immutable_refs)
++        if SNAPSHOT_CACHE_MAX_ENTRIES <= 0 or slots > SNAPSHOT_CACHE_MAX_REF_SLOTS:
++            self.io['metadata_cache_oversize'] += 1
++            return summary
++        while self._metadata_cache and (len(self._metadata_cache) >= SNAPSHOT_CACHE_MAX_ENTRIES
++                or self._metadata_cache_ref_slots + slots > SNAPSHOT_CACHE_MAX_REF_SLOTS):
++            _, removed = self._metadata_cache.popitem(last=False)
++            self._metadata_cache_ref_slots -= len(removed.refs)
++            self.io['metadata_cache_evictions'] += 1
++        self._metadata_cache[key] = summary
++        self._metadata_cache_ref_slots += slots
++        self.io['metadata_cache_entries'] = len(self._metadata_cache)
++        self.io['metadata_cache_ref_slots'] = self._metadata_cache_ref_slots
++        return summary
+ 
+     def _hash(self, payload):
+         self.io['hashed_bytes'] += len(payload)
+@@ -549,6 +651,19 @@
+         return view
+ 
+     def _validate_ref(self, view, ref):
++        if type(ref) is TypedRef:
++            # Frozen schema is not proof about this fresh object table. Check
++            # exact field types and all values on every logical occurrence.
++            if (type(ref.id) is not str or type(ref.dtype) is not str
++                    or type(ref.shape) is not tuple or type(ref.nbytes) is not int
++                    or any(type(dim) is not int for dim in ref.shape)):
++                raise PoolReference('Noncanonical immutable reference field types')
++            entry = view._entries.get(ref.id)
++            if entry is None:
++                raise PoolReference('Dangling typed object reference')
++            if (ref.dtype != entry.dtype or ref.shape != entry.shape or ref.nbytes != entry.nbytes):
++                raise PoolReference('Typed reference disagrees with freshly admitted object')
++            return entry
+         header = _ref_header(ref, self._limits)
+         entry = view._entries.get(ref['id'])
+         if entry is None:
+@@ -570,8 +685,8 @@
+         for index, ref in enumerate(references):
+             if index >= self._limits.max_guard_references:
+                 raise PoolQuota('Whole-cohort reference limit exceeded')
+-            self._validate_ref(view, ref)
+-            seen.add(ref['id'])
++            entry = self._validate_ref(view, ref)
++            seen.add(entry.identifier)
+         if seen != set(view._entries):
+             raise PoolReference('Unreferenced admitted object (orphan)')
+         return {'objects': len(seen), 'pack_bytes': view._pack_size, 'admission_bytes': view._log_size}

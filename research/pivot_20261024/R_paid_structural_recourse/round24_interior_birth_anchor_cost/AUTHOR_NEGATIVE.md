@@ -1,0 +1,58 @@
+# Finite uniform entropy realization of a strict quadratic construction
+
+R24 derivation appendix. Fix the family index, all shell radii, all tie-breaking choices and the following strict quadratic data *before* taking any small-parameter limit. Everything here is analytic. The construction selects a finite source with one posterior per physical position.
+
+## Quadratic hypotheses and comparisons
+
+Let y_1<...<y_s be finite distinct real sites with positive rational masses w_i of sum one. The raw masses may instead be positive rationals with an arbitrary common sum and then normalized. Site positions may be real. For a deterministic partition P let V(P) be its total within-cell squared error using the fitted means. Write v_k for its minimum over all at-most-k partitions of the sites, with v_k=0 for k>=s. Fix a tolerance tau>0. Suppose a prescribed prefix of exact capacities has unique continuous minimizing cut masks A_k. The uniqueness here only concerns the geometric cut indices. The true optimization defining v_k allows noncontiguous competitors.
+
+Suppose a nested qualified comparator starts once at two cells, adds one cut per capacity, and has V(T_k)-v_k<tau up to a last comparator state T_h for which V(T_h)<tau. It then admits an arbitrary further refinement. When the prescribed comparator reaches the singleton-site partition, its last inequality is automatic. For any anchors to be forced, suppose the relevant early-stop rejections v_a>tau and rejected-chord witnesses
+
+    L^v_ab(j) - v_j > tau,   a<j<b,
+
+hold, where L uses linear interpolation of the two indicated *optimum values*. These tests concern only the claimed forced prefix. If the claim is that the prefix proceeds in unit steps, include at least one test for each b>=a+2 through the final allowed capacity. One way to cover any lengths is to establish the inequality before this transfer for the sequence extended by zero past s. Alternatively the replication lengths below are known before entropy contraction, so each finite b up to N-1 may enter the hypotheses. If a constructive certificate is to stop at a particular anchor, a strict v_a<tau suffices there. All claims below use strict margins exactly where indicated.
+
+## Starting with N genuinely equal original positions
+
+Choose integers n_i>=1, N=sum n_i, n_i/N=w_i. Increasing the common integer factor makes N>=5 and N>s+1 if desired. On these N positions temporarily use the repeated comparison vector with n_i entries y_i. This is an auxiliary table for bounds and uniqueness. The final problem instance will instead be a strictly increasing list of N distinct posteriors with mass 1/N from its definition. We assign no physical move to a preliminary table and do not construct a source by replicating an unequal atom in the operational protocol.
+
+For every k, the repeated table has original at-most-k quadratic value v_k. To see the lower bound, take a possibly noncontiguous assignment on the N positions. Fix its fitted real reports. Reassign all occurrences of a site to one minimum-loss report for that value, using the same tie rule for all of them. This weakly decreases loss and yields an assignment of the s weighted sites to at most k reports. Refitting weakly improves it again. Conversely every assignment of the s sites lifts to an indexed assignment at the same value. One may take reports in increasing order and assign to the first nearest report so that the preimage of each occupied report is a consecutive interval. This proves the existence of a continuous competitor attaining the same value, with no change in the original definition.
+
+For 2<=k<=s, every optimal continuous partition of the repeated table uses exactly k cells. With fewer, some cell contains distinct y values and strictly improves when split between two different consecutive values. Moreover every optimal continuous partition keeps the entire run of a site y intact. Suppose adjacent cells share copies of y. Keep their other values and allocate all copies in these two cells between the two sides. For one side having A>0 other positions of sum T and sum of squares Q, the unnormalized within-cell error upon receiving t copies equals
+
+    Q + t y^2 - (T+t y)^2/(A+t).
+
+Its second derivative is -2(Ay-T)^2/(A+t)^3. All other values of a left mixed cell are less than y and those of a right mixed cell are greater than y. Thus the sum of the two errors is strictly concave when at least one side is mixed; a pure y side contributes zero at every t, including its empty endpoint. The current integer allocation uses a positive number on both sides, hence one extreme strictly improves it. Omit an empty cell in the at-most comparison. If both cells consist purely of y, merge them for free *only as an objective comparison*, then split another mixed cell. There is a mixed cell because fewer than k<=s cells remain. This again strictly improves. The argument also works when a third cell contains more copies of the same y, since it was held fixed. It follows that a unique continuous site-level mask at capacity k is the unique continuous physical mask in the repeated quadratic table, with its cuts exactly at run ends. The finite gap to any different physical mask at each required k is strictly positive. We never require this gap to be uniform across family indices.
+
+## Natural-log entropy and multiplicative accuracy on the original source
+
+Choose lambda>0 sufficiently small that x_i^0=1/2+lambda y_i are in (1/4,3/4). Give each of the n_i positions in run i this repeated posterior temporarily. Let H_lambda be the original average single-position entropy, R_lambda(P) the total fitted partition risk, and U_{lambda,k} its minimum over all original noncontiguous at-most-k assignments. For the natural-log binary entropy, h(1/2+u)=ln 2-2u^2+O(u^4). The cell posterior mean is 1/2+lambda times the mean of its y values. Subtracting the expansion of H_lambda from the expansion for the cell means gives
+
+    R_lambda(P)-H_lambda = 2 lambda^2 V(P) + O(lambda^4),
+    U_{lambda,k}-H_lambda = 2 lambda^2 v_k + O(lambda^4).
+
+The constants can be bounded using only max |y_i| at the fixed family member: the remainders are averaged with weights summing to one. These estimates therefore hold uniformly over all partitions, all k and their minima, including split copies and arbitrary noncontinuous assignments. H_lambda and U_{lambda,k} both tend to ln 2. Set
+
+    epsilon_lambda = 2 lambda^2 tau / ln 2.
+
+For small lambda this lies in (0,1/2]. Every comparator output test, early-stop test and integer chord test above has its correct sign for the same lambda. In detail, after division by 2 lambda^2 the three expressions
+
+    R_lambda(T_k) - (1+epsilon_lambda) U_{lambda,k},
+    U_{lambda,a} - (1+epsilon_lambda) H_lambda,
+    L^U_ab(j) - (1+epsilon_lambda) U_{lambda,j}
+
+tend respectively to V(T_k)-v_k-tau, v_a-tau and L^v_ab(j)-v_j-tau. The analogous comparator-tail expression R_lambda(T_h)-(1+epsilon_lambda)H_lambda tends after scaling to V(T_h)-tau. For all finite relevant k,b,j we can therefore enforce all required strict inequalities at once. There are only finitely many full physical continuous masks, with a positive gap at each required capacity after the repeated quadratic argument. The first expansion preserves every strict comparison at these capacities for the same sufficiently small lambda. No stage-specific lambda, comparator, or source is used.
+
+For completeness the entropy optimum on a table or strict source has a continuous representative also when the benchmark allows arbitrary assignments. Fix its reports u in (0,1); the cross entropy -x ln u-(1-x)ln(1-u) is affine in x and its slope decreases strictly as u increases. Assign each x to a minimizing report using the same increasing-report tie convention. A larger report cannot be uniquely preferred first and then a smaller one later; the single-crossing comparison gives ordered, possibly empty, intervals. Refit each occupied report at its posterior mean. This assignment and refit weakly decrease risk, so a global optimum has a continuous representative. This observation concerns attainment, while U continues to denote the full original minimum.
+
+## Strict source, tail and actual movement
+
+For run i and its positions l=1,...,n_i take x_{i,l}=x_i^0+eta l/(n_i+1). Choose eta>0 small enough to preserve the ordering of runs and the compact interior interval. For any physical assignment the posterior of each cell changes by at most eta. The risks of all assignments and H change by at most K eta with K an upper bound on |h'| on the chosen compact interval (e.g. ln 3 on [1/4,3/4]); this also bounds the change of the original minima and any convexly interpolated endpoint value. At this point lambda and epsilon_lambda, the finite masks, the physical length N and all strict comparison margins are fixed. Shrink eta so all the above strict exact-mask comparisons, comparator tests, early-stop tests and chord rejection tests persist. Strict within-run order is now realized; every listed physical position still carries exactly 1/N. A pure tree from T_2 inherits its previous cut positions, adds one true S at each stage and, after its terminal quality test against H_0, adds arbitrary true refinements through N-1. The terminal risk bound persists by monotonicity and U_k>=H_0. The same reasoning permits a qualified tail from an exact terminal anchor. This is only an existence construction.
+
+At every forced exact stage the geometric cuts of the original strict entropy source are the same integer run ends as the specified site masks. Distinct continuous cut masks cannot tie there. Given a unit chain, any particular original token moving across an entire run i crosses n_i original atoms in its true E, costing n_i/N=w_i. Thus any lower bound proved for *every* birth choice by crossing whole runs in a given forced stage transfers with precisely those masses. The argument applies to each stage of one and the same actual certificate. It does not infer a cost from squared error or from a span, does not exempt repeated costs, and does not impose an extra transient restriction. Each interior or exterior birth executes the frozen two ordered sweeps of real E and then S. The risk reports, new-stage denominator, buffer schedule and S count follow the original protocol.
+
+For a family, choose lambda small enough also to make epsilon_lambda less than (for example) one-half its previous value along the family. The quadratic tolerance need not be a family-uniform accuracy. Strict rational site masses avoid any mass approximation; if a quadratic example instead specifies real masses, a sufficiently close rational choice preserves a finite list of strict site-level risk comparisons and changes a whole-run mass bound continuously, provided any needed all-length chord conditions are separately maintained.
+
+## Development boundary
+
+EARLY_NEGATIVE.md records an exploratory adjacent-pair matching idea. Extending a selected interval at its right end only exposes one new prefix sum for the orientation choice; a running minimum need not oscillate between extreme orientations. Alternately extending both ends can expose new record lows on opposite sides, but a complete pure tree at coarser capacities was not obtained from that route. It is not used for the round endpoint. The transfer above instead applies to the three-core alternating-satellite construction upon its stated strict quadratic hypotheses. It is a derivation contribution, independent of the single subsequent formal review. No scientific numerical work, enumeration, sampling, scans, training or external data were used.

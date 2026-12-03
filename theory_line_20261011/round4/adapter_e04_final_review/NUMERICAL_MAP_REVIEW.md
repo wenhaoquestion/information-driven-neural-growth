@@ -1,0 +1,13 @@
+# Numerical and cost-call preservation
+
+Independent reasoning reviewer: /root/independent_math, using the exact three-hunk engine delta supplied by root and its prior E03 source review. No tools/processes or new numerical/scalar/test work were used for that assessment. Root independently verified the actual bytes, diff and AST in SOURCE_METADATA_AUDIT.json.
+
+**Conditional PASS for the successful numerical operation map.** costs.py, numerics.py and synthetic.py are byte-identical to the accepted E03 versions. The only engine edits add object_pool.py/io_bounds.py to source bindings, change the task label and remove the loop-level guard. The29 `num.*` and31 `self.cost.*` call-expression multisets are unchanged. The byte comparison and exact text transform establish the scope; AST counts alone are not semantic proof.
+
+The removed epoch guard is replaced by each branch's already-existing Journal.call boundary. Candidate first performs scalar width/slot preparation, then journals opportunity_decision at197. Screened first performs scalar width/event preparation, then journals screened_decision at248; its vector eligibility count remains inside the callback. The ordinary expression at333 evaluates stream(epoch) before train, reaching the epoch_stream journaled callback. There is no newly unguarded numerical kernel or mutable model-state operation in this preparation. Counter/name bookkeeping remains outside numerical callbacks as before.
+
+Journal.call performs exclusive lock, fresh validation, environment check, reservation/before snapshot, durable intent and a further environment/source check before invoking the numerical callback. Removing a guard changes the precise failure-detection point and measured IO cost; it does not establish equality of every exception trace. The separate journal findings constrain failure-path acceptance.
+
+Full120-epoch tails, event refusal continuation, checkpoint selection/restore, initialization checks, proposal/branch/selector costs, common-control accounting and all-unit obligations remain unchanged. The prior checked-operation formulas and cap policy continue conditionally at these bytes. No prior8130-check run or64-history scenario was repeated, and no formula projection was charged as executed work.
+
+Pool hashing, serialization, detached reconstruction and durable metadata validation are actual storage/instrumentation operations outside the scientific numerical proxy. Their exclusion means neither zero hardware cost nor unchanged runtime/IO. Explicit numerical state-clone calls retain their existing charges. No new cost theorem, real-program proof, complete pilot, resource envelope or real-data clearance follows.

@@ -1,0 +1,404 @@
+@Project.OrthogonalBirthControl.orthogonal_pairing : ∀ {K : Type u_1} [inst : Fintype K] [inst_1 : DecidableEq K]
+  (Q : K → K → ℝ),
+  Project.OrthogonalBirthControl.Orthogonal Q →
+    ∀ (x y : K → ℝ), ∑ j, (∑ i, x i * Q i j) * ∑ l, y l * Q l j = ∑ i, x i * y i
+'Project.OrthogonalBirthControl.orthogonal_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.rotate_squaredNorm : ∀ {K : Type u_1} {A : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype A] [inst_2 : DecidableEq K] (g : K → A → ℝ) (Q : K → K → ℝ),
+  Project.OrthogonalBirthControl.Orthogonal Q →
+    ∑ j, ∑ a, Project.OrthogonalBirthControl.rotate g Q j a ^ 2 = ∑ j, ∑ a, g j a ^ 2
+'Project.OrthogonalBirthControl.rotate_squaredNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.incoming_rotate : ∀ {A : Type u_1} {K : Type u_2} {C : Type u_3} [inst : Fintype K]
+  [inst_1 : Fintype C] (M : A → C → ℝ) (v : K → C → ℝ) (Q : K → K → ℝ),
+  Project.BirthStep.incoming M (Project.OrthogonalBirthControl.rotate v Q) =
+    Project.OrthogonalBirthControl.rotate (Project.BirthStep.incoming M v) Q
+'Project.OrthogonalBirthControl.incoming_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.rotate_projector : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  [inst_1 : DecidableEq K] (v : K → C → ℝ) (Q : K → K → ℝ),
+  Project.OrthogonalBirthControl.Orthogonal Q →
+    ∀ (c d : C),
+      ∑ j, Project.OrthogonalBirthControl.rotate v Q j c * Project.OrthogonalBirthControl.rotate v Q j d =
+        ∑ j, v j c * v j d
+'Project.OrthogonalBirthControl.rotate_projector' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.birth_incomingParameters : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  (S : Project.DuplicationConjugacy.State A J C) (v : K → C → ℝ),
+  Project.DuplicationConjugacy.incomingParameters (Project.OrthogonalBirthControl.birth S v) =
+    Project.BirthStep.appendU (Project.DuplicationConjugacy.incomingParameters S) fun x x_1 => 0
+'Project.OrthogonalBirthControl.birth_incomingParameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.birth_outgoingParameters : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  (S : Project.DuplicationConjugacy.State A J C) (v : K → C → ℝ),
+  Project.DuplicationConjugacy.outgoingParameters (Project.OrthogonalBirthControl.birth S v) =
+    Project.BirthStep.appendV (Project.DuplicationConjugacy.outgoingParameters S) v
+'Project.OrthogonalBirthControl.birth_outgoingParameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.birth_logits : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] (S : Project.DuplicationConjugacy.State A J C)
+  (v : K → C → ℝ) (x : A → ℝ),
+  Project.DuplicationConjugacy.stateLogits (Project.OrthogonalBirthControl.birth S v) x =
+    Project.DuplicationConjugacy.stateLogits S x
+'Project.OrthogonalBirthControl.birth_logits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.birth_rawGradient : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]
+  (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C) (v : K → C → ℝ),
+  Project.DuplicationConjugacy.rawGradient B (Project.OrthogonalBirthControl.birth S v) =
+    Project.OrthogonalBirthControl.birthGradient (Project.DuplicationConjugacy.rawGradient B S)
+      (Project.OrthogonalBirthControl.newGradient B S v)
+'Project.OrthogonalBirthControl.birth_rawGradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.newGradient_rotate : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]
+  (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C) (v : K → C → ℝ)
+  (Q : K → K → ℝ),
+  Project.OrthogonalBirthControl.newGradient B S (Project.OrthogonalBirthControl.rotate v Q) =
+    Project.OrthogonalBirthControl.rotate (Project.OrthogonalBirthControl.newGradient B S v) Q
+'Project.OrthogonalBirthControl.newGradient_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.birth_norm : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]
+  (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C) (v : K → C → ℝ),
+  Project.DuplicationConjugacy.norm
+      (Project.DuplicationConjugacy.rawGradient B (Project.OrthogonalBirthControl.birth S v)) =
+    √(Project.DuplicationGradients.squaredNorm (Project.DuplicationConjugacy.rawGradient B S).incoming
+          (Project.DuplicationConjugacy.rawGradient B S).outgoing (Project.DuplicationConjugacy.rawGradient B S).bias +
+        ∑ j, ∑ a, Project.OrthogonalBirthControl.newGradient B S v j a ^ 2)
+'Project.OrthogonalBirthControl.birth_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.birth_norm_rotate : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]
+  [inst_5 : DecidableEq K] (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C)
+  (v : K → C → ℝ) (Q : K → K → ℝ),
+  Project.OrthogonalBirthControl.Orthogonal Q →
+    Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient B
+          (Project.OrthogonalBirthControl.birth S (Project.OrthogonalBirthControl.rotate v Q))) =
+      Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient B (Project.OrthogonalBirthControl.birth S v))
+'Project.OrthogonalBirthControl.birth_norm_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.alpha_positive : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C] {κ δ : ℝ},
+  0 < κ →
+    0 < δ →
+      ∀ (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C) (v : K → C → ℝ),
+        0 < Project.OrthogonalBirthControl.alpha κ δ B S v
+'Project.OrthogonalBirthControl.alpha_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.alpha_rotate : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]
+  [inst_5 : DecidableEq K] (κ δ : ℝ) (B : Project.DuplicationConjugacy.Batch A C)
+  (S : Project.DuplicationConjugacy.State A J C) (v : K → C → ℝ) (Q : K → K → ℝ),
+  Project.OrthogonalBirthControl.Orthogonal Q →
+    Project.OrthogonalBirthControl.alpha κ δ B S (Project.OrthogonalBirthControl.rotate v Q) =
+      Project.OrthogonalBirthControl.alpha κ δ B S v
+'Project.OrthogonalBirthControl.alpha_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.old_first_step : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]
+  (β₁ β₂ ε η κ δ : ℝ) (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C)
+  (v : K → C → ℝ),
+  Project.OrthogonalBirthControl.oldPart
+      (Project.DuplicationConjugacy.update β₁ β₂ ε η (Project.DuplicationConjugacy.floorClipFactor κ δ) B
+        (Project.OrthogonalBirthControl.birth S v)) =
+    Project.DuplicationConjugacy.applyGradient β₁ β₂ ε η S
+      (Project.DuplicationConjugacy.scaleGradient (Project.OrthogonalBirthControl.alpha κ δ B S v)
+        (Project.DuplicationConjugacy.rawGradient B S))
+'Project.OrthogonalBirthControl.old_first_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.old_first_step_rotate : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]
+  [inst_5 : DecidableEq K] (β₁ β₂ ε η κ δ : ℝ) (B : Project.DuplicationConjugacy.Batch A C)
+  (S : Project.DuplicationConjugacy.State A J C) (v : K → C → ℝ) (Q : K → K → ℝ),
+  Project.OrthogonalBirthControl.Orthogonal Q →
+    Project.OrthogonalBirthControl.oldPart
+        (Project.DuplicationConjugacy.update β₁ β₂ ε η (Project.DuplicationConjugacy.floorClipFactor κ δ) B
+          (Project.OrthogonalBirthControl.birth S (Project.OrthogonalBirthControl.rotate v Q))) =
+      Project.OrthogonalBirthControl.oldPart
+        (Project.DuplicationConjugacy.update β₁ β₂ ε η (Project.DuplicationConjugacy.floorClipFactor κ δ) B
+          (Project.OrthogonalBirthControl.birth S v))
+'Project.OrthogonalBirthControl.old_first_step_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.OrthogonalBirthControl.coordinateStep_parameter : ∀ (β₁ β₂ ε η q : ℝ)
+  (s : Project.DuplicationConjugacy.Coordinate),
+  (Project.DuplicationConjugacy.coordinateStep β₁ β₂ ε η q s).parameter =
+    s.parameter - η * Project.OrthogonalBirthControl.normalized β₁ β₂ ε q s
+'Project.OrthogonalBirthControl.coordinateStep_parameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.normalized_fresh : ∀ {β₁ β₂ : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      ∀ (ε q p : ℝ),
+        Project.OrthogonalBirthControl.normalized β₁ β₂ ε q (Project.OrthogonalBirthControl.fresh p) = q / (|q| + ε)
+'Project.OrthogonalBirthControl.normalized_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.normalized_fresh_clipped : ∀ {β₁ β₂ α : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      0 < α →
+        ∀ (ε q p : ℝ),
+          Project.OrthogonalBirthControl.normalized β₁ β₂ ε (α * q) (Project.OrthogonalBirthControl.fresh p) =
+            Project.BirthStep.phi (ε / α) q
+'Project.OrthogonalBirthControl.normalized_fresh_clipped' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.applyGradient_loss_derivative : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (β₁ β₂ ε : ℝ)
+  (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C)
+  (q : Project.DuplicationConjugacy.Gradient A J C),
+  HasDerivAt
+    (fun η => Project.DuplicationConjugacy.evaluationCE (Project.DuplicationConjugacy.applyGradient β₁ β₂ ε η S q) B)
+    (-Project.OrthogonalBirthControl.pairing (Project.DuplicationConjugacy.rawGradient B S)
+        (Project.OrthogonalBirthControl.normalizedGradient β₁ β₂ ε S q))
+    0
+'Project.OrthogonalBirthControl.applyGradient_loss_derivative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.OrthogonalBirthControl.birth_pairing : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] {β₁ β₂ α : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      0 < α →
+        ∀ (ε : ℝ) (S : Project.DuplicationConjugacy.State A J C) (v : K → C → ℝ)
+          (g : Project.DuplicationConjugacy.Gradient A J C) (h : K → A → ℝ),
+          Project.OrthogonalBirthControl.pairing (Project.OrthogonalBirthControl.birthGradient g h)
+              (Project.OrthogonalBirthControl.normalizedGradient β₁ β₂ ε (Project.OrthogonalBirthControl.birth S v)
+                (Project.DuplicationConjugacy.scaleGradient α (Project.OrthogonalBirthControl.birthGradient g h))) =
+            Project.OrthogonalBirthControl.pairing g
+                (Project.OrthogonalBirthControl.normalizedGradient β₁ β₂ ε S
+                  (Project.DuplicationConjugacy.scaleGradient α g)) +
+              Project.OrthogonalBirthControl.blockScore (ε / α) h
+'Project.OrthogonalBirthControl.birth_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.full_step_loss_derivative : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3}
+  {C : Type u_4} [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C]
+  [inst_4 : DecidableEq C] {β₁ β₂ κ δ : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      0 < κ →
+        0 < δ →
+          ∀ (ε : ℝ) (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C)
+            (v : K → C → ℝ),
+            HasDerivAt (Project.OrthogonalBirthControl.stepLoss β₁ β₂ ε κ δ B S v)
+              (-Project.OrthogonalBirthControl.oldCoefficient β₁ β₂ ε κ δ B S v -
+                Project.OrthogonalBirthControl.blockScore (ε / Project.OrthogonalBirthControl.alpha κ δ B S v)
+                  (Project.OrthogonalBirthControl.newGradient B S v))
+              0
+'Project.OrthogonalBirthControl.full_step_loss_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.full_step_difference_derivative : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3}
+  {C : Type u_4} [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C]
+  [inst_4 : DecidableEq C] [inst_5 : DecidableEq K] {β₁ β₂ κ δ : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      0 < κ →
+        0 < δ →
+          ∀ (ε : ℝ) (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C)
+            (v : K → C → ℝ) (Q : K → K → ℝ),
+            Project.OrthogonalBirthControl.Orthogonal Q →
+              HasDerivAt
+                (fun η =>
+                  Project.OrthogonalBirthControl.stepLoss β₁ β₂ ε κ δ B S v η -
+                    Project.OrthogonalBirthControl.stepLoss β₁ β₂ ε κ δ B S (Project.OrthogonalBirthControl.rotate v Q)
+                      η)
+                (Project.OrthogonalBirthControl.blockScore (ε / Project.OrthogonalBirthControl.alpha κ δ B S v)
+                    (Project.OrthogonalBirthControl.rotate (Project.OrthogonalBirthControl.newGradient B S v) Q) -
+                  Project.OrthogonalBirthControl.blockScore (ε / Project.OrthogonalBirthControl.alpha κ δ B S v)
+                    (Project.OrthogonalBirthControl.newGradient B S v))
+                0
+'Project.OrthogonalBirthControl.full_step_difference_derivative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.OrthogonalBirthControl.newborn_first_step : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]
+  {β₁ β₂ κ δ : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      0 < κ →
+        0 < δ →
+          ∀ (ε η : ℝ) (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C)
+            (v : K → C → ℝ),
+            (∀ (j : K) (a : A),
+                ((Project.DuplicationConjugacy.update β₁ β₂ ε η (Project.DuplicationConjugacy.floorClipFactor κ δ) B
+                          (Project.OrthogonalBirthControl.birth S v)).incoming
+                      (Sum.inr j) a).parameter =
+                  -η *
+                    Project.BirthStep.phi (ε / Project.OrthogonalBirthControl.alpha κ δ B S v)
+                      (Project.OrthogonalBirthControl.newGradient B S v j a)) ∧
+              ∀ (j : K) (c : C),
+                ((Project.DuplicationConjugacy.update β₁ β₂ ε η (Project.DuplicationConjugacy.floorClipFactor κ δ) B
+                          (Project.OrthogonalBirthControl.birth S v)).outgoing
+                      (Sum.inr j) c).parameter =
+                  v j c
+'Project.OrthogonalBirthControl.newborn_first_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.birth_variance : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  (S : Project.DuplicationConjugacy.State A J C) (v : K → C → ℝ),
+  Project.DuplicationConjugacy.NonnegativeVariance S →
+    Project.DuplicationConjugacy.NonnegativeVariance (Project.OrthogonalBirthControl.birth S v)
+'Project.OrthogonalBirthControl.birth_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.local_correction_positive : ∀ {β : ℝ},
+  0 ≤ β → β < 1 → ∀ (age : ℕ), 0 < 1 - β ^ (age + 1)
+'Project.OrthogonalBirthControl.local_correction_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.initial_step_loss : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]
+  (β₁ β₂ ε κ δ : ℝ) (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C)
+  (v : K → C → ℝ),
+  Project.OrthogonalBirthControl.stepLoss β₁ β₂ ε κ δ B S v 0 = Project.DuplicationConjugacy.evaluationCE S B
+'Project.OrthogonalBirthControl.initial_step_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.orthogonal_birth_full : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]
+  [inst_5 : DecidableEq K] {β₁ β₂ ε κ δ : ℝ},
+  0 ≤ β₁ →
+    β₁ < 1 →
+      0 ≤ β₂ →
+        β₂ < 1 →
+          0 < ε →
+            0 < κ →
+              0 < δ →
+                ∀ (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C),
+                  Project.DuplicationConjugacy.NonnegativeVariance S →
+                    ∀ (v : K → C → ℝ) (Q : K → K → ℝ),
+                      Project.OrthogonalBirthControl.Orthogonal Q →
+                        have g := Project.OrthogonalBirthControl.newGradient B S v;
+                        have α := Project.OrthogonalBirthControl.alpha κ δ B S v;
+                        (∀ (x : A → ℝ),
+                            Project.DuplicationConjugacy.stateLogits
+                                (Project.OrthogonalBirthControl.birth S (Project.OrthogonalBirthControl.rotate v Q)) x =
+                              Project.DuplicationConjugacy.stateLogits (Project.OrthogonalBirthControl.birth S v) x) ∧
+                          Project.DuplicationConjugacy.rawGradient B
+                                (Project.OrthogonalBirthControl.birth S (Project.OrthogonalBirthControl.rotate v Q)) =
+                              Project.OrthogonalBirthControl.birthGradient
+                                (Project.DuplicationConjugacy.rawGradient B S)
+                                (Project.OrthogonalBirthControl.rotate g Q) ∧
+                            Project.DuplicationConjugacy.norm
+                                  (Project.DuplicationConjugacy.rawGradient B
+                                    (Project.OrthogonalBirthControl.birth S
+                                      (Project.OrthogonalBirthControl.rotate v Q))) =
+                                Project.DuplicationConjugacy.norm
+                                  (Project.DuplicationConjugacy.rawGradient B
+                                    (Project.OrthogonalBirthControl.birth S v)) ∧
+                              Project.OrthogonalBirthControl.alpha κ δ B S (Project.OrthogonalBirthControl.rotate v Q) =
+                                  α ∧
+                                0 < α ∧
+                                  0 < ε / α ∧
+                                    (∀ (age : ℕ), 0 < 1 - β₁ ^ (age + 1) ∧ 0 < 1 - β₂ ^ (age + 1)) ∧
+                                      (∀ (η : ℝ),
+                                          Project.OrthogonalBirthControl.oldPart
+                                              (Project.DuplicationConjugacy.update β₁ β₂ ε η
+                                                (Project.DuplicationConjugacy.floorClipFactor κ δ) B
+                                                (Project.OrthogonalBirthControl.birth S
+                                                  (Project.OrthogonalBirthControl.rotate v Q))) =
+                                            Project.OrthogonalBirthControl.oldPart
+                                              (Project.DuplicationConjugacy.update β₁ β₂ ε η
+                                                (Project.DuplicationConjugacy.floorClipFactor κ δ) B
+                                                (Project.OrthogonalBirthControl.birth S v))) ∧
+                                        (∀ (η : ℝ),
+                                            Project.DuplicationConjugacy.NonnegativeVariance
+                                                (Project.DuplicationConjugacy.update β₁ β₂ ε η
+                                                  (Project.DuplicationConjugacy.floorClipFactor κ δ) B
+                                                  (Project.OrthogonalBirthControl.birth S v)) ∧
+                                              Project.DuplicationConjugacy.NonnegativeVariance
+                                                (Project.DuplicationConjugacy.update β₁ β₂ ε η
+                                                  (Project.DuplicationConjugacy.floorClipFactor κ δ) B
+                                                  (Project.OrthogonalBirthControl.birth S
+                                                    (Project.OrthogonalBirthControl.rotate v Q)))) ∧
+                                          Project.DuplicationConjugacy.PositiveDenominators β₂ ε
+                                              (Project.OrthogonalBirthControl.birth S v)
+                                              (Project.DuplicationConjugacy.clippedGradient
+                                                (Project.DuplicationConjugacy.floorClipFactor κ δ)
+                                                (Project.DuplicationConjugacy.rawGradient B
+                                                  (Project.OrthogonalBirthControl.birth S v))) ∧
+                                            Project.DuplicationConjugacy.PositiveDenominators β₂ ε
+                                                (Project.OrthogonalBirthControl.birth S
+                                                  (Project.OrthogonalBirthControl.rotate v Q))
+                                                (Project.DuplicationConjugacy.clippedGradient
+                                                  (Project.DuplicationConjugacy.floorClipFactor κ δ)
+                                                  (Project.DuplicationConjugacy.rawGradient B
+                                                    (Project.OrthogonalBirthControl.birth S
+                                                      (Project.OrthogonalBirthControl.rotate v Q)))) ∧
+                                              HasDerivAt
+                                                  (Project.OrthogonalBirthControl.stepLoss β₁ β₂ ε κ δ B S
+                                                    (Project.OrthogonalBirthControl.rotate v Q))
+                                                  (-Project.OrthogonalBirthControl.oldCoefficient β₁ β₂ ε κ δ B S v -
+                                                    Project.OrthogonalBirthControl.blockScore (ε / α)
+                                                      (Project.OrthogonalBirthControl.rotate g Q))
+                                                  0 ∧
+                                                HasDerivAt
+                                                  (fun η =>
+                                                    Project.OrthogonalBirthControl.stepLoss β₁ β₂ ε κ δ B S v η -
+                                                      Project.OrthogonalBirthControl.stepLoss β₁ β₂ ε κ δ B S
+                                                        (Project.OrthogonalBirthControl.rotate v Q) η)
+                                                  (Project.OrthogonalBirthControl.blockScore (ε / α)
+                                                      (Project.OrthogonalBirthControl.rotate g Q) -
+                                                    Project.OrthogonalBirthControl.blockScore (ε / α) g)
+                                                  0
+'Project.OrthogonalBirthControl.orthogonal_birth_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.blockScore_epsilon_limit : ∀ {K : Type u_1} {A : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype A] (g : K → A → ℝ) (α : ℝ),
+  Filter.Tendsto (fun ε => Project.OrthogonalBirthControl.blockScore (ε / α) g) (nhds 0) (nhds (∑ j, ∑ a, |g j a|))
+'Project.OrthogonalBirthControl.blockScore_epsilon_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.blockScore_signed_permutation : ∀ {K : Type u_1} {A : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype A] (g : K → A → ℝ) (e : K ≃ K) (σ : K → ℝ),
+  (∀ (j : K), σ j = 1 ∨ σ j = -1) →
+    ∀ (τ : ℝ),
+      (Project.OrthogonalBirthControl.blockScore τ fun j a => σ j * g (e j) a) =
+        Project.OrthogonalBirthControl.blockScore τ g
+'Project.OrthogonalBirthControl.blockScore_signed_permutation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.OrthogonalBirthControl.zero_block_orientation : ∀ {K : Type u_1} {A : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype A] (τ : ℝ) (Q : K → K → ℝ),
+  Project.OrthogonalBirthControl.blockScore τ (Project.OrthogonalBirthControl.rotate (fun x x_1 => 0) Q) = 0
+'Project.OrthogonalBirthControl.zero_block_orientation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.rotated_scaled_frame_gram : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype C] [inst_2 : DecidableEq K] (v : K → C → ℝ) (s : ℝ),
+  (∀ (i l : K), ∑ c, v i c * v l c = if i = l then s ^ 2 else 0) →
+    ∀ (Q : K → K → ℝ),
+      Project.OrthogonalBirthControl.Orthogonal Q →
+        ∀ (i j : K),
+          ∑ c, Project.OrthogonalBirthControl.rotate v Q i c * Project.OrthogonalBirthControl.rotate v Q j c =
+            if i = j then s ^ 2 else 0
+'Project.OrthogonalBirthControl.rotated_scaled_frame_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.scaled_frame_gram : ∀ {K : Type u_1} {C : Type u_2} [Fintype K] [inst : Fintype C]
+  [inst_1 : DecidableEq K] (D : C → K → ℝ),
+  (∀ (i j : K), ∑ c, D c i * D c j = if i = j then 1 else 0) →
+    ∀ (s : ℝ) (i j : K), ∑ c, s * D c i * (s * D c j) = if i = j then s ^ 2 else 0
+'Project.OrthogonalBirthControl.scaled_frame_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.newGradient_scaled : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C]
+  (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C) (D : C → K → ℝ) (s : ℝ)
+  (j : K) (a : A),
+  Project.OrthogonalBirthControl.newGradient B S (fun j c => s * D c j) j a =
+    s *
+      ∑ c,
+        Project.BirthStep.residualMoment B.inputs B.labels (Project.DuplicationConjugacy.incomingParameters S)
+            (Project.DuplicationConjugacy.outgoingParameters S) (Project.DuplicationConjugacy.biasParameters S) a c *
+          D c j
+'Project.OrthogonalBirthControl.newGradient_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.rotate_scaled_frame : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K] (D : C → K → ℝ)
+  (s : ℝ) (Q : K → K → ℝ) (j : K) (c : C),
+  Project.OrthogonalBirthControl.rotate (fun j c => s * D c j) Q j c = s * ∑ l, D c l * Q l j
+'Project.OrthogonalBirthControl.rotate_scaled_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.scaled_frame_row_norm : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  [inst_1 : Fintype C] [inst_2 : DecidableEq K] (D : C → K → ℝ),
+  (∀ (i j : K), ∑ c, D c i * D c j = if i = j then 1 else 0) →
+    ∀ {s : ℝ},
+      0 < s →
+        ∀ (Q : K → K → ℝ),
+          Project.OrthogonalBirthControl.Orthogonal Q →
+            ∀ (j : K),
+              √(∑ c, (s * D c j) ^ 2) = s ∧
+                √(∑ c, Project.OrthogonalBirthControl.rotate (fun j c => s * D c j) Q j c ^ 2) = s
+'Project.OrthogonalBirthControl.scaled_frame_row_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.rotate_linear_combinations : ∀ {K : Type u_1} {C : Type u_2} [inst : Fintype K]
+  [inst_1 : DecidableEq K] (v : K → C → ℝ) (Q : K → K → ℝ),
+  Project.OrthogonalBirthControl.Orthogonal Q →
+    ∀ (w : C → ℝ),
+      (∃ a, ∀ (c : C), w c = ∑ j, a j * Project.OrthogonalBirthControl.rotate v Q j c) ↔
+        ∃ b, ∀ (c : C), w c = ∑ j, b j * v j c
+'Project.OrthogonalBirthControl.rotate_linear_combinations' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.OrthogonalBirthControl.positive_gap_small_rate : ∀ {A : Type u_1} {J : Type u_2} {K : Type u_3} {C : Type u_4}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype K] [inst_3 : Fintype C] [inst_4 : DecidableEq C]
+  [inst_5 : DecidableEq K] {β₁ β₂ κ δ : ℝ},
+  β₁ < 1 →
+    β₂ < 1 →
+      0 < κ →
+        0 < δ →
+          ∀ (ε : ℝ) (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C)
+            (v : K → C → ℝ) (Q : K → K → ℝ),
+            Project.OrthogonalBirthControl.Orthogonal Q →
+              Project.OrthogonalBirthControl.blockScore (ε / Project.OrthogonalBirthControl.alpha κ δ B S v)
+                    (Project.OrthogonalBirthControl.newGradient B S v) <
+                  Project.OrthogonalBirthControl.blockScore (ε / Project.OrthogonalBirthControl.alpha κ δ B S v)
+                    (Project.OrthogonalBirthControl.rotate (Project.OrthogonalBirthControl.newGradient B S v) Q) →
+                ∃ η₀ > 0,
+                  ∀ (η : ℝ),
+                    0 < η →
+                      η < η₀ →
+                        Project.OrthogonalBirthControl.stepLoss β₁ β₂ ε κ δ B S
+                            (Project.OrthogonalBirthControl.rotate v Q) η <
+                          Project.OrthogonalBirthControl.stepLoss β₁ β₂ ε κ δ B S v η
+'Project.OrthogonalBirthControl.positive_gap_small_rate' depends on axioms: [propext, Classical.choice, Quot.sound]

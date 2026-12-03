@@ -1,0 +1,490 @@
+@Project.CeDeletionIdentity.tiltedSum.{u_1} : {C : Type u_1} → [Fintype.{u_1} C] → (C → ℝ) → (C → ℝ) → ℝ
+'Project.CeDeletionIdentity.tiltedSum' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CeDeletionIdentity.tiltedSum.{u_1} : {C : Type u_1} → [Fintype.{u_1} C] → (C → ℝ) → (C → ℝ) → ℝ :=
+fun {C} [Fintype.{u_1} C] z u =>
+  ∑ k, HMul.hMul.{0, 0, 0} (Project.NeuralGradients.softmax.{u_1} z k) (Real.exp (Neg.neg.{0} (u k)))
+@Project.CeDeletionIdentity.classMean.{u_1} : {C : Type u_1} → [Fintype.{u_1} C] → (C → ℝ) → ℝ
+'Project.CeDeletionIdentity.classMean' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CeDeletionIdentity.classMean.{u_1} : {C : Type u_1} → [Fintype.{u_1} C] → (C → ℝ) → ℝ :=
+fun {C} [Fintype.{u_1} C] v => HDiv.hDiv.{0, 0, 0} (∑ k, v k) ↑(Fintype.card.{u_1} C)
+@Project.CeDeletionIdentity.centeredVector.{u_1} : {C : Type u_1} → [Fintype.{u_1} C] → (C → ℝ) → C → ℝ
+'Project.CeDeletionIdentity.centeredVector' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CeDeletionIdentity.centeredVector.{u_1} : {C : Type u_1} → [Fintype.{u_1} C] → (C → ℝ) → C → ℝ :=
+fun {C} [Fintype.{u_1} C] v k => HSub.hSub.{0, 0, 0} (v k) (Project.CeDeletionIdentity.classMean.{u_1} v)
+@Project.CeDeletionIdentity.tiltedSum_ratio.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] (z u : C → ℝ),
+  Eq.{1} (Project.CeDeletionIdentity.tiltedSum.{u_1} z u)
+    (HDiv.hDiv.{0, 0, 0} (∑ k, Real.exp (HSub.hSub.{0, 0, 0} (z k) (u k))) (∑ k, Real.exp (z k)))
+'Project.CeDeletionIdentity.tiltedSum_ratio' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.positive_normalizers.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] (z u : C → ℝ)
+  (y : C),
+  LT.lt.{0} 0 (∑ k, Real.exp (z k)) ∧
+    LT.lt.{0} 0 (∑ k, Real.exp (HSub.hSub.{0, 0, 0} (z k) (u k))) ∧
+      LT.lt.{0} 0 (Project.CeDeletionIdentity.tiltedSum.{u_1} z u)
+'Project.CeDeletionIdentity.positive_normalizers' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.ce_deletion_identity.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] (z u : C → ℝ)
+  (y : C),
+  Eq.{1}
+    (HSub.hSub.{0, 0, 0} (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HSub.hSub.{0, 0, 0} (z k) (u k)) y)
+      (Project.NeuralGradients.crossEntropy.{u_1} z y))
+    (HAdd.hAdd.{0, 0, 0} (u y) (Real.log (Project.CeDeletionIdentity.tiltedSum.{u_1} z u)))
+'Project.CeDeletionIdentity.ce_deletion_identity' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.tiltedSum_logit_translation.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] (z u : C → ℝ)
+  (t : ℝ),
+  Eq.{1} (Project.CeDeletionIdentity.tiltedSum.{u_1} (fun k => HAdd.hAdd.{0, 0, 0} (z k) t) u)
+    (Project.CeDeletionIdentity.tiltedSum.{u_1} z u)
+'Project.CeDeletionIdentity.tiltedSum_logit_translation' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CeDeletionIdentity.ce_delta_logit_translation.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] (z u : C → ℝ)
+  (y : C) (t : ℝ),
+  Eq.{1}
+    (HSub.hSub.{0, 0, 0}
+      (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HSub.hSub.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (z k) t) (u k)) y)
+      (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HAdd.hAdd.{0, 0, 0} (z k) t) y))
+    (HSub.hSub.{0, 0, 0} (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HSub.hSub.{0, 0, 0} (z k) (u k)) y)
+      (Project.NeuralGradients.crossEntropy.{u_1} z y))
+'Project.CeDeletionIdentity.ce_delta_logit_translation' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CeDeletionIdentity.contribution_translation.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] (z u : C → ℝ)
+  (y : C) (t : ℝ),
+  Eq.{1}
+    (HAdd.hAdd.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (u y) t)
+      (Real.log (Project.CeDeletionIdentity.tiltedSum.{u_1} z fun k => HAdd.hAdd.{0, 0, 0} (u k) t)))
+    (HAdd.hAdd.{0, 0, 0} (u y) (Real.log (Project.CeDeletionIdentity.tiltedSum.{u_1} z u)))
+'Project.CeDeletionIdentity.contribution_translation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.classMean_add_const.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] [Nonempty.{u_1 + 1} C]
+  (v : C → ℝ) (t : ℝ),
+  Eq.{1} (Project.CeDeletionIdentity.classMean.{u_1} fun k => HAdd.hAdd.{0, 0, 0} (v k) t)
+    (HAdd.hAdd.{0, 0, 0} (Project.CeDeletionIdentity.classMean.{u_1} v) t)
+'Project.CeDeletionIdentity.classMean_add_const' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.centeredVector_add_const.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [Nonempty.{u_1 + 1} C] (v : C → ℝ) (t : ℝ),
+  Eq.{u_1 + 1} (Project.CeDeletionIdentity.centeredVector.{u_1} fun k => HAdd.hAdd.{0, 0, 0} (v k) t)
+    (Project.CeDeletionIdentity.centeredVector.{u_1} v)
+'Project.CeDeletionIdentity.centeredVector_add_const' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.centered_deletion_observations.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  (z v : C → ℝ) (a : ℝ) (y : C),
+  (∀ (k : C),
+      Eq.{1}
+        (Project.NeuralGradients.softmax.{u_1} (fun l => HSub.hSub.{0, 0, 0} (z l) (HMul.hMul.{0, 0, 0} a (v l))) k)
+        (Project.NeuralGradients.softmax.{u_1}
+          (fun l =>
+            HSub.hSub.{0, 0, 0} (z l) (HMul.hMul.{0, 0, 0} a (Project.CeDeletionIdentity.centeredVector.{u_1} v l)))
+          k)) ∧
+    Eq.{1}
+      (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HSub.hSub.{0, 0, 0} (z k) (HMul.hMul.{0, 0, 0} a (v k))) y)
+      (Project.NeuralGradients.crossEntropy.{u_1}
+        (fun k =>
+          HSub.hSub.{0, 0, 0} (z k) (HMul.hMul.{0, 0, 0} a (Project.CeDeletionIdentity.centeredVector.{u_1} v k)))
+        y)
+'Project.CeDeletionIdentity.centered_deletion_observations' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CeDeletionIdentity.centered_deletion_identity.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] (z v : C → ℝ)
+  (a : ℝ) (y : C),
+  Eq.{1}
+    (HSub.hSub.{0, 0, 0}
+      (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HSub.hSub.{0, 0, 0} (z k) (HMul.hMul.{0, 0, 0} a (v k))) y)
+      (Project.NeuralGradients.crossEntropy.{u_1} z y))
+    (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} a (Project.CeDeletionIdentity.centeredVector.{u_1} v y))
+      (Real.log
+        (Project.CeDeletionIdentity.tiltedSum.{u_1} z fun k =>
+          HMul.hMul.{0, 0, 0} a (Project.CeDeletionIdentity.centeredVector.{u_1} v k))))
+'Project.CeDeletionIdentity.centered_deletion_identity' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CeDeletionIdentity.finite_mean_identity.{u_1,
+    u_2} : ∀ {C : Type u_1} {I : Type u_2} [inst : Fintype.{u_1} C] [inst_1 : Fintype.{u_2} I] [Nonempty.{u_2 + 1} I]
+  (z u : I → C → ℝ) (y : I → C),
+  Eq.{1}
+    (HDiv.hDiv.{0, 0, 0}
+      (∑ i,
+        HSub.hSub.{0, 0, 0}
+          (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HSub.hSub.{0, 0, 0} (z i k) (u i k)) (y i))
+          (Project.NeuralGradients.crossEntropy.{u_1} (z i) (y i)))
+      ↑(Fintype.card.{u_2} I))
+    (HDiv.hDiv.{0, 0, 0}
+      (∑ i, HAdd.hAdd.{0, 0, 0} (u i (y i)) (Real.log (Project.CeDeletionIdentity.tiltedSum.{u_1} (z i) (u i))))
+      ↑(Fintype.card.{u_2} I))
+'Project.CeDeletionIdentity.finite_mean_identity' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.network_delete_logits.{u_1,
+    u_2} : ∀ {C : Type u_1} {X : Type u_2} [Fintype.{u_1} C] [inst : Fintype.{u_2} X] {n : ℕ} (x : X → ℝ)
+  (w : Fin (HAdd.hAdd.{0, 0, 0} n 1) → X → ℝ) (v : Fin (HAdd.hAdd.{0, 0, 0} n 1) → C → ℝ) (c : C → ℝ)
+  (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Eq.{u_1 + 1}
+    (Project.NeuralGradients.logits.{u_2, 0, u_1} x (fun j => w (r.succAbove j)) (fun j => v (r.succAbove j)) c)
+    fun k =>
+    HSub.hSub.{0, 0, 0} (Project.NeuralGradients.logits.{u_2, 0, u_1} x w v c k)
+      (HMul.hMul.{0, 0, 0} (Project.NeuralGradients.activation.{u_2} x (w r)) (v r k))
+'Project.CeDeletionIdentity.network_delete_logits' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.physical_delete_fields : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  (∀ (j : Fin n) (i : Sum.{0, 0} (Fin d) Unit),
+      Eq.{1}
+        (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core j i)
+        (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} S.core (r.succAbove j) i)) ∧
+    (∀ (j : Fin n) (k : Fin 6),
+        Eq.{1}
+          (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core j k)
+          (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core (r.succAbove j) k)) ∧
+      Eq.{1} (Project.DuplicationConjugacy.State.bias.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core)
+          (Project.DuplicationConjugacy.State.bias.{0, 0, 0} S.core) ∧
+        Eq.{1} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core)
+            (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) ∧
+          Eq.{1} (Project.StableIdDeletion.physicalDelete S r).ids (Function.comp.{1, 1, 1} S.ids r.succAbove) ∧
+            Eq.{1} (Project.StableIdDeletion.physicalDelete S r).born (Function.comp.{1, 1, 1} S.born r.succAbove) ∧
+              Eq.{1} (Project.StableIdDeletion.physicalDelete S r).nextId S.nextId
+'Project.CeDeletionIdentity.physical_delete_fields' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.source_deleted_logits : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (x : Fin d → ℝ)
+  (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Eq.{1}
+    (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core
+      (Project.NeuralGradients.augment.{0} x))
+    fun k =>
+    HSub.hSub.{0, 0, 0}
+      (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x) k)
+      (HMul.hMul.{0, 0, 0}
+        (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+          (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core r))
+        (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core r k).parameter)
+'Project.CeDeletionIdentity.source_deleted_logits' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.source_centered_contribution : ∀ {d h : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d h) (x : Fin d → ℝ) (r : Fin h) (k : Fin 6),
+  Eq.{1} (Project.RawNormWitness.centeredContribution S x r k)
+    (HMul.hMul.{0, 0, 0}
+      (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+        (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core r))
+      (Project.CeDeletionIdentity.centeredVector.{0}
+        (Project.DuplicationConjugacy.outgoingParameters.{0, 0, 0} S.core r) k))
+'Project.CeDeletionIdentity.source_centered_contribution' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CeDeletionIdentity.source_centered_translation : ∀ {d h : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d h) (t : Fin h → ℝ) (x : Fin d → ℝ) (r : Fin h),
+  Eq.{1} (Project.RawNormWitness.centeredContribution (Project.GaugeTranslationSource.rowTranslate t S) x r)
+    (Project.RawNormWitness.centeredContribution S x r)
+'Project.CeDeletionIdentity.source_centered_translation' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CeDeletionIdentity.source_deleted_observations : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (x : Fin d → ℝ)
+  (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)) (y : Fin 6),
+  (∀ (k : Fin 6),
+      Eq.{1}
+        (Project.NeuralGradients.softmax.{0}
+          (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core
+            (Project.NeuralGradients.augment.{0} x))
+          k)
+        (Project.NeuralGradients.softmax.{0}
+          (fun l =>
+            HSub.hSub.{0, 0, 0}
+              (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x) l)
+              (Project.RawNormWitness.centeredContribution S x r l))
+          k)) ∧
+    Eq.{1} (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete S r) x y)
+      (Project.NeuralGradients.crossEntropy.{0}
+        (fun k =>
+          HSub.hSub.{0, 0, 0}
+            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x) k)
+            (Project.RawNormWitness.centeredContribution S x r k))
+        y)
+'Project.CeDeletionIdentity.source_deleted_observations' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CeDeletionIdentity.source_row_identity : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (x : Fin d → ℝ)
+  (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)) (y : Fin 6),
+  Eq.{1}
+    (HSub.hSub.{0, 0, 0} (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete S r) x y)
+      (Project.DeletionEndpoints.rowCE S x y))
+    (HAdd.hAdd.{0, 0, 0} (Project.RawNormWitness.centeredContribution S x r y)
+      (Real.log
+        (Project.CeDeletionIdentity.tiltedSum.{0}
+          (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x))
+          (Project.RawNormWitness.centeredContribution S x r))))
+'Project.CeDeletionIdentity.source_row_identity' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.source_immediate_rows : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (E : Project.GaugeTranslationSource.SourceBatch d) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1))
+  (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+  Eq.{1} (Project.DeletionEndpoints.immediateRows S E r i)
+    (HAdd.hAdd.{0, 0, 0}
+      (Project.RawNormWitness.centeredContribution S (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) r
+        (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+      (Real.log
+        (Project.CeDeletionIdentity.tiltedSum.{0}
+          (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core
+            (Project.NeuralGradients.augment.{0} (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)))
+          (Project.RawNormWitness.centeredContribution S (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) r))))
+'Project.CeDeletionIdentity.source_immediate_rows' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.source_immediate_mean : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (E : Project.GaugeTranslationSource.SourceBatch d) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Eq.{1} (Project.DeletionEndpoints.immediateMeans S E r)
+    (HDiv.hDiv.{0, 0, 0}
+      (∑ i,
+        HAdd.hAdd.{0, 0, 0}
+          (Project.RawNormWitness.centeredContribution S (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) r
+            (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+          (Real.log
+            (Project.CeDeletionIdentity.tiltedSum.{0}
+              (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core
+                (Project.NeuralGradients.augment.{0} (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)))
+              (Project.RawNormWitness.centeredContribution S (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)
+                r))))
+      ↑(Project.DuplicationConjugacy.Batch.size.{0, 0} E))
+'Project.CeDeletionIdentity.source_immediate_mean' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.stable_id_row_identity : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (E : Project.GaugeTranslationSource.SourceBatch d) (j : Project.DeletionEndpoints.OriginalId S)
+  (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+  Eq.{1} (Project.DeletionEndpoints.stableImmediateRows S E j i)
+    (HAdd.hAdd.{0, 0, 0}
+      (Project.RawNormWitness.centeredContribution S (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)
+        (Project.StableIdDeletion.locateId S ↑j ⋯) (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+      (Real.log
+        (Project.CeDeletionIdentity.tiltedSum.{0}
+          (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core
+            (Project.NeuralGradients.augment.{0} (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)))
+          (Project.RawNormWitness.centeredContribution S (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)
+            (Project.StableIdDeletion.locateId S ↑j ⋯)))))
+'Project.CeDeletionIdentity.stable_id_row_identity' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.stable_id_mean_identity : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (E : Project.GaugeTranslationSource.SourceBatch d) (j : Project.DeletionEndpoints.OriginalId S),
+  Eq.{1} (Project.DeletionEndpoints.stableImmediateMeans S E j)
+    (HDiv.hDiv.{0, 0, 0}
+      (∑ i,
+        HAdd.hAdd.{0, 0, 0}
+          (Project.RawNormWitness.centeredContribution S (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)
+            (Project.StableIdDeletion.locateId S ↑j ⋯) (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+          (Real.log
+            (Project.CeDeletionIdentity.tiltedSum.{0}
+              (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core
+                (Project.NeuralGradients.augment.{0} (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)))
+              (Project.RawNormWitness.centeredContribution S (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)
+                (Project.StableIdDeletion.locateId S ↑j ⋯)))))
+      ↑(Project.DuplicationConjugacy.Batch.size.{0, 0} E))
+'Project.CeDeletionIdentity.stable_id_mean_identity' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.stable_id_legal : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)),
+  Project.GaugeTranslationSource.SourceValid S →
+    LT.lt.{0} 0 n →
+      ∀ (j : Project.DeletionEndpoints.OriginalId S),
+        Project.GaugeTranslationSource.SourceValid (Project.StableIdDeletion.deleteById S ↑j ⋯) ∧
+          Eq.{1} (S.ids (Project.StableIdDeletion.locateId S ↑j ⋯)) ↑j ∧
+            ↑j ∉ Set.range.{0, 1} (Project.StableIdDeletion.deleteById S ↑j ⋯).ids
+'Project.CeDeletionIdentity.stable_id_legal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.source_activation_formula : ∀ {d h : ℕ} (S : Project.GaugeTranslationSource.SourceState d h)
+  (x : Fin d → ℝ) (j : Fin h),
+  Eq.{1}
+    (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+      (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core j))
+    (Real.tanh
+      (HAdd.hAdd.{0, 0, 0} (∑ i, HMul.hMul.{0, 0, 0} (x i) (Project.GaugeTranslationSource.W S i j))
+        (Project.GaugeTranslationSource.hiddenBias S j)))
+'Project.CeDeletionIdentity.source_activation_formula' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CeDeletionIdentity.source_network_formula : ∀ {d h : ℕ} (S : Project.GaugeTranslationSource.SourceState d h)
+  (x : Fin d → ℝ),
+  Eq.{1} (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x)) fun k =>
+    HAdd.hAdd.{0, 0, 0}
+      (∑ j,
+        HMul.hMul.{0, 0, 0}
+          (Real.tanh
+            (HAdd.hAdd.{0, 0, 0} (∑ i, HMul.hMul.{0, 0, 0} (x i) (Project.GaugeTranslationSource.W S i j))
+              (Project.GaugeTranslationSource.hiddenBias S j)))
+          (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core j k).parameter)
+      (Project.DuplicationConjugacy.State.bias.{0, 0, 0} S.core k).parameter
+'Project.CeDeletionIdentity.source_network_formula' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.cu1.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] [Nonempty.{u_1 + 1} C] (z u v : C → ℝ)
+  (y : C) (a : ℝ),
+  (LT.lt.{0} 0 (∑ k, Real.exp (z k)) ∧
+      LT.lt.{0} 0 (∑ k, Real.exp (HSub.hSub.{0, 0, 0} (z k) (u k))) ∧
+        LT.lt.{0} 0 (Project.CeDeletionIdentity.tiltedSum.{u_1} z u)) ∧
+    Eq.{1}
+        (HSub.hSub.{0, 0, 0} (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HSub.hSub.{0, 0, 0} (z k) (u k)) y)
+          (Project.NeuralGradients.crossEntropy.{u_1} z y))
+        (HAdd.hAdd.{0, 0, 0} (u y) (Real.log (Project.CeDeletionIdentity.tiltedSum.{u_1} z u))) ∧
+      (∀ (t : ℝ),
+          Eq.{1}
+            (HSub.hSub.{0, 0, 0}
+              (Project.NeuralGradients.crossEntropy.{u_1}
+                (fun k => HSub.hSub.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (z k) t) (u k)) y)
+              (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HAdd.hAdd.{0, 0, 0} (z k) t) y))
+            (HSub.hSub.{0, 0, 0}
+              (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HSub.hSub.{0, 0, 0} (z k) (u k)) y)
+              (Project.NeuralGradients.crossEntropy.{u_1} z y))) ∧
+        (∀ (t : ℝ),
+            Eq.{1}
+              (HAdd.hAdd.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (u y) t)
+                (Real.log (Project.CeDeletionIdentity.tiltedSum.{u_1} z fun k => HAdd.hAdd.{0, 0, 0} (u k) t)))
+              (HAdd.hAdd.{0, 0, 0} (u y) (Real.log (Project.CeDeletionIdentity.tiltedSum.{u_1} z u)))) ∧
+          (∀ (t : ℝ),
+              Eq.{u_1 + 1} (Project.CeDeletionIdentity.centeredVector.{u_1} fun k => HAdd.hAdd.{0, 0, 0} (v k) t)
+                (Project.CeDeletionIdentity.centeredVector.{u_1} v)) ∧
+            ((∀ (k : C),
+                  Eq.{1}
+                    (Project.NeuralGradients.softmax.{u_1}
+                      (fun l => HSub.hSub.{0, 0, 0} (z l) (HMul.hMul.{0, 0, 0} a (v l))) k)
+                    (Project.NeuralGradients.softmax.{u_1}
+                      (fun l =>
+                        HSub.hSub.{0, 0, 0} (z l)
+                          (HMul.hMul.{0, 0, 0} a (Project.CeDeletionIdentity.centeredVector.{u_1} v l)))
+                      k)) ∧
+                Eq.{1}
+                  (Project.NeuralGradients.crossEntropy.{u_1}
+                    (fun k => HSub.hSub.{0, 0, 0} (z k) (HMul.hMul.{0, 0, 0} a (v k))) y)
+                  (Project.NeuralGradients.crossEntropy.{u_1}
+                    (fun k =>
+                      HSub.hSub.{0, 0, 0} (z k)
+                        (HMul.hMul.{0, 0, 0} a (Project.CeDeletionIdentity.centeredVector.{u_1} v k)))
+                    y)) ∧
+              Eq.{1}
+                (HSub.hSub.{0, 0, 0}
+                  (Project.NeuralGradients.crossEntropy.{u_1}
+                    (fun k => HSub.hSub.{0, 0, 0} (z k) (HMul.hMul.{0, 0, 0} a (v k))) y)
+                  (Project.NeuralGradients.crossEntropy.{u_1} z y))
+                (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} a (Project.CeDeletionIdentity.centeredVector.{u_1} v y))
+                  (Real.log
+                    (Project.CeDeletionIdentity.tiltedSum.{u_1} z fun k =>
+                      HMul.hMul.{0, 0, 0} a (Project.CeDeletionIdentity.centeredVector.{u_1} v k))))
+'Project.CeDeletionIdentity.cu1' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CeDeletionIdentity.source_cu1 : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)),
+  Project.GaugeTranslationSource.SourceValid S →
+    LT.lt.{0} 0 n →
+      ∀ (E : Project.GaugeTranslationSource.SourceBatch d) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1))
+        (j : Project.DeletionEndpoints.OriginalId S),
+        LT.lt.{0} 0 ↑(Project.DuplicationConjugacy.Batch.size.{0, 0} E) ∧
+          Project.GaugeTranslationSource.SourceValid (Project.StableIdDeletion.physicalDelete S r) ∧
+            ((∀ (k : Fin n) (i : Sum.{0, 0} (Fin d) Unit),
+                  Eq.{1}
+                    (Project.DuplicationConjugacy.State.incoming.{0, 0, 0}
+                      (Project.StableIdDeletion.physicalDelete S r).core k i)
+                    (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} S.core (r.succAbove k) i)) ∧
+                (∀ (k : Fin n) (l : Fin 6),
+                    Eq.{1}
+                      (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0}
+                        (Project.StableIdDeletion.physicalDelete S r).core k l)
+                      (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core (r.succAbove k) l)) ∧
+                  Eq.{1}
+                      (Project.DuplicationConjugacy.State.bias.{0, 0, 0}
+                        (Project.StableIdDeletion.physicalDelete S r).core)
+                      (Project.DuplicationConjugacy.State.bias.{0, 0, 0} S.core) ∧
+                    Eq.{1}
+                        (Project.DuplicationConjugacy.State.clock.{0, 0, 0}
+                          (Project.StableIdDeletion.physicalDelete S r).core)
+                        (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) ∧
+                      Eq.{1} (Project.StableIdDeletion.physicalDelete S r).ids
+                          (Function.comp.{1, 1, 1} S.ids r.succAbove) ∧
+                        Eq.{1} (Project.StableIdDeletion.physicalDelete S r).born
+                            (Function.comp.{1, 1, 1} S.born r.succAbove) ∧
+                          Eq.{1} (Project.StableIdDeletion.physicalDelete S r).nextId S.nextId) ∧
+              (∀ (x : Fin d → ℝ),
+                  Eq.{1}
+                    (Project.DuplicationConjugacy.stateLogits.{0, 0, 0}
+                      (Project.StableIdDeletion.physicalDelete S r).core (Project.NeuralGradients.augment.{0} x))
+                    fun k =>
+                    HSub.hSub.{0, 0, 0}
+                      (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x)
+                        k)
+                      (HMul.hMul.{0, 0, 0}
+                        (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+                          (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core r))
+                        (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core r k).parameter)) ∧
+                (∀ (x : Fin d → ℝ) (y : Fin 6),
+                    (∀ (k : Fin 6),
+                        Eq.{1}
+                          (Project.NeuralGradients.softmax.{0}
+                            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0}
+                              (Project.StableIdDeletion.physicalDelete S r).core
+                              (Project.NeuralGradients.augment.{0} x))
+                            k)
+                          (Project.NeuralGradients.softmax.{0}
+                            (fun l =>
+                              HSub.hSub.{0, 0, 0}
+                                (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core
+                                  (Project.NeuralGradients.augment.{0} x) l)
+                                (Project.RawNormWitness.centeredContribution S x r l))
+                            k)) ∧
+                      Eq.{1} (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete S r) x y)
+                        (Project.NeuralGradients.crossEntropy.{0}
+                          (fun k =>
+                            HSub.hSub.{0, 0, 0}
+                              (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core
+                                (Project.NeuralGradients.augment.{0} x) k)
+                              (Project.RawNormWitness.centeredContribution S x r k))
+                          y)) ∧
+                  (∀ (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+                      Eq.{1} (Project.DeletionEndpoints.immediateRows S E r i)
+                        (HAdd.hAdd.{0, 0, 0}
+                          (Project.RawNormWitness.centeredContribution S
+                            (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) r
+                            (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+                          (Real.log
+                            (Project.CeDeletionIdentity.tiltedSum.{0}
+                              (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core
+                                (Project.NeuralGradients.augment.{0}
+                                  (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)))
+                              (Project.RawNormWitness.centeredContribution S
+                                (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) r))))) ∧
+                    Eq.{1} (Project.DeletionEndpoints.immediateMeans S E r)
+                        (HDiv.hDiv.{0, 0, 0}
+                          (∑ i,
+                            HAdd.hAdd.{0, 0, 0}
+                              (Project.RawNormWitness.centeredContribution S
+                                (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) r
+                                (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+                              (Real.log
+                                (Project.CeDeletionIdentity.tiltedSum.{0}
+                                  (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core
+                                    (Project.NeuralGradients.augment.{0}
+                                      (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)))
+                                  (Project.RawNormWitness.centeredContribution S
+                                    (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) r))))
+                          ↑(Project.DuplicationConjugacy.Batch.size.{0, 0} E)) ∧
+                      (∀ (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+                          Eq.{1} (Project.DeletionEndpoints.stableImmediateRows S E j i)
+                            (HAdd.hAdd.{0, 0, 0}
+                              (Project.RawNormWitness.centeredContribution S
+                                (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)
+                                (Project.StableIdDeletion.locateId S ↑j ⋯)
+                                (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+                              (Real.log
+                                (Project.CeDeletionIdentity.tiltedSum.{0}
+                                  (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core
+                                    (Project.NeuralGradients.augment.{0}
+                                      (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)))
+                                  (Project.RawNormWitness.centeredContribution S
+                                    (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)
+                                    (Project.StableIdDeletion.locateId S ↑j ⋯)))))) ∧
+                        Eq.{1} (Project.DeletionEndpoints.stableImmediateMeans S E j)
+                            (HDiv.hDiv.{0, 0, 0}
+                              (∑ i,
+                                HAdd.hAdd.{0, 0, 0}
+                                  (Project.RawNormWitness.centeredContribution S
+                                    (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)
+                                    (Project.StableIdDeletion.locateId S ↑j ⋯)
+                                    (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+                                  (Real.log
+                                    (Project.CeDeletionIdentity.tiltedSum.{0}
+                                      (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core
+                                        (Project.NeuralGradients.augment.{0}
+                                          (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)))
+                                      (Project.RawNormWitness.centeredContribution S
+                                        (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)
+                                        (Project.StableIdDeletion.locateId S ↑j ⋯)))))
+                              ↑(Project.DuplicationConjugacy.Batch.size.{0, 0} E)) ∧
+                          (Project.GaugeTranslationSource.SourceValid (Project.StableIdDeletion.deleteById S ↑j ⋯) ∧
+                              Eq.{1} (S.ids (Project.StableIdDeletion.locateId S ↑j ⋯)) ↑j ∧
+                                ↑j ∉ Set.range.{0, 1} (Project.StableIdDeletion.deleteById S ↑j ⋯).ids) ∧
+                            ∀ (t : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ) (x : Fin d → ℝ),
+                              Eq.{1}
+                                (Project.RawNormWitness.centeredContribution
+                                  (Project.GaugeTranslationSource.rowTranslate t S) x r)
+                                (Project.RawNormWitness.centeredContribution S x r)
+'Project.CeDeletionIdentity.source_cu1' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

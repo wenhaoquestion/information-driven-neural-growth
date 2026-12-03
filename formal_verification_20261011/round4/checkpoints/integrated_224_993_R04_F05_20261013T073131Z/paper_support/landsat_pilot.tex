@@ -1,0 +1,87 @@
+\subsection{Prospective Landsat pilot}
+\label{sec:landsat-pilot}
+
+A prospectively specified pilot used the UCI Statlog Landsat Satellite task,
+with 36 inputs and six classes.\footnote{Srinivasan (1993), Statlog (Landsat
+Satellite), UCI Machine Learning Repository,
+\href{https://doi.org/10.24432/C55887}{doi:10.24432/C55887}.}
+The 4,435 official training rows were split once into 3,102 fitting, 662 gate,
+and 671 development rows; standardization used fitting rows only. All
+procedures shared these rows, a 120-epoch horizon, learning rates
+$\{.003,.01,.03\}$, and constant or cosine schedules. Two tuning seeds preceded
+eight fixed final optimizer seeds. Configurations and returned checkpoints
+were fixed before evaluation on the official 2,000-row test. The dynamic
+procedures started at width 8 within bounds 4--48. The screened procedure
+retained continuation and one structural candidate for the second refit
+epoch; the cached procedure refitted every proposed branch for both epochs.
+Matched-width scratch received each screened-selected width and was tuned at
+that width. Thus this comparison conditions on a supplied architecture.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Procedure & CE & Accuracy (\%) & Width & Parameters & Fit work ($10^9$)\\
+\midrule
+Screened & .294427 & 88.419 & 17.250 & 747.750 & 4.256643\\
+Cached & .295983 & 88.450 & 17.625 & 763.875 & 5.344257\\
+Grow only & .292043 & 88.663 & 22.375 & 968.125 & 4.384562\\
+Matched-width scratch & .295777 & 88.706 & 17.250 & 747.750 & 1.873743\\
+Fixed width 16 & .302325 & 88.438 & 16.000 & 694.000 & 1.740794\\
+Grid compact / best & .290199 & 88.731 & 24.000 & 1038.000 & 2.591674\\
+\bottomrule
+\end{tabular}
+\caption{Landsat test results, averaged over eight optimizer seeds on one
+fixed split. Width and allocated parameter count refer to the selected
+checkpoint; fractional values are means over integer-sized models. Full
+fitting work charges all executed branches and the complete 120-epoch horizon,
+including the tail after an earlier returned checkpoint, but excludes HPO and
+architecture discovery. Work is a declared operation proxy, not hardware
+FLOPs. Grid compact and grid best selected the same width-24 configuration
+and are a single result, not independent replications.}
+\label{tab:landsat-pilot}
+\end{table}
+
+The primary paired difference, scratch minus screened test CE, was
+$0.0013501884$ nats per example, with a two-sided 95\% $t_7$ interval
+$[-0.0083260678,\,0.0110264446]$. Scratch used $0.4401926338$ times the mean
+complete fitting work of screened, a 55.98\% reduction. The prespecified
+conditional-alternative criterion required both an upper CE bound at most
+$.005$ and a work ratio at most $.85$; its CE condition was not met. Useful
+dynamic-path value was also not established: the lower CE bound did not
+exceed $.005$, and screened required $2.27173$ times scratch fitting work,
+above the prespecified $1.15$ limit. The primary outcome is therefore
+unresolved or a quality--cost tradeoff. Scratch accuracy was descriptively
+higher by $0.2875$ percentage points, with a descriptive 95\% interval $[0.1063,\,0.4687]$ points;
+this separate endpoint does not replace CE.
+
+Screened used 20.35\% less fitting work than cached (ratio $.7964891865$),
+with CE difference $-.0015554928$ and a descriptive 95\% interval
+$[-.0049571019,\,.0018461163]$. This is a descriptive secondary comparison,
+without a multiplicity-adjusted success claim. Grow only changes both
+screening and deletion, so its comparison does not isolate deletion.
+
+The fitting savings exclude architecture discovery and HPO. Actual pre-test
+training and selection consumed $527.968$ billion proxy units:
+$369.916$ billion for HPO/selection and $158.052$ billion for final-cohort
+fitting. For one delivered fit, the prespecified accounting scenarios give
+$49.6984$ billion units for screened, $113.9793$ billion for supplied-architecture
+scratch including the requested-width HPO pool, and $163.6777$ billion when
+scratch also pays for independent dynamic discovery. The incremental scratch
+scenario costs $93.0897$ billion after its specified shared search is already
+paid. These overlapping scenarios use observed widths and mean costs;
+they are neither additive study totals nor matched HPO expenditures.
+Earlier development and other unmetered costs are not assumed zero.
+
+The final cohort contains 56 labelled seed records from 46 fitted checkpoint
+paths and 44 distinct returned parameter states; every executed path remains
+charged. All dynamic arms selected the lowest searched learning rate $.003$.
+Shared row access did not equalize adaptive gate queries, and shared-machine
+wall times do not establish controlled algorithmic speedups. The intervals
+describe optimizer variation conditional on this dataset, split and test.
+Nearby image patches may overlap, so row randomization does not establish
+spatial independence or geographical generalization. This single pilot
+provides no general autonomous-growth advantage or isolated causal effect of
+the growth path.

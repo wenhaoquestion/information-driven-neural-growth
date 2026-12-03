@@ -1,0 +1,179 @@
+{
+  "schema": "F24-static-startup-counterexample-v1",
+  "task": "R04-F24-CANDIDATE-EXECUTABLE-REVIEW01",
+  "observed_at_utc": "2026-10-23T22:29:50.597526+00:00",
+  "paths_from_template": {
+    "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/RUNTIME_SPEC_TEMPLATE.json",
+    "bytes": 43757,
+    "sha256": "090767057de46728125021b035fe0a887ff5ed1692b3a684750dd4b5d0c0473b"
+  },
+  "states": [
+    {
+      "key": "outer_root",
+      "leaf": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/outer_runs/FAIR01_main_20114300_candidate_attempt01",
+      "parent": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/outer_runs",
+      "parent_exists": false,
+      "parent_is_dir": false,
+      "parent_is_symlink": false,
+      "leaf_exists": false,
+      "leaf_is_symlink": false
+    },
+    {
+      "key": "output_root",
+      "leaf": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/runs/FAIR01_main_20114300_candidate_attempt01",
+      "parent": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/runs",
+      "parent_exists": false,
+      "parent_is_dir": false,
+      "parent_is_symlink": false,
+      "leaf_exists": false,
+      "leaf_is_symlink": false
+    },
+    {
+      "key": "overhead_root",
+      "leaf": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/overhead/FAIR01_main_20114300_candidate_attempt01",
+      "parent": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/overhead",
+      "parent_exists": false,
+      "parent_is_dir": false,
+      "parent_is_symlink": false,
+      "leaf_exists": false,
+      "leaf_is_symlink": false
+    }
+  ],
+  "source_evidence": [
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/outer.py",
+      "bytes": 19673,
+      "sha256": "9a979905a90a032c73666e7f9bb05c419d139dcab8bb6e407fc199c3d9e5ac3f",
+      "excerpts": [
+        {
+          "first": 14,
+          "last": 22,
+          "text": "14: import time\n15: import types\n16: \n17: BASE=Path(__file__).absolute().parent\n18: ROOT=BASE/'outer_runs/FAIR01_main_20114300_candidate_attempt01'\n19: \n20: \n21: def bootstrap_runtime(admission_path, admission_sha256):\n22:     \"\"\"CLI/runtime/entry file are cooperative immutable-startup trust anchors."
+        },
+        {
+          "first": 130,
+          "last": 154,
+          "text": "130: def run(admission_path,admission_sha256):\n131:     entered=time.monotonic_ns()\n132:     # This fixed leaf is the permanent first launch consumption, even when the\n133:     # admission/bootstrap fails. Never delete, resume, replace, or choose a suffix.\n134:     current=Path(ROOT.anchor)\n135:     for component in ROOT.parent.parts[1:]:\n136:         current/=component\n137:         if current.is_symlink() or not current.is_dir():raise RuntimeError('outer ancestor absent/linked')\n138:     ROOT.mkdir(mode=0o700,exist_ok=False)\n139:     raw=(json.dumps(dict(schema='E15-launch-consumption-v1',slot='FAIR01/main/20114300/candidate/attempt01',\n140:         outer_pid=os.getpid(),admission_sha256=admission_sha256,entered_ns=entered,\n141:         consumed=True,never_retry=True),sort_keys=True)+'\\n').encode()\n142:     if len(raw)>4096:raise RuntimeError('outer claim byte envelope')\n143:     fd=os.open(ROOT/'CLAIM.json',os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)\n144:     try:\n145:         view=memoryview(raw)\n146:         while view:\n147:             n=os.write(fd,view)\n148:             if n<=0:raise RuntimeError('claim short write')\n149:             view=view[n:]\n150:         os.fsync(fd)\n151:     finally:os.close(fd)\n152:     fd=os.open(ROOT,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)\n153:     try:os.fsync(fd)\n154:     finally:os.close(fd)"
+        }
+      ]
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/launcher.py",
+      "bytes": 17848,
+      "sha256": "4555513b6add98580bfbefe9d64fef36864d9e5592c1fd2cac0cf7353c1c892e",
+      "excerpts": [
+        {
+          "first": 163,
+          "last": 175,
+          "text": "163: def coordinator_launch(admission_path,admission_sha256,claim_path):\n164:     poll_budgets={}\n165:     entered=time.monotonic_ns();_bind_runtime(admission_path,admission_sha256)\n166:     a=load_admission(admission_path,admission_sha256)\n167:     r=a['resources'];claim=parse(read(claim_path))\n168:     need(claim['slot']==SLOT and claim['admission_sha256']==admission_sha256,'outer claim binding')\n169:     need(sys.platform=='darwin' and threading.active_count()==1 and\n170:          not any(n=='numpy' or n.startswith('numpy.') for n in sys.modules),'single-threaded clean fork runtime')\n171:     need(os.getppid()==claim['outer_pid'] and os.getsid(0)==os.getpid(), 'C outer parent/session differs')\n172:     startup=verify_environment(a['environment'],'C')\n173:     overhead=Path(a['paths']['overhead_root']);overhead.mkdir(mode=0o700,exist_ok=False)\n174:     part=Partition(overhead,65536)\n175:     part.write('COORDINATOR_READY.json',dict(schema='E15-coordinator-ready-v1',slot=SLOT,"
+        }
+      ]
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/observer.py",
+      "bytes": 16102,
+      "sha256": "780f82147b23d4f83642b6d7a1d8936d3dcd8891391076193ab13f20f67f8dcd",
+      "excerpts": [
+        {
+          "first": 164,
+          "last": 179,
+          "text": "164:     poll_budgets={}\n165:     _bind_runtime(admission_path,admission_sha256)\n166:     claim=parse(read(claim_path));a=load_admission(admission_path,admission_sha256)\n167:     r=a['resources'];need(os.getpgrp()==group and os.getpid()!=group,'controller group identity')\n168:     startup=verify_environment(a['environment'],'A')\n169:     root=Path(a['paths']['overhead_root'])\n170:     # C has 64 KiB, W readiness has 16 KiB; A retains the remaining allocation.\n171:     part=Partition(root,r['overhead_bytes']-81920)\n172:     status=dict(schema='E15-observer-v1',slot=SLOT,admission_sha256=admission_sha256,\n173:                 controller_pid=os.getpid(),anchor_pid=group,startup=startup,\n174:                 started_ns=time.monotonic_ns(),phases=[],failure=None,complete=False,\n175:                 scientific_acceptance=False)\n176:     worker_result=None;audit_result=None;peak_rss=0;sample_count=0;last_sample=None\n177:     try:\n178:         Path(a['paths']['output_root']).mkdir(mode=0o700,exist_ok=False)\n179:         for phase in ('worker','audit'):"
+        }
+      ]
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/host_boundary.py",
+      "bytes": 35896,
+      "sha256": "44be1dd5430b87de3eee373beb02d8fdbe6a754b9fb62797e5dc75de80383187",
+      "excerpts": [
+        {
+          "first": 256,
+          "last": 282,
+          "text": "256: def commit(grant_sha,entry_sha,request_sha):\n257:     io=IO(BOOT_NS,900);entry=checked_entry(io,entry_sha);eb=entry.Budget(BOOT_NS)\n258:     request,request_raw=io.obj(INPUTS/'REQUEST.json',RECORD_CAP,request_sha);validate_request(request,grant_sha,entry_sha)\n259:     bundle=entry.authority(eb,grant_sha);need(bundle['spec']['source_files'].get(str(BASE/'host_boundary.py'))==io.hash(io.read(BASE/'host_boundary.py',2097152)),'reviewed host source')\n260:     locks=entry.hold_locks(eb);ownership={}\n261:     try:\n262:         need(entry.authority(eb,grant_sha)==bundle,'post-lock authority change')\n263:         need(not ROOT.exists() and not entry.ONCE.exists() and not entry.ACTIVE.exists(),'prior commitment requires HOLD')\n264:         intent={'schema':'E21-host-intent-v1','id':request['id'],'task':TASK,'slot':SLOT,'seed':20114300,\n265:                 'original_slot_entered_no_retry':True,'start_monotonic_ns':BOOT_NS,'deadline_monotonic_ns':BOOT_NS+900*NS,\n266:                 'clock_domain_id':request['clock_domain_id'],'admission_sha256':grant_sha,'entry_source_sha256':entry_sha,\n267:                 'host_source_sha256':bundle['spec']['source_files'][str(BASE/'host_boundary.py')],\n268:                 'request_sha256':request_sha,'request':request,'approval_pins':bundle['pins'],\n269:                 'runtime':bundle['spec']['runtime'],'authority_checkpoint':eb.snapshot(),'journal_checkpoint':io.snapshot(),\n270:                 'trusted_history':'Coordinator checked persistent tool/launch history; local absence alone never permits another commit.',\n271:                 'bootstrap_scope':'Journal interpreter/imports before BOOT_NS are administrative preparation; native cost unknown, raw commit tool receipt retained separately.'}\n272:         intent_sha=once(io,ROOT,intent,ownership)\n273:         print(json.dumps({'intent_sha256':intent_sha,'id':request['id'],'consumed':True,'host_not_started':True}))\n274:         return 0\n275:     except BaseException as exc:\n276:         if own_directory(ROOT,ownership):\n277:             try:io.publish(ROOT/'COMMIT_FAILURE.json',{'failure':error(exc),'original_slot_entered_no_retry':True,'checkpoint':io.snapshot()})\n278:             except BaseException:pass\n279:         raise\n280:     finally:\n281:         for fd in reversed(locks):os.close(fd)\n282: "
+        },
+        {
+          "first": 411,
+          "last": 422,
+          "text": "411: def stage(grant_sha,entry_sha,request_sha):\n412:     # Inert request preparation; no physical slot is consumed or approved here.\n413:     io=IO(BOOT_NS);raw=io.stdin(RECORD_CAP,request_sha);request=io.parse(raw);validate_request(request,grant_sha,entry_sha)\n414:     if not INPUTS.exists():\n415:         INPUTS.mkdir(mode=0o700)\n416:         fd=os.open(BASE,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)\n417:         try:io.sync(fd)\n418:         finally:os.close(fd)\n419:     need(stat.S_ISDIR(INPUTS.lstat().st_mode),'input directory')\n420:     io.raw_once(INPUTS/'REQUEST.json',raw)\n421:     print(json.dumps({'staged_request_sha256':request_sha,'execution_admission':False}));return 0\n422: "
+        }
+      ]
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/entry_dispatch.py",
+      "bytes": 33448,
+      "sha256": "5debe9d2ca1c6b484a5b34a2264dab96f3bcc29ce61b9a6384bf378f0d4d3ecb",
+      "excerpts": [
+        {
+          "first": 365,
+          "last": 383,
+          "text": "365: def scheduler(grant_sha,launch_id,read_fd):\n366:     preliminary=Budget(BOOTSTRAP_ANCHOR_NS,30);budget=None\n367:     try:\n368:         host=host_handoff(grant_sha,launch_id,read_fd,preliminary)\n369:         budget=Budget(host['start_monotonic_ns'])\n370:         need(budget.deadline_ns==host['deadline_monotonic_ns'],'host inherited whole deadline')\n371:         bundle=authority(budget,grant_sha)\n372:         need(host['entry_source_sha256']==bundle['spec']['source_files'][str(BASE/'entry_dispatch.py')],\n373:              'host handoff reviewed entry source')\n374:         need(os.getppid()==host['host_pid'],'host parent disappeared before dispatch')\n375:         # H already permanently consumed the authorized launch. An administrative\n376:         # or source rejection here does not restore it, even before S mkdir.\n377:         need(not ONCE.exists() and not ACTIVE.exists(),'prior physical dispatch forbids retry')\n378:     except BaseException as exc:\n379:         diagnostic={'schema':'E21-scheduler-pre-dispatch-failure-v1','failure':error(exc),\n380:             'preliminary_budget_checkpoint':preliminary.snapshot(),\n381:             'budget_checkpoint':None if budget is None else budget.snapshot(),\n382:             'host_receipt_required':True,'local_dispatch_started':False}\n383:         print('S_PRE_DISPATCH_FAILURE '+checked_record(diagnostic).decode('utf-8').rstrip(),file=sys.stderr)"
+        },
+        {
+          "first": 445,
+          "last": 473,
+          "text": "445: def dispatcher(grant_sha,token,read_fd):\n446:     # The scheduler has consumed the actual invocation before this process loads.\n447:     preliminary=Budget(BOOTSTRAP_ANCHOR_NS,30)\n448:     expected=pipe_hash(read_fd,preliminary)\n449:     schedule,_=preliminary.obj(ONCE/'SCHEDULE.json',RECORD_CAP,expected)\n450:     need(schedule.get('schema')=='E20-scheduler-handoff-v1' and schedule.get('id')==token and schedule.get('task')==TASK and schedule.get('slot')==SLOT,'scheduler handoff identity')\n451:     need(schedule.get('scheduler_pid')==os.getppid() and schedule.get('dispatcher_pid')==os.getpid() and schedule.get('admission_sha256')==grant_sha,'scheduler process binding')\n452:     budget=Budget(schedule['start_monotonic_ns']);need(schedule['deadline_monotonic_ns']==budget.deadline_ns,'common deadline')\n453:     committed,_=budget.obj(ONCE/'COMMITMENT.json',RECORD_CAP,schedule['commitment_sha256'])\n454:     need(committed.get('id')==token and committed.get('original_slot_entered_no_retry') is True and committed.get('scheduler_pid')==os.getppid(),'immutable consumed commitment')\n455:     proc=None;locks=[];fds=[];failure=None;result={};spawn_attempted=False;old=install_signals()\n456:     try:\n457:         bundle=authority(budget,grant_sha)\n458:         need(schedule['dispatcher_sha256']==bundle['spec']['source_files'][str(BASE/'entry_dispatch.py')],'scheduler source binding')\n459:         locks=hold_locks(budget)\n460:         # Revalidate after the nonblocking lock boundary; never reopen the slot.\n461:         bundle=authority(budget,grant_sha)\n462:         need(not ACTIVE.exists(),'activity already exists')\n463:         rfd,wfd=os.pipe();fds=[rfd,wfd]\n464:         argv=[sys.executable,'-I','-S','-B',str(BASE/'command_lease.py'),'--role','experiments','--phase','target','--seconds','895',\n465:               '--dispatch-token',token,'--dispatch-read-fd',str(rfd),'--lock-fds',*[str(x) for x in locks],'--',*bundle['outer']]\n466:         budget.check(budget.start_ns+840*NS);spawn_attempted=True\n467:         proc=subprocess.Popen(argv,env=ENV,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,\n468:             close_fds=True,pass_fds=tuple(locks+[rfd]),start_new_session=True)\n469:         os.close(rfd);fds.remove(rfd)\n470:         dispatch={'schema':'E20-once-dispatch-v1','id':token,'task':TASK,'slot':SLOT,'dispatch_owner_pid':os.getpid(),\n471:             'lease_pid':proc.pid,'original_slot_entered_no_retry':True,'commitment_sha256':schedule['commitment_sha256'],\n472:             'admission_sha256':grant_sha,'spec_sha256':bundle['pins']['spec']['sha256'],\n473:             'gate_sha256':bundle['spec']['source_files'][str(BASE/'command_lease.py')],"
+        }
+      ]
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/command_lease.py",
+      "bytes": 23848,
+      "sha256": "719316d1ccd7b738cbedc8f1011208ff1e7f94cfed3311ec2ee00d520270ed50",
+      "excerpts": [
+        {
+          "first": 302,
+          "last": 340,
+          "text": "302: def run_dispatched(args,argv,d,dispatch_sha,state,target_pin):\n303:     token=d['id'];start_ns=d['start_monotonic_ns'];start=start_ns/1000000000\n304:     deadline=d['inner_deadline_monotonic_ns']/1000000000;work_deadline=deadline-2\n305:     record={'schema':'E15-cooperative-command-lease-v1','id':token,'task':TASK,'slot':SLOT,\n306:         'wrapper_path':str(BASE/'command_lease.py'),'shared_coordination_root':str(COORD),\n307:         'work_poll_limit':POLL_LIMIT,'work_polls':0,'poll_overflow':False,\n308:         'role':args.role,'phase':args.phase,'wrapper_pid':os.getpid(),'slots':[0,1],\n309:         'start_unix':time.time(),'start_unix_scope':'lease record creation, not whole invocation start',\n310:         'start_monotonic_ns':start_ns,'deadline_monotonic_ns':d['deadline_monotonic_ns'],\n311:         'inner_deadline_monotonic_ns':d['inner_deadline_monotonic_ns'],\n312:         'dispatch_owner_pid':d['dispatch_owner_pid'],'dispatch_id':token,'dispatch_sha256':dispatch_sha,\n313:         'dispatch_path':str(DISPATCH_PATH),'commitment_sha256':d['commitment_sha256'],\n314:         'original_slot_entered_no_retry':True,'lock_owner':'dispatch','inherited_lock_paths':LOCK_PATHS,\n315:         'argv':argv,'argv_sha256':hashlib.sha256(json.dumps(argv).encode()).hexdigest(),\n316:         'seconds_cap':args.seconds,'whole_invocation_cap_seconds':900,\n317:         'thread_environment':{k:'1' for k in ENV_KEYS},'target_admission_granted_by_lease':False,\n318:         'historical_phase_sha256':HISTORICAL_PHASE_SHA256,'target_bindings':target_pin}\n319:     record_path=COORD/'records'/(token+'.json')\n320:     if record_path.exists():raise RuntimeError('dispatch lease record already exists')\n321:     dispatch_publish(record_path,record,d)\n322:     active=dict(state,phase='target',lease_id=token,wrapper_pid=os.getpid(),start_monotonic_ns=start_ns,\n323:                 deadline_monotonic_ns=d['deadline_monotonic_ns'],inner_deadline_monotonic_ns=d['inner_deadline_monotonic_ns'])\n324:     dispatch_publish(ACTIVE_PATH,active,d)\n325:     proc=None;code=125;interrupted=[None];previous={}\n326:     try:\n327:         try:\n328:             for sig in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP):\n329:                 previous[sig]=signal.signal(sig,lambda n,f:interrupted.__setitem__(0,n))\n330:             live();check_dispatch_parent(d)\n331:             if target_bindings(argv,args.seconds)!=target_pin:raise RuntimeError('target binding changed before launch')\n332:             if time.monotonic()>=work_deadline:raise RuntimeError('lease startup exhausted interval')\n333:             env=dict(os.environ);env.update({k:'1' for k in ENV_KEYS});env['E15_COMMAND_LEASE_ID']=token\n334:             record['outer_launch_monotonic_ns']=time.monotonic_ns()\n335:             record['child_spawn_attempted']=True\n336:             dispatch_publish(record_path,record,d)\n337:             proc=subprocess.Popen(argv,env=env,start_new_session=True,close_fds=True)\n338:             record['child_pid']=proc.pid;dispatch_publish(record_path,record,d)\n339:             while True:\n340:                 if record['work_polls']>=POLL_LIMIT:"
+        }
+      ]
+    }
+  ],
+  "pre_outer_directory_or_exec_calls": [
+    {
+      "file": "host_boundary.py",
+      "line": 157,
+      "call": "os.mkdir(root,0o700)"
+    },
+    {
+      "file": "host_boundary.py",
+      "line": 174,
+      "call": "subprocess.Popen(argv,env=environment,cwd=cwd,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,\n                            close_fds=True,pass_fds=pass_fds,start_new_session=True)"
+    },
+    {
+      "file": "host_boundary.py",
+      "line": 237,
+      "call": "exec(compile(raw,str(path),'exec'),module.__dict__)"
+    },
+    {
+      "file": "host_boundary.py",
+      "line": 415,
+      "call": "INPUTS.mkdir(mode=0o700)"
+    },
+    {
+      "file": "entry_dispatch.py",
+      "line": 195,
+      "call": "exec(compile(raw,str(policy_path),'exec',dont_inherit=True),policy.__dict__)"
+    },
+    {
+      "file": "entry_dispatch.py",
+      "line": 214,
+      "call": "os.mkdir(root,0o700)"
+    },
+    {
+      "file": "entry_dispatch.py",
+      "line": 402,
+      "call": "subprocess.Popen(argv,env=ENV,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,\n            close_fds=True,pass_fds=(rfd,),start_new_session=True)"
+    },
+    {
+      "file": "entry_dispatch.py",
+      "line": 467,
+      "call": "subprocess.Popen(argv,env=ENV,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,\n            close_fds=True,pass_fds=tuple(locks+[rfd]),start_new_session=True)"
+    },
+    {
+      "file": "command_lease.py",
+      "line": 337,
+      "call": "subprocess.Popen(argv,env=env,start_new_session=True,close_fds=True)"
+    }
+  ],
+  "method": "Read-only paths, source, AST; no application import, fixture, target, claim or directory created. Source inference, not observed target failure."
+}

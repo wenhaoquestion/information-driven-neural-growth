@@ -1,0 +1,68 @@
+--- /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/command_lease.py
++++ /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/continuous_20261012/coordination/post_failure_review_lease.py
+@@ -17,7 +17,7 @@
+ import time
+ import uuid
+ 
+-BASE = Path(__file__).resolve().parent
++BASE = Path('/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3')
+ COORD = BASE.parent / 'real_fair_execution_v2' / 'coordination'
+ PROJECT = BASE.parents[2]
+ RESEARCH = PROJECT / 'research/continuous_20261012'
+@@ -184,7 +184,8 @@
+ def main():
+     ap = argparse.ArgumentParser()
+     ap.add_argument('--role', required=True, choices=('experiments', 'implementation', 'theory', 'formal', 'coordinator', 'evidence'))
+-    ap.add_argument('--phase', default='preparation', choices=('preparation', 'target', 'closure'))
++    ap.add_argument('--phase', default='closure', choices=('closure',))
++    ap.add_argument('--task-id', required=True)
+     ap.add_argument('--seconds', required=True, type=float)
+     ap.add_argument('command', nargs=argparse.REMAINDER)
+     args = ap.parse_args()
+@@ -201,14 +202,27 @@
+     # Fail promptly rather than launch outside coordination or hide queued work.
+     fcntl.flock(gate, mode | fcntl.LOCK_NB)
+     phase_path = COORD / 'PHASE.json'
+-    state = _parse(bounded_read(phase_path,READ_CAPS['phase'])) if phase_path.exists() else {'phase': 'preparation'}
+-    if args.phase == 'preparation' and state['phase'] != 'preparation':
+-        raise RuntimeError('preparation phase closed')
+-    if args.phase == 'closure' and state['phase'] not in ('preparation', 'target_closed'):
+-        if not (state['phase'] == 'target_failed_unknown' and args.role == 'experiments'):
+-            raise RuntimeError('closure unavailable; only experiment safe reconciliation may run')
+-    if args.phase == 'target' and state['phase'] != 'preparation':
+-        raise RuntimeError('target already entered or closed')
++    # Separate nontraining gate: preserve the historical failed PHASE bytes.
++    # This does not turn missing historical session clearance into a PASS.
++    phase_raw=bounded_read(phase_path,READ_CAPS['phase'])
++    if hashlib.sha256(phase_raw).hexdigest() != 'c4985e0a6702f0e907ee143c4d1a21b02b93461f73328decd54260818ce79b91':
++        raise RuntimeError('historical failure phase changed')
++    state=_parse(phase_raw)
++    policy_path=RESEARCH/'RESUME08_HB05_REVIEW_POLICY.json'
++    policy_raw=bounded_read(policy_path,131072)
++    if hashlib.sha256(policy_raw).hexdigest() != '83129b42e546bcab36b569ab02926d08b9610fb9374abffb472604379463230b':
++        raise RuntimeError('review policy changed')
++    policy=_parse(policy_raw)
++    acceptance=_parse(bounded_read(RESEARCH/'reviews/RESUME08_HB05_GATE_ACCEPTANCE.json',131072))
++    if (acceptance.get('decision')!='accepted_nontraining_only' or
++            acceptance.get('policy_sha256')!=hashlib.sha256(policy_raw).hexdigest() or
++            acceptance.get('gate_sha256')!=hashlib.sha256(bounded_read(Path(__file__).absolute(),2097152)).hexdigest()):
++        raise RuntimeError('independent nontraining gate acceptance missing or changed')
++    allocation=policy['task_allocations'].get(args.task_id)
++    if (args.phase!='closure' or not allocation or allocation['role']!=args.role
++            or state['phase']!='target_failed_unknown' or policy['targets_allowed'] is not False
++            or args.seconds>allocation['command_seconds_cap']):
++        raise RuntimeError('outside exact nontraining allocation')
+     slots = []
+     for number in range(2):
+         handle = (COORD / ('slot%d.lock' % number)).open('a+b')
+@@ -223,8 +237,8 @@
+     token = uuid.uuid4().hex
+     start = time.monotonic()
+     record = {'schema': 'E15-cooperative-command-lease-v1', 'id': token,
+-              'task': TASK, 'slot': SLOT if args.phase=='target' else None,
+-              'wrapper_path': str(BASE/'command_lease.py'), 'shared_coordination_root':str(COORD),
++              'task': args.task_id, 'slot': None, 'nontraining_policy': policy['id'],
++              'wrapper_path': str(Path(__file__).absolute()), 'shared_coordination_root':str(COORD),
+               'work_poll_limit':POLL_LIMIT,'work_polls':0,'poll_overflow':False,
+               'role': args.role, 'phase': args.phase, 'wrapper_pid': os.getpid(),
+               'slots': [x[0] for x in slots], 'start_unix': time.time(),

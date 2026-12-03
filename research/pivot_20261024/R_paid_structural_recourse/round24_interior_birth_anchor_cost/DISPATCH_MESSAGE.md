@@ -1,0 +1,3 @@
+请开始已冻结的 R24，目录 research/pivot_20261024/R_paid_structural_recourse/round24_interior_birth_anchor_cost。R23 已原生完成且协调完整接收。新题保留同源完整纯 S 见证和原精确锚点、整数乘性弦、当前收益顺序，只把每条交换链的出生位置扩展到包括内部的全部目标切口。请判定这种证书的最小真实搬运在零搬运源上是否绝对有界。R23 的旧类下界不能直接扩展到新类。
+
+先完整读取本轮 QUESTION.md、OPERATION_PROTOCOL.md、QUALITY_ADDENDUM.md 和 DISPATCH.json。保留原非连续 at-most 基准、全部 token、真实 E 缓冲、新阶段分母和重复费用。纯解析，科学数值训练 0，不安装、付费或上传。只写本轮目录，保留真实首稿、原报告、全部修订与字节证据，稳定稿至多一次非作者正式复核。更新的人类暂停和 live STOP 优先。完成后交协调接收，勿自行开后继。

@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "snapshot_utc": "2026-10-13T04:45:07.770426+00:00",
+  "delta_id": "R04-T01-M010",
+  "previous_source_count": 185,
+  "new_source_claim_count": 3,
+  "canonical_aliases": [
+    "F09-round4-O1",
+    "F09-round4-O2",
+    "F09-round4-O3"
+  ],
+  "claims": [
+    {
+      "id": "F09-round4-O1",
+      "source_stable_id": "R04-O1",
+      "family": "F09",
+      "title": "Orthogonal birth orientation preserves initial clipping and old first-step state",
+      "kind": "unnumbered_mathematical_claim",
+      "original_statement": "## R04-O1: equal initial clipping and old state; full derivative comparison\n\nSource sections 1–3. On a nonempty finite batch define M=[X,1]^T(softmax(Z_old)−Y)/N. Append k zero-input tanh units with outgoing rows sD^T, where s>0 and D has k orthonormal columns in R^C. Fresh new m, second moments and ages are zero. A second branch uses sQ^T D^T for an orthogonal k-by-k Q, the same inherited valid old state, positive epsilon and clipping threshold, and the same nonnegative scalar rate. The old state allows arbitrary finite first moments, nonnegative second moments and nonnegative integer coordinate-local ages. Beta values are in [0,1).\n\nWrite G=sMD and alpha for the complete-gradient clipping multiplier, including the source norm floor. Conclusions: initial functions agree; newborn incoming gradients are G and GQ and outgoing gradients vanish; both complete norms and alpha agree; every old parameter, first/second moment and age after the first step agrees for every rate. If tau=epsilon/alpha, Phi_tau(A)=A/(abs(A)+tau), and F_tau(A)=sum A_ij^2/(abs(A_ij)+tau), the complete-step loss paths obey\n\n    L_Q'(0) = -<g_old, B_old> - F_tau(GQ),\n    (L_I - L_Q)'(0) = F_tau(GQ) - F_tau(G),\n\nwhere B_old is the common normalized inherited Adam update. The exact old-coordinate cancellation is part of the claim, not a frozen-old assumption. The finite-update old state equality does not assert equal full losses at finite rates or equal subsequent trajectories.\n\nDependencies: actual network gradients and append bridge from R04-B1; orthogonal Frobenius invariance including the trained hidden-bias row; the full clipping formula; inherited-state Adam recursion/bias corrections; fresh-coordinate update; chain rule. Assuming desired clipping equality or old-update equality instead of deriving it closes only a conditional component.\n\n",
+      "statement_sha256": "7a1205fd444917255a7a1b5cdf2c1b6ddd36ba639c609e4e7dcd5593b9354888",
+      "canonical_source": {
+        "path": "theory_line_20261011/round4/FORMALIZATION_DELTA_ORIENTATION.md",
+        "line_start": 9,
+        "line_end": 21,
+        "sha256": "af8d212e5a5c65629411ef7bae6f673460e3dad43a739dfcc3d8c291dfe641ba",
+        "anchor": "R04-O1"
+      },
+      "source_occurrences": [
+        {
+          "path": "theory_line_20261011/round4/FORMALIZATION_DELTA_ORIENTATION.md",
+          "line_start": 9,
+          "line_end": 21,
+          "sha256": "af8d212e5a5c65629411ef7bae6f673460e3dad43a739dfcc3d8c291dfe641ba",
+          "anchor": "R04-O1",
+          "mapping": "complete_reviewed_interface_statement"
+        }
+      ],
+      "definitions": {
+        "status": "full_canonical_assessment_and_context_read_not_formalized",
+        "source_path": "theory_line_20261011/round4/research/BLOCK_ORIENTATION_ASSESSMENT.md",
+        "context_section": 1,
+        "previous_interface": "theory_line_20261011/round4/FORMALIZATION_INTERFACE.md"
+      },
+      "hypotheses": {
+        "status": "independently_read_complete_interface_domain",
+        "items": [
+          "Finite nonempty same gradient/loss minibatch, valid labels and all old tanh-network coordinates trainable.",
+          "Zero newborn incoming weights/biases and fresh moments/ages; outgoing rows sD^T with s>0, D^TD=I_k,1<=k<=C; comparison sQ^TD^T with Q orthogonal.",
+          "Identical arbitrary inherited old first moments, nonnegative second moments and integer local ages;0<=beta1,beta2<1,epsilon>0,clip>0,common rate eta>=0; no extra optimizer operations."
+        ],
+        "additional_preceding_hypotheses_possible": false
+      },
+      "conclusion": {
+        "status": "exact_interface_passage_with_read_scope",
+        "text": "## R04-O1: equal initial clipping and old state; full derivative comparison\n\nSource sections 1–3. On a nonempty finite batch define M=[X,1]^T(softmax(Z_old)−Y)/N. Append k zero-input tanh units with outgoing rows sD^T, where s>0 and D has k orthonormal columns in R^C. Fresh new m, second moments and ages are zero. A second branch uses sQ^T D^T for an orthogonal k-by-k Q, the same inherited valid old state, positive epsilon and clipping threshold, and the same nonnegative scalar rate. The old state allows arbitrary finite first moments, nonnegative second moments and nonnegative integer coordinate-local ages. Beta values are in [0,1).\n\nWrite G=sMD and alpha for the complete-gradient clipping multiplier, including the source norm floor. Conclusions: initial functions agree; newborn incoming gradients are G and GQ and outgoing gradients vanish; both complete norms and alpha agree; every old parameter, first/second moment and age after the first step agrees for every rate. If tau=epsilon/alpha, Phi_tau(A)=A/(abs(A)+tau), and F_tau(A)=sum A_ij^2/(abs(A_ij)+tau), the complete-step loss paths obey\n\n    L_Q'(0) = -<g_old, B_old> - F_tau(GQ),\n    (L_I - L_Q)'(0) = F_tau(GQ) - F_tau(G),\n\nwhere B_old is the common normalized inherited Adam update. The exact old-coordinate cancellation is part of the claim, not a frozen-old assumption. The finite-update old state equality does not assert equal full losses at finite rates or equal subsequent trajectories.\n\nDependencies: actual network gradients and append bridge from R04-B1; orthogonal Frobenius invariance including the trained hidden-bias row; the full clipping formula; inherited-state Adam recursion/bias corrections; fresh-coordinate update; chain rule. Assuming desired clipping equality or old-update equality instead of deriving it closes only a conditional component.\n\n"
+      },
+      "quantifier_order": {
+        "status": "source_reviewed_formal_signature_pending",
+        "text": "Universal over the stated finite model and optimizer domains; full old motion in O1 and frozen-old path in O2 must remain distinct."
+      },
+      "dependencies": {
+        "status": "human_reviewed_mathematical_dependency_routes",
+        "source_labels": [
+          "R04-O1"
+        ],
+        "claim_ids": [
+          "F09-round4-B1"
+        ],
+        "unresolved_labels": [],
+        "required_model_bridges": [
+          "Derive actual old and newborn gradients including the augmented hidden-bias row; outgoing newborn gradients vanish.",
+          "Derive complete-gradient Frobenius norm and clip equality including max(norm,1e-300) floor; do not assume clipping equality.",
+          "Derive every inherited first/second moment, age and parameter equality from actual local-age Adam recurrences, for all rates.",
+          "Derive fresh incoming Phi update and actual complete-loss derivative; cancel the common old contribution while retaining possible nonzero inherited motion."
+        ],
+        "code_context_ids": [
+          "F10-code-gradients",
+          "F10-code-adam",
+          "F10-code-grow"
+        ]
+      },
+      "source_proof": {
+        "path": "theory_line_20261011/round4/research/BLOCK_ORIENTATION_ASSESSMENT.md",
+        "sha256": "bca8598d4277c1a8db5bb063111a7509de8cd1707376f475716e300def1f9d73",
+        "sections": [
+          {
+            "section": 1,
+            "line_start": 7,
+            "line_end": 35,
+            "verbatim": "## 1. Exact model, orientation, and optimizer conventions\n\nTake a nonempty, fixed training minibatch with input matrix $X\\in\\mathbb R^{N\\times d}$, labels in $\\{1,\\ldots,C\\}$, and augmented input matrix $\\bar X=[X,\\mathbf1]\\in\\mathbb R^{N\\times p}$, where $p=d+1$. The old network is\n\n\\[\n Z_{\\rm old}(\\theta)=\\tanh(XW+b)V+c.\n\\]\n\nAll old parameters, including the output bias $c$, are trainable. Let $g_{\\rm old}$ denote the vector of their gradients for mean softmax cross-entropy on this minibatch before insertion. Write\n\n\\[\n R=\\operatorname{softmax}(Z_{\\rm old})-Y,\n \\qquad M=\\bar X^\\top R/N\\in\\mathbb R^{p\\times C}.\n\\]\n\nFix $1\\le k\\le C$, a common scale $s>0$, and an orthonormal-column matrix $D\\in\\mathbb R^{C\\times k}$, so $D^\\top D=I_k$. A birth appends incoming weights and biases $U=0\\in\\mathbb R^{p\\times k}$, outgoing rows\n\n\\[\n V_{\\rm new}=sD^\\top\\in\\mathbb R^{k\\times C},\n\\]\n\nand zero first moments, second moments, and ages on every newborn coordinate. Thus the extra logit matrix is $s\\tanh(\\bar XU)D^\\top$. This is the source `grow` convention; the incoming parameters are zero and outgoing parameters are nonzero.\n\nFor $Q\\in O(k)$, the rotated birth uses $D_Q=DQ$ and $V_{{\\rm new},Q}=sQ^\\top D^\\top$, with incoming parameters and newborn states still zero. Both births have the same width, outgoing row norms $s$, outgoing Gram matrix $s^2I_k$, class-space projector $DD^\\top$, outgoing span, and initial logits on every input. The common scale is essential to this stated orthonormal-basis comparison. Arbitrarily rescaling individual directions is a different intervention.\n\nUse the source Adam rule with a common positive epsilon $\\epsilon$, clipping threshold $\\kappa>0$, and one common learning rate $\\eta\\ge0$. The inherited state consists of finite $m_a\\in\\mathbb R$, $\\nu_a\\ge0$, and integer local ages $A_a\\ge0$, identical between branches. The source uses $\\beta_1=.9,\\beta_2=.999,\\epsilon=10^{-8}$, but the proof permits $0\\le\\beta_1,\\beta_2<1$. There is no weight decay or other optimizer operation. No assumption that arbitrary prescribed old states arose from a particular training history is needed: the comparison is conditional on any common valid input state, including an actual saved state.\n\nAll identities below are real-arithmetic identities. Floating-point matrix products and reductions may differ in their last bits; exact bitwise equality is not asserted.\n\n"
+          },
+          {
+            "section": 2,
+            "line_start": 36,
+            "line_end": 80,
+            "verbatim": "## 2. Equal initial clipping and equal entire old-state update\n\nAt insertion, the unrotated and rotated newborn incoming gradients are respectively\n\n\\[\n G=sMD,\\qquad G_Q=sMDQ=GQ. \\tag{1}\n\\]\n\nThe outgoing gradients are zero because their activations are zero. The old gradients are exactly $g_{\\rm old}$ in both branches: the initial residuals, old activations, and old outgoing parameters agree. The augmented bias row in (1) is part of the training gradient even though the source's SVD proposal omits this row.\n\nOrthogonality gives\n\n\\[\n \\|GQ\\|_F^2=\\operatorname{tr}(Q^\\top G^\\top GQ)=\\|G\\|_F^2.\n\\]\n\nConsequently the norm of the **complete** raw gradient is identical:\n\n\\[\n n_0^2=\\|g_{\\rm old}\\|_2^2+\\|G\\|_F^2,\n \\qquad\n \\alpha=\\min\\{1,\\kappa/\\max(n_0,10^{-300})\\}>0. \\tag{2}\n\\]\n\nEquation (2) includes the source's norm floor. In particular, the equality is valid when clipping is active, not only in the unclipped regime. Epsilon and the effective epsilon $\\tau=\\epsilon/\\alpha$ are the same in both branches.\n\nFor every inherited coordinate $a$, both branches compute the same\n\n\\[\n m_a^+=\\beta_1m_a+(1-\\beta_1)\\alpha(g_{\\rm old})_a,\n \\quad\n \\nu_a^+=\\beta_2\\nu_a+(1-\\beta_2)\\alpha^2(g_{\\rm old})_a^2,\n \\quad A_a^+=A_a+1.\n\\]\n\nDefine the common normalized update\n\n\\[\n B_a=\\frac{m_a^+/(1-\\beta_1^{A_a+1})}\n {\\sqrt{\\nu_a^+/(1-\\beta_2^{A_a+1})}+\\epsilon}.\n \\tag{3}\n\\]\n\nThen both branches have exactly the same old parameters $\\theta^+(\\eta)=\\theta-\\eta B$, old moments, and old local ages after the complete first step, for every $\\eta$. This conclusion includes nonzero old momenta, unequal ages, and the output bias. Old gradients need not vanish and old parameters need not be frozen. The global step counter is incremented equally and is not used for the local-age bias correction.\n\n"
+          },
+          {
+            "section": 3,
+            "line_start": 81,
+            "line_end": 119,
+            "verbatim": "## 3. Full first-step derivative: old contributions cancel\n\nBias correction of the zero-state newborn moments gives the exact first incoming update\n\n\\[\n U_Q^+(\\eta)=-\\eta\\Phi_\\tau(GQ),\n \\qquad (\\Phi_\\tau(A))_{aj}=\\frac{A_{aj}}{|A_{aj}|+\\tau}.\n \\tag{4}\n\\]\n\nThe newborn outgoing parameters remain $sQ^\\top D^\\top$: their gradients and initial moments are zero. Define\n\n\\[\n F_\\tau(A)=\\langle A,\\Phi_\\tau(A)\\rangle_F\n =\\sum_{a,j}\\frac{A_{aj}^2}{|A_{aj}|+\\tau}. \\tag{5}\n\\]\n\nLet $L_Q(\\eta)$ be the mean CE of the **complete** first-step state, with old parameters $\\theta-\\eta B$, incoming block (4), and unchanged newborn outgoing block. All (L_Q(0)) agree. The loss is differentiable in $\\eta$, and the chain rule at zero yields\n\n\\[\n L_Q'(0)=-\\langle g_{\\rm old},B\\rangle-F_\\tau(GQ).\n \\tag{6}\n\\]\n\nThe inner product with $B$ is common. Hence the comparison of full ordinary Adam steps satisfies\n\n\\[\n \\boxed{\\left.\\frac{d}{d\\eta}\\bigl(L_I(\\eta)-L_Q(\\eta)\\bigr)\n \\right|_{\\eta=0}=F_\\tau(GQ)-F_\\tau(G).} \\tag{7}\n\\]\n\nThis is the precise strengthening of the frozen-old generic result in R04-B1. Its proof uses candidate-independent clipping established in Section 2; it does not discard hidden-feature motion or inherited optimizer state. The coefficient $F_\\tau$ alone is still not the full loss-decrease coefficient of either branch. For example, stale inherited momentum may make the common old contribution unfavorable.\n\nIf the right side of (7) is positive, differentiability and the common initial loss imply the existence of $\\eta_0>0$ such that $L_Q(\\eta)<L_I(\\eta)$ for $0<\\eta<\\eta_0$. This existence statement supplies no uniform or checkpoint-specific numerical value of $\\eta_0$. General inherited-state finite-rate control would need an additional bound for the moving old-network path; the fixed-old bound below is not such a bound.\n\nFor positive epsilon all zero gradient coordinates in (4)-(5) are unambiguous. The limit $\\epsilon\\downarrow0$ at fixed initial gradient satisfies $F_\\tau(A)\\to\\|A\\|_1$ with zero entries contributing zero. This is a continuous-limit statement, not an instruction to run source Adam with epsilon zero on zero coordinates.\n\nThe same identities apply directly for any admissible $k$, including four, five, or eight. A signed permutation of the columns leaves $F_\\tau$ unchanged, and $G=0$ gives zero in every orientation. No assertion that every nontrivial rotation improves the coefficient is made. Finding a global maximizer over $O(k)$ is outside this assessment.\n\n"
+          }
+        ],
+        "independent_math_review": "theory_line_20261011/round4/review/BLOCK_ORIENTATION_MATH_REVIEW.md",
+        "review_sha256": "f8a57e30d5ba44ee7800753eca66006b0168fb9f50cec07c195f80b12e8636a2",
+        "mathematical_status": "paper_proved_and_separately_reviewed",
+        "kernel_status": "pending"
+      },
+      "provenance_status": "round4_versioned_orientation_interface_delta",
+      "status": "unformalized_source_statement",
+      "lean": {
+        "module": null,
+        "declaration": null,
+        "compilation_status": "not_attempted",
+        "axiom_status": "not_audited",
+        "transitive_axioms": null
+      },
+      "fidelity": {
+        "status": "complete_source_domain_read_formal_fidelity_pending",
+        "reviewer": "corpus_registry",
+        "findings": [
+          "Same-minibatch derivative only; equal old finite-step states do not imply equal total losses or subsequent trajectories.",
+          "The coefficient alone is not either branch complete loss-decrease coefficient; stale inherited momentum can contribute adversely.",
+          "Positive epsilon is the optimizer domain; zero-epsilon score appears only as a continuous limit, with zero entries contributing zero."
+        ]
+      },
+      "paper": {
+        "section": null,
+        "label": null,
+        "status": "unmapped"
+      },
+      "blocker": "Actual gradient, clipping, inherited/fresh Adam, derivative and required Hessian/finite-witness bridges remain kernel-pending.",
+      "supersedes": [],
+      "superseded_by": [],
+      "notes": [
+        "Same-minibatch derivative only; equal old finite-step states do not imply equal total losses or subsequent trajectories.",
+        "The coefficient alone is not either branch complete loss-decrease coefficient; stale inherited momentum can contribute adversely.",
+        "Positive epsilon is the optimizer domain; zero-epsilon score appears only as a continuous limit, with zero entries contributing zero.",
+        "Paper mathematical review and separately exposed-state numerical checks do not supply kernel evidence.",
+        "No all-time tanh gauge, new learning guarantee, orientation optimizer or novelty claim is registered."
+      ],
+      "registry_delta": "round4/source_deltas/orientation_20261013/claims.json",
+      "dedup_review": {
+        "status": "human_reviewed_against_existing185_records",
+        "finding": "O1 adds exact inherited-old-state cancellation from equal complete clipping under block rotation; O2 is the distinct orthonormal-block remainder; O3 fixes the full two-dimensional outgoing subspace, unlike the one-unit B3 comparison. Component overlap does not identify their full original statements."
+      }
+    },
+    {
+      "id": "F09-round4-O2",
+      "source_stable_id": "R04-O2",
+      "family": "F09",
+      "title": "Concrete orthonormal-output newborn-block Hessian and Taylor bound",
+      "kind": "unnumbered_mathematical_claim",
+      "original_statement": "## R04-O2: orthonormal-output block Hessian and Taylor remainder\n\nSource section 5, equations (12)–(14). For the fixed-old-logit, fixed-output block loss with extra logits sD tanh(U^T x_aug), with the same orthonormal D and finite nonempty batch, set A_X=mean||x_aug||². The global Hessian operator norm in vectorized U is at most\n\n    H_block = A_X [s²/2 + 4 sqrt(2) s/(3 sqrt(3))].\n\nFor the fresh-step path U=-eta Phi_tau(GQ), its absolute Taylor remainder about U=0 is at most H_block eta² ||Phi_tau(GQ)||_F² / 2. Epsilon and alpha are positive; eta≥0. This remainder freezes old logits and output directions. It is not a bound for arbitrary inherited moving old networks in O1.\n\nDependencies: explicit CE/tanh block Hessian; softmax covariance norm≤1/2; orthonormal output norm s; each output-column range≤sqrt(2)s; sup|tanh''|=4/(3sqrt(3)); finite averaging and integral Taylor remainder. The constants are derived, not supplied as an assumed smoothness certificate.\n\n",
+      "statement_sha256": "8fd5903bb1a863aa665f5220084eaf9d3cbeec4d767e64c4e6da59c1ecdb9843",
+      "canonical_source": {
+        "path": "theory_line_20261011/round4/FORMALIZATION_DELTA_ORIENTATION.md",
+        "line_start": 22,
+        "line_end": 31,
+        "sha256": "af8d212e5a5c65629411ef7bae6f673460e3dad43a739dfcc3d8c291dfe641ba",
+        "anchor": "R04-O2"
+      },
+      "source_occurrences": [
+        {
+          "path": "theory_line_20261011/round4/FORMALIZATION_DELTA_ORIENTATION.md",
+          "line_start": 22,
+          "line_end": 31,
+          "sha256": "af8d212e5a5c65629411ef7bae6f673460e3dad43a739dfcc3d8c291dfe641ba",
+          "anchor": "R04-O2",
+          "mapping": "complete_reviewed_interface_statement"
+        }
+      ],
+      "definitions": {
+        "status": "full_canonical_assessment_and_context_read_not_formalized",
+        "source_path": "theory_line_20261011/round4/research/BLOCK_ORIENTATION_ASSESSMENT.md",
+        "context_section": 1,
+        "previous_interface": "theory_line_20261011/round4/FORMALIZATION_INTERFACE.md"
+      },
+      "hypotheses": {
+        "status": "independently_read_complete_interface_domain",
+        "items": [
+          "Finite nonempty batch and fixed old logits; fixed orthonormal output columns D and common scale s>0.",
+          "Actual tanh block logits z_old+sD*tanh(U^T*x_aug), vectorized incoming U; fixed initial positive alpha,epsilon and tau=epsilon/alpha.",
+          "Fresh path U=-eta*Phi_tau(GQ),eta>=0; output directions and old logits frozen throughout this generic remainder path."
+        ],
+        "additional_preceding_hypotheses_possible": false
+      },
+      "conclusion": {
+        "status": "exact_interface_passage_with_read_scope",
+        "text": "## R04-O2: orthonormal-output block Hessian and Taylor remainder\n\nSource section 5, equations (12)–(14). For the fixed-old-logit, fixed-output block loss with extra logits sD tanh(U^T x_aug), with the same orthonormal D and finite nonempty batch, set A_X=mean||x_aug||². The global Hessian operator norm in vectorized U is at most\n\n    H_block = A_X [s²/2 + 4 sqrt(2) s/(3 sqrt(3))].\n\nFor the fresh-step path U=-eta Phi_tau(GQ), its absolute Taylor remainder about U=0 is at most H_block eta² ||Phi_tau(GQ)||_F² / 2. Epsilon and alpha are positive; eta≥0. This remainder freezes old logits and output directions. It is not a bound for arbitrary inherited moving old networks in O1.\n\nDependencies: explicit CE/tanh block Hessian; softmax covariance norm≤1/2; orthonormal output norm s; each output-column range≤sqrt(2)s; sup|tanh''|=4/(3sqrt(3)); finite averaging and integral Taylor remainder. The constants are derived, not supplied as an assumed smoothness certificate.\n\n"
+      },
+      "quantifier_order": {
+        "status": "source_reviewed_formal_signature_pending",
+        "text": "Universal over the stated finite model and optimizer domains; full old motion in O1 and frozen-old path in O2 must remain distinct."
+      },
+      "dependencies": {
+        "status": "human_reviewed_mathematical_dependency_routes",
+        "source_labels": [
+          "R04-O2"
+        ],
+        "claim_ids": [
+          "F09-round4-B1",
+          "F09-round4-B2",
+          "F09-round4-O1"
+        ],
+        "unresolved_labels": [],
+        "required_model_bridges": [
+          "Differentiate actual CE/tanh twice and prove softmax covariance norm<=1/2.",
+          "Prove output operator norm s and each output-column range<=sqrt(2)*s, tanh derivative/range and second derivative supremum4/(3sqrt3).",
+          "Derive H_block=A_X*(s^2/2+4sqrt(2)*s/(3sqrt3)) by finite averaging, then actual Taylor remainder H_block*eta^2*||Phi||_F^2/2."
+        ],
+        "code_context_ids": [
+          "F10-code-gradients",
+          "F10-code-adam",
+          "F10-code-grow"
+        ]
+      },
+      "source_proof": {
+        "path": "theory_line_20261011/round4/research/BLOCK_ORIENTATION_ASSESSMENT.md",
+        "sha256": "bca8598d4277c1a8db5bb063111a7509de8cd1707376f475716e300def1f9d73",
+        "sections": [
+          {
+            "section": 1,
+            "line_start": 7,
+            "line_end": 35,
+            "verbatim": "## 1. Exact model, orientation, and optimizer conventions\n\nTake a nonempty, fixed training minibatch with input matrix $X\\in\\mathbb R^{N\\times d}$, labels in $\\{1,\\ldots,C\\}$, and augmented input matrix $\\bar X=[X,\\mathbf1]\\in\\mathbb R^{N\\times p}$, where $p=d+1$. The old network is\n\n\\[\n Z_{\\rm old}(\\theta)=\\tanh(XW+b)V+c.\n\\]\n\nAll old parameters, including the output bias $c$, are trainable. Let $g_{\\rm old}$ denote the vector of their gradients for mean softmax cross-entropy on this minibatch before insertion. Write\n\n\\[\n R=\\operatorname{softmax}(Z_{\\rm old})-Y,\n \\qquad M=\\bar X^\\top R/N\\in\\mathbb R^{p\\times C}.\n\\]\n\nFix $1\\le k\\le C$, a common scale $s>0$, and an orthonormal-column matrix $D\\in\\mathbb R^{C\\times k}$, so $D^\\top D=I_k$. A birth appends incoming weights and biases $U=0\\in\\mathbb R^{p\\times k}$, outgoing rows\n\n\\[\n V_{\\rm new}=sD^\\top\\in\\mathbb R^{k\\times C},\n\\]\n\nand zero first moments, second moments, and ages on every newborn coordinate. Thus the extra logit matrix is $s\\tanh(\\bar XU)D^\\top$. This is the source `grow` convention; the incoming parameters are zero and outgoing parameters are nonzero.\n\nFor $Q\\in O(k)$, the rotated birth uses $D_Q=DQ$ and $V_{{\\rm new},Q}=sQ^\\top D^\\top$, with incoming parameters and newborn states still zero. Both births have the same width, outgoing row norms $s$, outgoing Gram matrix $s^2I_k$, class-space projector $DD^\\top$, outgoing span, and initial logits on every input. The common scale is essential to this stated orthonormal-basis comparison. Arbitrarily rescaling individual directions is a different intervention.\n\nUse the source Adam rule with a common positive epsilon $\\epsilon$, clipping threshold $\\kappa>0$, and one common learning rate $\\eta\\ge0$. The inherited state consists of finite $m_a\\in\\mathbb R$, $\\nu_a\\ge0$, and integer local ages $A_a\\ge0$, identical between branches. The source uses $\\beta_1=.9,\\beta_2=.999,\\epsilon=10^{-8}$, but the proof permits $0\\le\\beta_1,\\beta_2<1$. There is no weight decay or other optimizer operation. No assumption that arbitrary prescribed old states arose from a particular training history is needed: the comparison is conditional on any common valid input state, including an actual saved state.\n\nAll identities below are real-arithmetic identities. Floating-point matrix products and reductions may differ in their last bits; exact bitwise equality is not asserted.\n\n"
+          },
+          {
+            "section": 5,
+            "line_start": 168,
+            "line_end": 223,
+            "verbatim": "## 5. A finite-rate bound for this witness only\n\nFor fixed old logits and any orthonormal $D\\in\\mathbb R^{C\\times k}$, consider the newborn-block loss at incoming $U\\in\\mathbb R^{p\\times k}$ with logits\n\n\\[\n z_i(U)=z_{{\\rm old},i}+sD\\tanh(U^\\top\\bar x_i).\n\\]\n\nPut $A_X=N^{-1}\\sum_i\\|\\bar x_i\\|_2^2$. Its Hessian, with respect to the vectorized incoming block, obeys the global bound\n\n\\[\n \\|\\nabla_U^2L\\|_{\\rm op}\\le H_{\\rm block},\n \\qquad\n H_{\\rm block}=A_X\\left(\\frac{s^2}{2}\n                 +\\frac{4\\sqrt2s}{3\\sqrt3}\\right). \\tag{12}\n\\]\n\nTo verify (12), take a direction $E$ and write $a=E^\\top\\bar x_i$, $h_j=\\tanh((U^\\top\\bar x_i)_j)$, and $p_i=\\operatorname{softmax}(z_i)$, $\\delta=p_i-e_{y_i}$. The second derivative of the individual CE in this direction is\n\n\\[\n (sD\\operatorname{diag}(h')a)^\\top\n [\\operatorname{diag}(p_i)-p_ip_i^\\top]\n (sD\\operatorname{diag}(h')a)\n +\\sum_j\\delta^\\top(sD_{:j})h_j''a_j^2. \\tag{13}\n\\]\n\nThe softmax Hessian has operator norm at most $1/2$: its quadratic form is a variance, at most one quarter of the squared coordinate range, and that range squared is at most twice the squared Euclidean norm. Since $\\|D\\|_{\\rm op}=1$ and $|h'|\\le1$, the absolute first term in (13) is at most $s^2\\|a\\|^2/2$. Also\n\n\\[\n |\\delta^\\top(sD_{:j})|\n \\le\\max_c(sD_{cj})-\\min_c(sD_{cj})\\le\\sqrt2s,\n \\qquad |h_j''|\\le4/(3\\sqrt3).\n\\]\n\nThe absolute second term is consequently at most $4\\sqrt2s\\|a\\|^2/(3\\sqrt3)$. Finally $\\|a\\|^2\\le\\|E\\|_F^2\\|\\bar x_i\\|^2$; averaging proves (12) by the Rayleigh characterization of the symmetric Hessian norm. Integral Taylor remainder then gives, with $\\Psi_Q=\\Phi_\\tau(GQ)$,\n\n\\[\n |L_Q(-\\eta\\Psi_Q)-L_Q(0)+\\eta F_\\tau(GQ)|\n \\le\\tfrac12H_{\\rm block}\\eta^2\\|\\Psi_Q\\|_F^2. \\tag{14}\n\\]\n\nHere (L_Q(U)) in (14) is the fixed-old block loss, not the general moving-old path of Section 3. They coincide in the witness because its old updates are exactly zero. For that witness, $A_X=16,s=1,H_{\\rm block}<26$, and the squared update norms are bounded by 2 for $I$ and 4 for $Q$. Using (11) and adding the two remainders gives, for $\\eta>0$,\n\n\\[\n L_I^{\\rm after}(\\eta)-L_Q^{\\rm after}(\\eta)\n >1.24\\eta-78\\eta^2.\n\\]\n\nIn particular the source rate $\\eta=.003$, positive epsilon $10^{-8}$, and clip threshold 5 give the analytic finite-step inequality\n\n\\[\n \\boxed{L_I^{\\rm after}(.003)-L_Q^{\\rm after}(.003)>.003018.} \\tag{15}\n\\]\n\nThis is a real-arithmetic calculation, not numerical evidence or a training result. It involves the complete ordinary Adam update of the specified initialization. It gives no finite-rate certificate for arbitrary inherited old states.\n\n"
+          }
+        ],
+        "independent_math_review": "theory_line_20261011/round4/review/BLOCK_ORIENTATION_MATH_REVIEW.md",
+        "review_sha256": "f8a57e30d5ba44ee7800753eca66006b0168fb9f50cec07c195f80b12e8636a2",
+        "mathematical_status": "paper_proved_and_separately_reviewed",
+        "kernel_status": "pending"
+      },
+      "provenance_status": "round4_versioned_orientation_interface_delta",
+      "status": "unformalized_source_statement",
+      "lean": {
+        "module": null,
+        "declaration": null,
+        "compilation_status": "not_attempted",
+        "axiom_status": "not_audited",
+        "transitive_axioms": null
+      },
+      "fidelity": {
+        "status": "complete_source_domain_read_formal_fidelity_pending",
+        "reviewer": "corpus_registry",
+        "findings": [
+          "H_block must be derived from actual network loss; it cannot be an assumed final smoothness certificate.",
+          "This fixed-old/fixed-output remainder does not control arbitrary inherited moving old networks in O1."
+        ]
+      },
+      "paper": {
+        "section": null,
+        "label": null,
+        "status": "unmapped"
+      },
+      "blocker": "Actual gradient, clipping, inherited/fresh Adam, derivative and required Hessian/finite-witness bridges remain kernel-pending.",
+      "supersedes": [],
+      "superseded_by": [],
+      "notes": [
+        "H_block must be derived from actual network loss; it cannot be an assumed final smoothness certificate.",
+        "This fixed-old/fixed-output remainder does not control arbitrary inherited moving old networks in O1.",
+        "Paper mathematical review and separately exposed-state numerical checks do not supply kernel evidence.",
+        "No all-time tanh gauge, new learning guarantee, orientation optimizer or novelty claim is registered."
+      ],
+      "registry_delta": "round4/source_deltas/orientation_20261013/claims.json",
+      "dedup_review": {
+        "status": "human_reviewed_against_existing185_records",
+        "finding": "O1 adds exact inherited-old-state cancellation from equal complete clipping under block rotation; O2 is the distinct orthonormal-block remainder; O3 fixes the full two-dimensional outgoing subspace, unlike the one-unit B3 comparison. Component overlap does not identify their full original statements."
+      }
+    },
+    {
+      "id": "F09-round4-O3",
+      "source_stable_id": "R04-O3",
+      "family": "F09",
+      "title": "Same-subspace two-unit positive-epsilon full-Adam CE witness",
+      "kind": "unnumbered_mathematical_claim",
+      "original_statement": "## R04-O3: same-subspace finite-step CE witness\n\nSource sections 4–5. Reuse the exact R04-B3 three-class batch, inputs and old initialized network. Let D=[q1,q2], s=1, and Q=2^(-1/2)[[1,-1],[1,1]]. Then G has rows (2,0),(0,1),(0,0), and both full gradient norms equal sqrt(5). All old updates vanish in this specific valid initialization. The two orientations have equal outgoing subspace/scale/width but\n\n    F_tau(GQ) = 4/(sqrt(2)+tau) + 1/(1/sqrt(2)+tau)\n             > 4/(2+tau) + 1/(1+tau) = F_tau(G)\n\nfor every finite tau≥0, with zero interpreted as the continuous score limit. At actual epsilon1e-8, clip5 and eta .003, the complete ordinary-Adam step satisfies\n\n    CE_after(SVD basis) - CE_after(rotated basis) > .003018.\n\nDependencies: actual residual realization/old-gradient-zero proof in B3; O1; O2 with A_X=16, s=1 and H_block<26; update squared norms≤2 and≤4; coefficient gap>1.24. The final strict bound is 1.24(.003)−78(.003)². This is a two-unit admissible initialized example, not occurrence in saved data, a four/five/eight-unit performance result or a future-refit guarantee.\n\n",
+      "statement_sha256": "277c7c953f65695caa6c53ea0bc928ceb9b52dd548cfa2f37e711411a5931090",
+      "canonical_source": {
+        "path": "theory_line_20261011/round4/FORMALIZATION_DELTA_ORIENTATION.md",
+        "line_start": 32,
+        "line_end": 44,
+        "sha256": "af8d212e5a5c65629411ef7bae6f673460e3dad43a739dfcc3d8c291dfe641ba",
+        "anchor": "R04-O3"
+      },
+      "source_occurrences": [
+        {
+          "path": "theory_line_20261011/round4/FORMALIZATION_DELTA_ORIENTATION.md",
+          "line_start": 32,
+          "line_end": 44,
+          "sha256": "af8d212e5a5c65629411ef7bae6f673460e3dad43a739dfcc3d8c291dfe641ba",
+          "anchor": "R04-O3",
+          "mapping": "complete_reviewed_interface_statement"
+        }
+      ],
+      "definitions": {
+        "status": "full_canonical_assessment_and_context_read_not_formalized",
+        "source_path": "theory_line_20261011/round4/research/BLOCK_ORIENTATION_ASSESSMENT.md",
+        "context_section": 1,
+        "previous_interface": "theory_line_20261011/round4/FORMALIZATION_INTERFACE.md"
+      },
+      "hypotheses": {
+        "status": "independently_read_complete_interface_domain",
+        "items": [
+          "Exact B3 three-class/three-example batch, signed input columns -6q1,-3q2 and valid initialized old zero-input/class-constant-output network with fresh state.",
+          "Two newborn units, D=[q1,q2],scale1 and Q=1/sqrt2*[[1,-1],[1,1]]; identical full width, output subspace and source scale.",
+          "Actual epsilon1e-8,clip5,eta.003 and source Adam conventions; all old updates vanish in this constructed initialization."
+        ],
+        "additional_preceding_hypotheses_possible": false
+      },
+      "conclusion": {
+        "status": "exact_interface_passage_with_read_scope",
+        "text": "## R04-O3: same-subspace finite-step CE witness\n\nSource sections 4–5. Reuse the exact R04-B3 three-class batch, inputs and old initialized network. Let D=[q1,q2], s=1, and Q=2^(-1/2)[[1,-1],[1,1]]. Then G has rows (2,0),(0,1),(0,0), and both full gradient norms equal sqrt(5). All old updates vanish in this specific valid initialization. The two orientations have equal outgoing subspace/scale/width but\n\n    F_tau(GQ) = 4/(sqrt(2)+tau) + 1/(1/sqrt(2)+tau)\n             > 4/(2+tau) + 1/(1+tau) = F_tau(G)\n\nfor every finite tau≥0, with zero interpreted as the continuous score limit. At actual epsilon1e-8, clip5 and eta .003, the complete ordinary-Adam step satisfies\n\n    CE_after(SVD basis) - CE_after(rotated basis) > .003018.\n\nDependencies: actual residual realization/old-gradient-zero proof in B3; O1; O2 with A_X=16, s=1 and H_block<26; update squared norms≤2 and≤4; coefficient gap>1.24. The final strict bound is 1.24(.003)−78(.003)². This is a two-unit admissible initialized example, not occurrence in saved data, a four/five/eight-unit performance result or a future-refit guarantee.\n\n"
+      },
+      "quantifier_order": {
+        "status": "source_reviewed_formal_signature_pending",
+        "text": "Explicit initialized-network witness, with universal finite-tau score comparison."
+      },
+      "dependencies": {
+        "status": "human_reviewed_mathematical_dependency_routes",
+        "source_labels": [
+          "R04-O3"
+        ],
+        "claim_ids": [
+          "F09-round4-B3",
+          "F09-round4-O1",
+          "F09-round4-O2"
+        ],
+        "unresolved_labels": [],
+        "required_model_bridges": [
+          "Derive actual residual matrix, M, old-gradient-zero conditions, source scale and the two-dimensional SVD span; no saved-state occurrence assumed.",
+          "Derive G rows(2,0),(0,1),(0,0),rotated GQ and equal complete norm sqrt5<5.",
+          "Prove exact coefficient formulas and strict rotation advantage for every finite tau>=0, using continuous extension only at zero.",
+          "At positive source epsilon derive gap>1.24, A_X=16,H_block<26, update squared norms<=2and<=4; conclude actual full-step CE difference>1.24*.003-78*.003^2=.003018."
+        ],
+        "code_context_ids": [
+          "F10-code-gradients",
+          "F10-code-adam",
+          "F10-code-grow"
+        ]
+      },
+      "source_proof": {
+        "path": "theory_line_20261011/round4/research/BLOCK_ORIENTATION_ASSESSMENT.md",
+        "sha256": "bca8598d4277c1a8db5bb063111a7509de8cd1707376f475716e300def1f9d73",
+        "sections": [
+          {
+            "section": 4,
+            "line_start": 120,
+            "line_end": 167,
+            "verbatim": "## 4. Actual three-class softmax/tanh realization, with two births\n\nReuse the initialized model and batch from R04-B3. Let\n\n\\[\n q_1=(1,-1,0)^\\top/\\sqrt2,\\qquad\n q_2=(1,1,-2)^\\top/\\sqrt6.\n\\]\n\nTake $N=C=3$, one example from each class, and two input columns $X_{:1}=-6q_1$, $X_{:2}=-3q_2$. The old model has one hidden neuron with zero incoming weights and bias, outgoing row $\\mathbf1^\\top/\\sqrt3$, zero output bias, and zero moments and ages. Its initial logits are zero. Direct substitution gives\n\n\\[\n R=\\tfrac13\\mathbf1\\mathbf1^\\top-I,\n \\qquad M=\\begin{pmatrix}2q_1^\\top\\\\q_2^\\top\\\\0\\;0\\;0\\end{pmatrix}.\n \\tag{8}\n\\]\n\nAll old gradients vanish: the hidden activation is zero; its outgoing direction is class-constant; and the mean residual is zero. Thus all old updates are zero in this specified initialization. This is a valid initialized network, not a claim about a stored training trajectory.\n\nUse $s=1$ and $D=[q_1,q_2]$. The scale equals the source proposal's clipped mean outgoing norm of the old network. The source SVD of $R^\\top X/N$ selects these two directions, up to signs; its omission of the bias row has no effect in this example. The following determinant-one rotation stays inside precisely the same two-dimensional outgoing subspace:\n\n\\[\n Q=\\frac1{\\sqrt2}\\begin{pmatrix}1&-1\\\\1&1\\end{pmatrix},\n \\qquad\n G=\\begin{pmatrix}2&0\\\\0&1\\\\0&0\\end{pmatrix},\n \\qquad\n GQ=\\begin{pmatrix}\\sqrt2&-\\sqrt2\\\\1/\\sqrt2&1/\\sqrt2\\\\0&0\\end{pmatrix}.\n \\tag{9}\n\\]\n\nThe complete raw gradient norm is $\\sqrt5$ in both branches. With clipping threshold 5, $\\alpha=1$. More generally, the coefficient comparison at any common $\\tau\\ge0$, interpreting zero epsilon by continuity, is\n\n\\[\n F_\\tau(G)=\\frac4{2+\\tau}+\\frac1{1+\\tau},\n \\qquad\n F_\\tau(GQ)=\\frac4{\\sqrt2+\\tau}+\\frac1{1/\\sqrt2+\\tau}.\n \\tag{10}\n\\]\n\nBoth denominators on the right are strictly smaller than their corresponding denominators on the left, so $F_\\tau(GQ)>F_\\tau(G)$ for every finite $\\tau\\ge0$. At zero the limiting coefficients are $3\\sqrt2$ and 3. At the actual epsilon $10^{-8}$, the elementary inequality $x^2/(|x|+\\tau)\\ge|x|-\\tau$ on nonzero entries gives\n\n\\[\n F_\\epsilon(GQ)-F_\\epsilon(G)\n \\ge3\\sqrt2-3-4\\epsilon>1.24. \\tag{11}\n\\]\n\nThus the SVD basis is not a maximizer of this Adam first-step coefficient even when its entire two-dimensional outgoing subspace, scale, width, Frobenius gradient norm, clipping, and old-state update are held fixed. This is a stronger isolation of basis orientation than the single-unit comparison, which changed the outgoing subspace.\n\n"
+          },
+          {
+            "section": 5,
+            "line_start": 168,
+            "line_end": 223,
+            "verbatim": "## 5. A finite-rate bound for this witness only\n\nFor fixed old logits and any orthonormal $D\\in\\mathbb R^{C\\times k}$, consider the newborn-block loss at incoming $U\\in\\mathbb R^{p\\times k}$ with logits\n\n\\[\n z_i(U)=z_{{\\rm old},i}+sD\\tanh(U^\\top\\bar x_i).\n\\]\n\nPut $A_X=N^{-1}\\sum_i\\|\\bar x_i\\|_2^2$. Its Hessian, with respect to the vectorized incoming block, obeys the global bound\n\n\\[\n \\|\\nabla_U^2L\\|_{\\rm op}\\le H_{\\rm block},\n \\qquad\n H_{\\rm block}=A_X\\left(\\frac{s^2}{2}\n                 +\\frac{4\\sqrt2s}{3\\sqrt3}\\right). \\tag{12}\n\\]\n\nTo verify (12), take a direction $E$ and write $a=E^\\top\\bar x_i$, $h_j=\\tanh((U^\\top\\bar x_i)_j)$, and $p_i=\\operatorname{softmax}(z_i)$, $\\delta=p_i-e_{y_i}$. The second derivative of the individual CE in this direction is\n\n\\[\n (sD\\operatorname{diag}(h')a)^\\top\n [\\operatorname{diag}(p_i)-p_ip_i^\\top]\n (sD\\operatorname{diag}(h')a)\n +\\sum_j\\delta^\\top(sD_{:j})h_j''a_j^2. \\tag{13}\n\\]\n\nThe softmax Hessian has operator norm at most $1/2$: its quadratic form is a variance, at most one quarter of the squared coordinate range, and that range squared is at most twice the squared Euclidean norm. Since $\\|D\\|_{\\rm op}=1$ and $|h'|\\le1$, the absolute first term in (13) is at most $s^2\\|a\\|^2/2$. Also\n\n\\[\n |\\delta^\\top(sD_{:j})|\n \\le\\max_c(sD_{cj})-\\min_c(sD_{cj})\\le\\sqrt2s,\n \\qquad |h_j''|\\le4/(3\\sqrt3).\n\\]\n\nThe absolute second term is consequently at most $4\\sqrt2s\\|a\\|^2/(3\\sqrt3)$. Finally $\\|a\\|^2\\le\\|E\\|_F^2\\|\\bar x_i\\|^2$; averaging proves (12) by the Rayleigh characterization of the symmetric Hessian norm. Integral Taylor remainder then gives, with $\\Psi_Q=\\Phi_\\tau(GQ)$,\n\n\\[\n |L_Q(-\\eta\\Psi_Q)-L_Q(0)+\\eta F_\\tau(GQ)|\n \\le\\tfrac12H_{\\rm block}\\eta^2\\|\\Psi_Q\\|_F^2. \\tag{14}\n\\]\n\nHere (L_Q(U)) in (14) is the fixed-old block loss, not the general moving-old path of Section 3. They coincide in the witness because its old updates are exactly zero. For that witness, $A_X=16,s=1,H_{\\rm block}<26$, and the squared update norms are bounded by 2 for $I$ and 4 for $Q$. Using (11) and adding the two remainders gives, for $\\eta>0$,\n\n\\[\n L_I^{\\rm after}(\\eta)-L_Q^{\\rm after}(\\eta)\n >1.24\\eta-78\\eta^2.\n\\]\n\nIn particular the source rate $\\eta=.003$, positive epsilon $10^{-8}$, and clip threshold 5 give the analytic finite-step inequality\n\n\\[\n \\boxed{L_I^{\\rm after}(.003)-L_Q^{\\rm after}(.003)>.003018.} \\tag{15}\n\\]\n\nThis is a real-arithmetic calculation, not numerical evidence or a training result. It involves the complete ordinary Adam update of the specified initialization. It gives no finite-rate certificate for arbitrary inherited old states.\n\n"
+          }
+        ],
+        "independent_math_review": "theory_line_20261011/round4/review/BLOCK_ORIENTATION_MATH_REVIEW.md",
+        "review_sha256": "f8a57e30d5ba44ee7800753eca66006b0168fb9f50cec07c195f80b12e8636a2",
+        "mathematical_status": "paper_proved_and_separately_reviewed",
+        "kernel_status": "pending"
+      },
+      "provenance_status": "round4_versioned_orientation_interface_delta",
+      "status": "unformalized_source_statement",
+      "lean": {
+        "module": null,
+        "declaration": null,
+        "compilation_status": "not_attempted",
+        "axiom_status": "not_audited",
+        "transitive_axioms": null
+      },
+      "fidelity": {
+        "status": "complete_source_domain_read_formal_fidelity_pending",
+        "reviewer": "corpus_registry",
+        "findings": [
+          "Exactly a two-unit admissible initialized CE example; no actual4/5/8unit, saved-run, later-refit, gate or performance adoption claim.",
+          "It is a real-arithmetic analytic witness, not numerical evidence, and does not refute the SVD squared-Frobenius objective."
+        ]
+      },
+      "paper": {
+        "section": null,
+        "label": null,
+        "status": "unmapped"
+      },
+      "blocker": "Actual gradient, clipping, inherited/fresh Adam, derivative and required Hessian/finite-witness bridges remain kernel-pending.",
+      "supersedes": [],
+      "superseded_by": [],
+      "notes": [
+        "Exactly a two-unit admissible initialized CE example; no actual4/5/8unit, saved-run, later-refit, gate or performance adoption claim.",
+        "It is a real-arithmetic analytic witness, not numerical evidence, and does not refute the SVD squared-Frobenius objective.",
+        "Paper mathematical review and separately exposed-state numerical checks do not supply kernel evidence.",
+        "No all-time tanh gauge, new learning guarantee, orientation optimizer or novelty claim is registered."
+      ],
+      "registry_delta": "round4/source_deltas/orientation_20261013/claims.json",
+      "dedup_review": {
+        "status": "human_reviewed_against_existing185_records",
+        "finding": "O1 adds exact inherited-old-state cancellation from equal complete clipping under block rotation; O2 is the distinct orthonormal-block remainder; O3 fixes the full two-dimensional outgoing subspace, unlike the one-unit B3 comparison. Component overlap does not identify their full original statements."
+      }
+    }
+  ],
+  "kernel_status_all": "pending",
+  "semantic_denominator_complete": false
+}

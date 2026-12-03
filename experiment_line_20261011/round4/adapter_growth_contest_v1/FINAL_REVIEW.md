@@ -1,0 +1,7 @@
+Independent source decision: `accepted_for_exact_e13_growth01`. Freeze `c8048f2a02d49ef5a1736063af4eb2e50ff24ed57aa775cce1fcc3866e5bd652`; all172 full-source hashes,123 effective Journal bindings and18 root Python ASTs verified. The separate review/E13_SOURCE_REVIEW.json records the inspected source delta, actual-factor contract, all63 paths/251 output-width variants and378 reservations, both call grammars, serialization bounds and supervision limits.
+
+Engine/CONFIG/costs remain unchanged. Proposal metadata records operands/factors at their actual execution point. Audits cover SVD/QR identities, mixed coordinate ages, full growth/deletion state, paired selection and checkpoint restoration. No factor, RNG, learner or fixture was run during review. The16 MiB Journal estimate is14,241,424 bytes; worker32 MiB remains unchanged. The246,391-byte plan fits its262,144-byte reader.
+
+Acceptance is conditional on separate exact-admission review before the sole GROWTH01 and independent actual evidence intake afterwards. The fixture is generated once inside that attempt. Seed-output reproduction, actual ties/clipping/adoption or an earlier restored checkpoint are not presumed. Public scientific validator remains uncalled; actual internal cohort/shape guards are required. This supports only the fixed tiny engineering fit, with no full-cohort, heldout, scientific, advantage, utility or interval-saving credit.
+
+E13 reviewer charge20 conservative command seconds, including immediate final readback; prior task charges remain separate.

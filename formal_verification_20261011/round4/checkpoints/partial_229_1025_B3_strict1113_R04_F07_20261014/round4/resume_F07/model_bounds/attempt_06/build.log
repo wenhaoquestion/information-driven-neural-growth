@@ -1,0 +1,347 @@
+Project.BirthWitnessModel.incoming_initial (v : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.incomingParameters (Project.BirthWitnessModel.initial v) = fun x x_1 => 0
+'Project.BirthWitnessModel.incoming_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.outgoing_initial (v : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.outgoingParameters (Project.BirthWitnessModel.initial v) =
+    Project.BirthWitnessModel.outgoing v
+'Project.BirthWitnessModel.outgoing_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.bias_initial (v : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.biasParameters (Project.BirthWitnessModel.initial v) = fun x => 0
+'Project.BirthWitnessModel.bias_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.initial_logits (v x : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.stateLogits (Project.BirthWitnessModel.initial v) x = fun x => 0
+'Project.BirthWitnessModel.initial_logits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.q₀_gradient :
+  Project.BirthWitnessGeometry.gradient Project.BirthWitnessGeometry.q₀ = fun x => 0
+'Project.BirthWitnessModel.q₀_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.initial_rawGradient (v : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch (Project.BirthWitnessModel.initial v) =
+    Project.BirthWitnessModel.expectedGradient v
+'Project.BirthWitnessModel.initial_rawGradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.actual_gradient_norm (v : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.norm
+      (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch (Project.BirthWitnessModel.initial v)) =
+    √(Project.BirthWitnessGeometry.normSq (Project.BirthWitnessGeometry.gradient v))
+'Project.BirthWitnessModel.actual_gradient_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.norms_below_five :
+  Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial Project.BirthWitnessGeometry.q₁)) <
+      5 ∧
+    Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial Project.BirthWitnessGeometry.vStar)) <
+      5
+'Project.BirthWitnessModel.norms_below_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.clipping_inactive (v : Fin 3 → ℝ)
+  (hv :
+    Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial v)) ≤
+      5) :
+  Project.DuplicationConjugacy.clippedGradient (Project.DuplicationConjugacy.clipFactor 5)
+      (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch (Project.BirthWitnessModel.initial v)) =
+    Project.BirthWitnessModel.expectedGradient v
+'Project.BirthWitnessModel.clipping_inactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.after_incoming {β₁ β₂ : ℝ} (hb₁ : β₁ < 1) (hb₂ : β₂ < 1) (ε η : ℝ) (v : Fin 3 → ℝ)
+  (hv :
+    Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial v)) ≤
+      5) :
+  Project.DuplicationConjugacy.incomingParameters (Project.BirthWitnessModel.after β₁ β₂ ε η v) =
+    ![fun x => 0, fun a => -η * Project.BirthStep.phi ε (Project.BirthWitnessGeometry.gradient v a)]
+'Project.BirthWitnessModel.after_incoming' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.after_outgoing {β₁ β₂ : ℝ} (hb₁ : β₁ < 1) (hb₂ : β₂ < 1) (ε η : ℝ) (v : Fin 3 → ℝ)
+  (hv :
+    Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial v)) ≤
+      5) :
+  Project.DuplicationConjugacy.outgoingParameters (Project.BirthWitnessModel.after β₁ β₂ ε η v) =
+    Project.BirthWitnessModel.outgoing v
+'Project.BirthWitnessModel.after_outgoing' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.after_bias {β₁ β₂ : ℝ} (hb₁ : β₁ < 1) (hb₂ : β₂ < 1) (ε η : ℝ) (v : Fin 3 → ℝ)
+  (hv :
+    Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial v)) ≤
+      5) :
+  Project.DuplicationConjugacy.biasParameters (Project.BirthWitnessModel.after β₁ β₂ ε η v) = fun x => 0
+'Project.BirthWitnessModel.after_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.complete_step_loss {β₁ β₂ : ℝ} (hb₁ : β₁ < 1) (hb₂ : β₂ < 1) (ε η : ℝ) (v : Fin 3 → ℝ)
+  (hv :
+    Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial v)) ≤
+      5) :
+  Project.DuplicationConjugacy.evaluationCE (Project.BirthWitnessModel.after β₁ β₂ ε η v)
+      Project.BirthWitnessModel.batch =
+    Project.FrozenBirthRemainder.loss Project.BirthWitnessGeometry.inputs Project.BirthWitnessGeometry.labels
+      Project.BirthWitnessGeometry.baseLogits v fun a =>
+      -η * Project.BirthStep.phi ε (Project.BirthWitnessGeometry.gradient v a)
+'Project.BirthWitnessModel.complete_step_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.old_state_logits (x : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.stateLogits Project.BirthWitnessModel.oldState x = fun x => 0
+'Project.BirthWitnessModel.old_state_logits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.initial_extends_old (v : Fin 3 → ℝ) :
+  (∀ (a : Fin 3),
+      (Project.BirthWitnessModel.initial v).incoming 0 a = Project.BirthWitnessModel.oldState.incoming () a) ∧
+    (∀ (k : Fin 3),
+        (Project.BirthWitnessModel.initial v).outgoing 0 k = Project.BirthWitnessModel.oldState.outgoing () k) ∧
+      (Project.BirthWitnessModel.initial v).bias = Project.BirthWitnessModel.oldState.bias ∧
+        (Project.BirthWitnessModel.initial v).clock = Project.BirthWitnessModel.oldState.clock
+'Project.BirthWitnessModel.initial_extends_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.old_raw_gradient_zero :
+  Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch Project.BirthWitnessModel.oldState =
+    { incoming := fun x x_1 => 0, outgoing := fun x x_1 => 0, bias := fun x => 0 }
+'Project.BirthWitnessModel.old_raw_gradient_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.initial_coordinates (v : Fin 3 → ℝ) :
+  (∀ (j : Fin 2) (a : Fin 3),
+      (Project.BirthWitnessModel.initial v).incoming j a = Project.OrdinaryDuplicationWitness.fresh 0) ∧
+    (∀ (k : Fin 3),
+        (Project.BirthWitnessModel.initial v).outgoing 0 k =
+          Project.OrdinaryDuplicationWitness.fresh (Project.BirthWitnessGeometry.q₀ k)) ∧
+      (∀ (k : Fin 3),
+          (Project.BirthWitnessModel.initial v).outgoing 1 k = Project.OrdinaryDuplicationWitness.fresh (v k)) ∧
+        (∀ (k : Fin 3), (Project.BirthWitnessModel.initial v).bias k = Project.OrdinaryDuplicationWitness.fresh 0) ∧
+          (Project.BirthWitnessModel.initial v).clock = 0
+'Project.BirthWitnessModel.initial_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.initial_variance (v : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.NonnegativeVariance (Project.BirthWitnessModel.initial v)
+'Project.BirthWitnessModel.initial_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.zero_old_and_outgoing_gradients (v : Fin 3 → ℝ) :
+  (∀ (a : Fin 3),
+      (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+              (Project.BirthWitnessModel.initial v)).incoming
+          0 a =
+        0) ∧
+    (∀ (j : Fin 2) (k : Fin 3),
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+                (Project.BirthWitnessModel.initial v)).outgoing
+            j k =
+          0) ∧
+      ∀ (k : Fin 3),
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+                (Project.BirthWitnessModel.initial v)).bias
+            k =
+          0
+'Project.BirthWitnessModel.zero_old_and_outgoing_gradients' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.source_proposal_scale_one : Project.BirthWitnessModel.sourceProposalScale = 1
+'Project.BirthWitnessModel.source_proposal_scale_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.source_norm_floor_bounds :
+  0 < Project.BirthWitnessModel.sourceNormFloor ∧ Project.BirthWitnessModel.sourceNormFloor ≤ 5
+'Project.BirthWitnessModel.source_norm_floor_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.source_floor_factor_one (v : Fin 3 → ℝ)
+  (hv :
+    Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial v)) ≤
+      5) :
+  Project.DuplicationConjugacy.floorClipFactor 5 Project.BirthWitnessModel.sourceNormFloor
+      (Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial v))) =
+    1
+'Project.BirthWitnessModel.source_floor_factor_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.source_clipping_inactive (v : Fin 3 → ℝ)
+  (hv :
+    Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial v)) ≤
+      5) :
+  Project.DuplicationConjugacy.clippedGradient
+      (Project.DuplicationConjugacy.floorClipFactor 5 Project.BirthWitnessModel.sourceNormFloor)
+      (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch (Project.BirthWitnessModel.initial v)) =
+    Project.BirthWitnessModel.expectedGradient v
+'Project.BirthWitnessModel.source_clipping_inactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.floor_after_eq_after (β₁ β₂ ε η : ℝ) (v : Fin 3 → ℝ)
+  (hv :
+    Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial v)) ≤
+      5) :
+  Project.BirthWitnessModel.floorAfter β₁ β₂ ε η v = Project.BirthWitnessModel.after β₁ β₂ ε η v
+'Project.BirthWitnessModel.floor_after_eq_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.after_full_state (β₁ β₂ ε η : ℝ) (v : Fin 3 → ℝ)
+  (hv :
+    Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial v)) ≤
+      5) :
+  Project.BirthWitnessModel.after β₁ β₂ ε η v =
+    Project.DuplicationConjugacy.applyGradient β₁ β₂ ε η (Project.BirthWitnessModel.initial v)
+      (Project.BirthWitnessModel.expectedGradient v)
+'Project.BirthWitnessModel.after_full_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.after_ages_and_clock (β₁ β₂ ε η : ℝ) (v : Fin 3 → ℝ) :
+  (∀ (j : Fin 2) (a : Fin 3), ((Project.BirthWitnessModel.after β₁ β₂ ε η v).incoming j a).age = 1) ∧
+    (∀ (j : Fin 2) (k : Fin 3), ((Project.BirthWitnessModel.after β₁ β₂ ε η v).outgoing j k).age = 1) ∧
+      (∀ (k : Fin 3), ((Project.BirthWitnessModel.after β₁ β₂ ε η v).bias k).age = 1) ∧
+        (Project.BirthWitnessModel.after β₁ β₂ ε η v).clock = 1
+'Project.BirthWitnessModel.after_ages_and_clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessModel.initial_evaluationCE (v : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.evaluationCE (Project.BirthWitnessModel.initial v) Project.BirthWitnessModel.batch =
+    Real.log 3
+'Project.BirthWitnessModel.initial_evaluationCE' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.width_values :
+  Project.BirthWitnessBounds.width Project.BirthWitnessGeometry.q₁ = 2 / √2 ∧
+    Project.BirthWitnessBounds.width Project.BirthWitnessGeometry.vStar = 4 / (√2 * √5)
+'Project.BirthWitnessBounds.width_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.width_squares :
+  Project.BirthWitnessBounds.width Project.BirthWitnessGeometry.q₁ ^ 2 = 2 ∧
+    Project.BirthWitnessBounds.width Project.BirthWitnessGeometry.vStar ^ 2 = 8 / 5
+'Project.BirthWitnessBounds.width_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.width_positive :
+  0 < Project.BirthWitnessBounds.width Project.BirthWitnessGeometry.q₁ ∧
+    0 < Project.BirthWitnessBounds.width Project.BirthWitnessGeometry.vStar
+'Project.BirthWitnessBounds.width_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.candidate_intervals :
+  (∀ (k : Fin 3),
+      Project.BirthWitnessGeometry.q₁ 1 ≤ Project.BirthWitnessGeometry.q₁ k ∧
+        Project.BirthWitnessGeometry.q₁ k ≤ Project.BirthWitnessGeometry.q₁ 0) ∧
+    ∀ (k : Fin 3),
+      Project.BirthWitnessGeometry.vStar 1 ≤ Project.BirthWitnessGeometry.vStar k ∧
+        Project.BirthWitnessGeometry.vStar k ≤ Project.BirthWitnessGeometry.vStar 0
+'Project.BirthWitnessBounds.candidate_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.curvature_bounds :
+  16 *
+        Project.FrozenBirthRemainder.curvatureConstant
+          (Project.BirthWitnessBounds.width Project.BirthWitnessGeometry.q₁) <
+      26 ∧
+    16 *
+        Project.FrozenBirthRemainder.curvatureConstant
+          (Project.BirthWitnessBounds.width Project.BirthWitnessGeometry.vStar) <
+      23
+'Project.BirthWitnessBounds.curvature_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.l1_gradients :
+  ∑ a, |Project.BirthWitnessGeometry.gradient Project.BirthWitnessGeometry.q₁ a| = 2 ∧
+    ∑ a, |Project.BirthWitnessGeometry.gradient Project.BirthWitnessGeometry.vStar a| = √5
+'Project.BirthWitnessBounds.l1_gradients' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.epsilon_score_gap_lower :
+  √5 - 2 - 2 * Project.BirthWitnessBounds.epsilon ≤
+    Project.BirthStep.score Project.BirthWitnessBounds.epsilon
+        (Project.BirthWitnessGeometry.gradient Project.BirthWitnessGeometry.vStar) -
+      Project.BirthStep.score Project.BirthWitnessBounds.epsilon
+        (Project.BirthWitnessGeometry.gradient Project.BirthWitnessGeometry.q₁)
+'Project.BirthWitnessBounds.epsilon_score_gap_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.positive_epsilon_score_gap :
+  236 / 1000 <
+    Project.BirthStep.score Project.BirthWitnessBounds.epsilon
+        (Project.BirthWitnessGeometry.gradient Project.BirthWitnessGeometry.vStar) -
+      Project.BirthStep.score Project.BirthWitnessBounds.epsilon
+        (Project.BirthWitnessGeometry.gradient Project.BirthWitnessGeometry.q₁)
+'Project.BirthWitnessBounds.positive_epsilon_score_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.phi_square_le_one (g : ℝ) :
+  Project.BirthStep.phi Project.BirthWitnessBounds.epsilon g ^ 2 ≤ 1
+'Project.BirthWitnessBounds.phi_square_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.update_norms :
+  ∑ a, Project.BirthWitnessBounds.updateVector Project.BirthWitnessGeometry.q₁ a ^ 2 ≤ 1 ∧
+    ∑ a, Project.BirthWitnessBounds.updateVector Project.BirthWitnessGeometry.vStar a ^ 2 ≤ 2
+'Project.BirthWitnessBounds.update_norms' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.initial_loss (v : Fin 3 → ℝ) :
+  (Project.FrozenBirthRemainder.loss Project.BirthWitnessGeometry.inputs Project.BirthWitnessGeometry.labels
+      Project.BirthWitnessGeometry.baseLogits v fun x => 0) =
+    Real.log 3
+'Project.BirthWitnessBounds.initial_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.actual_remainder (v : Fin 3 → ℝ) (hv : ∀ (k : Fin 3), v 1 ≤ v k ∧ v k ≤ v 0) :
+  |(Project.FrozenBirthRemainder.loss Project.BirthWitnessGeometry.inputs Project.BirthWitnessGeometry.labels
+            Project.BirthWitnessGeometry.baseLogits v fun a =>
+            -Project.BirthWitnessBounds.rate * Project.BirthWitnessBounds.updateVector v a) -
+          Real.log 3 +
+        Project.BirthWitnessBounds.rate *
+          Project.BirthStep.score Project.BirthWitnessBounds.epsilon (Project.BirthWitnessGeometry.gradient v)| ≤
+    16 * Project.FrozenBirthRemainder.curvatureConstant (Project.BirthWitnessBounds.width v) / 2 *
+        Project.BirthWitnessBounds.rate ^ 2 *
+      ∑ a, Project.BirthWitnessBounds.updateVector v a ^ 2
+'Project.BirthWitnessBounds.actual_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.combined_remainder_strict :
+  |(Project.FrozenBirthRemainder.loss Project.BirthWitnessGeometry.inputs Project.BirthWitnessGeometry.labels
+              Project.BirthWitnessGeometry.baseLogits Project.BirthWitnessGeometry.q₁ fun a =>
+              -Project.BirthWitnessBounds.rate *
+                Project.BirthWitnessBounds.updateVector Project.BirthWitnessGeometry.q₁ a) -
+            Real.log 3 +
+          Project.BirthWitnessBounds.rate *
+            Project.BirthStep.score Project.BirthWitnessBounds.epsilon
+              (Project.BirthWitnessGeometry.gradient Project.BirthWitnessGeometry.q₁)| +
+      |(Project.FrozenBirthRemainder.loss Project.BirthWitnessGeometry.inputs Project.BirthWitnessGeometry.labels
+              Project.BirthWitnessGeometry.baseLogits Project.BirthWitnessGeometry.vStar fun a =>
+              -Project.BirthWitnessBounds.rate *
+                Project.BirthWitnessBounds.updateVector Project.BirthWitnessGeometry.vStar a) -
+            Real.log 3 +
+          Project.BirthWitnessBounds.rate *
+            Project.BirthStep.score Project.BirthWitnessBounds.epsilon
+              (Project.BirthWitnessGeometry.gradient Project.BirthWitnessGeometry.vStar)| <
+    36 * Project.BirthWitnessBounds.rate ^ 2
+'Project.BirthWitnessBounds.combined_remainder_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.frozen_loss_gap :
+  ((Project.FrozenBirthRemainder.loss Project.BirthWitnessGeometry.inputs Project.BirthWitnessGeometry.labels
+        Project.BirthWitnessGeometry.baseLogits Project.BirthWitnessGeometry.q₁ fun a =>
+        -Project.BirthWitnessBounds.rate * Project.BirthWitnessBounds.updateVector Project.BirthWitnessGeometry.q₁ a) -
+      Project.FrozenBirthRemainder.loss Project.BirthWitnessGeometry.inputs Project.BirthWitnessGeometry.labels
+        Project.BirthWitnessGeometry.baseLogits Project.BirthWitnessGeometry.vStar fun a =>
+        -Project.BirthWitnessBounds.rate *
+          Project.BirthWitnessBounds.updateVector Project.BirthWitnessGeometry.vStar a) >
+    384 / 1000000
+'Project.BirthWitnessBounds.frozen_loss_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.complete_ordinary_adam_loss_gap {β₁ β₂ : ℝ} (hb₁ : β₁ < 1) (hb₂ : β₂ < 1) :
+  Project.DuplicationConjugacy.evaluationCE
+        (Project.BirthWitnessModel.after β₁ β₂ Project.BirthWitnessBounds.epsilon Project.BirthWitnessBounds.rate
+          Project.BirthWitnessGeometry.q₁)
+        Project.BirthWitnessModel.batch -
+      Project.DuplicationConjugacy.evaluationCE
+        (Project.BirthWitnessModel.after β₁ β₂ Project.BirthWitnessBounds.epsilon Project.BirthWitnessBounds.rate
+          Project.BirthWitnessGeometry.vStar)
+        Project.BirthWitnessModel.batch >
+    384 / 1000000
+'Project.BirthWitnessBounds.complete_ordinary_adam_loss_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.class_range_eq_width (v : Fin 3 → ℝ) (hv : ∀ (k : Fin 3), v 1 ≤ v k ∧ v k ≤ v 0) :
+  Project.FrozenBirthRemainder.classRange v = Project.BirthWitnessBounds.width v
+'Project.BirthWitnessBounds.class_range_eq_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.class_range_values :
+  Project.FrozenBirthRemainder.classRange Project.BirthWitnessGeometry.q₁ = √2 ∧
+    Project.FrozenBirthRemainder.classRange Project.BirthWitnessGeometry.vStar = 2 * √(2 / 5)
+'Project.BirthWitnessBounds.class_range_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.curvature_exact :
+  16 *
+        Project.FrozenBirthRemainder.curvatureConstant
+          (Project.FrozenBirthRemainder.classRange Project.BirthWitnessGeometry.q₁) =
+      8 + 64 / 3 * √(2 / 3) ∧
+    16 *
+        Project.FrozenBirthRemainder.curvatureConstant
+          (Project.FrozenBirthRemainder.classRange Project.BirthWitnessGeometry.vStar) =
+      32 / 5 + 128 / 3 * √(2 / 15)
+'Project.BirthWitnessBounds.curvature_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.source_hyperparameters :
+  0 < 9 / 10 ∧
+    9 / 10 < 1 ∧
+      0 < 999 / 1000 ∧
+        999 / 1000 < 1 ∧
+          Project.BirthWitnessBounds.epsilon = 1 / 100000000 ∧
+            0 < Project.BirthWitnessBounds.epsilon ∧
+              Project.BirthWitnessBounds.rate = 3 / 1000 ∧ 0 < Project.BirthWitnessBounds.rate
+'Project.BirthWitnessBounds.source_hyperparameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.source_denominators_positive (v : Fin 3 → ℝ) :
+  Project.DuplicationConjugacy.PositiveDenominators (999 / 1000) Project.BirthWitnessBounds.epsilon
+    (Project.BirthWitnessModel.initial v)
+    (Project.DuplicationConjugacy.clippedGradient
+      (Project.DuplicationConjugacy.floorClipFactor 5 Project.BirthWitnessModel.sourceNormFloor)
+      (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch (Project.BirthWitnessModel.initial v)))
+'Project.BirthWitnessBounds.source_denominators_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.source_complete_step_loss (v : Fin 3 → ℝ)
+  (hv :
+    Project.DuplicationConjugacy.norm
+        (Project.DuplicationConjugacy.rawGradient Project.BirthWitnessModel.batch
+          (Project.BirthWitnessModel.initial v)) ≤
+      5) :
+  Project.DuplicationConjugacy.evaluationCE (Project.BirthWitnessBounds.sourceAfter v) Project.BirthWitnessModel.batch =
+    Project.FrozenBirthRemainder.loss Project.BirthWitnessGeometry.inputs Project.BirthWitnessGeometry.labels
+      Project.BirthWitnessGeometry.baseLogits v fun a =>
+      -Project.BirthWitnessBounds.rate * Project.BirthWitnessBounds.updateVector v a
+'Project.BirthWitnessBounds.source_complete_step_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.BirthWitnessBounds.source_adam_strict_CE_gap :
+  Project.DuplicationConjugacy.evaluationCE (Project.BirthWitnessBounds.sourceAfter Project.BirthWitnessGeometry.q₁)
+        Project.BirthWitnessModel.batch -
+      Project.DuplicationConjugacy.evaluationCE
+        (Project.BirthWitnessBounds.sourceAfter Project.BirthWitnessGeometry.vStar) Project.BirthWitnessModel.batch >
+    384 / 1000000
+'Project.BirthWitnessBounds.source_adam_strict_CE_gap' depends on axioms: [propext, Classical.choice, Quot.sound]

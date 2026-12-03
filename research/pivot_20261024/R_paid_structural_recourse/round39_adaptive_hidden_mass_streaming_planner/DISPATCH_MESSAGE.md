@@ -1,0 +1,1 @@
+请开始 R39，仅写 research/pivot_20261024/R_paid_structural_recourse/round39_adaptive_hidden_mass_streaming_planner。R38 已接收。现在隐藏质量与熵底，问能否单遍读样本、按真 H₀ 自适应停止，并以每个已读前缀的有限位成本实际选出一条满足真风险、重复搬运和真轻点动作预算的完整历史。限时与这些质量、费用要在同一高概率事件上成立，期望标签数另证。R35/R36 的停门接 R38 独立末批仅作对照；重点是处理联合代理和整条路径的昂贵搜索。先读 QUESTION.md、DISPATCH.json 与继承协议。纯解析，保存真实首稿、稳定原件、唯一非作者复核和全部修正。更新的人类暂停和 live STOP 优先。

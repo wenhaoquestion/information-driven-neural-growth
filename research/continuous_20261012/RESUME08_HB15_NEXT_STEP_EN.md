@@ -1,0 +1,35 @@
+# RESUME08-HB15 next step
+
+Human RESUME08 and FAIR01 priority remain active: preserve three existing chats and pursue honest quality, returned size, and total-cost comparisons. No live STOP was present at this reconciliation. A newer direct human pause or live STOP overrides this plan.
+
+## Accepted scope and actual next action
+
+E22 v7 stable source/contract/fixture delivery is accepted only after the linked independent intake and actual final receipt settlement in reviews/RESUME08_HB15_E22_COORDINATOR_ACCEPTANCE.json. This is not executable approval. F24's historical scoped HOLD remains immutable. Its specific missing-parent issue has an implemented prospective prepare/stage/verify/reauthority/commit solution; only F25 may independently close the final affected source/resource/authority connections.
+
+The E22 delta relocates 43 original modules (42 identical, only the policy review identity changes from F24 to F25) and adds prepare_runtime_parents.py. It binds one real v7 runtime root. Before any future original commitment, the trusted coordinator must authenticate genuine authority/pins/persistent history, invoke exact prepare, stage, invoke exact verify with the same three directory identities, then recheck authority/history and cooperative continuity before original commit. This task creates no actual runtime parent or attempt leaf. No new supervisor or scientific change is introduced.
+
+E22 fixture v1 was technically six-of-six but violated the frozen exact argv by a repeated identical environment assignment; it remains diagnostic and charged. The separately refrozen and independently prereviewed v2 exact command passed six groups. Neither tests production authority or full target. Preserve administrative failures, initial prefreeze helper hash, failed-prefix sentinel resource correction, and both original runs. Actual 28 closed E22 receipts settle56 charged/244 retired/0remaining;86 was only a provisional upper reservation. Native intake1474/1474 verified129 payloads,94 immutable v6 payloads,122current+5future inputs and311unique stable pins. Its actual final receipt settles12charged/108retired, including its disclosed initial ungated read-only metadata2seconds. These command charges are not model-training wall time.
+
+## One new bounded formal task
+
+R04-F25-RUNTIME-PARENTS-DELTA-REVIEW01 uses formal_verification_20261011/round4/execution_F25. Independent new300 commandseconds including60 closure,1thread,32MiB; children share it. Zero fixture/target/science/data/NumPy/RNG/Lean/paper/registry work. Only actual E22 delta plus necessary unchanged F24 connections: real root and source map, exact preparation/verify/authority/once order, same original nonnested locks, new administrative resource and failure-prefix bounds, fixture compliance, cost retention. No generic unchanged science rereview, new supervision, hard realtime/RSS/global OS guarantees, or prediction of900-second success.
+
+If genuine complete preexecution PASS, formal alone may write exactly the v7 review/CANDIDATE_EXECUTABLE_RESOURCE_REVIEW.json and admissions/ENTRY_APPROVAL.json under actual frozen schema/capacity/source map. No other experimental writes, runtime preparation or target. A HOLD must name a concrete source/expression/counterexample and minimal repair, then close. Any PASS still requires coordinator independent intake, separately allocated execution and explicit dispatch; current target allocation is zero. F25 dispatch is established only by DISPATCH_LOG and actual tool receipt/start observation, not this plan.
+
+Theory and experiments are complete and idle until useful actual evidence. Do not send confirmation loops or duplicate tasks. Do not start a new experiment task merely because the next formal identity exists.
+
+## Command and resource discipline
+
+All substantive commands use coordination/post_failure_review_lease_hb15.py with the actual role/task, phase closure, seconds<=60. Same original v2 phase.lock and two slots, global<=2threads, one per command. No target/preparation argument authorization. Policy and actual gate acceptance are RESUME08_HB15_REVIEW_POLICY.json and reviews/RESUME08_HB15_GATE_ACCEPTANCE.json. This cooperative gate is not an OS sandbox. Historical PHASE target_failed_unknown remains byte-identical. Root HB15 budget240 conservative commandseconds includes initial metadata/bootstrap/dispatch/records/automation, not training wall time. Independent intake120/16MiB; gate delta30/2MiB, actually4 charged/26 retired. No old retired allocation reused. HB14 unchanged status observation charged2 separately.
+
+## Scientific and operational limits
+
+The original twenty FAIR01 fits remain one permanently consumed pretraining screened launch failure and nineteen unexecuted requests. No retry, renaming, seed replacement or dropping the failed row. Complete original R1 cannot be restored; this is execution attrition, not evidence of model quality failure. The original candidate20114300 slot is unconsumed and does not depend on screened success. After exact later admission, candidate and its actually returned-width scratch can supply only conditional single-seed facts and D/S/D+S; they cannot rescue whole-cohort/fixed-control inference or automatically trigger partial-cohort utility.
+
+All scientific source, seed,120epochs/25checkpoints, thresholds, information/budget fairness, stopping/multiplicity and numerical witnesses/final readback remain frozen. No official test or saved test-prediction reads. Size means the returned complete checkpoint. Count discovery, all branches/discarded tail, training/recovery/selection/audit and history; unknown cost is unknown. No current new quality, size or total-cost advantage exists. Older eight-seed results did not satisfy preset overall superiority; conditional scratch cost~44% is historical and given an already discovered width.
+
+Finite HB10 host boundary is unchanged: one persistent coordinator once journal, one pinned stdlib host supervisor and actual provider evidence under explicit clock/host trust. Separate true intervals, provider wait costs, unknown bootstrap/native/transport and external final persistence; no recursive supervisor requirement. Future full invocation<=900 operational seconds and1GiB including failed/temporary/export artifacts,>=64MiB protected closure are prospective bounds, not a new allocation or success guarantee. Uncertain authorized submission consumes the original slot.
+
+Canonical baseline remains242=38 complete original propositions+1 verified refutation+4 closed nonindependent components+199 unresolved; semantics108groups/154paths/24695lines,active partial0,paper167pages. Full semantic denominator and both global endpoints remain unmet. Formal owns canonical sources; no audit-driven compilation.
+
+On any new direct pause or live STOP, stop dispatch/work, save state, notify only current roles to stop their owned work safely, pause automation and verify. Otherwise notify only substantive progress/failure/completion/action required; unchanged idle snapshots stay quiet.

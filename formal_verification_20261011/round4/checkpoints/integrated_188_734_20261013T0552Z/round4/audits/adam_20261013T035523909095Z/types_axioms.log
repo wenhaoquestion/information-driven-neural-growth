@@ -1,0 +1,136 @@
+@Project.Optimizer.norm_bound_implies_coordinate : ∀ {ι : Type u_1} [inst : Fintype ι] (g : ι → ℝ) (i : ι),
+  |g i| ≤ Project.Optimizer.gradientNorm g
+'Project.Optimizer.norm_bound_implies_coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.endpoint_radius_of_coordinate_clip : ∀ {ι : Type u_1} (p : Project.Optimizer.AdamParameters)
+  (s : Project.Optimizer.AdamInitial ι),
+  s.Valid →
+    ∀ (g : ℕ → ι → ℝ),
+      (∀ (t : ℕ) (i : ι), |g t i| ≤ p.G) →
+        ∀ (K : ℕ) (i : ι),
+          |Project.Optimizer.adamEndpoint p s g K i - s.parameter i| ≤ Project.Optimizer.canonicalRadius p s K i
+'Project.Optimizer.endpoint_radius_of_coordinate_clip' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.endpoint_radius : ∀ {ι : Type u_1} [inst : Fintype ι] (p : Project.Optimizer.AdamParameters)
+  (s : Project.Optimizer.AdamInitial ι),
+  s.Valid →
+    ∀ (g : ℕ → ι → ℝ),
+      Project.Optimizer.NormClipped p g →
+        ∀ (K : ℕ) (i : ι),
+          |Project.Optimizer.adamEndpoint p s g K i - s.parameter i| ≤ Project.Optimizer.canonicalRadius p s K i
+'Project.Optimizer.endpoint_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.globallyClipped_norm : ∀ {ι : Type u_1} [inst : Fintype ι] (p : Project.Optimizer.AdamParameters)
+  (δ : ℝ), 0 < δ → ∀ (raw : ℕ → ι → ℝ), Project.Optimizer.NormClipped p (Project.Optimizer.globallyClipped p δ raw)
+'Project.Optimizer.globallyClipped_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.endpoint_radius_of_global_clip : ∀ {ι : Type u_1} [inst : Fintype ι]
+  (p : Project.Optimizer.AdamParameters) (s : Project.Optimizer.AdamInitial ι),
+  s.Valid →
+    ∀ (δ : ℝ),
+      0 < δ →
+        ∀ (raw : ℕ → ι → ℝ) (K : ℕ) (i : ι),
+          |Project.Optimizer.adamEndpoint p s (Project.Optimizer.globallyClipped p δ raw) K i - s.parameter i| ≤
+            Project.Optimizer.canonicalRadius p s K i
+'Project.Optimizer.endpoint_radius_of_global_clip' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.endpoint_zero : ∀ {ι : Type u_1} (p : Project.Optimizer.AdamParameters)
+  (s : Project.Optimizer.AdamInitial ι) (g : ℕ → ι → ℝ), Project.Optimizer.adamEndpoint p s g 0 = s.parameter
+'Project.Optimizer.endpoint_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.canonicalRadius_zero : ∀ {ι : Type u_1} (p : Project.Optimizer.AdamParameters)
+  (s : Project.Optimizer.AdamInitial ι), Project.Optimizer.canonicalRadius p s 0 = fun x => 0
+'Project.Optimizer.canonicalRadius_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.deletionSlice_valid : ∀ {I : Type u_1} {J : Type u_2} {J' : Type u_3} {C : Type u_4} (keep : J ↪ J')
+  (s : Project.Optimizer.AdamInitial (Project.Optimizer.TensorCoordinate I J' C)),
+  s.Valid → (Project.Optimizer.deletionSlice keep s).Valid
+'Project.Optimizer.deletionSlice_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Optimizer.deletionSlice_removed_count : ∀ (h q : ℕ) (keep : Fin h ↪ Fin (h + q)),
+  (Finset.univ \ Finset.image (⇑keep) Finset.univ).card = q
+'Project.Optimizer.deletionSlice_removed_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Optimizer.deletedComplement_card : ∀ (h q : ℕ) (deleted : Finset (Fin (h + q))),
+  deleted.card = q → (Finset.univ \ deleted).card = h
+'Project.Optimizer.deletedComplement_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Optimizer.keepFromDeleted_image : ∀ (h q : ℕ) (deleted : Finset (Fin (h + q))) (hdeleted : deleted.card = q),
+  Finset.image (⇑(Project.Optimizer.keepFromDeleted h q deleted hdeleted)) Finset.univ = Finset.univ \ deleted
+'Project.Optimizer.keepFromDeleted_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.deletionSlice_tensor_state : ∀ {I : Type u_1} {J : Type u_2} {J' : Type u_3} {C : Type u_4}
+  (keep : J ↪ J') (s : Project.Optimizer.AdamInitial (Project.Optimizer.TensorCoordinate I J' C)) (i : I) (j : J)
+  (k : C),
+  Project.Optimizer.tensorW (Project.Optimizer.deletionSlice keep s).parameter i j =
+      Project.Optimizer.tensorW s.parameter i (keep j) ∧
+    Project.Optimizer.tensorB (Project.Optimizer.deletionSlice keep s).parameter j =
+        Project.Optimizer.tensorB s.parameter (keep j) ∧
+      Project.Optimizer.tensorV (Project.Optimizer.deletionSlice keep s).parameter j k =
+          Project.Optimizer.tensorV s.parameter (keep j) k ∧
+        Project.Optimizer.tensorC (Project.Optimizer.deletionSlice keep s).parameter k =
+            Project.Optimizer.tensorC s.parameter k ∧
+          (∀ (a : Project.Optimizer.TensorCoordinate I J C),
+              (Project.Optimizer.deletionSlice keep s).first a = s.first (Project.Optimizer.keptCoordinate keep a)) ∧
+            (∀ (a : Project.Optimizer.TensorCoordinate I J C),
+                (Project.Optimizer.deletionSlice keep s).second a =
+                  s.second (Project.Optimizer.keptCoordinate keep a)) ∧
+              ∀ (a : Project.Optimizer.TensorCoordinate I J C),
+                (Project.Optimizer.deletionSlice keep s).age a = s.age (Project.Optimizer.keptCoordinate keep a)
+'Project.Optimizer.deletionSlice_tensor_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.tensorLoss_eq_source : ∀ {I : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype I]
+  [inst_1 : Fintype J] [inst_2 : Fintype C] (θ : Project.Optimizer.TensorCoordinate I J C → ℝ) (x : I → ℝ) (y : C),
+  Project.Optimizer.tensorLoss θ x y =
+    Real.log
+      (∑ k,
+        Real.exp
+          (Project.Optimizer.networkLogits x (Project.Optimizer.tensorW θ) (Project.Optimizer.tensorB θ)
+              (Project.Optimizer.tensorV θ) (Project.Optimizer.tensorC θ) k -
+            Project.Optimizer.networkLogits x (Project.Optimizer.tensorW θ) (Project.Optimizer.tensorB θ)
+              (Project.Optimizer.tensorV θ) (Project.Optimizer.tensorC θ) y))
+'Project.Optimizer.tensorLoss_eq_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.actual_adam_loss_enclosure : ∀ {I : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype I]
+  [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (p : Project.Optimizer.AdamParameters)
+  (s : Project.Optimizer.AdamInitial (Project.Optimizer.TensorCoordinate I J C)),
+  s.Valid →
+    ∀ (g : ℕ → Project.Optimizer.TensorCoordinate I J C → ℝ),
+      Project.Optimizer.NormClipped p g →
+        ∀ (K : ℕ) (x : I → ℝ) (y : C),
+          Project.Optimizer.lowerEndpointLoss p s K x y ≤
+              Project.Optimizer.tensorLoss (Project.Optimizer.adamEndpoint p s g K) x y ∧
+            Project.Optimizer.tensorLoss (Project.Optimizer.adamEndpoint p s g K) x y ≤
+              Project.Optimizer.upperEndpointLoss p s K x y
+'Project.Optimizer.actual_adam_loss_enclosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.empiricalMean_mono : ∀ {N : ℕ},
+  0 < N →
+    ∀ (f g : Fin N → ℝ),
+      (∀ (n : Fin N), f n ≤ g n) → Project.Optimizer.empiricalMean f ≤ Project.Optimizer.empiricalMean g
+'Project.Optimizer.empiricalMean_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Optimizer.deletion_competitive_implies_threshold : ∀ (candidate continuation : ℝ) (h q : ℕ),
+  Project.Optimizer.deletionCompetitive candidate continuation h q →
+    candidate - continuation ≤ min (2 / 1000) (↑q / 1000)
+'Project.Optimizer.deletion_competitive_implies_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Optimizer.deletion_threshold_iff : ∀ (candidate continuation : ℝ) (h q : ℕ),
+  0 < q →
+    (Project.Optimizer.deletionCompetitive candidate continuation h q ↔
+      candidate - continuation ≤ min (2 / 1000) (↑q / 1000))
+'Project.Optimizer.deletion_threshold_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Optimizer.zero_deletion_threshold : ∀ (candidate continuation : ℝ) (h : ℕ),
+  Project.Optimizer.deletionCompetitive candidate continuation h 0 ↔ candidate < continuation
+'Project.Optimizer.zero_deletion_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.finite_adam_deletion_full : ∀ {I : Type u_1} {C : Type u_2} [inst : Fintype I] [inst_1 : Fintype C]
+  [inst_2 : DecidableEq C] (p : Project.Optimizer.AdamParameters) (h q N K : ℕ),
+  0 < N →
+    ∀ (keep : Fin h ↪ Fin (h + q))
+      (original : Project.Optimizer.AdamInitial (Project.Optimizer.TensorCoordinate I (Fin (h + q)) C)),
+      (Project.Optimizer.deletionSlice keep original).Valid →
+        ∀ (candidateGradient : ℕ → Project.Optimizer.TensorCoordinate I (Fin h) C → ℝ)
+          (continuationGradient : ℕ → Project.Optimizer.TensorCoordinate I (Fin (h + q)) C → ℝ),
+          Project.Optimizer.NormClipped p candidateGradient →
+            ∀ (x : Fin N → I → ℝ) (y : Fin N → C),
+              have s := Project.Optimizer.deletionSlice keep original;
+              have candidate := Project.Optimizer.adamEndpoint p s candidateGradient K;
+              have continuation := Project.Optimizer.adamEndpoint p original continuationGradient K;
+              have lower := fun n => Project.Optimizer.lowerEndpointLoss p s K (x n) (y n);
+              have upper := fun n => Project.Optimizer.upperEndpointLoss p s K (x n) (y n);
+              (∀ (i : Project.Optimizer.TensorCoordinate I (Fin h) C),
+                  |candidate i - s.parameter i| ≤ Project.Optimizer.canonicalRadius p s K i) ∧
+                (∀ (n : Fin N),
+                    lower n ≤ Project.Optimizer.tensorLoss candidate (x n) (y n) ∧
+                      Project.Optimizer.tensorLoss candidate (x n) (y n) ≤ upper n) ∧
+                  (Project.Optimizer.empiricalMean lower ≤ Project.Optimizer.empiricalRisk candidate x y ∧
+                      Project.Optimizer.empiricalRisk candidate x y ≤ Project.Optimizer.empiricalMean upper) ∧
+                    (min (2 / 1000) (↑q / 1000) <
+                        Project.Optimizer.empiricalMean lower - Project.Optimizer.empiricalRisk continuation x y →
+                      ¬Project.Optimizer.deletionCompetitive (Project.Optimizer.empiricalRisk candidate x y)
+                          (Project.Optimizer.empiricalRisk continuation x y) h q)
+'Project.Optimizer.finite_adam_deletion_full' depends on axioms: [propext, Classical.choice, Quot.sound]

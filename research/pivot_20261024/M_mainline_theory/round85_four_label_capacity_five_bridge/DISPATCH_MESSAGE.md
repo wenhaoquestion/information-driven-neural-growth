@@ -1,0 +1,1 @@
+请开始 M85，仅写 research/pivot_20261024/M_mainline_theory/round85_four_label_capacity_five_bridge。M84 已按严格部分接收。现在隔离四标签的临界 t=6 域：B=√[1+ln(1/γ)]，B<U₄/H₀<B²，U₅>U₄/B≥U₆。检验能否按 C T_N B 同时支付同一条完整链。已有两条不同见证分别支付第五层和六层后的后缀；要接出同一个第五层，可使用真实 4/5、5/6 边，也可更换全部端点。不得假定 MAP 父风险和条件。反例须控制全部相邻价格并覆盖所有原链。先读 QUESTION.md、DISPATCH.json。纯解析，保留首稿、稳定原件、唯一非作者正式复核与全部修正。更新的人类暂停与 live STOP 优先。

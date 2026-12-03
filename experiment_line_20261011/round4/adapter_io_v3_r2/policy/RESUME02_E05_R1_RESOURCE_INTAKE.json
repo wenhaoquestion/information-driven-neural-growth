@@ -1,0 +1,257 @@
+{
+  "review_id": "R04-E05-R1-RESOURCE-INTAKE",
+  "resume": "RESUME02",
+  "human_resume_turn": "01a13df3-740f-7a43-984e-e9c3322e74de",
+  "reviewer": "/root/hb06_formal_delta",
+  "at_utc": "2026-10-15T05:10:42.646599+00:00",
+  "decision": "NOT_YET_ADMISSIBLE_AS_EXACT_30_SECOND_16_MIB_EXECUTION; finite engineering scope eligible after two bounded admission corrections",
+  "lease_issued": false,
+  "execution_performed": false,
+  "STOP_present": false,
+  "control_mode": "active",
+  "manifest_validation": {
+    "manifest": {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/MANIFEST_R1.json",
+      "sha256": "0dca1ea9e7f5a0f8b5eeda8ee159b15437a40e58ff5de00e79b0477227362dca",
+      "bytes": 6732
+    },
+    "files": 39,
+    "bytes": 536070,
+    "all_sha256_and_sizes_match": true,
+    "mismatches": []
+  },
+  "finite_scope": {
+    "task": "R04-E05-R1-FAULT01",
+    "requested_seconds": 30,
+    "requested_bytes": 16777216,
+    "max_attempts": 1,
+    "actual_worker_children": 1,
+    "numerical_library_threads": 1,
+    "test_methods": 19,
+    "journal_fixtures": 12,
+    "mock_supervisor_cases": 15,
+    "expected_test_ids_match_AST": true,
+    "mock_children_are_not_actual_processes": true,
+    "post_actual_exit0_reap_checks": [
+      "fresh independent evidence validation",
+      "durable certificate with acknowledged live grant",
+      "detached nested load mutation/reload",
+      "no-capability new Journal denied",
+      "audit normal load denied",
+      "result mutation denied"
+    ],
+    "excluded": [
+      "test_cache_negative.py",
+      "held32call traces",
+      "learner/numerics/engine execution",
+      "model/real/heldout data",
+      "full scientific pipeline",
+      "automatic retries"
+    ]
+  },
+  "source_side_controls_accepted": [
+    {
+      "point": "Fixed one-use destination and irreversible attempt-ID claims; spawn once; stable owned child handle retained afterPopen fault.",
+      "refs": [
+        "run_checks.py:189-197",
+        "attempts.py:535-539",
+        "attempts.py:583-598",
+        "attempts.py:624-627"
+      ]
+    },
+    {
+      "point": "Internal total30window starts at first clock sample; child ordinary work ends by17, TERM allowance2, reap1, finalization10; preparation consumes the same window. A late prepare refuses child spawn.",
+      "refs": [
+        "run_checks.py:198-205",
+        "run_checks.py:233-247"
+      ]
+    },
+    {
+      "point": "Resource receipt conservatively charges30including audit and closure; final charge is max30/observed. Unknown process, deadline error and incomplete finalization cannot yield successful return.",
+      "refs": [
+        "run_checks.py:298-366",
+        "evidence.py:193-235"
+      ]
+    },
+    {
+      "point": "Ordinary child/direct supervision has process-group TERM/KILL and bounded wait, with no additional actual mocked processes.",
+      "refs": [
+        "run_checks.py:249-298",
+        "tests/test_outcome_policy.py:82-88",
+        "tests/test_outcome_policy.py:169-185"
+      ]
+    },
+    {
+      "point": "Write quota includes current source root, source snapshot, atomic old+new peaks and retained failed reservations. Child console has1MiBcap. Failure paths do not assume zero cost.",
+      "refs": [
+        "io_bounds.py:156-187",
+        "io_bounds.py:229-267",
+        "io_bounds.py:287-347",
+        "run_checks.py:266-269",
+        "attempts.py:146-196"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "E05-R1-RES-01",
+      "priority": "required_before_execution",
+      "title": "Bind an outside launch/watchdog/receipt plan, not merely the in-process timer",
+      "evidence": [
+        "run_checks.py:7-8",
+        "run_checks.py:178-207",
+        "run_checks.py:226-298",
+        "run_checks.py:334-366",
+        "attempts.py:624-625",
+        "RESOURCE_PROPOSAL.md:141-152"
+      ],
+      "detail": "The timer starts after Python bootstrap. Argument/lease/source checks, directory/lock setup and AggregateBudget construction occur before the main try. They can fail without parent_outcome or a consumed Supervisor ID; the current package relies on an external receipt but contains no frozen outer launcher/watchdog. Blocking file/hash/lock/fsync work is not interrupted by cooperative deadline checks. The worker starts a new session, so killing only the launcher parent process/group does not establish worker termination. The source catches post-Popen exceptions and preserves its exact owned child handle, but that is not an outer watchdog for parent/bootstrap failure.",
+      "minimal_correction": "Bind a finite outside execution envelope to the exact source/plan: irreversible one-launch claim before interpreter start; external monotonic start and absolute 30-second task deadline; inherited one-thread environment for parent and child; bounded stdout/stderr and prelaunch/nonzero/unknown-exit receipts; identity-bound cleanup of the actual parent and worker session, with bounded TERM/KILL/reap observations and no success while either is unresolved. Explicitly include bootstrap and closure in the admitted window, or obtain a separately stated overhead admission rather than quietly treating 30+bootstrap as30. An external wrapper/source delta may supply this without changing the fixture inventory; freeze/review the wrapper and any altered target files before launch. OS completion is not guaranteed: overruns/unknown cleanup remain charged failures, never additional execution entitlement."
+    },
+    {
+      "id": "E05-R1-RES-02",
+      "priority": "required_before_execution",
+      "title": "Add a finite fixture byte allocation and protected external/final closure headroom",
+      "evidence": [
+        "RESOURCE_PROPOSAL.md:30-37",
+        "run_checks.py:207-234",
+        "run_checks.py:266-269",
+        "run_checks.py:301-361",
+        "io_bounds.py:156-187",
+        "io_bounds.py:229-267",
+        "io_bounds.py:287-347",
+        "attempts.py:146-196",
+        "tests/test_outcome_policy.py:124-180",
+        "tests/test_outcome_policy.py:524-606"
+      ],
+      "detail": "The shared counter reserves each actual write and atomic temporary, retains failed reservations, caps child console at1MiB and fresh-inventories artifacts. These are useful refusal ceilings, not a prelaunch finite storage allocation. Only8192bytes are globally reserved for counter replacement; no protected final receipt/certificate/outside-log reserve or finite bound for15mock supervisors/trial wrappers exists in the frozen plan. The parent merely reconciles and copies sources before spawning. External wrapper/lease/watchdog receipts outside ROOT are not included by AggregateBudget(ROOT). The report explicitly requires such an admission reservation but does not implement or supply its quantity.",
+      "minimal_correction": "Before granting a lease, freeze a small source-specific byte schedule for exactly19methods/12Journal fixtures/15mock cases and actual-parent completion: current root inventory and source snapshot; Journal retained+temporary peaks; trial and mock lifecycle files; all deliberate certificate partials and outstanding reservations; assertion/result/child reports; certificate plus final/deadline receipts; counter old/new/temp allowance; child and outside logs. Protect final/failure/outside headroom from ordinary work (or prove the finite maximum leaves it), refuse before spawn if it does not fit, and count all outside files in the same inclusive16MiB or explicitly change the requested accounting. No universal serializer/full-training payload theorem is required. If the cap trips, quarantine and retain a bounded failure receipt; do not assert successful completion from the cap."
+    }
+  ],
+  "finite_storage_arithmetic": {
+    "frozen_bound_files_bytes": 536070,
+    "current_package_regular_files": 43,
+    "current_package_bytes": 549393,
+    "source_snapshot_bytes_exact_frozen_py_md_plus_plan": 402561,
+    "journal_cohort_refusal_ceiling_conservative_12_times_1MiB": 12582912,
+    "child_console_cap": 1048576,
+    "counter_allowance": 8192,
+    "unallocated_remainder_after_these_items": 2185582,
+    "remainder_is_not_a_verified_envelope": true,
+    "still_requires_explicit_coverage": [
+      "outside-cohort trial/control/poison metadata",
+      "15mock supervisor records/certificates/reconciliation/retained failed temporaries",
+      "main supervisor claim/source evidence maps/certificate",
+      "report/result/final/deadline receipts",
+      "outside launcher stderr/stdout/bootstrap failures/watchdog receipts",
+      "protected failure/finalization headroom"
+    ],
+    "counter_is_logical_file_payload_accounting_not_APFS_physical_volume": true,
+    "caps_do_not_prove_completion": true
+  },
+  "thread_scope_note": "Child library thread variables are set before child interpreter import. Actual-parent readonly validation imports durability/object_pool and NumPy after child exit; parent environment must also be constrained externally before launch. This is finite serializer import, not scientific numeric execution.",
+  "prelaunch_failure_note": "Exceptions before run_checks.py:226 are outside the runner receipt path. External admission must consume/log a launch even when no Supervisor root/claim exists, and must preserve unknown outcomes without retry. Failure before any launch is distinguishable from a failed launched interpreter.",
+  "cleanup_note": "Only exact owned processes/groups may be targeted. start_new_session=True isolates worker from parent. Parent kill alone, shell timeout alone, empty log, or missing child record does not prove no surviving worker. No requirement for a universal machine-wide process census.",
+  "scientific_boundary": {
+    "full_scientific_payload_draft_accepted": false,
+    "NumPy_scalar_omission_still_open": true,
+    "scalar_omission_blocks_this_finite_builtin_serializer_fixture": false,
+    "scientific_acceptance_available": false,
+    "new_scientific_runs_authorized": false
+  },
+  "historical_resources": {
+    "E03_seconds_unchanged": 577.320322292071,
+    "E04_seconds_unchanged": 82.65840783398016,
+    "unused_prior_allowance_reused": false
+  },
+  "minimal_followup": "Coordinator/experiment owner should supply one frozen outer-launch/watchdog accounting addendum and one finite fixture byte schedule with protected closure space. Independent outcome/lifecycle review is separate; this report does not approve that gate. Review only the new deltas and then issue an expiring single-use lease bound to the exact reviews, source freeze and plan if both gates pass.",
+  "exact_bindings": [
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/MANIFEST_R1.json",
+      "sha256": "0dca1ea9e7f5a0f8b5eeda8ee159b15437a40e58ff5de00e79b0477227362dca",
+      "bytes": 6732
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/SOURCE_FREEZE.json",
+      "sha256": "ea206e0534422012190488e0441a7dcc3d985a6edbb07cd68fd74dcc4a64624c",
+      "bytes": 2758
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/ADMISSION_PROPOSAL.json",
+      "sha256": "9868998285912a99a89b8ef53f9667c35caf04066d3f5854cd005b2bf23b5f59",
+      "bytes": 1242
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/RESOURCE_PROPOSAL.md",
+      "sha256": "01b68ba854dc763821ce9dfe78b2c35ecdbd1ee6a983b55920fd10b6c2aadc69",
+      "bytes": 9327
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/FAULT_PLAN.json",
+      "sha256": "09811fb9ad288c68d96bf188d78bc2ebcb4dbc116c10febeb5566d51b96dd2c7",
+      "bytes": 18384
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/FAULT_FIXTURES.json",
+      "sha256": "2e8ef4ed5c7dfe50ee46c9a8201aa53973411629af3c8324feffd78355700cae",
+      "bytes": 16089
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/run_checks.py",
+      "sha256": "3a70506356e0abd031fdd453f5ee904f38fed6116a429ae36e929916d8e2f1b2",
+      "bytes": 19489
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/attempts.py",
+      "sha256": "ebcad128fcc95d62c8482e749b13f713affd0ce85121480b24377de5fc741ce1",
+      "bytes": 40887
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/io_bounds.py",
+      "sha256": "0a17d8fa75b78f57bbca83277dffc3bd1692005dec75194d1d03269d453eaf0f",
+      "bytes": 18668
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/durability.py",
+      "sha256": "d5e5d14139e53dc32de7fafd16eb3746add6957dcc8fd9f3d0e9b4168f9d8fb6",
+      "bytes": 61544
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/evidence.py",
+      "sha256": "5c126fe866ed82c3dcf3e61d22f71d2a0f7178e493a61b7166e67fb650adf7f3",
+      "bytes": 26625
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/object_pool.py",
+      "sha256": "c4eb2e0739921bd9c1c015ca667f81448557b233c9582a3d944909d8492ab7d1",
+      "bytes": 38150
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/tests/test_outcome_policy.py",
+      "sha256": "4b7cbb1bbf517fc53d15c4d31ffbd4c355c16522e5f5f314083bde6b7402673f",
+      "bytes": 31277
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/RESOURCE_LEDGER_SOURCE_ONLY.json",
+      "sha256": "aee77c4009ec375fb77f0f4e548d8902e8bb02f686ef283b3279d5016a5fc332",
+      "bytes": 850
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_io_v3_r1/DELIVERY_ADDENDUM.json",
+      "sha256": "314cd7d70db2039d64cf7c56078fdcd293f6bb68d56104059d4b46a7996089b8",
+      "bytes": 2210
+    },
+    {
+      "path": "research/continuous_20261012/AUTHORIZATION.md",
+      "sha256": "3927c7064e41e5af894ac2539c6e92a59c9778ad151753d42809cbc4949c3313",
+      "bytes": 5301
+    },
+    {
+      "path": "research/continuous_20261012/CONTROL.json",
+      "sha256": "3a84713189e1abee9f22f80d4afb82a97e5a5105e647522611abe5740c8074e7",
+      "bytes": 41603
+    }
+  ],
+  "method": "Local source/AST/hash/read-only size arithmetic. No target module import, test execution, numerical code execution, compiler, model/data read or owner edit; independent lifecycle proof review not duplicated.",
+  "limits": "No observed timing or storage result is fabricated. This is an admission source review for a finite workload, not a universal filesystem/runtime guarantee. All package bindings were rechecked at report creation; later file/source edits need new freeze and affected review."
+}

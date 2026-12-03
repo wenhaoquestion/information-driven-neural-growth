@@ -1,0 +1,76 @@
+import Project.OrthogonalBirthControl
+set_option format.width 140
+#check @Project.OrthogonalBirthControl.orthogonal_pairing
+#print axioms Project.OrthogonalBirthControl.orthogonal_pairing
+#check @Project.OrthogonalBirthControl.rotate_squaredNorm
+#print axioms Project.OrthogonalBirthControl.rotate_squaredNorm
+#check @Project.OrthogonalBirthControl.incoming_rotate
+#print axioms Project.OrthogonalBirthControl.incoming_rotate
+#check @Project.OrthogonalBirthControl.rotate_projector
+#print axioms Project.OrthogonalBirthControl.rotate_projector
+#check @Project.OrthogonalBirthControl.birth_incomingParameters
+#print axioms Project.OrthogonalBirthControl.birth_incomingParameters
+#check @Project.OrthogonalBirthControl.birth_outgoingParameters
+#print axioms Project.OrthogonalBirthControl.birth_outgoingParameters
+#check @Project.OrthogonalBirthControl.birth_logits
+#print axioms Project.OrthogonalBirthControl.birth_logits
+#check @Project.OrthogonalBirthControl.birth_rawGradient
+#print axioms Project.OrthogonalBirthControl.birth_rawGradient
+#check @Project.OrthogonalBirthControl.newGradient_rotate
+#print axioms Project.OrthogonalBirthControl.newGradient_rotate
+#check @Project.OrthogonalBirthControl.birth_norm
+#print axioms Project.OrthogonalBirthControl.birth_norm
+#check @Project.OrthogonalBirthControl.birth_norm_rotate
+#print axioms Project.OrthogonalBirthControl.birth_norm_rotate
+#check @Project.OrthogonalBirthControl.alpha_positive
+#print axioms Project.OrthogonalBirthControl.alpha_positive
+#check @Project.OrthogonalBirthControl.alpha_rotate
+#print axioms Project.OrthogonalBirthControl.alpha_rotate
+#check @Project.OrthogonalBirthControl.old_first_step
+#print axioms Project.OrthogonalBirthControl.old_first_step
+#check @Project.OrthogonalBirthControl.old_first_step_rotate
+#print axioms Project.OrthogonalBirthControl.old_first_step_rotate
+#check @Project.OrthogonalBirthControl.coordinateStep_parameter
+#print axioms Project.OrthogonalBirthControl.coordinateStep_parameter
+#check @Project.OrthogonalBirthControl.normalized_fresh
+#print axioms Project.OrthogonalBirthControl.normalized_fresh
+#check @Project.OrthogonalBirthControl.normalized_fresh_clipped
+#print axioms Project.OrthogonalBirthControl.normalized_fresh_clipped
+#check @Project.OrthogonalBirthControl.applyGradient_loss_derivative
+#print axioms Project.OrthogonalBirthControl.applyGradient_loss_derivative
+#check @Project.OrthogonalBirthControl.birth_pairing
+#print axioms Project.OrthogonalBirthControl.birth_pairing
+#check @Project.OrthogonalBirthControl.full_step_loss_derivative
+#print axioms Project.OrthogonalBirthControl.full_step_loss_derivative
+#check @Project.OrthogonalBirthControl.full_step_difference_derivative
+#print axioms Project.OrthogonalBirthControl.full_step_difference_derivative
+#check @Project.OrthogonalBirthControl.newborn_first_step
+#print axioms Project.OrthogonalBirthControl.newborn_first_step
+#check @Project.OrthogonalBirthControl.birth_variance
+#print axioms Project.OrthogonalBirthControl.birth_variance
+#check @Project.OrthogonalBirthControl.local_correction_positive
+#print axioms Project.OrthogonalBirthControl.local_correction_positive
+#check @Project.OrthogonalBirthControl.initial_step_loss
+#print axioms Project.OrthogonalBirthControl.initial_step_loss
+#check @Project.OrthogonalBirthControl.orthogonal_birth_full
+#print axioms Project.OrthogonalBirthControl.orthogonal_birth_full
+#check @Project.OrthogonalBirthControl.blockScore_epsilon_limit
+#print axioms Project.OrthogonalBirthControl.blockScore_epsilon_limit
+#check @Project.OrthogonalBirthControl.blockScore_signed_permutation
+#print axioms Project.OrthogonalBirthControl.blockScore_signed_permutation
+#check @Project.OrthogonalBirthControl.zero_block_orientation
+#print axioms Project.OrthogonalBirthControl.zero_block_orientation
+#check @Project.OrthogonalBirthControl.rotated_scaled_frame_gram
+#print axioms Project.OrthogonalBirthControl.rotated_scaled_frame_gram
+#check @Project.OrthogonalBirthControl.scaled_frame_gram
+#print axioms Project.OrthogonalBirthControl.scaled_frame_gram
+#check @Project.OrthogonalBirthControl.newGradient_scaled
+#print axioms Project.OrthogonalBirthControl.newGradient_scaled
+#check @Project.OrthogonalBirthControl.rotate_scaled_frame
+#print axioms Project.OrthogonalBirthControl.rotate_scaled_frame
+#check @Project.OrthogonalBirthControl.scaled_frame_row_norm
+#print axioms Project.OrthogonalBirthControl.scaled_frame_row_norm
+#check @Project.OrthogonalBirthControl.rotate_linear_combinations
+#print axioms Project.OrthogonalBirthControl.rotate_linear_combinations
+#check @Project.OrthogonalBirthControl.positive_gap_small_rate
+#print axioms Project.OrthogonalBirthControl.positive_gap_small_rate

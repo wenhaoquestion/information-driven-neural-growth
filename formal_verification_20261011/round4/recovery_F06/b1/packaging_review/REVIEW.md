@@ -1,0 +1,29 @@
+# Minimal packaging additions for the 61-module checkpoint
+
+This is a read-only packaging proposal. I read the freezer, the accepted993 **manifest only**, current source identities and F06 evidence layout. I did not run a compiler, alter canonical state, hash the745 baseline members, or create a checkpoint.
+
+## Required corrections
+
+1. **Restore whole original inputs.** The stock freezer does not select `source_inputs/`, and that directory does not exist in the live deliverable. The accepted993 checkpoint manually added9 files (212,669 bytes) covering the30 currently complete originals. `FULL_SOURCE_COPY_MAP.json` lists exact baseline read paths, destination paths and expected hashes; copy them under the same `source_inputs/` names. After final promotions, resolve canonical_source **and** source_proof for every complete/refuted original. B1/B2 keep the already-listed formal interface and also need the complete `BIRTH_STEP_GEOMETRY.md`; its exact bytes are already selected through the mechanism source delta. Do not replace whole contextual inputs with extracted theorem prose.
+2. **Retain the source corpus and manual review support.** Add `audit/frozen_sources/**`, its manifest/fidelity check and current source-snapshot lineage records; current `audit/CLAIM_REGISTRY.md` and source dependency graphs; `round4/frozen_auxiliary_sources/**`, `evidence_inputs/**`, `source_clarifications/**`, and `delegated_semantic_reviews/**`. The84 current manual source records and referenced comparison passages must each resolve to an actual packaged whole file with the stated hash. The stock freezer already selects the current top-level manual/source inventory, corpus coverage, source graph, adjudication and handoff JSON/Markdown, but omits these nested supports.
+3. **Add the F06 application/review chain.** Include the root F06 Python scripts; semantic intake receipt; Phase4 receipt and schema amendment; independent `source_review/**` with frozen inputs; B2's `semantic_checkpoint_review/**`; source-delta application receipts and new `claims.json`/manifests/frozen sources. Keep the current R1, checked-operation cost, and ridge versions with their conditional/domain qualifications. Add the R1 and other referenced registry/source-inventory scripts listed in `EXPLICIT_PATHS.txt`. Do not silently bind checked-cost claims to later adapter code.
+4. **Add exact final B1/B2 proof evidence.** Include non-cache final B1 `v2/**`, nonduplicated B1 root logs/receipts/source/audit records, B2 root final source/strict/type/axiom evidence, both peer reviews, and final `source_review/proof_fidelity/**`. B1's accepted final hash is `7d183ff0…`; B2 is `f96e254e…`. Bind the final review and exact declaration export actually used by canonical integration; a glob alone is insufficient. Older B1 v1 is partial-domain provenance and must not supply V2 completion credit.
+5. **Freeze the finished unified state.** Current61 production modules, updated mappings/reviews/registry/technical records, `unified/MODULE_MANIFEST.json`, and the completed current build/type/axiom/dependency/replay command set must all agree. The stock freezer normally selects the current command directory and replay log; explicitly verify that the F06 paths are selected after the build ends. Include the final integration/replay receipts and any new integration script produced after this review. Do not freeze the still-running command journal.
+
+The machine-readable allow rules and exact paths are in `REQUIRED_ADDITIONS.json`. They supplement the stock selected set; they are not a replacement for current registry, mappings, paper or technical records.
+
+## Required exclusions and reference treatment
+
+Filter **before copying** both the freezer's recursive `source_deltas/**` selection and its `ev.parent.glob('*')` proof-evidence selection. Exclude private `.olean`/`.ilean` caches, `.lake`, B1 private `artifacts/`, the duplicate `v1_checkpoint/` tree, `unified/before/`, and named `before_*` / `prior_registry_at_application.json` backups. Six observed registry backups alone total88,157,523 bytes. Keep originals where they are; this is a packaging exclusion, not deletion. Preserve one current canonical registry and one current manual inventory.
+
+Some old submanifests enumerate those deliberately excluded caches/backups. Keep such manifests as **historical lineage**, copy the accepted993 and B1-v1 manifests to the proposed `provenance/` paths, and emit an exclusion/relocation index with hashes and reasons. Do not alter old manifests or pretend each historical subpackage was copied whole. Operational proof/source/review/log references must still resolve inside the new checkpoint; only historical cache/backup lineage may be explicitly external. Identical source copies may share one packaged byte object through an explicit `(original_path, sha256) → local_path` index.
+
+## Final assertions
+
+Before setting self-contained flags, check:
+
+- Every complete/refuted original's source and proof-context reference, every manual source/comparison reference, every accepted fidelity/type/axiom reference, and every final command/replay log resolves locally with the exact stated hash.
+- All61 production hashes agree across scope, declaration export, mappings, reviews, dependency output and fresh replay. No source is still moving.
+- The five new source-only assertions retain their exact statements and qualifications; extra proof credit is only whatever the final accepted B1/B2 source reviews justify. Derive counts from the final registry, not this review's observed229/30 state.
+- The unchanged paper source/PDF/support bytes remain included with their old validation identity; no new paper export or validation is inferred.
+- `semantic_denominator_complete` remains false. Final manifest hashes are computed from copied bytes. The prior745-file package need not be rehashed to discover these missing paths.

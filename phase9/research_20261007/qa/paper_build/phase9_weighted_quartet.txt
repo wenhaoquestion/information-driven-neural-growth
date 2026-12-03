@@ -1,0 +1,1375 @@
+                  Sharp Weighted Four-State Hierarchy Prices
+                          for Polynomial Curvature
+
+                                               Wenyu Huang
+                                      University of California San Diego
+
+                                    Phase 9 follow-up working paper
+                                            7 October 2026
+
+    Status. The mathematical arguments received internal independent review. This is not external
+    peer review or formal verification. Historical originality has not been established, and no priority
+    claim is made.
+
+                                                  Abstract
+          We determine the degree order of optimal two-/three-capacity hierarchy prices on four
+      weighted source states. For nonnegative polynomial curvature of degree at most r, with arbitrary
+      positive probabilities and posterior locations, the deterministic and stochastic worst-case prices
+      are both Θ(r2 /(log r)2 ). The upper bound is explicitly 1936r2 /(log r)2 for r ≥ 2. Its proof
+      selects a weighted triple using the two middle masses, compares its exact Jensen kernel with the
+      outer-pair kernel, and combines classical Markov and Chebyshev inequalities. A full endpoint
+      lower construction
+                      R √ from the preceding working paper is reproduced. Separately, the2 classical
+      coordinate h =       φ′′ has unavoidable two-sided partition-comparison distortion Ω(r log r) for
+      one strictly positive polynomial and one three-state source whose actual all-capacity hierarchy
+      price is one. This limits that comparison method, not the optimal hierarchy. We also give
+      an exact oracle equivalence for restricted indicator-ReLU splitting and show why unrestricted
+      neuron count does not inherit it. Classical Jacobi endpoint moments identify sharp oriented
+      Bregman asymmetry in an appendix. Arbitrary-source-count degree orders, learning guarantees,
+      and nonvanishing absolute-risk separations remain outside the conclusions.
+
+
+1    The four-state problem and the result
+Separately optimal finite representations can be incompatible: an optimal three-cell partition need
+not refine an optimal two-cell partition. Under a strictly proper binary loss, the excess Bayes risk
+of a representation is a scalar Jensen distortion. Its hierarchy price is the smallest simultaneous
+multiplicative factor when the two-cell representation must be obtained by coarsening the three-cell
+one.
+    The preceding Phase 8 working paper [7] established a sharp Θ(r/ log r) degree envelope for four
+equal source masses and an Ω(r2 /(log r)2 ) lower bound when positive masses and posterior gaps
+may vary with degree. Its general two-capacity upper bound was O(r2 ). The present paper closes
+this logarithmic gap for exactly four states: if Cbrdet and Cbrstoch denote the arbitrary-positive-weight
+four-state envelopes, then, for an absolute c > 0 and all sufficiently large r,
+                                      r2                b det ≤ 1936 r
+                                              b stoch ≤ C
+                                                                        2
+                               c            ≤ C r         r                  .                             (1)
+                                   (log r)2                         (log r)2
+
+                                                       1
+Sharp weighted four-state hierarchy prices                                                             Phase 9
+
+
+All logarithms are natural, and r is the degree of the curvature φ′′ , not of the generator φ.
+    The upper proof retains the original source masses in every cell kernel. An isolated weighted
+triple cannot support the required degree inference: even constant curvature gives a counterexample
+to the naive pair of three-point cost inequalities. The successful argument chooses between the two
+adjacent triples using their common middle masses. It then replaces the selected triple kernel by its
+outer-pair kernel, with error controlled by the two adjacent costs. This permits a nearby polynomial
+peak to force enough curvature mass in the middle-pair interval. The explicit estimate is
+                                                      √
+                                      R2 ≤ 16r2 e20r/ R        (R ≥ 128),
+where R is the actual deterministic price. No lower bound on a source mass or posterior gap appears
+in the constants.
+
+ Domain                               Established degree order or            Status in this paper
+                                      bound
+ Four states; arbitrary positive      Θ(r2 /(log r)2 ) in both models        Sharp order; full upper and lower
+ weights; capacities two and three                                           proofs
+ Four states; all capacities          Same price as capacities two and       One and four outputs add no cost
+                                      three
+ Arbitrary finite source count;       Prior upper 1 + 128r2 ; lower          General degree order remains
+ two prescribed capacities            Ω(r2 /(log r)2 ) witnessed at (2, 3)   open
+ Arbitrary finite source count; all   Prior upper 256r2 Kr ; same lower,     General degree order remains
+ capacities                           where Kr = 2 log(64r2 ) + 1/4          open
+ One Rsource and the coordinate       Comparison condition factor            Method obstruction; example has
+       √
+ h=      g                            Ω(r2 log r)                            hierarchy price one
+
+Table 1: Distinct quantifiers. The general-source upper bounds are prior Phase 8 results, not
+new consequences of the four-state proof. Upper statements also bound stochastic prices; lower
+statements apply to both models.
+
+    Two further points prevent overinterpretation. First, a comparison of Bregman costs with
+squared distances may be much worse than the hierarchy itself. Section 4 realizes both sharp
+comparison losses for the same positive polynomial and the same three-state source. Second, an
+exact partition model can be embedded in a restricted indicator-ReLU class, but an unrestricted
+single ReLU already fits every posterior on the same one-hot domain. Section 5 therefore states an
+oracle equivalence with its constraints, rather than a neural-width or training theorem.
+
+Relation to classical tools and prior work. Bregman centroids and proper-loss regret identities
+are classical [2, 4, 11]. Hierarchical clustering approximation has an established literature, including
+Lin et al. [9] and Arutyunova–Röglin [1]. The present four-state upper proof does not invoke a general
+hierarchy-augmentation theorem. Its polynomial ingredients are classical Markov and      √ Chebyshev
+inequalities [12, 10]. Explicit squared-Chebyshev endpoint needles and exp(−cr d) endpoint
+tails occur in Slot–Laurent [13, Section 4.1], with earlier attribution there; related O(log2 r/r2 )
+approximation bounds appear in [14]. The endpoint lower proof below supplies its own normalization
+and weighted kernel estimates and does not claim the needle construction as new.
+    The exact Jacobi first-moment calculation in Appendix B is a classical positive-quadrature
+consequence, with a direct antecedent in de Klerk–Laurent [3] and related spectral formulations
+in Lasserre [8]. These approximation problems do not establish partition incompatibility or the
+hierarchy order in (1). The focused source check is bounded, not an exhaustive originality review.
+
+                                                       2
+Sharp weighted four-state hierarchy prices                                                                          Phase 9
+
+
+2    Distortion, channels, and hierarchy prices
+Let a source index X take values in {1, . . . , N } with probabilities pi > 0, i pi = 1, and posterior
+                                                                                                P
+
+locations xi ∈ [0, 1]. Unless stated otherwise, φ is differentiable and strictly convex. For polynomial
+results it is C 2 with nonnegative, nonzero polynomial curvature g = φ′′ . Such a polynomial vanishes
+on no nonempty interval, so φ is strictly convex even when g has isolated zeros. The oriented
+Bregman divergence is
+                                Bφ (x, y) = φ(x) − φ(y) − φ′ (y)(x − y).
+For a partition P , set
+                                                                                                           P
+                                                                                                           i∈C pi xi
+             X                                X                                        X
+ Dφ (P ) =         Dφ (C),     Dφ (C) =             pi φ(xi )−pC φ(mC ),      pC =           pi ,   mC =               . (2)
+             C∈P                              i∈C                                      i∈C
+                                                                                                               pC
+
+Cell costs always use original source probabilities, without conditional renormalization. Write D(AB)
+for the cost of the cell containing states A, B, and similarly for larger cells. The flat optimum OPTk
+is the minimum of Dφ (P ) over partitions with at most k cells. Refinement never increases distortion.
+Lemma 2.1 (Centroids and curvature kernels). For every cell C and report q ∈ [0, 1],
+                                X
+                                         pi Bφ (xi , q) = Dφ (C) + pC Bφ (mC , q).                                      (3)
+                                i∈C
+
+For u < v the two orientations are
+                                    Z v                                       Z v
+                      Bφ (v, u) =         (v − t)g(t) dt,       Bφ (u, v) =         (t − u)g(t) dt.
+                                     u                                         u
+                       R1
+Moreover Dφ (C) =       0 KC (t)g(t) dt, where
+                                             X
+                              KC (t) =             pi (xi − t)+ − pC (mC − t)+ ≥ 0.                                     (4)
+                                             i∈C
+
+Proof. Expand the Bregman expression and use i∈C pi (xi − mC ) = 0 to obtain (3). RTwice
+                                                                P
+
+integrating g gives the two orientation formulas and the identity φ(x) = φ(0) + φ′ (0)x + 01 (x −
+t)+ g(t) dt. Affine terms cancel in a Jensen gap, giving (4). Its nonnegativity is Jensen’s inequality
+for the convex hinge x 7→ (x − t)+ .
+
+   A deterministic hierarchy at capacities k < ℓ is a pair of partitions Hℓ ⪰ Hk , where ⪰
+denotes refinement and |Hj | ≤ j. When both flat denominators are positive, its price is
+maxj∈{k,ℓ} Dφ (Hj )/ OPTj . The minimum over all such pairs is ρφ,det . Unless specified otherwise,
+four-state prices use k = 2, ℓ = 3. There is no restriction that a hierarchical cell be contiguous in
+the ordered posterior locations.
+   For a channel X → Z, define
+                                                                                   
+                                     Dφ (Z) = Eφ(xX ) − Eφ E[xX | Z] .
+
+A stochastic hierarchy is a degradation chain X → Zℓ → Zk , with |Zj | ≤ j; its optimal price ρφ,stoch
+is the infimum of the same maximum ratio. The predictor is not supplied an additional public
+random seed.
+Lemma 2.2 (The stochastic and deterministic flat optima coincide). The infimum of Dφ (Z) over
+channels with at most k outputs is OPTk .
+
+                                                            3
+Sharp weighted four-state hierarchy prices                                                        Phase 9
+
+
+Proof. Realize any channel by a random function table U , independent of X: for each input draw
+one output according to that channel row. Conditional on U , the map is deterministic and has at
+most k outputs. Conditional Jensen implies
+
+                                  Eφ(E[xX | Z]) ≤ Eφ(E[xX | Z, U ]).
+
+Thus Dφ (Z) ≥ EU Dφ (Z | U ) ≥ OPTk . A deterministic minimizer gives the reverse inequality.
+
+Lemma 2.3 (Two-level deterministic comparison). For any finite source, strictly convex generator,
+and two output capacities with positive flat distortions,
+                                       1
+                                       2 ρφ,det ≤ ρφ,stoch ≤ ρφ,det .
+
+Proof. For a stochastic degradation chain, sample independent deterministic function tables for its
+encoder and coarsener, independently of the source, and call the pair of tables U . Conditional on U
+the two representations form an admissible deterministic hierarchy. Revealing U can only reduce
+Jensen distortion, so at each of the two levels k,
+
+                                        D(Zk ) ≥ EU D(Zk | U ).
+
+Let R be the price of this particular stochastic chain. The expected sum of the two deterministic
+conditional ratios is at most 2R. At least one table therefore has sum at most 2R, and its
+maximum ratio is no larger than its sum. Consequently ρφ,det ≤ 2R; take the infimum over chains.
+Deterministic chains are themselves admissible stochastic chains, proving the other direction. No
+public random seed is available to the actual predictor; revealing the tables is used only in this
+proof.
+
+    An all-capacity deterministic hierarchy has Hk+1 ⪰ Hk and |Hk | ≤ k for 1 ≤ k ≤ N ; the
+stochastic version is a chain X → ZN → · · · → Z1 . At zero optima we use the cost-inequality
+definition: the price is the smallest factor c for which Dφ (Hk ) ≤ c OPTk at every capacity, and
+likewise for channels. In particular a zero optimum requires zero hierarchical cost. On four states,
+any two-/three-capacity hierarchy extends by a constant output at capacity one and the identity at
+capacity four, so its all-capacity price is unchanged, in either model.
+    For an integer r ≥ 0, define Cbrdet and Cbrstoch as the suprema of these four-state two-/three-capacity
+prices over all positive probability vectors, all locations in [0, 1] with OPT2 , OPT3 > 0, and all
+generators with nonnegative, nonzero polynomial curvature of degree at most r. The generator,
+masses, and locations may all vary with r. Multiplying φ by a positive constant scales all distortions
+equally and preserves every price; adding an affine function preserves the distortions themselves.
+
+
+3    The sharp degree order for four arbitrary positive weights
+The four-state arbitrary-weight degree envelope has the sharp order announced in the introduction.
+The proof uses the original source weights in every Jensen kernel. Choosing the appropriate one
+of the two adjacent triples is essential: a corresponding assertion for an arbitrary weighted triple
+would be false.
+
+Theorem 3.1 (Weighted four-state degree bound). Let g = φ′′ be a nonzero polynomial of degree
+at most r, nonnegative on [0, 1]. Let four source states have arbitrary positive probabilities and
+posterior locations in [0, 1], and suppose that both flat distortions OPT2 and OPT3 are positive.
+
+                                                     4
+Sharp weighted four-state hierarchy prices                                                            Phase 9
+
+
+Write R = ρφ,det for the optimal deterministic hierarchy price at output budgets two and three. If
+r ≥ 1 and R ≥ 128, then
+                                                      20r
+                                                         
+                                       2       2
+                                      R ≤ 16r exp     √     .                                  (5)
+                                                        R
+In particular, if R ≥ 256 then
+                                       R(log R)2 ≤ 1936r2 .                                    (6)
+For every integer r ≥ 2 this gives the explicit uniform bound
+
+                                                                       r2
+                                    ρφ,stoch ≤ ρφ,det ≤ 1936                 .                            (7)
+                                                                    (log r)2
+Consequently, in the four-state degree envelopes permitting all positive weights and all posterior
+locations, both prices have sharp order
+                                                  !                                     !
+                                          r2                                    r2
+                          Cb det = Θ
+                            r                         ,       Cb stoch = Θ
+                                                               r                            .
+                                       (log r)2                              (log r)2
+
+The matching lower bounds follow from the endpoint construction, reproduced in Theorem A.1.
+
+Proof. We first record the two elementary polynomial estimates used below. If f ≥ 0 is a polynomial
+of degree at most r ≥ 1 on an interval E of length L > 0, and ME = maxE f , then the rescaled
+Markov inequality [12] gives
+                                                      LME
+                                        Z
+                                           f (t) dt ≥      .                                    (8)
+                                         E             8r2
+Indeed, ∥f ′ ∥∞ ≤ 2r2 ME /L. From a maximizer there is an available one-sided segment of length
+L/(4r2 ), and on this segment f ≥ ME /2.
+    If t0 lies to the right of E, at distance d from its right endpoint, the classical Chebyshev extremal
+inequality gives                                                               q
+                          |f (t0 )| ≤ ME Tr (1 + 2d/L) ≤ ME exp 2r d/L .                                  (9)
+                                                                                     √
+Here the second estimate follows from Tr (cosh s) = cosh(rs) and arcosh(1+x) ≤ 2x. To see the first
+estimate directly, rescale E to [−1, 1] and divide by ME . If a degree-at-most-r polynomial F bounded
+by one there had |F (z)| > Tr (z) at z > 1, change its sign if necessary and set λ = Tr (z)/F (z) ∈ (0, 1).
+At the r + 1 alternating extrema of Tr , the polynomial Tr − λF has the same strict alternating signs
+as Tr , giving r roots in [−1, 1], as well as its root at z. This contradicts its degree. These estimates
+are classical polynomial tools, not new approximation results.
+    The sole optimizer conflict is still the middle pair. Positive OPT3 implies that the four posteriors
+are distinct; label them A < B < C < D. For a cell or pair, retain its original source weights
+without conditional renormalization. Put
+
+pL = D(AB),      q = D(BC),       pR = D(CD),             Q = pL + p R ,     TL = D(ABC),       TR = D(BCD).
+
+Contiguous flat optimizers exist for arbitrary positive weights: for fixed centers a < b, the difference
+Bφ (x, a)−Bφ (x, b) is affine in x with positive slope, so nearest-center assignments are contiguous, and
+updating to weighted centroids cannot increase distortion. Strict convexity and distinct posteriors
+ensure that the optimum fills its budget.
+    For every weighted triple, its kernel dominates the two constituent adjacent-pair kernels on their
+respective disjoint interiors. One way to see the domination is to merge a pair first and then merge
+
+                                                          5
+Sharp weighted four-state hierarchy prices                                                              Phase 9
+
+
+its weighted centroid with the remaining state; the additional Jensen gap is nonnegative, including
+for each hinge generator. Thus
+
+                                     TL ≥ pL + q,           TR ≥ q + pR .
+
+If AB is a cheapest adjacent pair, the only incompatible contiguous coarse candidate is A | BCD;
+its cost obeys TR ≥ q + pR ≥ pL + pR = Q, so a compatible flat-optimal coarse partition can be
+chosen. The case of CD is its reflection. If BC is cheapest and either triple split is flat optimal, it
+too has compatible flat optima. Hence either R = 1, or we may work with the sole conflict
+
+                                       OPT3 = q,            OPT2 = Q,
+
+where the optimal fine pair is BC and the optimal coarse split is AB | CD.
+    The hierarchy retaining that coarse split and its cheaper outer fine pair, and the two hierarchies
+retaining the fine pair BC and an adjacent triple, give the admissible-candidate inequalities
+                                   min(pL , pR )                TL               TR
+                            R≤                   ,       R≤        ,        R≤      .                       (10)
+                                       q                        Q                Q
+They use feasible deterministic hierarchies only. They do not require an exhaustion of optimal
+noncontiguous hierarchies.
+   Choose the triple by the middle masses. Reflect the ordered configuration if necessary so that
+pB ≤ pC . Use the triple BCD, and affinely normalize its own hull to [0, 1]:
+
+       B = 0,    C = c ∈ (0, 1),     D = 1,          (pB , pC , pD ) = (u, v, w),     0 < u ≤ v,   w > 0.
+
+The fourth point is not used in the polynomial estimates. If the original triple hull has length L0 ,
+the transformed curvature is L20 g(B + L0 t), preserving the curvature degree, nonnegativity, and all
+the costs under discussion. Denote it again by g.
+    Let K be the triple kernel, let kq and kp be its two adjacent-pair kernels, and let H be the kernel
+of its two outer states with their original weights:
+
+                          K(t) = min{ut + v(t − c)+ , w(1 − t) + v(c − t)+ },
+                         kq (t) = min{ut, v(c − t)} 1[0,c] (t),
+                         kp (t) = min{v(t − c), w(1 − t)} 1[c,1] (t),
+                          H(t) = min{ut, w(1 − t)}.
+                          R1        R1               R1
+In particular T := TR =    0 Kg, q = 0 kq g, and pR = 0 kp g. Write S = pR + q. By (10),
+
+                                Q     T                                T   T   2T
+                          q≤       ≤     ,           S ≤Q+q ≤            +   ≤    .                         (11)
+                                2R   2R2                               R 2R2   R
+   Two pointwise facts make these estimates uniform in the weights. First,
+
+                                          0 ≤ K − H ≤ kq + kp .                                             (12)
+
+For t < c, the difference is min{ut, w(1 − t) + v(c − t)} − min{ut, w(1 − t)}, which lies between zero
+and min{ut, v(c − t)} = kq (t). For t > c, interchange the two sides to obtain the bound by kp (t).
+Second, for t < c, K(t) ≤ ut gives
+                               kq (t)          v(c − t)                  c−t
+                                                                               
+                                      ≥ min 1,                  ≥ min 1,     .
+                               K(t)               ut                      t
+
+                                                        6
+Sharp weighted four-state hierarchy prices                                                   Phase 9
+
+
+For t > c, put ∆ = t − c. The elementary inequality min{B, C}/ min{A + B, C} ≥ B/(A + B), for
+positive A, B, C, gives
+                                   kp (t)      v∆        ∆
+                                          ≥         ≥        .
+                                   K(t)     ut + v∆   c + 2∆
+Endpoint values follow by continuity; ratios need only be used inside (0, 1), where K > 0.
+   A large peak and a nearby interval with small curvature cost. Assume R ≥ 128 and put
+                             16     1
+                            ε=   ≤ ,       I = {t ∈ [0, 1] : |t − c| ≤ εc}.
+                             R      8
+The preceding pointwise inequalities imply, outside I,
+                                                     ε
+                                       kq + kp ≥         K.
+                                                  1 + 2ε
+Consequently
+                                                            1 + 2ε    5T
+                                        Z
+                                                   Kg ≤            S≤    .
+                                         [0,1]\I               ε      32
+By (12) and (11),
+                                            5T        53T      3T
+                                  Z
+                                       Hg ≥ T −−S ≥        ≥      .
+                               I            32         64       4
+On I, H(t) ≤ ut ≤ u(1 + ε)c, and |I| ≤ 2εc. Thus there exists t0 ∈ I such that
+                                                                   T
+                                                   g(t0 ) ≥            .                        (13)
+                                                                 4εuc2
+This estimate uses H ≤ ut, rather than dividing by H(c), which could be arbitrarily small as weights
+or gaps degenerate.
+    Consider the interval
+                                       E = [c/4, c(1 − 2ε)].
+Its length is at least c/2. The point t0 lies to its right at distance at most 3εc. On all of E, both
+terms in kq (t) = min{ut, v(c − t)} are at least 2uεc: indeed t ≥ c/4 ≥ 2εc, c − t ≥ 2εc, and v ≥ u.
+With ME = maxE g, the extrapolation estimate (9) and (13) give
+                                          √    √                        T
+                                                                               
+                                                                                  20r
+                                                                                    
+                         ME ≥ g(t0 ) exp(− 24 r ε) ≥                      2
+                                                                            exp − √   ,
+                                                                      4εuc          R
+       √
+where 4 24 < 20. The mass estimate (8) now yields
+                                              Z
+                                 q ≥ 2uεc              g(t) dt
+                                                   E
+                                             cME      T          20r
+                                                                              
+                                      ≥ 2uεc     2
+                                                   ≥     2
+                                                           exp − √   .
+                                             16r     32r           R
+Combining this with q ≤ T /(2R2 ) proves (5).
+                                      √
+  Extract the degree order. Set z = r/ R > 0. Equation (5) implies
+                                 log(R/16) ≤ 20z + 2 log z ≤ 22z.
+                                      √
+For R ≥ 256, log(R/16) ≥ 12 log R, so R log R ≤ 44r, proving (6). For r ≥ 2, if R ≥ 256 and R > r,
+substitute log R ≥ log r to obtain (7). If R ≤ r, use (log r)2 ≤ r; if R < 256, use (log r)2 ≤ r2 and
+256 < 1936. Every deterministic hierarchy is stochastic admissible, with the same flat denominators,
+so the stochastic upper bound follows. The endpoint lower construction in Appendix A gives the
+two matching lower orders.
+
+                                                            7
+Sharp weighted four-state hierarchy prices                                                     Phase 9
+
+
+Quantifiers, normalization, and boundaries. The constant is independent of all positive
+source probabilities and all four distinct posterior locations. The proof does not impose a lower
+bound on a posterior gap or a source mass. All cell kernels use the original source weights; the
+selected triple is never conditionally renormalized. Only its posterior coordinate is rescaled, with
+the corresponding squared length factor in the curvature.
+    The matching lower witnesses can be placed in [1/4, 3/4] and represented by strictly proper
+losses in [0, 1/2], exactly as in Theorem A.1. For its notation d = (4 log n/n)2 , b = d2 , and
+Mn = max[−1/2,3/2] gn , the bounded-loss affine lift multiplies every distortion by 1/(4Mn ). The
+explicit feasible flat bounds therefore are
+                                              d4                      2d3
+                                 OPT3 ≤
+                              0< ]               ,          OPT2 ≤
+                                                         0< ]             .
+                                             4Mn                      Mn
+Since Mn ≥ 01 gn = 2 + d2 , both upper bounds tend to zero. The sharp hierarchy-price statement is
+             R
+
+multiplicative in excess risk; it does not supply nonvanishing absolute excess costs after bounded-loss
+normalization. No loss normalization is needed for the upper bound.
+    This theorem closes the gap only for four source states and budgets two and three. On four
+states the all-capacity problem has the same optimum, because the one-output and four-output
+levels are respectively the constant representation and the identity. The proof does not improve
+the existing O(r2 ) theorem for arbitrary finite source counts and two prescribed capacities, nor the
+O(r2 log(r + 2)) theorem for one hierarchy covering all capacities on arbitrary finite sources. It
+makes no claim of optimal leading constants or historical priority.
+
+3.1   Why a triple must be selected using all four states
+The preceding proof selects its triple according to the middle masses. The following constant-
+curvature example explains why that step cannot be discarded. Write PU V for a two-point Jensen
+distortion and TU V W for the three-point distortion, always with the original weights.
+Proposition 3.2 (The two three-point inequalities alone give no bound). Let q = PBC , S =
+PAB + PBC , and T = TABC . There is no finite degree-only bound on a parameter R from the
+inequalities
+                               q ≤ T /R2 ,     S ≤ 2T /R
+for arbitrary positive triple weights, even if the curvature is the constant polynomial g ≡ 1 and the
+locations are fixed.
+
+Proof. Take φ(x) = x2 /2, (A, B, C) = (0, 1/2, 1), and original weights (1, ε2 , ε) for 0 < ε ≤ 1.
+Common normalization of all weights is immaterial. The exact weighted variance identities give
+                                ε2                   ε2              ε + (ε2 + ε3 )/4
+                    PAB =              ,     q=            ,   T =                    .
+                            8(1 + ε2 )            8(1 + ε)            2(1 + ε + ε2 )
+In particular q ≤ ε2 /8, S ≤ ε2 /4, and T ≥ ε/6. Put R = ε−1/2 . Then
+                                                                     √
+                 q ≤ ε2 /8 ≤ εT = T /R2 ,     S ≤ ε2 /4 ≤ ε3/2 /3 ≤ 2 ε T = 2T /R.
+As ε ↓ 0, R → ∞ while the degree remains zero and all locations remain fixed.
+
+   Here R is only a formal parameter, not the price of a four-state hierarchy. The example obstructs
+the isolated three-point inference. The proof of Theorem 3.1 instead uses both triples through the
+common denominator Q and selects one with u ≤ v.
+
+                                                     8
+Sharp weighted four-state hierarchy prices                                                                              Phase 9
+
+
+4    Sharp limitations of the curvature-coordinate comparison
+                       R√
+The coordinate h =        g is classical in separable Bregman geometry [5, 6]. The next uniform
+estimate is the Phase 8 comparison [7], reproduced to make the obstruction self-contained. Let g = φ′′
+be a nonzeroR nonnegative  polynomial on [0, 1] of degree at most r ≥ 1. Put Kr = 2 log(64r2 ) + 1/4
+              xp
+and h(x) = 0 g(t) dt.
+Lemma 4.1 (Polynomial curvature-coordinate comparison). For every x, y ∈ [0, 1] and both orders
+of the arguments,
+                          1
+                            |h(x) − h(y)|2 ≤ Bφ (x, y) ≤ 8r2 |h(x) − h(y)|2 .                 (14)
+                        Kr
+The constants are uniform over the polynomial coefficients and over the location and length of the
+interval between x and y.
+
+Proof. The assertion is immediate for x = y. Fix u < v, and put L = v − u, µ = uv g(t) dt, and
+                                                                                                                   R
+
+M = max[u,v] g. Both µ and M are positive. The Markov mass estimates used here are
+
+                              8r2 µ
+                                                 Z v
+                                                                             Lµ
+                           M≤       ,                    |t − a|g(t) dt ≥                (a ∈ [u, v]).                     (15)
+                               L                     u                      64r2
+For completeness, Markov’s classical polynomial inequality [12], rescaled to [u, v], gives ∥g ′ ∥∞ ≤
+2r2 M/L. From a maximizer there is an available one-sided segment of length L/(4r2 ), on which
+g ≥ M/2. Integration gives the first estimate. For any a ∈ [u, v], the mass in {t ∈ [u, v] : |t − a| <
+L/(32r2 )} is at most LM/(16r2 ) ≤ µ/2. The complementary mass gives the second estimate.
+    The two divergence orientations are
+                                    Z v                                             Z v
+                     Bφ (v, u) =          (v − t)g(t) dt,            Bφ (u, v) =             (t − u)g(t) dt.
+                                     u                                               u
+
+Fix either of these values and denote it by B. Measure the coordinate s ∈ [0, L] from the endpoint
+where its linear kernel vanishes, and denote the resulting curvature by ge(s). Explicitly, ge(s) = g(v −s)
+for Bφ (v, u), and ge(s) = g(u + s) for Bφ (u, v). Then
+                              Z L                                                    Z Lq
+                       B=           sge(s) ds,            A := h(v) − h(u) =                      ge(s) ds.
+                               0                                                         0
+
+Taking a to be the zero-kernel endpoint in (15) gives
+
+                                      Lµ                                        512r4 B
+                                          ≤ B ≤ Lµ,                   M≤                .                                  (16)
+                                     64r2                                         L2
+
+    Set δ = L/(64r2 ) ∈ (0, L) and split A = A0 + A1 at s = δ. The short endpoint contribution
+satisfies                                           !2
+                                       Z δq
+                                 2                             B
+                                A0 =        ge(s) ds ≤ δ 2 M ≤ .
+                                        0                      8
+Weighted Cauchy–Schwarz gives
+                      Z Lq                       !2           Z L           ! Z                   !
+                                                                                L            ds
+                                         −1/2
+             A21 =            sge(s) s          ds       ≤          sge(s) ds                         ≤ B log(64r2 ).
+                       δ                                       δ                     δ       s
+
+Therefore A2 ≤ 2A20 + 2A21 ≤ Kr B, which proves the left inequality in (14).
+
+                                                               9
+Sharp weighted four-state hierarchy prices                                                                          Phase 9
+
+
+                                    p              √
+   For the other direction,            g(t) ≥ g(t)/ M implies
+                                                              µ2  Lµ
+                                                      A2 ≥       ≥ 2.
+                                                              M   8r
+Together with B ≤ Lµ, this proves B ≤ 8r2 A2 . Every estimate applies to either orientation,
+completing the proof.
+
+   For later use, define the transformed partition variance by
+                                                                 2
+                                                                            hC = p−1
+                                      X X                                              X
+                      Vh (P ) =                  pi h(xi ) − hC ,                 C          pi h(xi ).
+                                     C∈P i∈C                                           i∈C
+
+Minimizing the two sides of (14) over a center in each cell gives Kr−1 Vh (P ) ≤ Dφ (P ) ≤ 8r2 Vh (P ).
+This uses that h([0, 1]) is an interval, and does not assume h(mC ) = hC .
+
+4.1   Separate and simultaneous obstructions
+Let g ≥ 0 be a nonzero polynomial on [0, 1], let φ′′ = g, and put
+                      Z xq
+             h(x) =              g(t) dt,                              A = h(1) − h(0),
+                       0
+                                        Z 1                                                 Z 1
+              B− = Bφ (0, 1) =                tg(t) dt,               B+ = Bφ (1, 0) =            (1 − t)g(t) dt.
+                                         0                                                   0
+The orientation in these definitions is intentional. Define the two degree-uniform comparison
+constants
+                                     |h(u) − h(v)|2                                           Bφ (u, v)
+              Lr =         sup      sup             ,               Ur =      sup     sup                 ,
+                      g≥0, g̸≡0 u̸=v    Bφ (u, v)                           g≥0, g̸≡0 u̸=v |h(u) − h(v)|2
+                      deg g≤r                                               deg g≤r
+
+where u, v ∈ [0, 1] and each occurrence of h and φ belongs to the same g inside its supremum.
+Proposition 4.2 (The inverse logarithm cannot be removed). For every integer m ≥ 2, there is
+strictly positive polynomial curvature of degree 2m − 2 for which
+                                                                                      m
+                                   A2      Hm2                                        X   1
+                                      =           ∼ log m,                    Hm =          .
+                                   B−   2Hm − H2m                                     j=1
+                                                                                          j
+
+Consequently Lr = Θ(log(r +2)) by Lemma 4.1. In particular no absolute C can give |h(u)−h(v)|2 ≤
+CBφ (u, v) for all polynomial degrees.
+
+Proof. Set
+                                      m−1
+                                      X                    1 − (1 − t)m
+                        qm (t) =              (1 − t)j =                ,        gm (t) = qm (t)2 ,
+                                      j=0
+                                                                 t
+                                                                       √
+with the polynomial continuation qm (0) = m. On [0, 1], qm ≥ 1, so gm = qm and A = Hm . For
+every integer k ≥ 1,
+                                                k−1 Z 1
+                              1 − (1 − t)k
+                          Z 1                   X
+                                           dt =         (1 − t)j dt = Hk .
+                           0       t            j=0  0
+
+The identity [1−(1−t)m ]2 = 2[1−(1−t)m ]−[1−(1−t)2m ] therefore yields B− = 2Hm −H2m . Finally
+Hm = log m + O(1) and H2m − Hm = log 2 + o(1), proving the asymptotic. Taking m = ⌊r/2⌋ + 1
+supplies a witness for every degree-at-most-r envelope, rather than only an even subsequence.
+
+                                                               10
+Sharp weighted four-state hierarchy prices                                                  Phase 9
+
+
+Proposition 4.3 (The forward quadratic loss cannot gain a logarithm). For every integer m ≥ 2,
+there is nonnegative nonzero polynomial curvature of degree 4m − 4 such that
+
+                                                   B+    m2
+                                                      ≥       .
+                                                   A2   32768
+Consequently Ur = Θ((r+1)2 ) by Lemma 4.1. In particular an absolute bound Bφ (u, v) ≤ Cr2 |h(u)−
+h(v)|2 / log(r + 2) is false. The same asymptotic obstruction holds if curvature is required to be
+strictly positive.
+
+Proof. Let Tm be the Chebyshev polynomial characterized by Tm (cos θ) = cos(mθ). The quotient
+
+                                     1 − Tm (1 − 2t)
+                                 Fm (t) =            ,  Fm (0) = 1,
+                                          2m2 t
+                                                    √
+is a polynomial of degree m − 1. Writing θ = arcsin t shows that
+                                                  2
+                                       sin(mθ)                                  1
+                                                                                      
+                       Fm (t) =                        ,    0 ≤ Fm (t) ≤ min 1, 2 .
+                                        m sin θ                                m t
+Here | sin(mθ)| ≤ m sin θ follows from the geometric-sum formula for sin(mθ)/ sin θ, and the other
+bound uses | sin(mθ)| ≤ 1.
+   Set gm = Fm 4 , of degree 4m − 4. Since F ≥ 0,
+                                            m
+                           Z 1                             Z 1
+                                                  1                 dt     2   1   2
+                     A=          Fm (t)2 dt ≤        +                   = 2 − 4 ≤ 2.
+                            0                     m2        1/m2   m4 t2  m   m   m
+                           √          √
+If 0 ≤ t ≤ 1/(16m2 ), then t ≤ θ ≤ 2 t and mθ ≤ 1/2. The elementary estimate sin y ≥ y/2 for
+0 ≤ y ≤ 1/2 therefore gives Fm (t) ≥ 1/4. On this same interval 1 − t ≥ 1/2, whence
+                                        Z 1/(16m2 )
+                                                                                1
+                                B+ ≥                   (1 − t)Fm (t)4 dt ≥          .
+                                         0                                   8192m2
+Division by A2 ≤ 4/m4 proves the claimed bound. Taking m = ⌊r/4⌋ + 1 covers every sufficiently
+large degree-at-most-r envelope.
+                                             4 + m−8 , without changing the degree. Since
+                                                                                          √
+    For
+      √ strict positivity one may use gem = Fm                                              a+b≤
+√                                                 −4
+  a+ b, its coordinate length is at most 2/m +m ≤ 3/m , whereas its B+ is at least 1/(8192m2 ).
+                                              2             2
+
+Thus its ratio is at least m2 /73728. Both examples can be rescaled to have curvature at most one;
+positive curvature scaling changes B and A2 by the same factor.
+
+Proposition 4.4 (Both losses occur for one generator and one source). There are strictly positive
+polynomial curvatures of degree rR = 4m − 4 for which the product of the best two comparison
+                                     √
+constants in the coordinate h =        g is Ω(r2 log r). This remains true for the best two-sided
+partition-cost comparison constants chosen for a single three-point source. Nevertheless that source
+has deterministic and stochastic all-capacity hierarchy price exactly one.
+
+Proof. Using the two polynomials above, set
+
+                                       Gm (t) = m4 Fm (t)4 + qm (1 − t)2 .
+
+It is strictly positive on [0, 1] and has degree 4m − 4 for m ≥ 2; when m = 2 both terms
+                                                                                     √ have degree
+four or two, and in every case the higher-degree coefficient is positive. Write h′ = Gm .
+
+                                                            11
+Sharp weighted four-state hierarchy prices                                                                Phase 9
+
+
+                                                     √       √   √
+   On the left half interval, the inequality          a + b ≤ a + b and the preceding estimates imply
+                                                        Z 1          Z 1/2
+                                                    2          2              dt
+                   AL := h(1/2) − h(0) ≤ m                    Fm +               ≤ 2 + log 2 < 3.
+                                                         0            0      1−t
+
+The lower estimate Fm ≥ 1/4 on [0, 1/(16m2 )] gives
+
+                                                                    m2                           m2
+                              Z 1/2
+                                                                                 Bφ (1/2, 0)
+              Bφ (1/2, 0) =           (1/2 − t)Gm (t) dt ≥               ,                   ≥        .
+                               0                                   16384             A2L       147456
+
+On the right half, change variables s = 1 − t. Then
+                                                                              m
+                                                                                2−j
+                                             Z 1/2                            X
+                AR := h(1) − h(1/2) ≥                qm (s) ds = Hm −                   ≥ Hm − log 2.
+                                              0                               j=1
+                                                                                    j
+
+For t ≥ 1/2 we have m4 Fm (t)4 ≤ 16/m4 , so
+                                              Z 1
+                              Bφ (1, 1/2) =             (1 − t)Gm (t) dt
+                                                  1/2
+                                                                      2         2
+                                            ≤ 2Hm − H2m +              4
+                                                                         ≤ Hm + 4 .
+                                                                      m        m
+Consequently
+                                       A2R       (Hm − log 2)2
+                                               ≥               ∼ log m.
+                                   Bφ (1, 1/2)    Hm + 2/m4
+The two ratios for this same generator therefore have product Ω(m2 log m).
+    To transfer this obstruction to partition comparisons, consider the three locations 0, 1/2, 1 with
+weights proportional to 1, η, η 2 , where η > 0. Let PL merge the first two locations and let PR merge
+the last two. The other location is a singleton in each partition. In general a two-point cell with
+locations x, y and weights a, ηa satisfies, as η ↓ 0,
+
+                     Dφ ({x, y})                               Vh ({x, y})
+                                 −→ Bφ (y, x),                             −→ |h(y) − h(x)|2 .
+                         aη                                        aη
+
+The first limit follows by differentiating aφ(x) + aηφ(y) − a(1 + η)φ((x + ηy)/(1 + η)) at η = 0; the
+second follows from the exact weighted two-point variance. Overall normalization cancels from their
+quotient. It follows that
+
+                        Dφ (PL )    Bφ (1/2, 0)                    Vh (PR )        A2R
+                                 −→             ,                           −→             .
+                        Vh (PL )        A2L                        Dφ (PR )    Bφ (1, 1/2)
+
+For each m, choose sufficiently small positive η so both ratios are at least half their limits. Thus any
+constants c, C > 0 valid for every partition of this source, cVh (P ) ≤ Dφ (P ) ≤ CVh (P ), necessarily
+satisfy C/c = Ω(m2 log m). This choice permits η to depend on m; no assertion of a fixed minimum
+source mass is made.
+    Finally, for three states the single nontrivial capacity is two. Choose its flat optimum and extend
+by the singleton partition at capacity three and the one-cell partition at capacity one. This is a
+hierarchy with price one. Stochastic price is also one because its flat denominators coincide with
+the deterministic ones.
+
+
+                                                              12
+Sharp weighted four-state hierarchy prices                                                       Phase 9
+
+
+Exact scope of the obstruction. The separate orders of the comparison constants are sharp,
+and their product is sharp even when both constants can depend on the generator and source. Thus
+a transfer using a global two-sided comparison of all partition costs in this particular coordinate
+cannot improve its O(r2 log r) distortion factor in general. A method that uses additional structure
+or a different coordinate is not excluded. These statements do not give any growing hierarchy lower
+bound: the last construction deliberately has hierarchy price one. Divergence or partition-comparison
+distortion and hierarchy incompatibility are distinct claims.
+
+
+5    An exact finite indicator-growth bridge and its limits
+This section provides a deliberately restricted population model in which function-preserving growth
+and the deterministic partition hierarchy problem coincide. It is a specialization of proper-loss
+regret and the Bregman centroid identity, not a general neural-training result or a priority claim.
+    Fix an integer N ≥ 2, masses pi > 0 with N      i=1 pi = 1, and posterior values xi ∈ [0, 1]. The
+                                                  P
+
+admissible inputs are the standard basis vectors e1 , . . . , eN ∈ RN , and the population law is
+
+                            Pr(X = ei ) = pi ,         Pr(Y = 1 | X = ei ) = xi .
+
+Let φ ∈ C 1 ([0, 1]) be strictly convex. For definiteness use the proper loss
+
+                      ℓφ (q, y) = −φ(q) − φ′ (q)(y − q),        q ∈ [0, 1],   y ∈ {0, 1}.
+
+Adding a constant depending only on y changes none of the excess risks. Define Bφ (u, v) =
+φ(u) − φ(v) − φ′ (v)(u − v). The conditional regret of report q at posterior x is exactly Bφ (x, q), so
+strict convexity makes the loss strictly proper.
+    For a partition P of {1, . . . , N }, let wC ∈ {0, 1}N be the indicator of C ∈ P , and use the
+restricted ReLU network
+                                                          ⊤
+                                           X
+                              fP,q (z) =         qC ReLU(wC z),        qC ∈ [0, 1].
+                                           C∈P
+
+On every admissible input ei , this equals the report qC of its unique cell. Capacity counts the
+active leaf units |P |; there are no additional depth, split-search, sample, parameter-storage, or
+training-cost constraints. Hidden weights are constrained to these disjoint indicator vectors. Their
+ambient dimension N is not charged by the leaf count. For C ∈ P , put pC = i∈C pi and
+                                                                                       P
+
+mC = p−1
+           P
+        C    i∈C pi xi , and define
+                               X X                          
+                  Dφ (P ) =             pi φ(xi ) − φ(mC ) ,         OPTk = min Dφ (P ).
+                                                                               |P |≤k
+                              C∈P i∈C
+
+Write R(P, q) = Eℓφ (fP,q (X), Y ) and R∗ = Eℓφ (xX , Y ), with xei = xi .
+Theorem 5.1 (Exact oracle equivalence for indicator splitting). For every finite population just
+specified, the following statements hold. For every partition P and every report vector q,
+
+                              R(P, q) − R∗ = Dφ (P ) +
+                                                            X
+                                                                  pC Bφ (mC , qC ).                 (17)
+                                                            C∈P
+
+Thus the unique population-optimal reports are qC = mC , and the resulting excess risk is Dφ (P ).
+    Splitting a cell C = C0 ⊔ C1 into two nonempty children and copying its report into both children
+preserves the current predictor on every admissible input. If arbitrary such subset splits are permitted,
+
+                                                       13
+Sharp weighted four-state hierarchy prices                                                      Phase 9
+
+
+and exact population report minimization follows each birth, the smallest simultaneous risk factor of
+a one-leaf-to-N -leaf growth path is exactly
+
+             ρind =          min        inf{c ≥ 0 : Dφ (Hk ) ≤ c OPTk for every 1 ≤ k ≤ N }.       (18)
+                      Hk+1 refines Hk
+                         |Hk |≤k
+
+Here the growth-path factor uses Rk − R∗ in place of Dφ (Hk ). The cost-inequality convention
+includes capacities with zero flat optimum. The minimum is over complete schedules selected with
+knowledge of the population; it does not assert a greedy or sample-based selection rule.
+
+Proof. For each cell, expand and add the Bregman divergences:
+                      X                          X                         
+                            pi Bφ (xi , qC ) =         pi φ(xi ) − φ(mC ) + pC Bφ (mC , qC ).
+                      i∈C                        i∈C
+
+The linear term involving xi − mC cancels. Summing proves (17); strict convexity proves uniqueness.
+The same identity holds conditional on any realized learned partition and reports, provided evaluation
+uses a fresh independent draw from the fixed population law above.
+    At a split, for all i we have 1C (i) = 1C0 (i) + 1C1 (i). Equal copied reports therefore preserve
+f (ei ), and the old restricted function class is contained in the new one. In this implementation
+the same equality also holds on the nonnegative orthant; no claim of preservation on all of RN is
+needed. Exact population refitting then attains Dφ (P ′ ) for the refined partition P ′ .
+    Every binary split path is an admissible hierarchy, giving one inequality in (18). For the converse,
+take any admissible hierarchy (Hk ), which may have fewer than k cells. Let QN be the singleton
+partition. Induct backwards. If Qk+1 has k + 1 cells and refines Hk+1 , it also refines Hk . Since
+|Hk | ≤ k, two of its cells lie inside the same Hk cell. Merge these two to form Qk . Then Qk has
+exactly k cells and refines Hk . Refinement and convexity give Dφ (Qk ) ≤ Dφ (Hk ). Reversing this
+construction yields an admissible binary split path with no larger cost at any capacity. Oracle
+refitting realizes all its costs. This proves the reverse inequality, including zero optima.
+
+   If the reports before and after a split are population optimal, its gain is
+                                                           1
+                                Dφ (P ) − Dφ (P ′ ) =
+                                                           X
+                                                                 pCj Bφ (mCj , mC ) ≥ 0.
+                                                           j=0
+
+The gain is zero when the two child means coincide. A realized empirical refit instead retains the
+explicit nonnegative report-error term in (17). The theorem is an equivalence of population oracle
+problems, not a convergence or generalization theorem.
+Proposition 5.2 (Neuron count and birth alone do not transfer the result). On the same finite
+input domain and population law, removing the indicator constraint on hidden weights allows the
+Bayes predictor to be represented by a single ReLU unit. Also, even in the restricted indicator model,
+function-preserving birth alone need not achieve any finite factor relative to the flat optimum at the
+new capacity.
+
+Proof. Set w = (x1 , . . . , xN ) and f (z) = ReLU(w⊤ z). Then f (ei ) = xi because xi ≥ 0, so its
+population excess risk is zero. This uses one hidden unit with output coefficient one. Therefore
+replacing leaf count by the width of this unrestricted ReLU class changes the flat oracle problem
+completely. In particular, high indicator-hierarchy prices cannot imply a width lower bound for this
+larger network class.
+
+                                                             14
+Sharp weighted four-state hierarchy prices                                                         Phase 9
+
+
+    For the second claim take N = 2, equal masses, x1 = 1/4, x2 = 3/4, and squared loss (y − q)2 .
+The optimal one-leaf report is 1/2 and its excess risk is 1/16. After a singleton split that copies
+report 1/2, the function and excess risk are unchanged, whereas OPT2 = 0. Thus this birth, without
+a refit guarantee, violates every finite multiplicative cost inequality at capacity two.
+
+Absolute normalization. For every λ > 0, replacing the loss and generator by λℓ and λφ scales
+every excess risk and every OPTk by λ, preserving all hierarchy prices. If a loss already lies in
+[0, 1/2], every 0 < λ ≤ 1 retains that same bounded-loss requirement. Given any finite instance and
+any ϵ > 0, taking λ sufficiently small makes all its population excess risks below ϵ without changing
+its price. Consequently, a divergent normalized relative price alone cannot imply a nonvanishing
+absolute-risk separation under this upper-bound normalization. An exact fixed-scale normalization
+would need its own analysis.
+     A stochastic degradation chain is a different representation class: the deterministic indicator
+theorem does not identify its price with that of physical randomized neuron growth. The theorem
+requires the population posterior oracle and exact refits; it supplies no empirical memory, split-search,
+sample, or optimizer guarantee.
+
+
+6    Finite computational checks
+The computations check finite identities and examples; the theorems are proved analytically. They
+do not certify a global stochastic optimum, verify asymptotics from a finite range, or simulate neural
+training.
+
+Exact rational weighted reduction. The script check_weighted_reduction.py enumerates
+all seven exact two-cell partitions, six exact three-cell partitions, and eighteen exact three-to-
+two hierarchies of a four-state source, including noncontiguous partitions. It tests 378 rational
+source/curvature instances with Python’s fractions.Fraction. All flat-contiguity, optimizer-
+conflict, candidate-hierarchy, and selected-triple kernel checks passed; the recorded number of
+kernel checks is 12,993. The largest deterministic price in this finite test set was approximately
+2.8153017180. The number is a property of the test set, not an estimate of the degree envelope.
+The JSON receipt records the exact rational value and the code hash.
+
+Classical extremizer consistency. The companion script check_exact_asymmetry.py evalu-
+ates the explicit even- and odd-degree endpoint-moment extremizers of Appendix B for degrees
+zero through 33, using a higher-order Gauss–Legendre rule. All 34 checks passed, with largest
+observed relative discrepancy about 5.44 × 10−14 from the predicted shifted Jacobi zero. These are
+floating-point consistency checks, not interval certificates or a replacement for the quadrature proof.
+
+Coordinate comparison. The script check_coordinate_obstruction.py evaluates Proposi-
+tion 4.4 at m ∈ {4, 8, 16, 32, 64, 128, 256, 512}. It uses exactly the polynomial Gm , the locations
+(0, 1/2, 1), and source weights proportional to (1, η, η 2 ), with the explicit finite choice η = 10−3 m−4 .
+With PL merging the first two points and PR the last two, the reported quantity
+
+                                                Dφ (PL ) Vh (PR )
+                                         Km =
+                                                Vh (PL ) Dφ (PR )
+
+
+
+                                                    15
+Sharp weighted four-state hierarchy prices                                                                                                                                             Phase 9
+
+
+is a lower bound on any all-partition comparison factor C/c for that source. It is not a hierarchy
+price. The three-state hierarchy price is exactly one by the analytic argument in the proposition.
+
+                                                            m     Curvature degree r                                                   Km       Normalized OPT2
+                                                            4                            12       4.37840                                           4.35994 × 10−14
+                                                           16                            60       79.7071                                           7.11253 × 10−21
+                                                           64                           252       1669.19                                           7.11649 × 10−28
+                                                          256                          1020       33733.2                                           5.98140 × 10−35
+                                                          512                          2044        149434                                           1.67346 × 10−38
+
+Table 2: Selected finite coordinate-comparison checks. Every row has actual all-capacity hierarchy
+price one. Curvature is divided by m4 + m2 , a global upper bound on Gm , so it is at most one. The
+comparison ratios are unchanged by this normalization.
+
+    Integrals use Gauss–Legendre orders 96 and 192 separately on panels formed from the trigono-
+metric zeros and dyadic endpoint subdivisions. The largest observed relative discrepancy between
+the two orders in the recorded quantities is 2.89 × 10−15 . This checks numerical stability on the finite
+set; it is not an interval certificate. The very small flat costs in Table 2 also show why comparison
+ratios should be accompanied by their absolute scales. An independent check expands the Chebyshev
+recurrence into polynomial coefficients
+                                   √      at m = 4, 16, evaluates the Bregman moments by polynomial
+antiderivatives, and integrates Gm adaptively with 100-digit arithmetic. This independent check
+covers the four basic interval quantities (two coordinate lengths and two directed divergences); it
+does not separately recompute the tiny weighted partition costs. Its largest relative discrepancy
+from the panel quadrature is 2.25 × 10−15 ; it too is not interval arithmetic.
+
+                                      A limitation of the comparison method                                                                     Absolute costs vanish in these instances
+                                        Two-partition comparison product
+
+
+
+
+                                                                                                  Normalized flat excess distortion
+                       105
+                                        Actual hierarchy price = 1                                                                    10−15
+                                                                                                                                      10−18
+
+
+
+
+Dimensionless factor
+                       104
+                                                                                                                                      10−21
+                            3
+                       10                                                                                                             10−24
+                                                                                                                                      10−27
+                       102
+                                                                                                                                      10−30
+                       10   1
+                                                                                                                                      10−33
+                                                                                                                                      10−36
+                       100
+                                101                   102                 103                                                                 101                102                 103
+                                              Curvature degree r = 4m − 4                                                                                Curvature degree r = 4m − 4
+
+                                                      Three states at 0, 1/2, 1; weights ∝ (1, η, η²), η = 10⁻³/m⁴. Curvature divided by m⁴ + m².
+                                                The comparison-product curve is a lower bound from two partitions, not a hierarchy-price lower bound.
+
+
+
+
+Figure 1: The same finite examples: the two-partition comparison product grows while the actual
+hierarchy price stays one (left), and the normalized flat distortion becomes very small (right). Lines
+connect computed points; no asymptotic fit is used.
+
+
+Exact finite indicator-oracle checks. The script check_indicator_bridge.py uses exact
+rational arithmetic for 27 finite populations. All 108 population-oracle states, 81 birth/refit
+
+                                                                                                16
+Sharp weighted four-state hierarchy prices                                                    Phase 9
+
+
+transitions, and 27 unrestricted one-unit Bayes fits pass their identity checks. The birth-only
+example retains excess risk 1/16 after copying the old report, while the new flat optimum is zero,
+exactly as in Proposition 5.2. These computations evaluate known population posteriors and
+algebraic refits; they are not training or generalization experiments.
+
+Reproducibility and evidence boundary. The source bundle includes the scripts, JSON
+results, execution logs, environment details, and input hashes under research/experiments and
+research/prior_art. Every experiment uses finite calculations on the stated examples. The
+explicit lower proof and the upper proof do not depend on the computational checks. No external
+training run, package installation, or modification of an earlier research phase is needed to read or
+build this paper.
+
+
+7    Remaining questions and interpretation
+Theorem 3.1 and Appendix A settle the arbitrary-positive-weight four-state degree order. They
+rule out an Ω(r2 ) construction in this exact domain, whether based on Chebyshev needles, Jacobi
+kernels, or another nonnegative polynomial. They do not rule out that order for more source
+states or different capacity pairs. Both the arbitrary-source-count two-capacity order and the
+arbitrary-source-count all-capacity order in Table 1 remain unresolved.
+    The coordinate example has a different implication. Its two-sided comparison condition factor is
+already Ω(r2 log r) after choosing the best constants for a single generator and source, while the
+source’s hierarchy price is exactly one. Thus improving a proof based only on that global partition
+comparison requires extra structure or a different coordinate. The example is no lower bound on the
+price of optimal hierarchies and does not prove necessity of the logarithm in the general all-capacity
+upper bound.
+    The restricted neural model is similarly exact but narrow: it identifies population oracle costs
+when hidden units are indicators of a partition, arbitrary subset splits are allowed, and reports
+are refit exactly. Removing those restrictions changes the flat oracle class. No SGD, Adam, finite-
+sample, continuous-domain, computational-efficiency, or generalization result is deduced. Finally, the
+bounded-loss lower witnesses have vanishing flat excess risks. Large multiplicative prices therefore
+do not establish a nonvanishing absolute-risk penalty.
+
+Review and provenance. The upper theorem, its weighted kernel inequalities, and all displayed
+constants received an independent internal mathematical review. The coordinate obstruction and
+the two bridge/asymmetry notes also received independent internal checks. The source bundle
+records the exact reviewed file hashes and the arithmetic evidence. Classical approximation tools
+and prior Phase 8 arguments are identified explicitly; the appendix lower construction is reproduced
+with attribution. The focused source ledger documents access limits: original Kroó sources in the
+needle attribution chain were not read in this pass, and the earlier original-Lin access limitation
+remains. These checks establish neither external peer review nor historical priority.
+
+
+A     The matching endpoint lower construction
+This appendix reproduces the Phase 8 endpoint construction [7], with its full kernel proof and
+bounded-loss normalization. Combined with Theorem 3.1, it proves the matching sharp lower order.
+
+
+                                                 17
+Sharp weighted four-state hierarchy prices                                                                                Phase 9
+
+
+The source weights and posterior gaps are both allowed to vary with degree.
+
+A.1     An endpoint-localized polynomial curvature
+The only approximation ingredient needed is elementary external growth of Chebyshev polynomials.
+It is a classical polynomial localization mechanism; the identity Tn (cosh v) = cosh(nv) is recorded
+in [10, Eq. 18.5.1]. Squared-Chebyshev endpoint needles and their exponential tail mechanisms also
+appear explicitly in Slot–Laurent [13, Section 4.1]; see also [14]. None of this polynomial technology
+is claimed as original here. The kernel estimates below are supplied in full.
+    For an integer n sufficiently large, put
+                           2                                      2                  Z 1
+                 4 log n                              2t − 1 − d                              pn (t)
+                                                 
+  d = dn =                      ,   pn (t) = Tn                         ,       Zn =         pn (t) dt,
+                                                                                                     .         κn (t) =
+                    n                                    1−d         0                         Zn
+                                                                                                   (19)
+Here κn denotes its polynomial on the whole real line, although its normalization and probability-
+mass estimates refer only to [0, 1]. Its degree is 2n and it is nonnegative everywhere. For t ∈ [d, 1]
+the argument of Tn belongs to [−1, 1], so pn (t) ≤ 1. On [0, d/2] the absolute value of that argument
+                                                                   √                      √
+is at least 1 + d/(1 − d) ≥ 1 + d. For 0 ≤ v ≤ 1, arcosh(1 + v) ≥ v: for example, cosh( v) ≤ 1 + v
+follows by its power series. Using the parity of Tn and the hyperbolic identity therefore gives, for
+d ≤ 1/4,
+                                         √                           d √
+                          pn (t) ≥ 14 e2n d (0 ≤ t ≤ d/2),      Zn ≥ e2n d .
+                                                                     8
+Consequently
+                     Z 1                                                    √          1
+                           κn (t) dt ≤ τn ,       τn := 8d−1 e−2n d =                            = o(d3 ).                   (20)
+                      d                                                         2n6 (log n)2
+The normalized maximum also satisfies
+
+                                                      max κn ≤ 32n2 .                                                        (21)
+                                                      [0,1]
+
+For completeness, the rescaled classical Markov inequality [12] gives ∥κ′n ∥∞ ≤ 2(2n)2 M when
+M = ∥κn ∥∞ . From a maximizer, one direction
+                                       R1
+                                             remains in [0, 1] for length 1/(4(2n)2 ), throughout
+which κn ≥ M/2. Integrating and using 0 κn = 1 yields M ≤ 8(2n)2 .
+   Define
+
+              gn (t) = κn (t) + κn (1 − t) + d2 ,             φ′′n = gn ,        φ′n (1/2) = φn (1/2) = 0.                   (22)
+
+This curvature is strictly positive on the whole real line and symmetric about 1/2. Its degree is
+exactly r = 2n: both squared-polynomial terms have positive leading coefficient of the same even
+degree. The generator is a symmetric strictly convex polynomial of degree 2n + 2.
+
+A.2     All deterministic hierarchies are expensive
+Take the sorted source locations and probabilities
+
+ (xA , xB , xC , xD ) = (0, 2d, 1 − 2d, 1),           (pA , pB , pC , pD ) = (a, b, b, a),          b = d2 ,     a = 12 − b. (23)
+
+For all sufficiently large n, these are distinct and all weights are positive. Every distortion and flat
+denominator below uses these original weights, with no conditional renormalization of a cell.
+
+                                                              18
+Sharp weighted four-state hierarchy prices                                                                 Phase 9
+
+
+   For a pair u < v of respective weights pu , pv , its exact Jensen curvature kernel is
+
+                                 Kuv (t) = min{pu (t − u), pv (v − t)} 1[u,v] (t).                            (24)
+
+For an arbitrary cell S, the kernel is
+                           X                                                    Z
+                KS (t) =         pi (xi − t)+ − pS (mS − t)+ ,         D(S) =       KS (t)gn (t) dt.
+                           i∈S
+
+These formulas follow by writing a twice differentiable convex generator, up to an affine term, as an
+integral of (x − t)+ against its curvature.
+    Set
+
+        P = D(AB) = D(CD),              q = D(BC),          T = D(ABC) = D(BCD),              J = D(AD).
+
+The equalities use reflection symmetry. Since 128n2 b = 128n2 d2 → 0, equations (20)–(21) imply,
+eventually,                              Z
+                       I = [4b, d] ̸= ∅,                κn (t) dt ≥ 1 − τn − 128n2 b ≥ 12 .                   (25)
+                                                    I
+
+We may also assume d ≤ 1/16 and τn ≤ d2 /2.
+    The pair AB has mean 4bd. Thus on I, which lies above that mean, KAB (t) = b(2d − t) ≥ bd.
+Conversely KAB ≤ 2bd everywhere. On [0, 2d], the reflected needle contributes at most τn to the
+integrated curvature, since 1 − 2d ≥ d. Hence
+                                          Z 2d
+                                                 gn ≤ 1 + τn + 2d3 ≤ 2.
+                                           0
+
+Together with (25), this proves
+                                          bd
+                                             ≤ P ≤ 4bd.                                    (26)
+                                           2
+For the middle pair, KBC ≤ b/2. The two needles contribute at most 2τn on [2d, 1 − 2d], and the
+constant curvature contributes at most d2 . Therefore
+                                                 b
+                                          0 < q ≤ (2τn + d2 ) ≤ bd2 .                                         (27)
+                                                 2
+The triple ABC has mean b/(1/2 + b) ≤ 2b. For t ∈ I this mean lies below t, while both inner
+locations lie above t, so
+
+                       KABC (t) = b(2d − t) + b(1 − 2d − t) = b(1 − 2t) ≥ b/2.
+
+The outer pair has kernel KAD (t) = a min(t, 1 − t). On I this is at least 4ab ≥ b, because a ≥ 1/4.
+Thus
+                                     T ≥ b/4,       J ≥ b/2.                                    (28)
+
+    We now cover all deterministic hierarchy choices, including noncontiguous ones. A hierarchy
+with fewer than the allowed numbers of cells can be refined to exactly three fine cells and two coarse
+cells without increasing either cost: split fine cells within their current coarse cells, then split the
+coarse level if necessary by grouping the three fine cells. Every exact three-cell partition of four
+states merges one pair. Besides BC, each pair has cost at least P . This is immediate for AB, CD;
+the pair AC has the same endpoint weights as AB and a more distant right endpoint, so its kernel
+dominates KAB pointwise, and BD is its reflection. Finally, J ≥ b/2 ≥ P by (26) and d ≤ 1/16.
+
+                                                           19
+Sharp weighted four-state hierarchy prices                                                            Phase 9
+
+
+    If the fine pair is not BC, then OPT3 ≤ q gives fine-level ratio at least P/q ≥ 1/(2d). If the
+fine pair is BC, its exact two-cell coarsenings are ABC | D, A | BCD, and AD | BC. By (28) each
+costs at least b/4. Since the available coarse split AB | CD gives OPT2 ≤ 2P ≤ 8bd, this hierarchy
+has coarse-level ratio at least 1/(32d). These two cases prove
+                                                 1                              1
+                                  ρφn ,det ≥        ,         ρφn ,stoch ≥         ,                      (29)
+                                               32dn                           64dn
+the second inequality following from Lemma 2.3. Notice that this proof needs neither exact flat
+optimizer identification nor an assertion that contiguous deterministic hierarchies exhaust the
+optimum.
+
+Theorem A.1 (Matching arbitrary-weight four-state lower bound). Let Cbrdet and Cbrstoch denote the
+two/three-output four-state degree envelopes in which all positive source weights are allowed. There
+is an absolute c > 0 such that, for all sufficiently large r,
+
+                                                                    r2
+                                        Cbrdet ≥ Cbrstoch ≥ c             .
+                                                                 (log r)2
+
+Consequently no absolute-constant O(r/ log r) bound holds in this weighted four-state setting. The
+witnesses can have all posteriors in [1/4, 3/4] and polynomial generators inducing smooth strictly
+proper losses bounded in [0, 1/2].
+
+Proof. Equations (19) and (29) give the claim at degrees r = 2n, since 1/dn = n2 /(16(log n)2 ). For
+a degree-at-most-r envelope take n = ⌊r/2⌋.
+   To put all posteriors in the stated interior interval, use y = 1/4 + x/2. The four locations become
+(1/4, 1/4 + d, 3/4 − d, 3/4). Let Mn = maxt∈[−1/2,3/2] gn (t) and set
+
+                                                        φn (2y − 1/2)
+                                          φen (y) =                   .
+                                                             4Mn
+
+The fact that gn is a sum of squares plus d2 on the whole real line ensures 0 < φe′′n ≤ 1 on [0, 1].
+This affine coordinate change and positive rescaling preserve every price and curvature degree. The
+generator remains symmetric about 1/2. Put h(y) = φen (0) − φen (y) and define
+
+                       ℓ(y, 1) = h(y) + (1 − y)h′ (y),            ℓ(y, 0) = h(y) − yh′ (y).
+
+Expected regret is Bφen , so the loss is strictly proper. Symmetry and the supporting-line inequalities
+make both losses nonnegative; their derivatives      are −(1 − y)φe′′n (y) and y φe′′n (y), respectively. Their
+                                                1
+common maximum is φe′n (1) = −φe′n (0) = 1/2 φe′′n ≤ 1/2.
+                                              R
+
+
+    The smallest mass in this family is d2n = 256(log n)4 /n4 . The generators, weights, and posterior
+gaps all vary with n. This does not determine a sharp joint minimum-mass/degree envelope. The
+normalization preserves price, not absolute excess cost; explicit vanishing flat-cost bounds appear
+after Theorem 3.1.
+
+
+B     Exact endpoint moments and polynomial Bregman asymmetry
+The endpoint first-moment problem can be solved exactly by positive quadrature. Its sum-of-
+squares version is already the linear-objective case in de Klerk–Laurent, Worst-case examples for
+
+                                                         20
+Sharp weighted four-state hierarchy prices                                                                             Phase 9
+
+
+Lasserre’s measure–based hierarchy for polynomial optimization on the hypercube, [3, Theorem 3.1 and
+Corollary 3.2]. The reduction below is a classical quadrature consequence, not a new approximation
+principle. It strengthens the constants and identifies extremizers for one ingredient; it does not
+determine a hierarchy price.
+    For an integer r ≥ 0, define
+                                                                         R1
+                                                                            tg(t) dt
+                                          λr =               inf         R01         .
+                                                     g̸≡0, deg g≤r
+                                                      g≥0 on [0,1]        0 g(t) dt
+
+
+                        (α,β)                                                                                (α,β)
+For α, β > −1, write ξj   for the smallest zero of the degree-j Jacobi polynomial Pj                                 on [−1, 1],
+with weight (1 − x) (1 + x)β .
+                   α
+
+
+Theorem B.1 (Exact endpoint moment). For every m ≥ 0,
+                                                     (0,0)                                (1,0)
+                                          1 + ξm+1                                  1 + ξm+1
+                                  λ2m =            ,                    λ2m+1 =              .                             (30)
+                                              2                                         2
+The infima are attained. In particular, λr = Θ((r + 1)−2 ).
+
+Proof. For even degree, take the m + 1-node Gauss–Legendre rule on [0, 1] [10, Section 3.5(v)]. Its
+nodes t1 < · · · < tm+1 are the shifted Legendre zeros, its weights ωj are positive, and it integrates
+polynomials of degree at most 2m + 1 exactly. Thus for every admissible g,
+                        Z 1                     Z 1                     m+1
+                                                                        X
+                                tg(t) dt − t1         g(t) dt =                ωj (tj − t1 )g(tj ) ≥ 0.
+                          0                      0                      j=1
+
+The polynomial g(t) = m+1                2
+                            j=2 (t − tj ) has degree 2m, is nonnegative, and makes the right side zero.
+                         Q
+
+The empty product for m = 0 is one. This proves the first formula.
+    For clarity, the requisite odd-degree quadrature rule is constructed here. Let J be the degree-m+1
+polynomial orthogonal for weight 1 − t on [0, 1]. Its m + 1 simple interior zeros are t1 < · · · < tm+1 ;
+add the node tm+2 = 1. Integrate the Lagrange interpolant on these m + 2 nodes to define an
+interpolatory rule. For a polynomial f of degree at most 2m + 2, divide
+
+                    f (t) = (t − 1)J(t)q(t) + s(t),                      deg q ≤ m,       deg s ≤ m + 1.
+
+The first summand integrates to zero by orthogonality and vanishes at all nodes. The rule therefore
+integrates f exactly. If Lj is the degree-m + 1 cardinal Lagrange polynomial, exactness for L2j gives
+ωj = 01 Lj (t)2 dt > 0. Applying this positive rule to g and tg proves that the moment ratio is at
+      R
+
+least t1 . Equality is attained by
+                                                                    m+1
+                                                                    Y
+                                          g(t) = (1 − t)                  (t − tj )2 ,
+                                                                    j=2
+
+                                                                                                     (1,0)
+of degree 2m + 1. The orthogonality weight identifies J with the shifted Pm+1 , proving the second
+formula.
+    For both fixed parameter pairs, the smallest Jacobi zero is −1 + Θ((m + 1)−2 ). This standard
+extreme-zero estimate is recorded in de Klerk–Laurent [3, Corollary 2.3], and gives the stated
+order.
+
+                                                                   21
+Sharp weighted four-state hierarchy prices                                                    Phase 9
+
+
+Theorem B.2 (Sharp oriented polynomial asymmetry). Let φ′′ = g be a nonnegative nonzero
+polynomial of degree at most r on an interval [u, v], u < v. Then
+                                       (                         )
+                                           Bφ (v, u) Bφ (u, v)           1 − λr
+                                 max                ,                ≤          .                (31)
+                                           Bφ (u, v) Bφ (v, u)             λr
+
+The bound is attained within nonnegative polynomial curvature, is the supremum if curvature is
+required to be strictly positive everywhere on the interval, and is Θ((r + 1)2 ).
+                                                           R1            −1 1 tg gives
+                                                                           R
+Proof. Affine rescaling reduces to [0, 1]. Writing µ =      0 g and a = µ   0
+
+                               Bφ (0, 1) = aµ,         Bφ (1, 0) = (1 − a)µ.
+
+The preceding theorem and its reflected version imply λr ≤ a ≤ 1 − λr . The ratio bound follows,
+and the extremizing curvatures above attain equality. Such curvature still induces strict convexity
+because it vanishes on no nonempty interval. For everywhere-positive curvature, add ε > 0 and send
+it to zero; all displayed integrals converge and the denominator stays positive. The extreme-zero
+order proves the last assertion.
+
+Why oriented asymmetry is not a hierarchy lower bound. After normalizing 01 g = 1, a
+                                                                                          R
+
+first-moment estimate 01 tg = O(r−2 ) gives only d1 g ≤ O((r2 d)−1 ). At d ≍ r−2 this is a constant
+                        R                          R
+
+bound, whereas the existing four-state endpoint proof uses a leakage bound much smaller than a
+power of d. The exact moment theorem does not supply that stronger assertion. Conversely, sharp
+oriented asymmetry need not generate incompatible optimal partitions at two capacities. It cannot
+be substituted for a hierarchy-price lower bound. The general-source O(r2 ) two-capacity bound
+in Phase 8 uses an anchor quasi-triangle inequality, a different optimization from the endpoint
+orientation ratio solved here. The sharp four-state result in Theorem 3.1 instead uses a direct kernel
+argument.
+
+
+References
+ [1] Anna Arutyunova and Heiko Röglin. The price of hierarchical clustering. Algorithmica 87
+     (2025), 1420–1452. https://doi.org/10.1007/s00453-025-01327-7.
+
+ [2] Arindam Banerjee, Srujana Merugu, Inderjit S. Dhillon, and Joydeep Ghosh. Clustering with
+     Bregman divergences. Journal of Machine Learning Research 6 (2005), 1705–1749. https:
+     //www.jmlr.org/papers/v6/banerjee05b.html.
+
+ [3] Etienne de Klerk and Monique Laurent. Worst-case examples for Lasserre’s measure-based
+     hierarchy for polynomial optimization on the hypercube. Mathematics of Operations Research
+     45(1) (2020), 86–98. https://arxiv.org/abs/1804.05524.
+
+ [4] Tilmann Gneiting and Adrian E. Raftery. Strictly proper scoring rules, prediction, and es-
+     timation. Journal of the American Statistical Association 102(477) (2007), 359–378. https:
+     //doi.org/10.1198/016214506000001437.
+
+ [5] Erika Gomes-Gonçalves, Henryk Gzyl, and Frank Nielsen. Geometry and Clustering with
+     Metrics Derived from Separable Bregman Divergences. Preprint, 2018. https://arxiv.org/ab
+     s/1810.10770.
+
+                                                      22
+Sharp weighted four-state hierarchy prices                                               Phase 9
+
+
+ [6] Henryk Gzyl. From Generalized Arithmetic Means to Geodesics to Hamilton Dynamics to
+     Bregman Divergences. Preprint, 2020. https://arxiv.org/abs/2007.15473.
+
+ [7] Wenyu Huang. Polynomial Curvature and Weight Dependence in Optimal Cardinality Hierar-
+     chies. Phase 8 v2 working paper, University of California San Diego, 7 October 2026. Prior
+     project manuscript; source and review bundle retained with this follow-up’s project archive.
+
+ [8] Jean B. Lasserre. Connecting Optimization with Spectral Analysis of Tri-diagonal Matrices.
+     Preprint, 2019. https://arxiv.org/abs/1907.09784.
+
+ [9] Guolong Lin, Chandrashekhar Nagarajan, Rajmohan Rajaraman, and David P. Williamson. A
+     general approach for incremental approximation and hierarchical clustering. SIAM Journal on
+     Computing 39(8) (2010), 3633–3669. https://doi.org/10.1137/070698257.
+
+[10] National Institute of Standards and Technology. Digital Library of Mathematical Functions.
+     Sections 3.5(v) (Gaussian quadrature), 18.5 (representations), and 18.16 (zeros). https:
+     //dlmf.nist.gov/3.5#v; https://dlmf.nist.gov/18.5; https://dlmf.nist.gov/18.16.
+
+[11] Mark D. Reid and Robert C. Williamson. Information, divergence and risk for binary experi-
+     ments. Journal of Machine Learning Research 12 (2011), 731–817. https://www.jmlr.org/p
+     apers/v12/reid11a.html.
+
+[12] A. Shadrin. Twelve Proofs of the Markov Inequality. Author-hosted exposition. https://www.
+     damtp.cam.ac.uk/user/na/people/Alexei/papers/markov.pdf.
+
+[13] Lucas Slot and Monique Laurent. Improved Convergence Analysis of Lasserre’s Measure-based
+     Upper Bounds for Polynomial Minimization on Compact Sets. Preprint, 2019. Section 4.1,
+     Definition 5, Theorem 12, and subsequent tail estimates. https://arxiv.org/abs/1905.081
+     42.
+
+[14] Lucas Slot and Monique Laurent. Near-optimal analysis of univariate moment bounds for
+     polynomial optimization. Mathematical Programming 188 (2021), 443–460. Preprint title: Near-
+     optimal analysis of Lasserre’s univariate measure-based bounds for multivariate polynomial
+     optimization. https://arxiv.org/abs/2001.11289.
+
+
+
+
+                                               23
+

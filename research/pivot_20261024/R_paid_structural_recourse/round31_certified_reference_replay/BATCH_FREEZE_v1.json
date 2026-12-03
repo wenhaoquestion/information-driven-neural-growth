@@ -1,0 +1,506 @@
+{
+  "task_id": "P09-R31-CERTIFIED-REFERENCE-REPLAY",
+  "frozen_utc_before_any_science": "2026-11-06T22:10:08.935734+00:00",
+  "method": "METHOD_ZH.md",
+  "project_remaining_seconds_before_r31": 300,
+  "round_ceiling_seconds": 90,
+  "batch_reservation_seconds": 30,
+  "science_deadline_seconds": 25,
+  "aggregate_working_mib": 128,
+  "round_retained_mib": 128,
+  "file_limit_mib": 1,
+  "max_scientific_threads": 1,
+  "training_runs_allowed": 0,
+  "bound_runtime": {
+    "path": "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "version": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+    "platform": "darwin"
+  },
+  "launch": "python3 -I -S -B run_batch.py BATCH_FREEZE_v1.json",
+  "lock": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/TRAINING.lock",
+  "live_stop": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/continuous_20261012/STOP.json",
+  "oracle": {
+    "A": "genuine planner; accepted and J>0",
+    "B": "genuine planner; accepted; s=1; every output",
+    "C": "specified 2->3->2, M=2/5 J=2 S=2, same token, original new K",
+    "all": "all k=1..N positive intersecting denominator intervals, each width ratio <=1+epsilon/16; committed risk bracket independently <=1+epsilon; exact single-field rejections in matrix"
+  },
+  "commands": [
+    {
+      "name": "generate_A",
+      "argv": [
+        "planner.py",
+        "{round}/A.json",
+        "{run}/A.cert.json"
+      ],
+      "stdout": "generate_A.stdout",
+      "expected_exit": 0
+    },
+    {
+      "name": "verify_A",
+      "argv": [
+        "verify.py",
+        "{round}/A.json",
+        "{run}/A.cert.json"
+      ],
+      "stdout": "A.verified.json",
+      "expected_exit": 0
+    },
+    {
+      "name": "compare_A",
+      "argv": [
+        "controls.py",
+        "compare",
+        "{round}/A.json",
+        "{run}/A.cert.json",
+        "{run}/A.verified.json"
+      ],
+      "stdout": "A.compare.json",
+      "expected_exit": 0
+    },
+    {
+      "name": "generate_B",
+      "argv": [
+        "planner.py",
+        "{round}/B.json",
+        "{run}/B.cert.json"
+      ],
+      "stdout": "generate_B.stdout",
+      "expected_exit": 0
+    },
+    {
+      "name": "verify_B",
+      "argv": [
+        "verify.py",
+        "{round}/B.json",
+        "{run}/B.cert.json"
+      ],
+      "stdout": "B.verified.json",
+      "expected_exit": 0
+    },
+    {
+      "name": "compare_B",
+      "argv": [
+        "controls.py",
+        "compare",
+        "{round}/B.json",
+        "{run}/B.cert.json",
+        "{run}/B.verified.json"
+      ],
+      "stdout": "B.compare.json",
+      "expected_exit": 0
+    },
+    {
+      "name": "generate_C",
+      "argv": [
+        "controls.py",
+        "c-log",
+        "{round}/C.json",
+        "{run}/C.cert.json"
+      ],
+      "stdout": "generate_C.stdout",
+      "expected_exit": 0
+    },
+    {
+      "name": "verify_C",
+      "argv": [
+        "verify.py",
+        "{round}/C.json",
+        "{run}/C.cert.json"
+      ],
+      "stdout": "C.verified.json",
+      "expected_exit": 0
+    },
+    {
+      "name": "compare_C",
+      "argv": [
+        "controls.py",
+        "compare",
+        "{round}/C.json",
+        "{run}/C.cert.json",
+        "{run}/C.verified.json"
+      ],
+      "stdout": "C.compare.json",
+      "expected_exit": 0
+    },
+    {
+      "name": "make_C_faults",
+      "argv": [
+        "controls.py",
+        "faults",
+        "{round}/C.json",
+        "{run}/C.cert.json",
+        "{run}/faults"
+      ],
+      "stdout": "faults.json",
+      "expected_exit": 0
+    },
+    {
+      "name": "reject_token",
+      "argv": [
+        "verify.py",
+        "{round}/C.json",
+        "{run}/faults/token.json"
+      ],
+      "stdout": "reject_token.stdout",
+      "expected_exit": 1,
+      "stderr_contains": "E.restore.token"
+    },
+    {
+      "name": "reject_clock",
+      "argv": [
+        "verify.py",
+        "{round}/C.json",
+        "{run}/faults/clock.json"
+      ],
+      "stdout": "reject_clock.stdout",
+      "expected_exit": 1,
+      "stderr_contains": "E.merge.den"
+    },
+    {
+      "name": "reject_return",
+      "argv": [
+        "verify.py",
+        "{round}/C.json",
+        "{run}/faults/return.json"
+      ],
+      "stdout": "reject_return.stdout",
+      "expected_exit": 1,
+      "stderr_contains": "E.restore.charge"
+    }
+  ],
+  "files": [
+    {
+      "path": "QUESTION.md",
+      "bytes": 6881,
+      "sha256": "969af0524c809c66a0c3781064e41a3900c002f4c5069277042f4a10ccb7b8c5"
+    },
+    {
+      "path": "DISPATCH.json",
+      "bytes": 1841,
+      "sha256": "0708f9fdfc5b3a0e39024e93fa1025e7e244dabdfae24b3a2072b75ad12dc278"
+    },
+    {
+      "path": "DISPATCH_MESSAGE.md",
+      "bytes": 942,
+      "sha256": "d9700e223415d4215d8db6a78da4cb05806726a88b0d62505270b3e92af8a9d6"
+    },
+    {
+      "path": "OPERATION_PROTOCOL.md",
+      "bytes": 2388,
+      "sha256": "beb4fc8233e62ff341223c3db778985039abbd30c21c4b4bc3080c1324f9a6b7"
+    },
+    {
+      "path": "QUALITY_ADDENDUM.md",
+      "bytes": 1006,
+      "sha256": "3c21d2a20c4ec9dfd02b56950cfa48c55ccdb2334a5ab45a469833870f2f1f2b"
+    },
+    {
+      "path": "A.json",
+      "bytes": 198,
+      "sha256": "bcdcaafedb39791acfbf4daf64f8014eacaa116a158aab6e97aa4d8e8697e244"
+    },
+    {
+      "path": "B.json",
+      "bytes": 169,
+      "sha256": "13ee2cf7b91a359025836d26373d53c38d8646cd08357b144aee9ca8315e6f6e"
+    },
+    {
+      "path": "C.json",
+      "bytes": 177,
+      "sha256": "77131f436030a8ae057d28a994da1aa0d7458ca9702262a22c2d0ca065dd1492"
+    },
+    {
+      "path": "shared.py",
+      "bytes": 5425,
+      "sha256": "1ee0dd1a2460be58d06f773fdc70cd0b9b70730ca157f203999949d5129279cd"
+    },
+    {
+      "path": "emitter.py",
+      "bytes": 4461,
+      "sha256": "86dc7763a7ccf6cde4b01c97b4d3acd14ffdacbf6835258b8c3bdf21fef024a2"
+    },
+    {
+      "path": "planner.py",
+      "bytes": 8287,
+      "sha256": "9c7701a1c52710ab55596d061e5b18df5dbd76820392bc2c26d4f04981c20c85"
+    },
+    {
+      "path": "verify.py",
+      "bytes": 11995,
+      "sha256": "aff1f11bf61fc1e747a60269de73adb9416d3696eb16c933714e14ca3535f747"
+    },
+    {
+      "path": "controls.py",
+      "bytes": 10379,
+      "sha256": "13c4419e2e60a877993b82f52052cc561d2ff3726b1e0d2f4137867d6cf6026e"
+    },
+    {
+      "path": "resource_worker.py",
+      "bytes": 3336,
+      "sha256": "cfa7bab9fc3279a3605914f27ea515661b95adfb74280180bd08bb4db263ada3"
+    },
+    {
+      "path": "resource_pool.c",
+      "bytes": 5713,
+      "sha256": "c6ecc2b44ed877af9d7ea83f20467383826a36682b79fab52d38e265caca676a"
+    },
+    {
+      "path": "resource_pool",
+      "bytes": 52224,
+      "sha256": "b4e999356e52aa3551d0c9f9b8c6ee773cc2fb922bbc22fa5b7758659d94d1c9"
+    },
+    {
+      "path": "run_batch.py",
+      "bytes": 20693,
+      "sha256": "e17eb47999d7d075480f5771f9d2c98fda933c7978cfe3c78467b32a827fe827"
+    },
+    {
+      "path": "bind_linux_host.py",
+      "bytes": 2339,
+      "sha256": "2014f769eaba26d3f083e21243e51abc37806c072adba2cbdc5ac0553497f133"
+    },
+    {
+      "path": "METHOD_ZH.md",
+      "bytes": 4646,
+      "sha256": "713d9400fff21f9a1625a0ba8a29712e1b71a1260063a93d548fa9db2ea7eac8"
+    },
+    {
+      "path": "SOURCE_BINDINGS.json",
+      "bytes": 13608,
+      "sha256": "e98f43785544bfa02d0379a4bc053d3106925c1c78bf1b0caa2480d791161613"
+    }
+  ],
+  "external_files": [
+    {
+      "path": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+      "bytes": 34640,
+      "sha256": "4f00ea2ad53d62437a6a3946b73c73614a97e8accdc5b96dc095ea1a0d9c6a56",
+      "role": "python"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/RESUME13_AUTOMATION_PROMPT.md",
+      "bytes": 31935,
+      "sha256": "886092ad0caa47c5aaedce65d374f99e31d18aea191a5987a8f87d3fe8e86dfb",
+      "workspace_relative_path": "research/pivot_20261024/RESUME13_AUTOMATION_PROMPT.md",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/CONTINUE116_THREE_CAPACITY_BUDGET_AND_REFERENCE_REPLAY_ZH.md",
+      "bytes": 1168,
+      "sha256": "bbc3b646e5ef45f9d7cf3a59e0f9493bf91296c059ab49a2c8f5afea24c8f473",
+      "workspace_relative_path": "research/pivot_20261024/CONTINUE116_THREE_CAPACITY_BUDGET_AND_REFERENCE_REPLAY_ZH.md",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round1_five_atom_composition/RESOURCE_LEDGER.json",
+      "bytes": 999,
+      "sha256": "829eb05032df478df7b5ea6e2cfeadf3f4e9f59372ccef8414155d36dc11ba88",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round1_five_atom_composition/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round2_all_path_transient/RESOURCE_LEDGER.json",
+      "bytes": 1072,
+      "sha256": "9f082df9a99970c6884ae93b644b4917d05476c56e5ee06445f42918fc6605b4",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round2_all_path_transient/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round3_general_composition/RESOURCE_LEDGER.json",
+      "bytes": 1893,
+      "sha256": "b6f6e0b8db48cfa3d8af799a6f9d345cff7d933a776772e0c15eb54f43f561ff",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round3_general_composition/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round4_absolute_resources/RESOURCE_LEDGER.json",
+      "bytes": 2457,
+      "sha256": "2f772d8e3ddc7ce949f4557ef3a7e5b364a2c63c78df353887d6bc60cc7348e0",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round4_absolute_resources/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round5_anchor_mass/RESOURCE_LEDGER.json",
+      "bytes": 3373,
+      "sha256": "c21a863d187390fbb81c6e8c4a347d10f68786ceece22b7f9da6fd0598bf0574",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round5_anchor_mass/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round6_single_halving_jump/RESOURCE_LEDGER.json",
+      "bytes": 3736,
+      "sha256": "2d0120efcbeebe7ff08c020e7fa98ae2d6af793e01b150ebac44ab0177b75af1",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round6_single_halving_jump/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round7_jump_action_count/RESOURCE_LEDGER.json",
+      "bytes": 3254,
+      "sha256": "4b85ea697286855172ae64899b493612d060ac087845709d19fd6a8395c02e1b",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round7_jump_action_count/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round8_approximate_step_repair/RESOURCE_LEDGER.json",
+      "bytes": 5136,
+      "sha256": "3ebc3b83770896d5d049aac4d1ff1d8725fa92614ce0eea1c4f8690f31a09c79",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round8_approximate_step_repair/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round9_full_path_action_lower/RESOURCE_LEDGER.json",
+      "bytes": 3983,
+      "sha256": "19929c5e7af826bc5c03cf7625ae6a2cedc0441bb6344c0c45eb9c4ffb32a9f2",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round9_full_path_action_lower/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round10_full_path_mass/RESOURCE_LEDGER.json",
+      "bytes": 4545,
+      "sha256": "330ccb82ca1f8db74266eb218a216db22106a7069fe461c2074e077b40eea3cb",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round10_full_path_mass/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round11_exact_approx_mass_separation/RESOURCE_LEDGER.json",
+      "bytes": 6237,
+      "sha256": "18dc5ac0c9a92b4f8279e37cad32d25efa8af8e68c61023699ecd22e4d7f304d",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round11_exact_approx_mass_separation/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round12_uniform_approximate_mass/RESOURCE_LEDGER.json",
+      "bytes": 4910,
+      "sha256": "6892ebee70e1600ae0930a87815b87fbd34b56edc0361f96a280cd8e078cec75",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round12_uniform_approximate_mass/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round13_accuracy_mass_tradeoff/RESOURCE_LEDGER.json",
+      "bytes": 3772,
+      "sha256": "70a5a1a15730133c56fa291355fb4cee6f81c459b68169cec942c0bd6a4d209d",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round13_accuracy_mass_tradeoff/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round14_inverse_sqrt_accuracy_mass/RESOURCE_LEDGER.json",
+      "bytes": 4441,
+      "sha256": "daa69d120388b56e82fb3f1b72fe7f19f053661c97b18ecc620cd99897246656",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round14_inverse_sqrt_accuracy_mass/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round15_static_cut_potential/RESOURCE_LEDGER.json",
+      "bytes": 4314,
+      "sha256": "57062ee772c9097a2ea761441183170d5d3fea24a19367aa5f439cabc41390a6",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round15_static_cut_potential/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round16_quarter_power_accuracy_mass/RESOURCE_LEDGER.json",
+      "bytes": 3261,
+      "sha256": "7cf768f42085df1ceb10e31f87b7b4b9692f3dbf84fe96312badb92098acda80",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round16_quarter_power_accuracy_mass/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round17_uniform_arbitrary_geometry/RESOURCE_LEDGER.json",
+      "bytes": 3790,
+      "sha256": "55ec11b9d606aa1016717aceb67bb546de990136917a967672b0ed699cbe184a",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round17_uniform_arbitrary_geometry/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round18_arbitrary_pairing_phase/RESOURCE_LEDGER.json",
+      "bytes": 3566,
+      "sha256": "5f4ec20cee4029b5452d6a52de46e339fdd4fffbc6c117fbd90d1a95440ba618",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round18_arbitrary_pairing_phase/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round19_triple_cell_phase/RESOURCE_LEDGER.json",
+      "bytes": 3543,
+      "sha256": "47418f6c6eb6bf369ec3d6c63f9d8d651928da883b011915652b01438c183879",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round19_triple_cell_phase/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round20_uniform_full_quarter_power/RESOURCE_LEDGER.json",
+      "bytes": 3648,
+      "sha256": "6f3254ed9d8cb792664431efc6b0742f68234ad3b72426baca93ae677bb26534",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round20_uniform_full_quarter_power/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round21_span_weighted_chord_certificate/RESOURCE_LEDGER.json",
+      "bytes": 2190,
+      "sha256": "a5ea7eb53d0c29f2fcf9981276d64eb4999d73d8957777b1cffd6b16c02cb0c3",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round21_span_weighted_chord_certificate/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round22_exact_anchor_physical_competitiveness/RESOURCE_LEDGER.json",
+      "bytes": 3631,
+      "sha256": "e0cdbeaa54b43bd7806ddb50db2390d8a5c8e444075b224d26821f3e1c15a1dd",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round22_exact_anchor_physical_competitiveness/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round23_zero_move_exact_anchor_cost/RESOURCE_LEDGER.json",
+      "bytes": 1888,
+      "sha256": "fc3efc296db4ab64a4e0dfeab009bdce762fd45ad8360c8b0dbae010dfe0031c",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round23_zero_move_exact_anchor_cost/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round24_interior_birth_anchor_cost/RESOURCE_LEDGER.json",
+      "bytes": 1993,
+      "sha256": "c7a01e3ee7fed3e5e8b94c520a0daf841dcbf5157473e2d50cdc022c61239963",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round24_interior_birth_anchor_cost/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round25_fixed_accuracy_interior_anchor_cost/RESOURCE_LEDGER.json",
+      "bytes": 1627,
+      "sha256": "bde74052d6372c0cc13559ebbf9b5e05effce337f6ae099270cf4bee5f8c5e34",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round25_fixed_accuracy_interior_anchor_cost/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round26_uniform_square_root_anchor_cost/RESOURCE_LEDGER.json",
+      "bytes": 1708,
+      "sha256": "0f603e62246a613c83efb2c27a8cc15d99c15006a8248d65f8db0134a6704ee7",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round26_uniform_square_root_anchor_cost/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round27_uniform_quarter_power_anchor_cost/RESOURCE_LEDGER.json",
+      "bytes": 1818,
+      "sha256": "d947db27122830a4fe08a0aea8bb3876f06f4d7f707b8d313b6f4c6380218284",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round27_uniform_quarter_power_anchor_cost/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round28_weighted_mass_and_action_count/RESOURCE_LEDGER.json",
+      "bytes": 2258,
+      "sha256": "1900025f723b7bd25fc96c6a33ebdf7b9f52b0d69b37043f17659ffc1c3a8ce6",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round28_weighted_mass_and_action_count/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round29_light_atom_action_cost/RESOURCE_LEDGER.json",
+      "bytes": 2058,
+      "sha256": "1ead877fc25a96a2813d48d32f81ed29c3fe487370c5462e2101f95792864bce",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round29_light_atom_action_cost/RESOURCE_LEDGER.json",
+      "role": "budget"
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/pivot_20261024/R_paid_structural_recourse/round30_rational_bit_planner/RESOURCE_LEDGER.json",
+      "bytes": 2399,
+      "sha256": "a82c14cc44a0baa0ec12b2de69638f07a98f762926d1d5e06ebc474e5a7085ca",
+      "workspace_relative_path": "research/pivot_20261024/R_paid_structural_recourse/round30_rational_bit_planner/RESOURCE_LEDGER.json",
+      "role": "budget"
+    }
+  ]
+}

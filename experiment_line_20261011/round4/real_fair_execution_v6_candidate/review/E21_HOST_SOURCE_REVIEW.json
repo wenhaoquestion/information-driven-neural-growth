@@ -1,0 +1,219 @@
+{
+  "schema": "E21-host-static-source-review-v1",
+  "task": "R04-E21-CANDIDATE-HOST-BOUNDARY01",
+  "reviewer": "/root/e10_review",
+  "decision": "source_repairs_required_no_execution_approval",
+  "reviewed_bindings": [
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/host_boundary.py",
+      "sha256": "7315f3ce00714f2a772f6106be09b0f910912e5d168a6130121854e8e580fcf7",
+      "bytes": 26679
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/entry_dispatch.py",
+      "sha256": "5debe9d2ca1c6b484a5b34a2264dab96f3bcc29ce61b9a6384bf378f0d4d3ecb",
+      "bytes": 33448
+    },
+    {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v6_candidate/admission_policy.py",
+      "sha256": "885740476e9393407f0b8e8902b491e22c9800e648d8e8ee1fed8eb390c4ac2b",
+      "bytes": 6905
+    }
+  ],
+  "definitions": {
+    "need": {
+      "line": 41,
+      "end_line": 42
+    },
+    "digest": {
+      "line": 45,
+      "end_line": 45
+    },
+    "error": {
+      "line": 48,
+      "end_line": 50
+    },
+    "parse": {
+      "line": 53,
+      "end_line": 59
+    },
+    "record_bytes": {
+      "line": 62,
+      "end_line": 85
+    },
+    "IO": {
+      "line": 88,
+      "end_line": 133
+    },
+    "once": {
+      "line": 136,
+      "end_line": 142
+    },
+    "own_directory": {
+      "line": 145,
+      "end_line": 147
+    },
+    "spawn_literal": {
+      "line": 150,
+      "end_line": 156
+    },
+    "observe": {
+      "line": 159,
+      "end_line": 190
+    },
+    "reap_owned": {
+      "line": 193,
+      "end_line": 211
+    },
+    "checked_entry": {
+      "line": 214,
+      "end_line": 219
+    },
+    "host_argv": {
+      "line": 222,
+      "end_line": 223
+    },
+    "validate_request": {
+      "line": 226,
+      "end_line": 234
+    },
+    "commit": {
+      "line": 237,
+      "end_line": 262
+    },
+    "read_intent": {
+      "line": 265,
+      "end_line": 271
+    },
+    "run_host": {
+      "line": 274,
+      "end_line": 324
+    },
+    "retain_tool": {
+      "line": 327,
+      "end_line": 341
+    },
+    "evaluate_trace": {
+      "line": 344,
+      "end_line": 378
+    },
+    "retain": {
+      "line": 381,
+      "end_line": 383
+    },
+    "seal": {
+      "line": 386,
+      "end_line": 398
+    },
+    "main": {
+      "line": 401,
+      "end_line": 410
+    }
+  },
+  "scope": "Actual bounded source/text/AST review only. No production imports, fixtures, raw tool transcripts, authority publication, real HOST intent/ACTIVE or target execution. Root planned stage/stdin changes are outside this reviewed hash.",
+  "findings": [
+    {
+      "id": "E21-HOST-SOURCE-01",
+      "priority": "P1",
+      "status": "root_acknowledged_fix_pending",
+      "lines": [
+        327,
+        341,
+        391,
+        394
+      ],
+      "issue": "seal silently skips an index when TOOL_nn.json metadata is absent, even if TOOL_nn.raw exists from a failed retain publication. A later valid final poll can produce an operational pass while a retained failed/partial event is omitted.",
+      "trigger": "retain saves raw bytes successfully then metadata write/fsync fails; additional genuine later poll events are retained at other indices.",
+      "required_change": "Inspect every bounded index for both raw and metadata. Any orphan/partial pair must force failed_or_uncertain_consumed. Validate retained metadata schema, index, ID and raw binding; never erase the failed raw artifact or quietly skip it."
+    },
+    {
+      "id": "E21-HOST-SOURCE-02",
+      "priority": "P2",
+      "status": "root_acknowledged_fix_pending",
+      "lines": [
+        193,
+        195,
+        288,
+        308
+      ],
+      "issue": "reap_owned(None) asserts no_child_created and direct_child_reaped although run_host does not retain whether Popen was attempted. An exception after child creation but before handle return cannot justify those claims.",
+      "required_change": "Set spawn_attempted immediately before actual Popen and preserve it. None after attempted spawn must mean unknown creation/residual and direct_child_reaped false; no_child_created true is valid only before any spawn attempt. Overall failure already prevents a pass, but the child evidence itself must remain truthful."
+    },
+    {
+      "id": "E21-HOST-SOURCE-03",
+      "priority": "P2",
+      "status": "reported_source_accounting_correction_pending",
+      "lines": [
+        111,
+        114,
+        240,
+        271,
+        282,
+        297,
+        302,
+        328,
+        329,
+        394
+      ],
+      "issue": "Actual direct parse and digest operations bypass IO counters. retain_tool parse(raw) and seal raw-event parse(raw) do not increment parses; direct digest calls rehash bytes already read without adding hash_bytes.",
+      "derivation": "For a successful seal with 40 retained tool pairs: intent parse 1 + observation parse 1 + metadata parses 40 + raw envelope parses 40 = 82 actual JSON parses. Current IO.parses records only 42. read_intent, retain_tool and host readback direct digest calls add further uncounted hash operations.",
+      "required_change": "Route every actual operation through counted helpers or expose separate explicit complete counts with source-derived finite limits. Do not remove duplicate hashes or hide failed-operation costs. Apply the same accounting to the planned stdin staging path."
+    }
+  ],
+  "trust_boundary_clarification": {
+    "lines": [
+      214,
+      219,
+      238,
+      240,
+      284
+    ],
+    "fact": "checked_entry compile/exec precedes entry.authority. Thus all project execution after genuine authority is not the actual source ordering.",
+    "resolution_from_root": "Treat fixed checked_entry source plus its coordinator-supplied hash as a declared trusted bootstrap source-pin boundary; coordinator obtains the hash from the actually reviewed map before commit. Learner/target authority is still validated downstream.",
+    "remaining_requirement": "Document and bind this bootstrap assumption consistently; do not claim the executed entry bytes were authorized by a validation that had not yet run."
+  },
+  "positive_source_observations": [
+    "Host ROOT differs from the S/D ONCE root, avoiding the mkdir collision. Intent and HOST_STARTED are exclusive and have no delete/reset path.",
+    "commit revalidates genuine entry authority under the original three short-held locks and releases them before future H launch. H acquires no long locks; D remains owner.",
+    "H/S handoff field set and HOST_STARTED name match the integrated scheduler source. H inherits intent t0; 840/898/899/900 cutoffs do not create a fresh whole-call interval.",
+    "Missing observation, missing complete tool session or overrun produces failed_or_uncertain_consumed. Global clearance and scientific acceptance are not claimed.",
+    "record_bytes bounds object members/depth and a conservative encoded byte total before JSON serialization. Raw reads use byte/identity/growth checks; raw and metadata publications use exclusive creation with fsync and readback.",
+    "The external tool envelope remains explicitly trusted coordinator input. Source parsing cannot independently authenticate that its content came from the tool; raw provenance must be supplied by the actual coordinator receipt chain."
+  ],
+  "finite_bounds_observed": {
+    "tool_count": 40,
+    "tool_bytes_each": 262144,
+    "one_raw_copy_upper_bytes": 10485760,
+    "input_plus_retained_raw_upper_bytes": 20971520,
+    "40_metadata_records_upper_bytes": 2621440,
+    "raw_plus_metadata_subtotal_bytes": 23592960,
+    "note": "Subtotal excludes REQUEST, intent/handoff/observation/capture/seal/failure/source files and administrative receipts; it is not a total artifact or RSS proof.",
+    "seal_success_IO_reads_upper_from_current_source": 84,
+    "seal_actual_JSON_parses_at_40_events": 82,
+    "seal_reported_IO_parses_at_40_events": 42,
+    "per_process_IO_read_cap": 256,
+    "per_process_IO_write_cap": 16
+  },
+  "review_status": "No fixture approval or final executable/source acceptance is issued. Re-review should bind the repaired source and any new stage/retain interface; these findings describe the exact hash above.",
+  "command_accounting": {
+    "window_commands": 2,
+    "window_limit": 2,
+    "prior_read_receipt": [
+      {
+        "id": "0ac201a2ca33412b9b006afe9da5db51",
+        "sha256": "26468b24297ea62dfb5aa75e5b175ef2f521617c85777556dfa443deb0ff44ab",
+        "start_monotonic_ns": 68720226737916,
+        "charge_seconds": 2
+      }
+    ],
+    "prior_closed_charge_seconds": 2,
+    "publication_receipt_open_at_write": [
+      {
+        "id": "b54e1a04b50f4aaebfc58786308489c2",
+        "sha256": "38a6a09ea30349151e53ae3b68d7f30422867977df62542e1abf8dfb5f789a38",
+        "start_monotonic_ns": 68900906940541
+      }
+    ],
+    "final_closed_receipt_must_be_read_after_exit": true
+  }
+}

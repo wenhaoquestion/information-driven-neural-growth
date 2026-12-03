@@ -1,0 +1,802 @@
+{
+  "schema_version": 1,
+  "task_id": "R04-F18-CU4-ENVELOPE01",
+  "role": "sole_proof_author_not_independent_reviewer",
+  "finished_at_utc": "2026-10-23T05:39:33.529847+00:00",
+  "source": {
+    "path": "formal_verification_20261011/lean/Project/CenteredUtilityEnvelope.lean",
+    "sha256": "e29498e84a4733dd35a654e1119db381cc41ff6dcb568a78936528b65ebe8768",
+    "bytes": 22681
+  },
+  "source_line_count": 396,
+  "module": "Project.CenteredUtilityEnvelope",
+  "namespace": "Project.CenteredUtilityEnvelope",
+  "top_declarations": [
+    "Project.CenteredUtilityEnvelope.cu4",
+    "Project.CenteredUtilityEnvelope.source_cu4",
+    "Project.CenteredUtilityEnvelope.cu3"
+  ],
+  "whole_source_components_author_completed": [
+    "F09-round4-CU4",
+    "F09-round4-CU3"
+  ],
+  "independent_original_completion_credit": 0,
+  "new_nonindependent_component_closures_proposed": 2,
+  "independent_fidelity_and_actual_export_acceptance": "pending_root_pipeline_and_independent_reviewer",
+  "declaration_counts": {
+    "theorems": 28,
+    "definitions": 7,
+    "abbreviations": 1,
+    "non_theorem_exports_total": 8,
+    "structures": 0
+  },
+  "declarations": [
+    {
+      "name": "Project.CenteredUtilityEnvelope.maximum",
+      "kind": "def",
+      "source_line": 15,
+      "source_signature": "def maximum {C : Type*} [Fintype C] [Nonempty C] (u : C → ℝ) : ℝ"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.minimum",
+      "kind": "def",
+      "source_line": 18,
+      "source_signature": "def minimum {C : Type*} [Fintype C] [Nonempty C] (u : C → ℝ) : ℝ"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.spread",
+      "kind": "def",
+      "source_line": 21,
+      "source_signature": "def spread {C : Type*} [Fintype C] [Nonempty C] (u : C → ℝ) : ℝ"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.l2Norm",
+      "kind": "def",
+      "source_line": 25,
+      "source_signature": "def l2Norm {C : Type*} [Fintype C] (u : C → ℝ) : ℝ"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.finiteMean",
+      "kind": "def",
+      "source_line": 28,
+      "source_signature": "def finiteMean {I : Type*} [Fintype I] (v : I → ℝ) : ℝ"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.extrema_bounds",
+      "kind": "theorem",
+      "source_line": 31,
+      "source_signature": "theorem extrema_bounds {C : Type*} [Fintype C] [Nonempty C] (u : C → ℝ) (k : C) :\n    minimum u ≤ u k ∧ u k ≤ maximum u"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.exponential_enclosure",
+      "kind": "theorem",
+      "source_line": 35,
+      "source_signature": "theorem exponential_enclosure {C : Type*} [Fintype C] [Nonempty C]\n    (p u : C → ℝ) (hp : ∀ k, 0 ≤ p k) (hs : ∑ k, p k = 1) :\n    Real.exp (-maximum u) ≤ ∑ k, p k * Real.exp (-u k) ∧\n    (∑ k, p k * Real.exp (-u k)) ≤ Real.exp (-minimum u)"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.log_enclosure",
+      "kind": "theorem",
+      "source_line": 51,
+      "source_signature": "theorem log_enclosure {C : Type*} [Fintype C] [Nonempty C]\n    (p u : C → ℝ) (hp : ∀ k, 0 ≤ p k) (hs : ∑ k, p k = 1) :\n    0 < (∑ k, p k * Real.exp (-u k)) ∧\n    -maximum u ≤ Real.log (∑ k, p k * Real.exp (-u k)) ∧\n    Real.log (∑ k, p k * Real.exp (-u k)) ≤ -minimum u"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.ce_interval",
+      "kind": "theorem",
+      "source_line": 62,
+      "source_signature": "theorem ce_interval {C : Type*} [Fintype C] [Nonempty C]\n    (z u : C → ℝ) (y : C) :\n    u y - maximum u ≤ crossEntropy (fun k => z k - u k) y - crossEntropy z y ∧\n    crossEntropy (fun k => z k - u k) y - crossEntropy z y ≤ u y - minimum u"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.ce_abs_spread",
+      "kind": "theorem",
+      "source_line": 75,
+      "source_signature": "theorem ce_abs_spread {C : Type*} [Fintype C] [Nonempty C]\n    (z u : C → ℝ) (y : C) :\n    |crossEntropy (fun k => z k - u k) y - crossEntropy z y| ≤ spread u"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.difference_l2",
+      "kind": "theorem",
+      "source_line": 83,
+      "source_signature": "theorem difference_l2 {C : Type*} [Fintype C] (u : C → ℝ) (r s : C) :\n    u r - u s ≤ Real.sqrt 2 * l2Norm u"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.spread_l2",
+      "kind": "theorem",
+      "source_line": 101,
+      "source_signature": "theorem spread_l2 {C : Type*} [Fintype C] [Nonempty C] (u : C → ℝ) :\n    spread u ≤ Real.sqrt 2 * l2Norm u"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.l2_scaled",
+      "kind": "theorem",
+      "source_line": 108,
+      "source_signature": "theorem l2_scaled {C : Type*} [Fintype C] (a : ℝ) (v : C → ℝ) :\n    l2Norm (fun k => a * v k) = |a| * l2Norm v"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.tanh_abs_lt_one",
+      "kind": "theorem",
+      "source_line": 113,
+      "source_signature": "theorem tanh_abs_lt_one (t : ℝ) : |Real.tanh t| < 1"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.centered_ce_envelope",
+      "kind": "theorem",
+      "source_line": 116,
+      "source_signature": "theorem centered_ce_envelope {C : Type*} [Fintype C] [Nonempty C]\n    (z v : C → ℝ) (a : ℝ) (y : C) :\n    |crossEntropy (fun k => z k - a * v k) y - crossEntropy z y| ≤\n      Real.sqrt 2 * l2Norm (fun k => a * centeredVector v k) ∧\n    Real.sqrt 2 * l2Norm (fun k => a * centeredVector v k) =\n      Real.sqrt 2 * |a| * l2Norm (centeredVector v)"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.mean_mono",
+      "kind": "theorem",
+      "source_line": 125,
+      "source_signature": "theorem mean_mono {I : Type*} [Fintype I] (v w : I → ℝ) (h : ∀ i, v i ≤ w i) :\n    finiteMean v ≤ finiteMean w"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.mean_const",
+      "kind": "theorem",
+      "source_line": 129,
+      "source_signature": "theorem mean_const {I : Type*} [Fintype I] [Nonempty I] (b : ℝ) :\n    finiteMean (fun _ : I => b) = b"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.mean_abs",
+      "kind": "theorem",
+      "source_line": 135,
+      "source_signature": "theorem mean_abs {I : Type*} [Fintype I] (v : I → ℝ) :\n    |finiteMean v| ≤ finiteMean (fun i => |v i|)"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.mean_envelope",
+      "kind": "theorem",
+      "source_line": 142,
+      "source_signature": "theorem mean_envelope {I : Type*} [Fintype I] [Nonempty I]\n    (δ a : I → ℝ) (b : ℝ) (hb : 0 ≤ b)\n    (hδ : ∀ i, |δ i| ≤ b * |a i|) (ha : ∀ i, |a i| ≤ 1) :\n    |finiteMean δ| ≤ finiteMean (fun i => |δ i|) ∧\n    finiteMean (fun i => |δ i|) ≤ b * finiteMean (fun i => |a i|) ∧\n    b * finiteMean (fun i => |a i|) ≤ b"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.tanh_mean_envelope",
+      "kind": "theorem",
+      "source_line": 155,
+      "source_signature": "theorem tanh_mean_envelope {C I : Type*} [Fintype C] [Nonempty C]\n    [Fintype I] [Nonempty I] (z : I → C → ℝ) (v : C → ℝ)\n    (t : I → ℝ) (y : I → C) :\n    let δ"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.cu4",
+      "kind": "theorem",
+      "source_line": 173,
+      "source_signature": "theorem cu4 {C : Type*} [Fintype C] [Nonempty C] (z v : C → ℝ) (a : ℝ) (y : C) :\n    let u"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.source_activation_bound",
+      "kind": "theorem",
+      "source_line": 190,
+      "source_signature": "theorem source_activation_bound {d h : ℕ} (S : SourceState d h) (x : Fin d → ℝ) (r : Fin h) :\n    |activation (augment x) (incomingParameters S.core r)| < 1"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.source_row_bound",
+      "kind": "theorem",
+      "source_line": 193,
+      "source_signature": "theorem source_row_bound {d n : ℕ} (S : SourceState d (n+1)) (x : Fin d → ℝ)\n    (r : Fin (n+1)) (y : Fin 6) :\n    |rowCE (physicalDelete S r) x y - rowCE S x y| ≤\n      Real.sqrt 2 * l2Norm (classCenteredRow S r) *\n        |activation (augment x) (incomingParameters S.core r)|"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.source_mean_envelope",
+      "kind": "theorem",
+      "source_line": 207,
+      "source_signature": "theorem source_mean_envelope {d n : ℕ} (S : SourceState d (n+1)) (E : SourceBatch d)\n    (r : Fin (n+1)) :\n    |immediateMeans S E r| ≤ batchMean E (fun i => |immediateRows S E r i|) ∧\n    batchMean E (fun i => |immediateRows S E r i|) ≤\n      Real.sqrt 2 * l2Norm (classCenteredRow S r) * batchMean E (fun i =>\n        |activation (augment (E.inputs i)) (incomingParameters S.core r)|) ∧\n    Real.sqrt 2 * l2Norm (classCenteredRow S r) * batchMean E (fun i =>\n      |activation (augment (E.inputs i)) (incomingParameters S.core r)|) ≤\n        Real.sqrt 2 * l2Norm (classCenteredRow S r)"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.stable_mean_envelope",
+      "kind": "theorem",
+      "source_line": 225,
+      "source_signature": "theorem stable_mean_envelope {d n : ℕ} (S : SourceState d (n+1)) (E : SourceBatch d)\n    (j : OriginalId S) :\n    |stableImmediateMeans S E j| ≤ batchMean E (fun i => |stableImmediateRows S E j i|) ∧\n    batchMean E (fun i => |stableImmediateRows S E j i|) ≤\n      Real.sqrt 2 * l2Norm (classCenteredRow S (locateId S j.val j.property)) * batchMean E (fun i =>\n        |activation (augment (E.inputs i)) (incomingParameters S.core (locateId S j.val j.property))|) ∧\n    Real.sqrt 2 * l2Norm (classCenteredRow S (locateId S j.val j.property)) * batchMean E (fun i =>\n      |activation (augment (E.inputs i)) (incomingParameters S.core (locateId S j.val j.property))|) ≤\n        Real.sqrt 2 * l2Norm (classCenteredRow S (locateId S j.val j.property))"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.tanh_row_envelope",
+      "kind": "theorem",
+      "source_line": 236,
+      "source_signature": "theorem tanh_row_envelope {C : Type*} [Fintype C] [Nonempty C]\n    (z v : C → ℝ) (t : ℝ) (y : C) :\n    |crossEntropy (fun k => z k - Real.tanh t * v k) y - crossEntropy z y| ≤\n      Real.sqrt 2 * l2Norm (centeredVector v)"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.source_row_chain",
+      "kind": "theorem",
+      "source_line": 247,
+      "source_signature": "theorem source_row_chain {d n : ℕ} (S : SourceState d (n+1)) (x : Fin d → ℝ)\n    (r : Fin (n+1)) (y : Fin 6) :\n    let u"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.source_cu4",
+      "kind": "theorem",
+      "source_line": 269,
+      "source_signature": "theorem source_cu4 {d n : ℕ} (S : SourceState d (n+1)) (hs : SourceValid S)\n    (hn : 0 < n) (E : SourceBatch d) (r : Fin (n+1)) (j : OriginalId S) :\n    ((∀ k i, (physicalDelete S r).core.incoming k i = S.core.incoming (r.succAbove k) i) ∧\n      (∀ k l, (physicalDelete S r).core.outgoing k l = S.core.outgoing (r.succAbove k) l) ∧\n      (physicalDelete S r).core.bias = S.core.bias ∧\n      (physicalDelete S r).core.clock = S.core.clock ∧\n      (physicalDelete S r).ids = S.ids ∘ r.succAbove ∧\n      (physicalDelete S r).born = S.born ∘ r.succAbove ∧\n      (physicalDelete S r).nextId = S.nextId) ∧\n    SourceValid (physicalDelete S r) ∧\n    (SourceValid (deleteById S j.val j.property) ∧\n      S.ids (locateId S j.val j.property) = j.val ∧\n      j.val ∉ Set.range (deleteById S j.val j.property).ids) ∧\n    (immediateMeans S E r = meanCE (physicalDelete S r) E - meanCE S E) ∧\n    (stableImmediateMeans S E j = meanCE (deleteById S j.val j.property) E - meanCE S E) ∧\n    (∀ x y,\n      |rowCE (physicalDelete S r) x y - rowCE S x y| ≤\n        Real.sqrt 2 * l2Norm (classCenteredRow S r) *\n          |activation (augment x) (incomingParameters S.core r)|) ∧\n    (|immediateMeans S E r| ≤ batchMean E (fun i => |immediateRows S E r i|) ∧\n      batchMean E (fun i => |immediateRows S E r i|) ≤\n        Real.sqrt 2 * l2Norm (classCenteredRow S r) * batchMean E (fun i =>\n          |activation (augment (E.inputs i)) (incomingParameters S.core r)|) ∧\n      Real.sqrt 2 * l2Norm (classCenteredRow S r) * batchMean E (fun i =>\n        |activation (augment (E.inputs i)) (incomingParameters S.core r)|) ≤\n          Real.sqrt 2 * l2Norm (classCenteredRow S r)) ∧\n    (|stableImmediateMeans S E j| ≤ batchMean E (fun i => |stableImmediateRows S E j i|) ∧\n      batchMean E (fun i => |stableImmediateRows S E j i|) ≤\n        Real.sqrt 2 * l2Norm (classCenteredRow S (locateId S j.val j.property)) * batchMean E (fun i =>\n          |activation (augment (E.inputs i)) (incomingParameters S.core (locateId S j.val j.property))|) ∧\n      Real.sqrt 2 * l2Norm (classCenteredRow S (locateId S j.val j.property)) * batchMean E (fun i =>\n        |activation (augment (E.inputs i)) (incomingParameters S.core (locateId S j.val j.property))|) ≤\n          Real.sqrt 2 * l2Norm (classCenteredRow S (locateId S j.val j.property)))"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.Observation",
+      "kind": "abbrev",
+      "source_line": 308,
+      "source_signature": "abbrev Observation (m : ℕ)"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.observable",
+      "kind": "def",
+      "source_line": 316,
+      "source_signature": "def observable (E : SourceBatch 5) (S : SourceState 5 8) : Observation E.size"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.observable_equal",
+      "kind": "theorem",
+      "source_line": 326,
+      "source_signature": "theorem observable_equal (E : SourceBatch 5) :\n    observable E Project.CenteredUtility.A = observable E Project.CenteredUtility.B"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.StrictCorrect",
+      "kind": "def",
+      "source_line": 344,
+      "source_signature": "def StrictCorrect (answer : Option Ordering) (S : SourceState 5 8) (E : SourceBatch 5) : Prop"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.no_mandatory_strict_rule",
+      "kind": "theorem",
+      "source_line": 350,
+      "source_signature": "theorem no_mandatory_strict_rule (E : SourceBatch 5) (hy : ∀ i, E.labels i = 0)\n    (rule : Observation E.size → Option Ordering) :\n    ¬ (StrictCorrect (rule (observable E Project.CenteredUtility.A)) Project.CenteredUtility.A E ∧\n      StrictCorrect (rule (observable E Project.CenteredUtility.B)) Project.CenteredUtility.B E)"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.tie_and_abstention",
+      "kind": "theorem",
+      "source_line": 364,
+      "source_signature": "theorem tie_and_abstention (S : SourceState 5 8) (E : SourceBatch 5) :\n    ¬ StrictCorrect none S E ∧ ¬ StrictCorrect (some .eq) S E"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.unique_l2_minimum",
+      "kind": "theorem",
+      "source_line": 367,
+      "source_signature": "theorem unique_l2_minimum (side : Bool) (j : Fin 8) (hj : j ≠ 0) :\n    l2Norm (classCenteredRow (Project.CenteredUtility.supplied side) 0) <\n      l2Norm (classCenteredRow (Project.CenteredUtility.supplied side) j)"
+    },
+    {
+      "name": "Project.CenteredUtilityEnvelope.cu3",
+      "kind": "theorem",
+      "source_line": 380,
+      "source_signature": "theorem cu3 (E : SourceBatch 5) (hy : ∀ i, E.labels i = 0) :\n    observable E Project.CenteredUtility.A = observable E Project.CenteredUtility.B ∧\n    (∀ rule : Observation E.size → Option Ordering,\n      ¬ (StrictCorrect (rule (observable E Project.CenteredUtility.A)) Project.CenteredUtility.A E ∧\n        StrictCorrect (rule (observable E Project.CenteredUtility.B)) Project.CenteredUtility.B E)) ∧\n    (∀ S : SourceState 5 8, ¬ StrictCorrect none S E ∧ ¬ StrictCorrect (some .eq) S E) ∧\n    (∀ side j, j ≠ 0 →\n      l2Norm (classCenteredRow (Project.CenteredUtility.supplied side) 0) <\n        l2Norm (classCenteredRow (Project.CenteredUtility.supplied side) j)) ∧\n    (immediateMeans Project.CenteredUtility.A E 1 < immediateMeans Project.CenteredUtility.A E 0 ∧\n      immediateMeans Project.CenteredUtility.B E 0 < immediateMeans Project.CenteredUtility.B E 1)"
+    }
+  ],
+  "source_signatures_are_not_compiler_export_substitutes": true,
+  "imports": [
+    "Project.CeDeletionIdentity",
+    "Project.CenteredUtility"
+  ],
+  "CU4_domain": {
+    "class_type": "arbitrary C : Type* with Fintype C and Nonempty C; singleton C=1 allowed",
+    "probabilities": "arbitrary p:C→ℝ with pointwise nonnegativity and sum1; zero weights allowed",
+    "logits_and_contributions": "arbitrary real z,u and arbitrary true class y:C",
+    "activation": "arbitrary signed real a in scalar bounds; tanh of arbitrary real preactivation in final unit and mean bounds",
+    "evaluation": "arbitrary finite nonempty type I with arbitrary logits/preactivations and arbitrary labels I→C; actual SourceBatch positive size with arbitrary common inputs and Fin6 labels",
+    "actual_state": "arbitrary real SourceState d (n+1); source validity and n>0 required only for legal surviving state and stable-ID validity, not for analytic inequalities",
+    "desired_bound_as_premise": false,
+    "helper_note": "mean_envelope is a reusable triangle/monotonicity helper with a pointwise inequality premise. tanh_mean_envelope,source_row_bound,source_mean_envelope,stable_mean_envelope,cu4 and source_cu4 discharge the pointwise inequality from actual CE; no CU4 desired-bound premise remains in these statements."
+  },
+  "CU4_clause_map": [
+    {
+      "source_lines": [
+        62,
+        64
+      ],
+      "clause": "Every finite vector has attained extrema and coordinates lie between them; arbitrary nonnegative unit-mass probability weights yield lower/upper exponential expectation bounds.",
+      "declarations": [
+        "extrema_bounds",
+        "exponential_enclosure"
+      ],
+      "details": "Finite univ sup/inf with Nonempty C. No strict positivity of individual p entries is assumed."
+    },
+    {
+      "source_lines": [
+        66,
+        68
+      ],
+      "clause": "Expectation is positive; logarithm lies between negative max and negative min; actual CE difference lies in u_y minus extrema.",
+      "declarations": [
+        "log_enclosure",
+        "ce_interval",
+        "cu4"
+      ],
+      "inherited": [
+        "Project.CeDeletionIdentity.ce_deletion_identity",
+        "Project.NeuralGradients.softmax_sum",
+        "Project.NeuralGradients.exp_sum_pos"
+      ]
+    },
+    {
+      "source_lines": [
+        69,
+        71
+      ],
+      "clause": "Absolute actual CE difference <= range(u) <= sqrt2 times actual unsquared Euclidean L2 norm.",
+      "declarations": [
+        "ce_abs_spread",
+        "difference_l2",
+        "spread_l2",
+        "cu4"
+      ],
+      "details": "l2Norm is norm of WithLp.toLp2 u in EuclideanSpace ℝ C. The proof bounds the two extremal coordinate squares by the full sum and uses (u_r+u_s)^2>=0 and sqrt2^2=2, then derives the unsquared inequality. Equal extremal indices and singleton class types are included."
+    },
+    {
+      "source_lines": [
+        69,
+        71
+      ],
+      "clause": "Signed activation scaling is exactly norm(a*centered v)=abs(a)*norm(centered v); finite tanh preactivations satisfy strict abs(tanh)<1 and the activation-free row bound.",
+      "declarations": [
+        "l2_scaled",
+        "tanh_abs_lt_one",
+        "centered_ce_envelope",
+        "tanh_row_envelope",
+        "cu4"
+      ],
+      "inherited": [
+        "Project.CeDeletionIdentity.centered_deletion_observations"
+      ]
+    },
+    {
+      "source_lines": [
+        71,
+        73
+      ],
+      "clause": "For arbitrary labels on one common finite nonempty evaluation set: abs(meanΔ)<=meanabsΔ<=sqrt2 norm(centered v) meanabs(a)<=sqrt2 norm(centered v).",
+      "declarations": [
+        "mean_mono",
+        "mean_const",
+        "mean_abs",
+        "mean_envelope",
+        "tanh_mean_envelope",
+        "source_mean_envelope",
+        "stable_mean_envelope"
+      ]
+    },
+    {
+      "source_lines": [
+        7,
+        15
+      ],
+      "clause": "CU4 is tied to actual physical removal, exact before-minus-reference sign, stable-ID lookup, full coordinate slicing and unchanged fields.",
+      "declarations": [
+        "source_activation_bound",
+        "source_row_bound",
+        "source_row_chain",
+        "source_cu4"
+      ],
+      "inherited": [
+        "Project.CeDeletionIdentity.physical_delete_fields",
+        "Project.CeDeletionIdentity.source_deleted_observations",
+        "Project.CeDeletionIdentity.stable_id_legal",
+        "Project.DeletionEndpoints.immediateMean_correct_reference",
+        "Project.DeletionEndpoints.stableImmediateMean_correct_reference"
+      ]
+    },
+    {
+      "source_lines": [
+        75,
+        79
+      ],
+      "clause": "Centering removes common-logit component and does not imply sign/order, efficient estimator, cached tolerance, recovered utility, binary64 or training claims.",
+      "declarations": [
+        "cu4",
+        "source_cu4"
+      ],
+      "inherited": [
+        "Project.CeDeletionIdentity.contribution_translation",
+        "Project.CeDeletionIdentity.source_centered_translation"
+      ],
+      "details": "The accepted CU1 translation identity is reused without reproof."
+    }
+  ],
+  "actual_source_fields": {
+    "physical_incoming": "whole Coordinate records under r.succAbove, including parameter/first/second/age; augmented Fin d⊕Unit represents W and hidden biases b",
+    "physical_outgoing": "whole Coordinate records under r.succAbove, including V parameter and first/second/age",
+    "output_bias": "whole core.bias function preserved, including parameter and optimizer fields",
+    "clock": "core.clock preserved",
+    "identities": "ids and born composed with r.succAbove; nextId unchanged",
+    "stable_deletion": "locateId uses OriginalId membership; accepted stable_id_legal proves ID consistency, removed-ID absence and SourceValid deleted state",
+    "activation": "actual NeuralGradients.activation = tanh(preAct); accepted source_activation_formula exposes finite affine W*x+b",
+    "mean": "actual DeletionEndpoints immediateMeans and stableImmediateMeans; top source_cu4 states equality to deleted meanCE minus original meanCE"
+  },
+  "CU3_domain": {
+    "states": "exact accepted CenteredUtility.A and B supplied SourceState5 8 witnesses",
+    "common_batch": "any SourceBatch5 with every label0; arbitrary finite common inputs, including duplicates; E positive by type",
+    "observation": "actual functional observation, not a constant or relation-only predicate",
+    "rule": "any deterministic function Observation E.size → Option Ordering",
+    "answer_semantics": "some.lt means I0<I1; some.gt means I1<I0; some.eq ties; none abstains",
+    "claimed_impossibility": "no rule using only this observer returns a correct mandatory strict pair order in both accepted supplied states",
+    "not_claimed": "No impossibility of useful heuristics, bounds, ties or abstention; no global least-harm argmin reversal; no recovery/training guarantee."
+  },
+  "CU3_observation_tuple_fields": [
+    "softmax predictive probabilities for every real Fin5 input and every Fin6 class",
+    "firstArgmax predicted labels for every real input",
+    "actual rowCE for every real input and every possible Fin6 label",
+    "common evaluation labels E.labels",
+    "common evaluation inputs E.inputs",
+    "full outgoing parameter matrix V",
+    "entire per-ID unsquared Euclidean centered row norm vector",
+    "stable ids",
+    "actual eligible S8 finset at supplied event8",
+    "all incoming first moments, second moments and coordinate ages, for W and hidden bias via augmented coordinates",
+    "all outgoing first moments, second moments and coordinate ages",
+    "all output-bias first moments, second moments and coordinate ages",
+    "output-bias parameters (extra shared observable, equal in both states)",
+    "global clock",
+    "born vector",
+    "nextId"
+  ],
+  "CU3_observation_excluded": [
+    "incoming parameter W values",
+    "hidden-bias parameter values",
+    "hidden activations"
+  ],
+  "CU3_clause_map": [
+    {
+      "source_lines": [
+        56,
+        56
+      ],
+      "clause": "Full permitted observer equality on A/B, including predictions at all inputs, common labels, full V/norm vector, IDs/eligibility and all optimizer/clock fields.",
+      "declarations": [
+        "Observation",
+        "observable",
+        "observable_equal"
+      ],
+      "inherited": [
+        "Project.CenteredUtility.same_observations",
+        "Project.CenteredUtility.supplied"
+      ]
+    },
+    {
+      "source_lines": [
+        56,
+        56
+      ],
+      "clause": "Every deterministic observed-only mandatory strict pair rule fails in at least one state; explicit tie/abstention caveat.",
+      "declarations": [
+        "StrictCorrect",
+        "no_mandatory_strict_rule",
+        "tie_and_abstention",
+        "cu3"
+      ],
+      "inherited": [
+        "Project.CenteredUtility.strict_pair_reversal"
+      ]
+    },
+    {
+      "source_lines": [
+        58,
+        58
+      ],
+      "clause": "The same unique minimum centered-norm ID0 is more harmful than ID1 in A and less harmful in B.",
+      "declarations": [
+        "unique_l2_minimum",
+        "cu3"
+      ],
+      "inherited": [
+        "Project.CenteredUtility.unique_norm_minimum",
+        "Project.CenteredUtility.euclidean_norms_exact",
+        "Project.CenteredUtility.strict_pair_reversal"
+      ]
+    },
+    {
+      "source_lines": [
+        18,
+        52
+      ],
+      "clause": "Witness validity, exact all-input activations/logits, optimizer blocks, eligibility, stable deletion and smaller-positive other-unit effects are inherited from accepted CU2, without separate credit.",
+      "declarations": [],
+      "inherited": [
+        "Project.CenteredUtility.cu2",
+        "Project.CenteredUtility.source_valid",
+        "Project.CenteredUtility.all_eligible",
+        "Project.CenteredUtility.other_effects"
+      ]
+    }
+  ],
+  "research_reads": [
+    {
+      "path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+      "sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+      "bytes": 8389,
+      "read_ranges": [
+        [
+          1,
+          79
+        ]
+      ],
+      "full_document_read": true,
+      "union_lines": 79
+    },
+    {
+      "path": "theory_line_20261011/round4/centered_utility_v1/SOURCE_INTERFACE.md",
+      "sha256": "a4df3ae6b0d2455a56958de298be48e329f7f01925c166902cb884749ae5351c",
+      "bytes": 3992,
+      "read_ranges": [
+        [
+          1,
+          23
+        ]
+      ],
+      "full_document_read": true,
+      "union_lines": 23
+    },
+    {
+      "path": "theory_line_20261011/round4/centered_utility_v1/DEDUP.md",
+      "sha256": "c253bfe9d5245496cdcda5e0ed2bb43e31710d621d161fbf45cd6c78bff7d75d",
+      "bytes": 2968,
+      "read_ranges": [
+        [
+          1,
+          13
+        ]
+      ],
+      "full_document_read": true,
+      "union_lines": 13
+    }
+  ],
+  "scientific_read_ledger": {
+    "full_CU_documents_lines": 115,
+    "additional_scientific_source_spans": [],
+    "author_scientific_line_union": 115,
+    "author_allowance": 350,
+    "accepted_Lean_and_Mathlib_API_reading_not_new_scientific_corpus_intake": true,
+    "root_semantic_allocation_is_separate_and_must_union_without_doublecount": true
+  },
+  "frozen_source_package": {
+    "path": "theory_line_20261011/round4/centered_utility_v1/MANIFEST_v1.json",
+    "sha256": "e70beacf5f5e3dd0599b2272fc4b16cbb6b3d023632b23b4f871017e7fe3c3bd",
+    "bytes": 8204
+  },
+  "accepted_bridge_sources": [
+    {
+      "path": "formal_verification_20261011/lean/Project/CeDeletionIdentity.lean",
+      "sha256": "dd98c406c5b62df1706b252af63f904b7c4611e917dd13b18f22aa739e21b0f7",
+      "bytes": 16560
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/CenteredUtility.lean",
+      "sha256": "69a7a275546157cbb198052d309eeb36994788e40d546cdadf9362f807f464e6",
+      "bytes": 16799
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/DeletionEndpoints.lean",
+      "sha256": "f516050a70c2aa36d6743f65926bb74758d06be9680f3e1f65e691a29151bbd8",
+      "bytes": 12980
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/RawNormWitness.lean",
+      "sha256": "142fa723705e46208cb4366c566bdeeb711db724ffee1f7e594a025458204f6c",
+      "bytes": 12864
+    }
+  ],
+  "strict_compilation": {
+    "final_success_tag": "strict05",
+    "source_and_final_attempt_byte_identical": true,
+    "flags": [
+      "-DwarningAsError=true",
+      "-DautoImplicit=false"
+    ],
+    "LEAN_NUM_THREADS": 2,
+    "one_compiler_process_at_a_time": true,
+    "author_runner": {
+      "path": "formal_verification_20261011/round4/complete_F18/source/author_runner.py",
+      "sha256": "1f6ee401c2cb8f47b91715bfcbeb43365ee168f4a06cffd5397ac4eb41edb166",
+      "bytes": 1936
+    },
+    "supervisor": {
+      "path": "formal_verification_20261011/round4/complete_F18/source/supervisor.py",
+      "sha256": "d0d3a9cb4880fdd3b42635889e3355823634f3f01cb156f02c943aa872ae96a8",
+      "bytes": 6174
+    },
+    "attempt_cap_seconds": 90,
+    "inner_timeout_seconds": 84,
+    "compile_subbudget_seconds": 390,
+    "runs": [
+      {
+        "tag": "strict01",
+        "receipt": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict01/RECEIPT.json",
+          "sha256": "1595aaa49466ea772d8dbb4f80fafee83129e161535f85ed5f4433460fb93a5c",
+          "bytes": 18991
+        },
+        "source_binding": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict01/SOURCE_BINDING.json",
+          "sha256": "1346d1a8e98227d385713405d49a6691e370232bfe0b07784312272ed6e1ba69",
+          "bytes": 626
+        },
+        "source_snapshot": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/attempt_strict01.lean",
+          "sha256": "c123022c9be2664b6778333dedfafd0148ddc48c6470b7c04b7b2deea42309ba",
+          "bytes": 12140
+        },
+        "stdout": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict01/stdout.log",
+          "sha256": "ccb3d8896ff4ffbc5a6a73ba0b114a1a3e63d0467abebef0cc8ef4db37efd628",
+          "bytes": 3802
+        },
+        "stderr": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict01/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "success": false,
+        "returncode": 1,
+        "elapsed_seconds_including_cleanup": 19.1588884590019,
+        "within_cap": true,
+        "process_reaped": true,
+        "group_absent": true,
+        "cleanup_known": true
+      },
+      {
+        "tag": "strict02",
+        "receipt": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict02/RECEIPT.json",
+          "sha256": "fa32e0963fff0f7f6da96ce8bb35941fab2449ddd9aeb353255a4394530a631e",
+          "bytes": 18988
+        },
+        "source_binding": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict02/SOURCE_BINDING.json",
+          "sha256": "04297239de123fd170323583850d657fd1dcb26d20dc595769f19613b5a1b181",
+          "bytes": 641
+        },
+        "source_snapshot": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/attempt_strict02.lean",
+          "sha256": "202cddc4c67e880ed810e3bbeb7e9a6027cc26491f7796553399a215e8b757e0",
+          "bytes": 12483
+        },
+        "stdout": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict02/stdout.log",
+          "sha256": "3b4c9bc72c8d44836c6e066e13b7eb7e830e156066255dddc86e5889b27c797b",
+          "bytes": 1016
+        },
+        "stderr": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict02/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "success": false,
+        "returncode": 1,
+        "elapsed_seconds_including_cleanup": 3.922835250003118,
+        "within_cap": true,
+        "process_reaped": true,
+        "group_absent": true,
+        "cleanup_known": true
+      },
+      {
+        "tag": "strict03",
+        "receipt": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict03/RECEIPT.json",
+          "sha256": "93c2338e98250784bfe416051b0be201eb0dd6c62f460ecd7bf0f1debd6ccc79",
+          "bytes": 19233
+        },
+        "source_binding": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict03/SOURCE_BINDING.json",
+          "sha256": "cd8764c896fb8b01722a7a173fff3e3fc90d59650b5533ddb358e69cac5765b5",
+          "bytes": 642
+        },
+        "source_snapshot": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/attempt_strict03.lean",
+          "sha256": "b93c2ab7949e9271fb8783ff78c68d01d6609bd0c1d40e6361d7169cb544178e",
+          "bytes": 12546
+        },
+        "stdout": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict03/stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "stderr": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict03/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "success": true,
+        "returncode": 0,
+        "elapsed_seconds_including_cleanup": 3.992109167000308,
+        "within_cap": true,
+        "process_reaped": true,
+        "group_absent": true,
+        "cleanup_known": true
+      },
+      {
+        "tag": "strict04",
+        "receipt": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict04/RECEIPT.json",
+          "sha256": "c5a6c1e75a3845f8cbfaf4532121d14192eeaeb599cbff84a21cde75f975b099",
+          "bytes": 18979
+        },
+        "source_binding": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict04/SOURCE_BINDING.json",
+          "sha256": "49e7ef5c9f91280a69efd7d8269e227656449d9850d5a3931d5a39c04bdd1329",
+          "bytes": 643
+        },
+        "source_snapshot": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/attempt_strict04.lean",
+          "sha256": "b0c95ec948e75b5937ca4c2c8ce6f65102017b34258dbc83f7a801e518161265",
+          "bytes": 22831
+        },
+        "stdout": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict04/stdout.log",
+          "sha256": "e3ed396a026ed0a5e2dc1f3f6bb8ae1e804371d6efbf17ee75fc06e543d92ca9",
+          "bytes": 670
+        },
+        "stderr": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict04/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "success": false,
+        "returncode": 1,
+        "elapsed_seconds_including_cleanup": 8.9714425830025,
+        "within_cap": true,
+        "process_reaped": true,
+        "group_absent": true,
+        "cleanup_known": true
+      },
+      {
+        "tag": "strict05",
+        "receipt": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict05/RECEIPT.json",
+          "sha256": "8babba138dbbd1c39709b5d101a64432c999b9cbe9e19f97158cfb0f033417ae",
+          "bytes": 19226
+        },
+        "source_binding": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict05/SOURCE_BINDING.json",
+          "sha256": "1887c234a13361be3b88590f04e80fa5fd6c1f0b489e3e96d27963f6fbd8ecdb",
+          "bytes": 643
+        },
+        "source_snapshot": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/attempt_strict05.lean",
+          "sha256": "e29498e84a4733dd35a654e1119db381cc41ff6dcb568a78936528b65ebe8768",
+          "bytes": 22681
+        },
+        "stdout": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict05/stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "stderr": {
+          "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict05/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "success": true,
+        "returncode": 0,
+        "elapsed_seconds_including_cleanup": 6.342534750001505,
+        "within_cap": true,
+        "process_reaped": true,
+        "group_absent": true,
+        "cleanup_known": true
+      }
+    ],
+    "final_object_parts": [
+      {
+        "path": "formal_verification_20261011/round4/complete_F18/source/author_runs/strict05/CenteredUtilityEnvelope.olean",
+        "sha256": "4ffee7baa911365288ba440f57516676b09c46b12602e004fd53883e211bce56",
+        "bytes": 747248
+      }
+    ],
+    "other_emitted_parts": [],
+    "fresh_runs": 0,
+    "dependency_builds": 0,
+    "existing_Lean_or_object_overwrites_by_author": 0,
+    "all82_prior_Lean_source_hashes_unchanged": true
+  },
+  "failed_attempt_dispositions": {
+    "strict01": "CE tiltedSum unfolding, denominator abs rewrite, reducible norm normalization and unresolved implicit type/linter issues; no target weakening.",
+    "strict02": "Remaining explicit class type inference and proof-instance style linter; no target weakening.",
+    "strict04": "Actual endpoint theorem argument order and CU3 equality/False conjunction proof elaboration; no target weakening.",
+    "strict03": "Successful intermediate CU4 source preserved; final source additionally completes full source conjunction and CU3.",
+    "strict05": "Final complete source successful with no warnings."
+  },
+  "failed_metadata_lookup": "One guessed Mathlib Hyperbolic.lean path was absent; narrow rg located actual tanh lemmas via Artanh. No scientific file was executed.",
+  "budget": {
+    "new_F18_author_allocation_seconds": 440,
+    "no_F17_or_earlier_allowance_reused": true,
+    "measured_supervised_compile_seconds": 42.38781020900933,
+    "conservative_all_author_command_charge_seconds": 90,
+    "noncompile_command_and_notes_reserve_seconds": 47.61218979099067,
+    "remaining_author_allocation_seconds": 350,
+    "new_scoped_fresh_attempts_consumed_by_author": 0
+  },
+  "scope_exclusions": [
+    "Independent-original completion credit remains zero for both CU4 and CU3.",
+    "No CU1/CU2 re-credit; no external novelty claim or global dedup result.",
+    "No binary64 refinement, numerical source execution, initialized-seed reachability, trained model, optimizer recovery, controller adoption, empirical frequency, generalization or efficient estimator claim."
+  ],
+  "blocking_gaps_author_identified": [],
+  "next_owner_steps": [
+    "Root installs only final new module object, then exports actual types/axioms/dependencies.",
+    "Independent reviewer decides full source fidelity and allowed component closure before any scoped fresh.",
+    "Root alone owns one authorized scoped fresh, canonical integration and immutable package."
+  ]
+}

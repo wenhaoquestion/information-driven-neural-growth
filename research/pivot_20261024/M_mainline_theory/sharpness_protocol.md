@@ -1,0 +1,9 @@
+# Additional analytic-example certificate, fixed before its numerical evaluation
+
+This is an openly adaptive theoretical follow-up, not a preregistered statistical confirmation. The original smoke (9 sources) and 256-source diagnostic have completed. The first prescribed six-point chain is dominated by a five-point subset and is not a sharpness example. Independent hand algebra suggested a different alternating-gap chain; no numeric evaluation of this new chain has yet been run.
+
+Freeze equal masses and quadratic locations z=(0,1,37/20,57/20,37/10,47/10). Expected full deficit-3/2 price is 400/289; every retained-mass 4/5-point subset is predicted to have price <=3538/2741. Use an independent recursive Bell-partition enumerator, exact Fraction arithmetic, and test every compatible coarse/fine pair, including noncontiguous cells. Save all hierarchy scores, not just winners. Failures stay in the record, without retuning parameters or expectations.
+
+For the actual fixed Shannon counterexample to five-point domination, take t=1/2+(z−47/20)/100, i.e. (953,973,990,1010,1027,1047)/2000. On their convex hull, 4<=phi''<=4*kappa with kappa=1000000/997791. This bounds all Jensen costs between 2/10000 times the quadratic cost and kappa times that value, hence bounds all hierarchy prices by the same factor. Exact rational comparison of (400/289)/kappa versus kappa*(3538/2741) is the certificate. No floating log enclosure or numerical Shannon minimization is needed.
+
+Use the same STOP checks, nonblocking shared lock, single process, existing environment and 300-second cumulative numerical budget as protocol.md. This independent exact certificate has a 30-second local cap. No old result is rerun. The optional original-chain logarithm-series certificate is superseded by this stronger analytic curvature comparison; the original failed sharpness attempt remains recorded.

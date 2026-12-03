@@ -1,0 +1,54 @@
+--- before/runtime_contract.py
++++ after/runtime_contract.py
+@@ -29,6 +29,18 @@
+ 
+ def need(ok, message):
+     if not ok: raise RuntimeError(message)
++
++
++def error_summary(exc, limit=2048):
++    """Bound an existing text argument without invoking exception __str__/repr."""
++    limit=max(0,min(6144,limit))
++    try:
++        label=type.__getattribute__(type(exc),'__name__')[:96]
++        args=BaseException.args.__get__(exc,type(exc))
++        detail=args[0][:limit] if type(args) is tuple and args and type(args[0]) is str else ''
++        return (label+(': '+detail if detail else ''))[:limit]
++    except BaseException:
++        return 'Exception'[:limit]
+ 
+ 
+ def canonical(value):
+@@ -161,7 +173,8 @@
+     for p,h in a['source_files'].items():
+         need(bindings.get(p) == h, 'review omits executable binding: '+p)
+     for name in ('outer.py','launcher.py','observer.py','startup_env.py','runtime_contract.py',
+-                 'command_lease.py','real_driver.py','real_worker.py','real_audit.py'):
++                 'command_lease.py','bootstrap_verified.py','verified_imports.py','runtime_dependencies.py',
++                 'real_driver.py','real_worker.py','real_audit.py'):
+         need(str(BASE/name) in a['source_files'], 'required runtime source absent: '+name)
+     need(review.get('schema') == 'E15-executable-admission-review-v1', 'formal review schema')
+     for key in ('theory_addendum','resource_contract'):
+@@ -177,6 +190,12 @@
+          str(Path(sys.executable).absolute()) == a['runtime']['path'] and
+          list(sys.version_info[:3]) == a['runtime']['version'] and
+          digest(a['runtime']['path'],134217728) == a['runtime']['sha256'], 'runtime identity differs')
++    dependency_pin=a['runtime_dependencies']
++    need(type(dependency_pin) is dict and set(dependency_pin)=={'path','sha256'} and
++         a['source_files'].get(dependency_pin['path'])==dependency_pin['sha256'],
++         'dependency manifest absent from reviewed source inventory')
++    from runtime_dependencies import verify_manifest
++    verify_manifest(dependency_pin)
+     from startup_env import base_environment
+     need(a['environment'] == base_environment(), 'fixed startup environment differs')
+     need(a['paths']['cwd'] == str(BASE), 'fixed working directory')
+@@ -186,7 +205,8 @@
+     roots = [Path(a['paths'][k]) for k in ('output_root','overhead_root','outer_root')]
+     need(all(x != y and x not in y.parents and y not in x.parents for i,x in enumerate(roots) for y in roots[i+1:]),
+          'overlapping supervision roots')
+-    need(a['commands']['numeric'] == [a['runtime']['path'],'-I','-S','-B',str(BASE/'real_worker.py')],
++    need(a['commands']['numeric'] == [a['runtime']['path'],'-I','-S','-B',str(BASE/'real_worker.py'),
++         '{admission_path}','{admission_sha256}'],
+          'numeric argv differs')
+     for name, script, tail in (
+         ('coordinator','launcher.py',['{admission_path}','{admission_sha256}','{claim_path}']),

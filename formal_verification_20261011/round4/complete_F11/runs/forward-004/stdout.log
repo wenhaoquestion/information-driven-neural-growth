@@ -1,0 +1,72 @@
+Project/GaugeTranslationGradient.lean:186:50: error: unsolved goals
+case e'_9
+A : Type u_1
+J : Type u_2
+C : Type u_3
+inst✝³ : Fintype A
+inst✝² : Fintype J
+inst✝¹ : Fintype C
+inst✝ : DecidableEq C
+B : Batch A C
+s : State A J C
+du : J → A → ℝ
+dV : J → C → ℝ
+dc : C → ℝ
+this : NeZero B.size := { out := Nat.ne_of_gt B.positive }
+hh :
+  have u₀ := fun j a => (s.incoming j a).parameter + 0 * du j a;
+  have V₀ := fun j k => (s.outgoing j k).parameter + 0 * dV j k;
+  have c₀ := fun k => (s.bias k).parameter + 0 * dc k;
+  HasDerivAt
+    (fun s_1 =>
+      batchLoss B.inputs B.labels (fun j a => (s.incoming j a).parameter + s_1 * du j a)
+        (fun j k => (s.outgoing j k).parameter + s_1 * dV j k) fun k => (s.bias k).parameter + s_1 * dc k)
+    (∑ j, ∑ a, batchInputGradient B.inputs B.labels u₀ V₀ c₀ j a * du j a +
+        ∑ j, ∑ k, batchOutputGradient B.inputs B.labels u₀ V₀ c₀ j k * dV j k +
+      ∑ k, batchBiasGradient B.inputs B.labels u₀ V₀ c₀ k * dc k)
+    0
+⊢ ∑ j,
+          ∑ b,
+            batchInputGradient B.inputs B.labels (incomingParameters s) (outgoingParameters s) (biasParameters s) j b *
+              du j b +
+        ∑ j,
+          ∑ k,
+            batchOutputGradient B.inputs B.labels (incomingParameters s) (outgoingParameters s) (biasParameters s) j k *
+              dV j k +
+      ∑ k,
+        batchBiasGradient B.inputs B.labels (incomingParameters s) (outgoingParameters s) (biasParameters s) k * dc k =
+    ∑ x,
+          ∑ x_1,
+            batchInputGradient B.inputs B.labels (fun j a => (s.incoming j a).parameter)
+                (fun j k => (s.outgoing j k).parameter) (fun k => (s.bias k).parameter) x x_1 *
+              du x x_1 +
+        ∑ x,
+          ∑ x_1,
+            batchOutputGradient B.inputs B.labels (fun j a => (s.incoming j a).parameter)
+                (fun j k => (s.outgoing j k).parameter) (fun k => (s.bias k).parameter) x x_1 *
+              dV x x_1 +
+      ∑ x,
+        batchBiasGradient B.inputs B.labels (fun j a => (s.incoming j a).parameter)
+            (fun j k => (s.outgoing j k).parameter) (fun k => (s.bias k).parameter) x *
+          dc x
+Project/GaugeTranslationGradient.lean:195:44: error: This simp argument is unused:
+  incomingParameters
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rawGradient, outgoingParameters, biasParameters]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Project/GaugeTranslationGradient.lean:195:64: error: This simp argument is unused:
+  outgoingParameters
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rawGradient, incomingParameters, biasParameters]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Project/GaugeTranslationGradient.lean:195:84: error: This simp argument is unused:
+  biasParameters
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rawGradient, incomingParameters, outgoingParameters]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

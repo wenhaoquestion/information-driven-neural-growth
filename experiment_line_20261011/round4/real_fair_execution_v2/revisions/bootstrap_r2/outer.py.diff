@@ -1,0 +1,159 @@
+--- before/outer.py
++++ after/outer.py
+@@ -18,38 +18,85 @@
+ ROOT=BASE/'outer_runs/FAIR01_main_20114300_screened_attempt01'
+ 
+ 
+-def bootstrap(admission_path):
+-    # The externally pinned outer bootstrap loads exact bytes, not a later file.
+-    def bounded(path):
+-        p=Path(path);current=Path(p.anchor)
+-        if not p.is_absolute() or '..' in p.parts:raise RuntimeError('bootstrap absolute path')
+-        for part in p.parts[1:]:
+-            current/=part
+-            if stat.S_ISLNK(current.lstat().st_mode):raise RuntimeError('bootstrap symlink')
++def bootstrap_runtime(admission_path, admission_sha256):
++    """CLI/runtime/entry file are cooperative immutable-startup trust anchors.
++
++    Reading the entry file later is a consistency check, not self-attestation.
++    All subsequent project code executes the exact authenticated readback bytes.
++    This function intentionally imports only interpreter-provided stdlib.
++    """
++    import hashlib
++    import json
++    import os
++    from pathlib import Path
++    import stat
++    import sys
++    import types
++
++    def checked_read(path, cap=2*1024**2):
++        p=Path(path)
++        if not p.is_absolute() or str(p)!=str(p.absolute()) or '..' in p.parts:
++            raise RuntimeError('bootstrap absolute normalized path')
++        current=Path(p.anchor)
++        for component in p.parts[1:]:
++            current/=component
++            if stat.S_ISLNK(current.lstat().st_mode):raise RuntimeError('bootstrap linked path')
+         fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW)
+         try:
+-            st=os.fstat(fd)
+-            if not stat.S_ISREG(st.st_mode) or st.st_nlink!=1 or st.st_size>2*1024**2:
++            before=os.fstat(fd)
++            if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or not 0<=before.st_size<=cap:
+                 raise RuntimeError('bootstrap file envelope')
+             raw=bytearray()
+-            while len(raw)<=2*1024**2:
+-                part=os.read(fd,65536)
+-                if not part:break
+-                raw.extend(part)
+-            if len(raw)!=st.st_size:raise RuntimeError('bootstrap read changed')
++            while len(raw)<=cap:
++                chunk=os.read(fd,min(65536,cap+1-len(raw)))
++                if not chunk:break
++                raw.extend(chunk)
++            after=os.fstat(fd)
++            fields=lambda s:(s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
++            if len(raw)!=before.st_size or len(raw)>cap or fields(before)!=fields(after):
++                raise RuntimeError('bootstrap file changed')
+             return bytes(raw)
+         finally:os.close(fd)
+-    admission=json.loads(bounded(admission_path));spec_raw=bounded(admission['spec']['path'])
+-    if hashlib.sha256(spec_raw).hexdigest()!=admission['spec']['sha256']:raise RuntimeError('bootstrap spec hash')
+-    spec=json.loads(spec_raw)
+-    if hashlib.sha256(bounded(BASE/'outer.py')).hexdigest()!=spec['source_files'][str(BASE/'outer.py')]:
+-        raise RuntimeError('externally loaded outer differs from spec')
+-    for name in ('startup_env','runtime_contract'):
+-        path=BASE/(name+'.py');raw=bounded(path)
+-        if hashlib.sha256(raw).hexdigest()!=spec['source_files'][str(path)]:raise RuntimeError('bootstrap source hash')
+-        module=types.ModuleType(name);module.__file__=str(path);module.__package__=''
+-        sys.modules[name]=module;exec(compile(raw,str(path),'exec'),module.__dict__)
+-    return sys.modules['runtime_contract']
++
++    def parse(raw):
++        def pairs(items):
++            result={}
++            for key,value in items:
++                if key in result:raise RuntimeError('bootstrap duplicate JSON key')
++                result[key]=value
++            return result
++        value=json.loads(raw,object_pairs_hook=pairs,
++            parse_constant=lambda x:(_ for _ in ()).throw(RuntimeError('bootstrap nonfinite JSON')))
++        if type(value) is not dict:raise RuntimeError('bootstrap object required')
++        return value
++
++    raw=checked_read(admission_path)
++    if type(admission_sha256) is not str or hashlib.sha256(raw).hexdigest()!=admission_sha256:
++        raise RuntimeError('bootstrap admission hash differs')
++    admission=parse(raw)
++    spec_raw=checked_read(admission['spec']['path'])
++    if hashlib.sha256(spec_raw).hexdigest()!=admission['spec']['sha256']:
++        raise RuntimeError('bootstrap spec hash differs')
++    spec=parse(spec_raw)
++    base=Path(__file__).absolute().parent
++    entry=Path(__file__).absolute()
++    if hashlib.sha256(checked_read(entry)).hexdigest()!=spec['source_files'].get(str(entry)):
++        raise RuntimeError('entry-file consistency differs; initial execution not self-attested')
++    path=base/'bootstrap_verified.py';raw=checked_read(path)
++    expected=spec['source_files'].get(str(path))
++    if hashlib.sha256(raw).hexdigest()!=expected:raise RuntimeError('bootstrap helper source differs')
++    module=sys.modules.get('bootstrap_verified')
++    if module is None:
++        module=types.ModuleType('bootstrap_verified');module.__file__=str(path);module.__package__=''
++        module._E15_CHECKED_SOURCE_SHA256=expected
++        sys.modules['bootstrap_verified']=module
++        try:exec(compile(raw,str(path),'exec',dont_inherit=True),module.__dict__)
++        except BaseException:
++            sys.modules.pop('bootstrap_verified',None)
++            raise
++    elif getattr(module,'__file__',None)!=str(path) or getattr(module,'_E15_CHECKED_SOURCE_SHA256',None)!=expected:
++        raise RuntimeError('bootstrap helper cache origin differs')
++    return module.initialize(admission_path,admission_sha256,admission,spec)
+ 
+ 
+ def run(admission_path,admission_sha256):
+@@ -78,7 +125,7 @@
+     finally:os.close(fd)
+     # Bootstrap failure still leaves a durable consumed claim. The lease records
+     # no closure evidence and must remain in target_failed_unknown.
+-    rc=bootstrap(admission_path)
++    rc=bootstrap_runtime(admission_path,admission_sha256)
+     part=rc.Partition(ROOT,65536);part.debited=len(raw)
+     pid=None;reaped=False;exit_code=None;exit_seen=False;session_clear=False
+     readfd=writefd=None;queue=None;pipe_open=False;failure=None;console=bytearray();truncated=False
+@@ -144,7 +191,7 @@
+         while time.monotonic_ns()<reap_deadline:
+             now=time.monotonic_ns()
+             try:rc.control()
+-            except BaseException as exc:failure=failure or str(exc)
++            except BaseException as exc:failure=failure or rc.error_summary(exc,2048)
+             if interrupted[0] is not None:failure=failure or 'outer interruption'
+             if now>=work_deadline:failure=failure or 'absolute work cutoff'
+             if failure is not None and term_at is None and not exit_seen:
+@@ -184,7 +231,7 @@
+         rc.need(terminal['audit_result_sha256']==audit_sha and audit['return_equality'] is True,'audit final hash/equality differs')
+         rc.verify_sources(a);rc.control()
+     except BaseException as exc:
+-        failure=failure or type(exc).__name__+': '+str(exc)[:2048]
++        failure=failure or rc.error_summary(exc,2048)
+     finally:
+         if pid is not None and not reaped:
+             # Killing C closes its unique G lifeline. No PID/PGID-scoped work
+@@ -198,7 +245,7 @@
+                         found,status=os.waitpid(pid,os.WNOHANG)
+                         if found:reaped=True;exit_code=os.waitstatus_to_exitcode(status);session_clear=True;break
+                     time.sleep(.02)
+-            except BaseException as exc:failure=(failure or '')+'; unknown cleanup: '+str(exc)[:256]
++            except BaseException as exc:failure=(failure or '')+'; unknown cleanup: '+rc.error_summary(exc,256)
+         if queue is not None:queue.close()
+         for fd in (readfd,writefd):
+             if fd is not None:os.close(fd)
+@@ -210,7 +257,7 @@
+         try:
+             final_inventory=rc.inventory(BASE,r)
+             rc.need(final_inventory['bytes']+r['failure_reserve_bytes']<=r['artifact_bytes'],'batch final bytes ceiling')
+-        except BaseException as exc:failure=(failure or '')+'; final inventory '+str(exc)[:256]
++        except BaseException as exc:failure=(failure or '')+'; final inventory '+rc.error_summary(exc,256)
+     prewrite=time.monotonic_ns()
+     complete=failure is None and reaped and exit_code==0 and session_clear and exit_seen and prewrite<=deadline
+     receipt=dict(schema='E15-outer-receipt-v1',slot=rc.SLOT,admission_sha256=admission_sha256,

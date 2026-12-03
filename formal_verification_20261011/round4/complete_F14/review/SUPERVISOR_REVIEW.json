@@ -1,0 +1,67 @@
+{
+  "task_id": "R04-F14-DG3-RECOVERY01",
+  "reviewer": "/root/supervisor_review",
+  "at_utc": "2026-10-22T09:26:04.462797+00:00",
+  "passed": true,
+  "launch_clearance": "one exact F14-fresh01 after owner writes matching one-use admission; not theorem completion or coordinator acceptance",
+  "approved_hashes": {
+    "source/driver.py": "b94e31a627e3b9140b9a1fd00404f3de4a800e7864c24f8a3dc1073d154207bc",
+    "source/supervisor.py": "d0d3a9cb4880fdd3b42635889e3355823634f3f01cb156f02c943aa872ae96a8",
+    "source/launch.sh": "a383bc3a3891264795596b5b60a41ff2ee5c136dfd78c6e1ab0b14c4602256bd",
+    "LAUNCH_SPEC.json": "0c2ac6482d3aa66dd8b0de1138f8ed21b225804da782b76e332856770e67aca8",
+    "PROPOSED_EXECUTION.json": "566942ef805af02256447b53a047c4da0778e7f1582a81dbbb6456adf76416b4",
+    "BUDGET.json": "99eaf89802a8c9964a192e32104a23fda96af552adaf16cb5ee75854b0d46965",
+    "RECOVERY_PREFLIGHT.json": "97952b54e4cea47877d8fad5a20ea3d87f2db9a3d72b3f94d0765926c90ba788",
+    "guards/recovery_preparation.json": "436dd01eb6b9e7fff560a47fa2cc9d81b55fba20c4edcfbee5e97ea51111ac01",
+    "review/DG3_FIDELITY.json": "966c1c6d00e581e8a2f1ece25f693f2836561dbe08b4c16653adde63d3076e79",
+    "review/SUPERVISOR_TEST.py": "63e453416b9fa846d1e0afbb9fad6b2f2ed3b67c1e562e4fa74aff46b1521dfd",
+    "review/SUPERVISOR_TEST_TAIL.py": "1876a9b344c7167dc6eb2e75ea2990cb8b563801756e8b3a95b18f1aed2e98c4",
+    "review/SUPERVISOR_TEST_RESULTS.json": "7b7d3b2e4c7af01e51a1d7d8c68c3f09152e93cef8e657832486b482a6acfead",
+    "review/SUPERVISOR_TEST_TAIL_RESULTS.json": "f9bdf09a7c5f96737e04b546f66d0cb4ea8d5f46d9d238de8a4779370e2dc8d5",
+    "review/SUPERVISOR_TESTS_TAIL/V1_CLEANUP_RECONCILIATION.json": "ce8ebed793c572f43b3e41686ebdf58baaa4b2af94eba61bd9b1d13e8379971a"
+  },
+  "verified_actual_inner_argv": [
+    "/Users/question/Desktop/\u4fe1\u606f\u8bba\u9a71\u52a8\u7684\u795e\u7ecf\u5143\u5206\u88c2\u548c\u7ed3\u6784\u81ea\u9002\u5e94/formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/bin/leanchecker",
+    "-v",
+    "--fresh",
+    "VerifySelectorGauge"
+  ],
+  "verified_actual_outer_argv": [
+    "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+    "/Users/question/Desktop/\u4fe1\u606f\u8bba\u9a71\u52a8\u7684\u795e\u7ecf\u5143\u5206\u88c2\u548c\u7ed3\u6784\u81ea\u9002\u5e94/formal_verification_20261011/round4/complete_F14/source/driver.py",
+    "fresh"
+  ],
+  "outer_invocation": [
+    "/bin/sh",
+    "/Users/question/Desktop/\u4fe1\u606f\u8bba\u9a71\u52a8\u7684\u795e\u7ecf\u5143\u5206\u88c2\u548c\u7ed3\u6784\u81ea\u9002\u5e94/formal_verification_20261011/round4/complete_F14/source/launch.sh"
+  ],
+  "environment_policy": "Exact clean F13 allowlisted map; outer Python permits only the recorded native __CF_USER_TEXT_ENCODING addition; Lean child receives exact map.",
+  "source_findings_resolution": {
+    "S1": "Sticky wait_ownership_lost on ECHILD disables PID/PGID signals. Unknown remains failure.",
+    "S2": "ps stat observes leader while unreaped; zombie leader with group members causes anchored group cleanup before reaping. Synthetic forked-descendant check passed.",
+    "S3": "Mandatory admission hashes bind supervisor, driver, exact proposal, preflight, fidelity review, this review, budget and launch files; total allocations are 1800 s including full 130 s review and 120 s finalization reserve."
+  },
+  "targeted_cases_passed": [
+    "normal zero exit",
+    "timeout and owned cleanup",
+    "leader exit with live descendant",
+    "wait4 PermissionError",
+    "group PermissionError",
+    "ECHILD prevents signals",
+    "8 MiB exact output limit",
+    "STOP and owned cleanup"
+  ],
+  "test_seconds": 12.950554623999778,
+  "test_harness_exception_disposition": "V1 six case checks passed, then supplemental cleanup assumed the ECHILD-injected test child remained waitable. Popen destructor had already reaped it through waitpid. V1 failure and unknown receipt preserved; tail source inspection and current absence reconcile this test-only cleanup assumption. No production success was inferred from absence.",
+  "budget_semantics": "Observed wall/cleanup caps, not OS hard-real-time; owner must include launch, guards, final writes and all local commands in existing F14 allocations.",
+  "limitations": [
+    "This is a process-group supervisor review for the fixed Lean command, not a general sandbox guarantee against adversarial detached descendants.",
+    "Historical F13 exit remains unknown and its consumed attempt/full charge are preserved.",
+    "Source review and synthetic tests do not establish DG3 proof completion; successful actual fresh, post-identity guard and canonical-delta review remain required.",
+    "No Lean or fresh execution performed by this reviewer."
+  ],
+  "pending_after_launch": [
+    "Inspect actual LAUNCH_ACTUAL and fresh receipt against these hashes/argv/env.",
+    "Require successful post-identity guard, strict source fidelity, canonical-delta review and reproducible package before promotion."
+  ]
+}

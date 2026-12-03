@@ -1,0 +1,41 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Project/BirthWitnessSpectral.lean:27:57: error: unsolved goals
+v : Fin 3 → ℝ
+k : Fin 3
+⊢ q₁ k * dot q₁ v * 4 + q₂ k * dot q₂ v +
+      Matrix.vecHead (Matrix.vecTail ![q₂ k, 0]) * Matrix.vecHead (Matrix.vecTail ![dot q₂ v, 0]) =
+    q₁ k * dot q₁ v * 4 + q₂ k * dot q₂ v
+Project/BirthWitnessSpectral.lean:63:4: error: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+Project/BirthWitnessSpectral.lean:88:43: error: Type mismatch: After simplification, term
+  gram_basis.right.right
+ has type
+  @Eq (Fin 3 → ℝ) (gram q₀) 0
+but is expected to have type
+  @Eq (Fin 3 → ℝ) (gram q₀) fun k => 0
+Project/BirthWitnessSpectral.lean:136:32: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  dot q₁ fun k => -1 * q₁ k
+in the target expression
+  4 * (dot q₁ fun k => -q₁ k) ^ 2 + (dot q₂ fun k => -q₁ k) ^ 2 = 4
+
+case mpr.inr
+hv : (normSq fun k => -q₁ k) = 1
+⊢ 4 * (dot q₁ fun k => -q₁ k) ^ 2 + (dot q₂ fun k => -q₁ k) ^ 2 = 4
+Project/BirthWitnessSpectral.lean:151:2: error: No goals to be solved
+Project/BirthWitnessSpectral.lean:186:2: error: linarith failed to find a contradiction
+case h1
+h5 : 0 < √5
+s5 : √5 ^ 2 = 5
+a✝ : 2 * √5 * |2 / √5| + 1 < √5 ^ 2
+⊢ False
+failed

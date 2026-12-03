@@ -1,0 +1,179 @@
+{
+  "task_id": "PREDEV-INFERENCE-01",
+  "observed_at_utc": "2026-10-15T08:19:58.325258+00:00",
+  "disposition": "PROSPECTIVE_REPORTING_CLARIFICATION_NO_NEW_BLOCKER",
+  "scope": {
+    "source_only": true,
+    "metrics_or_results_read": false,
+    "target_or_numpy_imports": false,
+    "data_or_model_execution": false,
+    "tests": false,
+    "compiler": false,
+    "external_statistical_claims": false,
+    "peer_contact": false,
+    "protocol_changes": false
+  },
+  "sources": [
+    {
+      "path": "research/continuous_20261012/CONTROL.json",
+      "sha256": "8305c18f2ba861b22d19d665489d2b59e0411e04ccc04b1760089f50742f15fe",
+      "bytes": 54172
+    },
+    {
+      "path": "experiment_line_20261011/round4/cost_contract/DEVELOPMENT_PROTOCOL_v1.md",
+      "sha256": "869bcd6cb4f8f22217dbfefd9a322d3c8424cccbadf12fab5b85a340903f536e",
+      "bytes": 8458
+    },
+    {
+      "path": "experiment_line_20261011/round4/cost_contract/revisions/r1/DEVELOPMENT_PROTOCOL_ADDENDUM_R1.md",
+      "sha256": "a20f8c51560aee3e6c308c33f4344df7044d286bdd5ef1007ceb14fb23053964",
+      "bytes": 2171
+    },
+    {
+      "path": "theory_line_20261011/round4/cost_contract_review/DEVELOPMENT_FAILURE_REVIEW.md",
+      "sha256": "2d43aecb01014be0b796eed93e6205598828cc79e74676ec4c7f60f08b24aa4a",
+      "bytes": 11424
+    },
+    {
+      "path": "research/continuous_20261012/reviews/PREDEV_UNIT_INTERPRETATION.md",
+      "sha256": "1a604b7229229f537126b54d829e0783a027c209f2bc465da1264559a1b018bb",
+      "bytes": 5789
+    },
+    {
+      "path": "research/continuous_20261012/reviews/PREDEV_COST_INTERPRETATION.md",
+      "sha256": "77b9888b6b7a06cb9d1ac3ae015ce0b2acfb3cb435db87b56ebb1fad3a78ab65",
+      "bytes": 8807
+    },
+    {
+      "path": "research/continuous_20261012/reviews/HB10_E05_OUTCOME_POLICY_v1_EN.md",
+      "sha256": "79200101ac9f35aa826e1978ed2245d3b9266ed5dcc739f4627904471e79cf45",
+      "bytes": 9532,
+      "relevant_lines": [
+        13,
+        14,
+        15,
+        16,
+        36
+      ]
+    }
+  ],
+  "control_at_read": {
+    "mode": "active",
+    "STOP": false,
+    "STOP_json": false
+  },
+  "definitions": {
+    "d": "per-seed CE(candidate)-CE(screened)",
+    "q": "per-seed CE(scratch)-CE(candidate)",
+    "interval": "mean(z) +/- t_(0.975,3) * sqrt(sum((z_i-mean(z))^2)/3) / 2; four paired seed differences",
+    "C": "positive mean candidate complete-fitting proxy",
+    "S": "positive mean matched-width scratch complete-fitting proxy",
+    "r": "C/S; ratio of means, equivalently ratio of sums"
+  },
+  "findings": [
+    {
+      "id": "PI-01",
+      "type": "wording_risk",
+      "source": "DEVELOPMENT_PROTOCOL_v1.md:24",
+      "finding": "The phrase scratch equivalence is stronger than the stated upper endpoint <=.005 rule. The rule bounds scratch's CE disadvantage in one direction; it supplies no lower endpoint bound.",
+      "report_label": "scratch margin-noninferiority plus cost route met",
+      "changes_to_rule": false
+    },
+    {
+      "id": "PI-02",
+      "type": "algebraic_branch_implication",
+      "source": "DEVELOPMENT_PROTOCOL_v1.md:22-26",
+      "finding": "Feasibility requires r<=23/20. Scratch route requires 1/r<=17/20, hence r>=20/17. Since 400>391, 20/17>23/20; scratch route necessarily fails feasibility's cost condition. The open interval (23/20,20/17) satisfies neither cost route.",
+      "reporting_consequence": "Report feasibility and route flags independently. A scratch-route success must not be suppressed because feasibility failed; it does not reopen the candidate."
+    },
+    {
+      "id": "PI-03",
+      "type": "already_disposed",
+      "source": "DEVELOPMENT_FAILURE_REVIEW.md:24-30; DEVELOPMENT_PROTOCOL_v1.md:3,11-14,20-26",
+      "finding": "Four fixed optimization-seed contrasts on exposed development data provide the prescribed exploratory t summary; no independent-dataset, nominal-coverage proof, generalization, isolated causal-growth or project-gate conclusion follows."
+    }
+  ],
+  "decision_table": [
+    {
+      "condition": "Fitting cohort incomplete or numerically failed",
+      "report": "Incomplete; retain partial costs/evidence, no complete-case primary interval or replacement seeds.",
+      "action": "Existing failure/STOP handling; no automatic utility launch.",
+      "reporting_authority": "audit_only; no accepted scientific release"
+    },
+    {
+      "condition": "Complete failure-free cohort; every feasibility condition met; useful-dynamic route met",
+      "report": "Development feasibility and useful-dynamic-route criteria met.",
+      "action": "Perform all prescribed utilities; no generalization/project-gate claim or automatic next experiment.",
+      "reporting_authority": "accepted reporting only after successful complete planned-attempt certification including required unit diagnostics"
+    },
+    {
+      "condition": "Complete failure-free cohort; feasibility met; useful-dynamic route not met",
+      "report": "Feasibility only; no useful-dynamic superiority. Scratch route cannot also be met.",
+      "action": "Perform all prescribed utilities; no tuning or additional seeds.",
+      "reporting_authority": "accepted reporting only after successful complete planned-attempt certification including required unit diagnostics"
+    },
+    {
+      "condition": "Complete failure-free cohort; feasibility failed; useful-dynamic route met",
+      "report": "The separate dynamic quality/cost route met, but candidate feasibility failed on another criterion.",
+      "action": "Close candidate rollout at this setting; retain favorable and unfavorable findings and perform prescribed utilities.",
+      "reporting_authority": "accepted reporting only after successful complete planned-attempt certification including required unit diagnostics"
+    },
+    {
+      "condition": "Complete failure-free cohort; scratch route met",
+      "report": "Candidate feasibility failed; scratch margin-noninferiority plus cost route met.",
+      "action": "Close candidate rollout; perform prescribed utilities. Do not label equivalence or authorize additional work.",
+      "reporting_authority": "accepted reporting only after successful complete planned-attempt certification including required unit diagnostics"
+    },
+    {
+      "condition": "Complete failure-free cohort; feasibility failed; neither route met",
+      "report": "Candidate feasibility failed; neither alternative outcome criterion established.",
+      "action": "Close candidate rollout; perform prescribed utilities without declaring equality or absence of benefit.",
+      "reporting_authority": "accepted reporting only after successful complete planned-attempt certification including required unit diagnostics"
+    },
+    {
+      "condition": "Fitting complete but separately interrupted utility stage",
+      "report": "Retain raw fitting artifacts and any internal summary for audit only; the overall attempt and utility stage are incomplete/quarantined.",
+      "action": "Retain charges and observed evidence. No new accepted primary/scientific result or release from surviving closed fitting stages; no all-unit completion claim.",
+      "reporting_authority": "audit_only; no accepted scientific release"
+    }
+  ],
+  "boundary_rules": [
+    "Upper d endpoint exactly .005 passes that quality component; it does not establish candidate superiority.",
+    "Lower q endpoint exactly .005 fails the strictly-greater useful-dynamic quality rule.",
+    "Upper q endpoint exactly .005 passes the scratch quality component if its separate cost component passes.",
+    "Failure of a superiority criterion does not establish the opposite route, equivalence or zero effect.",
+    "r is the ratio of cohort means; averaging per-seed ratios changes the statistic and invalidates the simple reciprocal relation.",
+    "No neuron or development row is added to the four-seed t denominator; .002 unit thresholds remain descriptive conditional endpoints.",
+    "Complete failure-free cohorts receive all-unit diagnostics even when feasibility fails; incomplete cohorts are not complete-case successes.",
+    "Complete failure-free fitting still triggers planned all-unit diagnostics; accepted primary/scientific release waits for successful complete planned-attempt certification. A later failed/interrupted utility attempt is audit-only and quarantined."
+  ],
+  "no_new_blockers": true,
+  "no_new_criteria": true,
+  "no_new_arms": true,
+  "no_new_seeds": true,
+  "no_new_hold": true,
+  "global_gates": {
+    "research_result": "not_met",
+    "complete_validation": "not_met"
+  },
+  "prior_cost_report_final_hashes": {
+    "PREDEV_COST_INTERPRETATION.md": "77b9888b6b7a06cb9d1ac3ae015ce0b2acfb3cb435db87b56ebb1fad3a78ab65",
+    "PREDEV_COST_INTERPRETATION.json": "69b311f8a0d599deab7c67703f92dbcea818b6be3aabd1ea922006b2c4fbd155"
+  },
+  "scientific_reporting_authority": {
+    "source": "HB10_E05_OUTCOME_POLICY_v1_EN.md:13-16,36",
+    "main_outcome_rows": "Accepted scientific reporting requires successful certification of the complete planned attempt, including all required unit diagnostics. Before certification, fitting summaries remain internal audit evidence.",
+    "failed_or_unknown_attempt": "Quarantined; audit only. Closed fitting stages do not authorize a new accepted primary/scientific result or release.",
+    "existing_authority_not_new_gate": true
+  },
+  "revision_history": [
+    {
+      "revision": "r1_existing_outcome_authority_clarification",
+      "prior_draft_sha256": {
+        "PREDEV_INFERENCE_INTERPRETATION.md": "c105e146234f3b08132c72e7e7cd6556cb0f5c03ed38df02a98062fb27cfec81",
+        "PREDEV_INFERENCE_INTERPRETATION.json": "025221076176f8534856779a5acc7619511a1aca87d5da354544a364b94383e1"
+      },
+      "change": "Bind existing HB10 authority; surviving fitting artifacts from failed utility attempts are audit only. Main scientific outcome reporting requires complete planned-attempt certification. Statistical rules, feasibility flags, arms, seeds and existing gates unchanged."
+    }
+  ]
+}

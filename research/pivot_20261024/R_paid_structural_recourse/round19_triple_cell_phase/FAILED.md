@@ -1,0 +1,20 @@
+# R19 discarded routes and exact limits
+
+The new construction proves the whole frozen positive triple-cell tail endpoint with absolute C=9; the sole nonauthor formal review returned PASS with no required corrections. It does not bound the separately executed prefix by the same order.
+
+1. The R18 matching symmetric-difference decomposition cannot simply be relabeled: a changed common-cut block of two small-cell tilings can have a cell-count gap larger than one. Processing it in one action skips required capacities.
+2. Treating actual triple cost as independent adjacent edge costs is invalid. The new proof uses two inequalities of the same original source: J3>=J2_left+J2_right for interface sign, and J3<=4(J2_left+J2_right) for an entropy envelope.
+3. The frozen premise does not imply the R18 pair premise. A fully analytic N=6 two-cluster source in the source appendix satisfies all original R19 stages but lacks a pair optimum at k=3. Its own exact zero-E history means it is not a negative endpoint.
+4. Unbounded R5/R6 compatible-target results alone do not certify a target of at most three atoms per cell. The current proof repeats the needed comparison inside capped local paths, proves convexity only on their feasible domain, and preserves the cap through every uncrossing and allocation transfer.
+5. Fixing arbitrary convenient initial boundaries is not justified. The conditional zero-E result in the source appendix requires every original optimum to refine that same base, an additional hypothesis absent from the full theorem.
+6. Static endpoint gain sorting is insufficient for chain interactions. The real shared-triple four-state coefficient makes risk supermodular; maximal CURRENT gains yield the chord certificate at every actual intermediate output.
+7. Choosing unrelated endpoints or optimizing a fixed unrelated path certificate is not used. Each batch starts from its actual inherited exact state and defines its own exact target; one tolerance epsilon H0 and the explicit T/B schedule govern the same physical history.
+8. A cheap endpoint injection alone would not prove an actual batch. Both left and right chain routes are checked under arbitrary processed subsets, with true adjacent E and final S. The selected cheaper route executes exactly the same risk-certified mixed state. Repeated later movement is paid again.
+9. Exact one-stage cost alone is linear in N. A terminal excess freeze alone gives a weaker balance. The finite convex chord count and new true triple envelope supply the quarter-power number of batches.
+10. Mathematical U_N=H0 and f_(D+1)=0 are never physical outputs. Tail stops N-1. For N=5,6 the prefix is empty with exactly zero fee; no strict zero or negative upper bound is asserted.
+11. A particular exact start, a bad route, or abstract interval weights cannot establish the frozen negative all-history endpoint. The positive witness bounds the original larger infimum class and, if accepted, excludes normalized divergence on this domain.
+12. C=9 is a convenient absolute bound, not an optimal-constant claim. General complete-history quarter-power/square-root/static questions, external originality, total computation and neural-training performance remain open.
+
+All scientific numerical/source/candidate evaluations, enumeration, parameter scans, simulation, training and external search/install/payment/upload counts are zero. The symbolic source family and finite comparison constructions were not numerically executed.
+
+The sole nonauthor formal review is complete: PASS, required corrections 0. The main proof and all three appendices retain their exact reviewed bytes; all three appendix first writes are also unchanged. All 15 actual stable review preimages and seven source bindings remain preserved. The original report is immutable. Only four administrative completion files change, with exact old/new hashes and diffs recorded in POST_REVIEW_RESOLUTION.md. Coordinator acceptance is pending. No predecessor or M69 work is modified; no successor is opened.

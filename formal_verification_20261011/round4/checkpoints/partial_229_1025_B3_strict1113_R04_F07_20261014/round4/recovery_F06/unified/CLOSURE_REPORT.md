@@ -1,0 +1,13 @@
+# R04-F06 bounded completion and pause
+
+B1 and B2 now have complete original-source proof groups after independent full-statement review, a unified strict build, actual type/axiom/dependency audit, and fresh same-kernel replay. B1 includes arbitrary fixed logits and the actual SGD spectral comparison; B2 includes arbitrary outgoing vectors, the actual input Hessian/rank-one norm, the exact tanh second-derivative supremum, and every nonnegative step size. The prior narrow B1 V1 wrapper and all failed checks remain recorded.
+
+The registry has229 source records:32 complete faithful original proofs,1 checked exact counterexample, and196 unfinished. The61 stable modules contain1025 audited theorem/lemma declarations,32 new this batch. Six new definitions are documented separately. No original statement or source hash was replaced, and every earlier completed/refuted status was preserved. There is no whole-project completion percentage because the semantic denominator remains incomplete.
+
+The source-only intake covers12 further sources,3021 lines and305 spans, bringing the full-file inventory to84 byte-distinct sources,128 exact copies and21750 lines. The five new canonical records are two R1 cost envelopes, two checked-operation envelopes and one ridge assertion, all still unproved. Distinct unsigned versus signed models, finite-stopping qualifications, and the stale-betting stochastic proof obligations stay separate. Already-reviewed Phase3 local dispositions and the explicit strong-law/crossing dependency are saved.
+
+All66 unified commands passed. Fresh replay returned0 after498.995024 seconds and checked62 unchanged project source hashes. This uses the same Lean kernel, not an independently implemented second checker. Retained compiler/build/replay charges sum to1543.079695 command-wall seconds, including15 failed attempts; no training or paid compute ran.
+
+The conventional163-page paper and its PDF are unchanged at their previously accepted hashes. No new paper compilation or visual audit is claimed. This batch does not prove Python/floating-point execution, empirical quality/size/total-cost advantages, B3/O3, or global scientific acceptance.
+
+The human's SLEEP01 request controls closure: finish this current package, then stop. No new corpus batch, proof task, paper expansion or peer research assignment starts. The scheduler is already paused; resumption requires a later explicit human instruction. The exact remaining obligations, command receipts and source bindings are in the adjacent JSON records. The immutable package hash and final reference verification will be recorded outside the package after freezing.

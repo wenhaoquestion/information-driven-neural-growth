@@ -1,0 +1,89 @@
+--- E15/entry_gate.py
++++ E16/entry_gate.py
+@@ -10,28 +10,29 @@
+ 
+ from real_data import BASE, PROJECT, read_exact, parse, sha, need
+ 
+-TASK = 'R04-E15-REAL-RUNNER-SCREENED01'
++import admission_policy as policy
++from bounded_events import EVENTS
++
++TASK = 'R04-E16-BOUNDED-IO-SCREENED01'
+ OWNER = '01a162e0-7b20-7833-96d1-9d90d0579895'
+ CONTROL = PROJECT / 'research/continuous_20261012'
+ APPROVAL = BASE / 'admissions/ENTRY_APPROVAL.json'
+-_CONDITIONS = frozenset(('prospective_design_frozen', 'independent_F19_design_pass',
+-    'independent_executable_pass', 'independent_resource_pass', 'exact_runtime_environment_pass',
+-    'outside_observer_pass', 'strict_reader_export_pass', 'failure_paths_pass',
+-    'source_cost_bounds_pass', 'real_data_provenance_pass', 'operational_addendum_pass',
+-    'incremental_contract_pass', 'shared_compute_phase_pass'))
++_CONDITIONS = policy.CONDITIONS
+ _TOKEN = object()
+ 
+ 
+ def _live():
++    EVENTS.take('control_read')
+     need(not any(os.path.lexists(CONTROL / name) for name in ('STOP', 'STOP.json')), 'live STOP')
+-    control = parse(read_exact(CONTROL / 'CONTROL.json', 1024**2))
+-    need(control.get('mode') == 'active' and any(
++    control = parse(read_exact(CONTROL / 'CONTROL.json', 2*1024**2))
++    need(control.get('mode') == 'active' and control.get('round') == 'round04' and any(
+         worker.get('role') == 'experiments' and worker.get('task_id') == TASK and
+         worker.get('thread_id') == OWNER for worker in control.get('workers', [])), 'active task/owner differs')
+ 
+ 
+ def _pin(pin, allowed_root):
+     need(type(pin) is dict and set(pin) == {'path','sha256'}, 'approval evidence pin schema')
++    policy.validate_pin(pin)
+     path = Path(pin['path'])
+     need(path.is_absolute() and path.is_relative_to(allowed_root) and path.suffix == '.json',
+          'approval evidence path scope')
+@@ -61,7 +62,7 @@
+              {'task': TASK, 'scope': 'incomplete_real_development_cohort', 'arm': self.arm, 'seed': self.seed},
+              'real first-seed attempt configuration differs')
+         need(spec['sources'].get(str(APPROVAL)) == self.approval_sha256, 'entry approval not source-bound')
+-        record = parse(read_exact(APPROVAL, 262144, self.approval_sha256))
++        record = policy.validate_entry(parse(read_exact(APPROVAL, policy.DOC_CAPS['entry'], self.approval_sha256)))
+         need(set(record) == {'schema','task','seed','arms','decision','conditions','reviewer','acceptance_id',
+              'design_manifest','design_approval','execution_review','theory_addendum','runtime_spec',
+               'raw_read_allowlist','source_bindings'},
+@@ -77,9 +78,11 @@
+         need(record['raw_read_allowlist'] == {str(TRAIN):TRAIN_SHA, str(SPLIT):SPLIT_SHA}, 'data access allowlist differs')
+         design = _pin(record['design_manifest'], PROJECT / 'theory_line_20261011/round4/fair_fixed_comparison_v1')
+         reviewed_design = _pin(record['design_approval'], PROJECT / 'formal_verification_20261011/round4/fair_F19')
+-        executable = _pin(record['execution_review'], PROJECT / 'formal_verification_20261011/round4/execution_F21')
++        policy.validate_pin(record['execution_review'],'review')
++        executable = policy.validate_review(parse(read_exact(Path(record['execution_review']['path']),policy.DOC_CAPS['review'],record['execution_review']['sha256'])))
+         addendum = _pin(record['theory_addendum'], PROJECT / 'theory_line_20261011/round4/real_execution_contract_v1')
+-        frozen_spec = _pin(record['runtime_spec'], BASE)
++        policy.validate_pin(record['runtime_spec'],'runtime_spec')
++        frozen_spec = parse(read_exact(Path(record['runtime_spec']['path']),policy.DOC_CAPS['runtime_spec'],record['runtime_spec']['sha256']))
+         need(addendum.get('id') == 'FAIR01-E15-OPERATIONAL-ADDENDUM01' and
+              addendum.get('state') == 'frozen_pre_outcome_ready_for_F21' and
+              addendum.get('execution_admission') is False,
+@@ -88,6 +91,7 @@
+         need(addendum_path.is_relative_to(PROJECT / 'theory_line_20261011/round4/real_execution_contract_v1'),
+              'operational addendum outside theory ownership')
+         read_exact(addendum_path, 262144, addendum['sha256'])
++        need(record['source_bindings']==frozen_spec['source_files'],'entry full source binding differs')
+         need(frozen_spec.get('task') == TASK and frozen_spec.get('slot') ==
+              'FAIR01/main/20114300/screened/attempt01', 'exact execution spec differs')
+         need(design.get('schema')=='fair01-design-freeze-v1' and
+@@ -126,7 +130,7 @@
+              'F19 approval does not approve this exact frozen design/protocol')
+         need(executable.get('schema')=='E15-executable-admission-review-v1' and
+              executable.get('task')==TASK and
+-             executable.get('decision')=='accepted_exact_e15_execution' and
++             executable.get('decision')=='accepted_exact_e16_execution' and
+              executable.get('reviewer')==record['reviewer'] and
+              executable.get('acceptance_id')==record['acceptance_id'] and
+              executable.get('design_manifest_sha256')==record['design_manifest']['sha256'] and
+@@ -138,7 +142,7 @@
+               executable.get('bindings',{}).get(record['runtime_spec']['path'])==record['runtime_spec']['sha256'] and
+               executable.get('operational_addendum_sha256')==record['theory_addendum']['sha256'],
+              'independent executable review does not bind exact design/F19/conditions/source')
+-        need(type(record['source_bindings']) is dict and record['source_bindings'], 'missing real-entry source bindings')
++        policy.validate_sources(record['source_bindings'])
+         for filename in ('real_data.py','entry_gate.py','engine.py','numerics.py','journal_bridge.py',
+                          'dependency_reader.py','partial_export.py','relation_audit.py','observation.py'):
+             path = str(BASE / filename)

@@ -1,0 +1,1192 @@
+[
+  {
+    "declaration": "Project.Structural.Geometry.scale_pos",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 47,
+    "statement": "lemma scale_pos {m n : ℕ} (hm : 0 < m) (hn : 0 < n) : 0 < scale m n",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.scale_pos : ∀ {m n : ℕ}, 0 < m → 0 < n → 0 < Project.Structural.Geometry.scale m n",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.scale_sq",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 51,
+    "statement": "lemma scale_sq (m n : ℕ) : (scale m n) ^ 2 = (m : ℝ) * (n : ℝ)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "Project.Structural.Geometry.scale_sq : ∀ (m n : ℕ), Project.Structural.Geometry.scale m n ^ 2 = ↑m * ↑n",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.inner_from_coordinates",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 54,
+    "statement": "lemma inner_from_coordinates {m n : ℕ} (u v : Fin m ⊕ Fin n → ℝ) :\n    ⟪(WithLp.toLp 2 u : Ambient m n), WithLp.toLp 2 v⟫_ℝ = coordinateDot u v",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.inner_from_coordinates : ∀ {m n : ℕ} (u v : Fin m ⊕ Fin n → ℝ),\n  inner ℝ (WithLp.toLp 2 u) (WithLp.toLp 2 v) = Project.Structural.Geometry.coordinateDot u v",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.old_inner_old",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 58,
+    "statement": "lemma old_inner_old {m n : ℕ} (i k : Fin m) :\n    ⟪(oldVector i : Ambient m n), oldVector k⟫_ℝ = if i = k then 1 else 0",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.old_inner_old : ∀ {m n : ℕ} (i k : Fin m),\n  inner ℝ (Project.Structural.Geometry.oldVector i) (Project.Structural.Geometry.oldVector k) = if i = k then 1 else 0",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.old_inner_scaledNew",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 63,
+    "statement": "lemma old_inner_scaledNew {m n : ℕ} (i : Fin m) (j : Fin n) :\n    ⟪(oldVector i : Ambient m n), scaledNewVector j⟫_ℝ = 1",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.old_inner_scaledNew : ∀ {m n : ℕ} (i : Fin m) (j : Fin n),\n  inner ℝ (Project.Structural.Geometry.oldVector i) (Project.Structural.Geometry.scaledNewVector j) = 1",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.centered_indicator_inner",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 68,
+    "statement": "lemma centered_indicator_inner {n : ℕ} (hn : 0 < n) (j k : Fin n) :\n    (∑ i : Fin n, ((if i = j then (1 : ℝ) else 0) - 1 / (n : ℝ)) *\n       ((if i = k then (1 : ℝ) else 0) - 1 / (n : ℝ))) =\n      (if j = k then 1 else 0) - 1 / (n : ℝ)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.centered_indicator_inner : ∀ {n : ℕ},\n  0 < n →\n    ∀ (j k : Fin n),\n      ∑ i, ((if i = j then 1 else 0) - 1 / ↑n) * ((if i = k then 1 else 0) - 1 / ↑n) = (if j = k then 1 else 0) - 1 / ↑n",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.scaledNew_inner_scaledNew",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 79,
+    "statement": "lemma scaledNew_inner_scaledNew {m n : ℕ} (hn : 0 < n) (j k : Fin n) :\n    ⟪(scaledNewVector j : Ambient m n), scaledNewVector k⟫_ℝ =\n      (m : ℝ) * (n : ℝ) * (if j = k then 1 else 0)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.scaledNew_inner_scaledNew : ∀ {m n : ℕ},\n  0 < n →\n    ∀ (j k : Fin n),\n      inner ℝ (Project.Structural.Geometry.scaledNewVector j) (Project.Structural.Geometry.scaledNewVector k) =\n        ↑m * ↑n * if j = k then 1 else 0",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.new_inner_new",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 101,
+    "statement": "lemma new_inner_new {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (j k : Fin n) :\n    ⟪(newVector j : Ambient m n), newVector k⟫_ℝ = if j = k then 1 else 0",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.new_inner_new : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ (j k : Fin n),\n        inner ℝ (Project.Structural.Geometry.newVector j) (Project.Structural.Geometry.newVector k) =\n          if j = k then 1 else 0",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.old_inner_new",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 108,
+    "statement": "lemma old_inner_new {m n : ℕ} (i : Fin m) (j : Fin n) :\n    ⟪(oldVector i : Ambient m n), newVector j⟫_ℝ = (scale m n)⁻¹",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.old_inner_new : ∀ {m n : ℕ} (i : Fin m) (j : Fin n),\n  inner ℝ (Project.Structural.Geometry.oldVector i) (Project.Structural.Geometry.newVector j) =\n    (Project.Structural.Geometry.scale m n)⁻¹",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.vector_sum_apply",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 113,
+    "statement": "lemma vector_sum_apply {m n : ℕ} {ι : Type*} (s : Finset ι)\n    (f : ι → Ambient m n) (k : Fin m ⊕ Fin n) :\n    (∑ i ∈ s, f i) k = ∑ i ∈ s, f i k",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.vector_sum_apply : ∀ {m n : ℕ} {ι : Type u_1} (s : Finset ι)\n  (f : ι → Project.Structural.Geometry.Ambient m n) (k : Fin m ⊕ Fin n), (∑ i ∈ s, f i).ofLp k = ∑ i ∈ s, (f i).ofLp k",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.target_norm_sq",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 121,
+    "statement": "lemma target_norm_sq (m n : ℕ) : ‖target m n‖ ^ 2 = (m : ℝ)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "Project.Structural.Geometry.target_norm_sq : ∀ (m n : ℕ), ‖Project.Structural.Geometry.target m n‖ ^ 2 = ↑m",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.target_old_representation",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 125,
+    "statement": "lemma target_old_representation (m n : ℕ) :\n    target m n = ∑ i : Fin m, (oldVector i : Ambient m n)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "Project.Structural.Geometry.target_old_representation : ∀ (m n : ℕ),\n  Project.Structural.Geometry.target m n = ∑ i, Project.Structural.Geometry.oldVector i",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.target_scaledNew_representation",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 132,
+    "statement": "lemma target_scaledNew_representation {m n : ℕ} (hn : 0 < n) :\n    target m n = (1 / (n : ℝ)) • ∑ j : Fin n, (scaledNewVector j : Ambient m n)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.target_scaledNew_representation : ∀ {m n : ℕ},\n  0 < n → Project.Structural.Geometry.target m n = (1 / ↑n) • ∑ j, Project.Structural.Geometry.scaledNewVector j",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.selected_sum",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 162,
+    "statement": "lemma selected_sum {n : ℕ} (P : Finset (Fin n)) (d : Fin n → ℝ) :\n    (∑ k : Fin n, if k ∈ P then d k else 0) = ∑ k ∈ P, d k",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.selected_sum : ∀ {n : ℕ} (P : Finset (Fin n)) (d : Fin n → ℝ),\n  (∑ k, if k ∈ P then d k else 0) = ∑ k ∈ P, d k",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.selected_square_sum",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 165,
+    "statement": "lemma selected_square_sum {n : ℕ} (P : Finset (Fin n)) (d : Fin n → ℝ) :\n    (∑ k : Fin n, (if k ∈ P then d k else 0)^2) = ∑ k ∈ P, (d k)^2",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.selected_square_sum : ∀ {n : ℕ} (P : Finset (Fin n)) (d : Fin n → ℝ),\n  ∑ k, (if k ∈ P then d k else 0) ^ 2 = ∑ k ∈ P, d k ^ 2",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.centered_selected_square_sum",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 170,
+    "statement": "lemma centered_selected_square_sum {n : ℕ} (hn : 0 < n)\n    (P : Finset (Fin n)) (d : Fin n → ℝ) :\n    (∑ k : Fin n, ((if k ∈ P then d k else 0) - (∑ j ∈ P, d j)/(n:ℝ))^2) =\n      (∑ k ∈ P, (d k)^2) - (∑ k ∈ P, d k)^2/(n:ℝ)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.centered_selected_square_sum : ∀ {n : ℕ},\n  0 < n →\n    ∀ (P : Finset (Fin n)) (d : Fin n → ℝ),\n      ∑ k, ((if k ∈ P then d k else 0) - (∑ j ∈ P, d j) / ↑n) ^ 2 = ∑ k ∈ P, d k ^ 2 - (∑ k ∈ P, d k) ^ 2 / ↑n",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.old_residual_square_sum",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 184,
+    "statement": "lemma old_residual_square_sum {m : ℕ} (A : Finset (Fin m)) (c : Fin m → ℝ) (s : ℝ) :\n    (∑ k : Fin m, (1 - (if k ∈ A then c k else 0) - s)^2) =\n      (∑ k ∈ A, (1 - c k - s)^2) + ((m:ℝ) - (A.card:ℝ)) * (1-s)^2",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.old_residual_square_sum : ∀ {m : ℕ} (A : Finset (Fin m)) (c : Fin m → ℝ) (s : ℝ),\n  ∑ k, ((1 - if k ∈ A then c k else 0) - s) ^ 2 = ∑ k ∈ A, (1 - c k - s) ^ 2 + (↑m - ↑A.card) * (1 - s) ^ 2",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.scaledFit_old_coordinate",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 196,
+    "statement": "lemma scaledFit_old_coordinate {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))\n    (c : Fin m → ℝ) (d : Fin n → ℝ) (k : Fin m) :\n    scaledFit A P c d (Sum.inl k) = (if k ∈ A then c k else 0) + ∑ j ∈ P, d j",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.scaledFit_old_coordinate : ∀ {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))\n  (c : Fin m → ℝ) (d : Fin n → ℝ) (k : Fin m),\n  (Project.Structural.Geometry.scaledFit A P c d).ofLp (Sum.inl k) = (if k ∈ A then c k else 0) + ∑ j ∈ P, d j",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.scaledFit_new_coordinate",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 202,
+    "statement": "lemma scaledFit_new_coordinate {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))\n    (c : Fin m → ℝ) (d : Fin n → ℝ) (k : Fin n) :\n    scaledFit A P c d (Sum.inr k) =\n      scale m n * ((if k ∈ P then d k else 0) - (∑ j ∈ P, d j)/(n:ℝ))",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.scaledFit_new_coordinate : ∀ {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))\n  (c : Fin m → ℝ) (d : Fin n → ℝ) (k : Fin n),\n  (Project.Structural.Geometry.scaledFit A P c d).ofLp (Sum.inr k) =\n    Project.Structural.Geometry.scale m n * ((if k ∈ P then d k else 0) - (∑ j ∈ P, d j) / ↑n)",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.scaled_energy_decomposition",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 220,
+    "statement": "theorem scaled_energy_decomposition {m n : ℕ} (hn : 0 < n)\n    (A : Finset (Fin m)) (P : Finset (Fin n)) (c : Fin m → ℝ) (d : Fin n → ℝ) :\n    scaledEnergy A P c d =\n      (∑ i ∈ A, (1-c i-(∑ j ∈ P, d j))^2) +\n      coefficientEnergyOn (m:ℝ) (n:ℝ) ((m:ℝ)-(A.card:ℝ)) P d",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.scaled_energy_decomposition : ∀ {m n : ℕ},\n  0 < n →\n    ∀ (A : Finset (Fin m)) (P : Finset (Fin n)) (c : Fin m → ℝ) (d : Fin n → ℝ),\n      Project.Structural.Geometry.scaledEnergy A P c d =\n        ∑ i ∈ A, (1 - c i - ∑ j ∈ P, d j) ^ 2 +\n          Project.Structural.Geometry.coefficientEnergyOn (↑m) (↑n) (↑m - ↑A.card) P d",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.coefficient_cauchy_on",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 235,
+    "statement": "lemma coefficient_cauchy_on {n : ℕ} (P : Finset (Fin n)) (d : Fin n → ℝ) :\n    (∑ j ∈ P, d j)^2 ≤ (P.card:ℝ) * (∑ j ∈ P, (d j)^2)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.coefficient_cauchy_on : ∀ {n : ℕ} (P : Finset (Fin n)) (d : Fin n → ℝ),\n  (∑ j ∈ P, d j) ^ 2 ≤ ↑P.card * ∑ j ∈ P, d j ^ 2",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.coefficient_energy_on_lower_bound",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 240,
+    "statement": "theorem coefficient_energy_on_lower_bound {n : ℕ} {m n' q : ℝ}\n    (P : Finset (Fin n)) (hm : 0 < m) (hq : 0 ≤ q) (hp : (P.card:ℝ) < n')\n    (d : Fin n → ℝ) :\n    deletionRisk m n' q (P.card:ℝ) ≤ coefficientEnergyOn m n' q P d",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.coefficient_energy_on_lower_bound : ∀ {n : ℕ} {m n' q : ℝ} (P : Finset (Fin n)),\n  0 < m →\n    0 ≤ q →\n      ↑P.card < n' →\n        ∀ (d : Fin n → ℝ),\n          Project.Structural.deletionRisk m n' q ↑P.card ≤ Project.Structural.Geometry.coefficientEnergyOn m n' q P d",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.coefficient_energy_on_attained",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 271,
+    "statement": "theorem coefficient_energy_on_attained {n : ℕ} {m n' q : ℝ}\n    (P : Finset (Fin n)) (hm : 0 < m) (hq : 0 ≤ q) (hp : (P.card:ℝ) < n') :\n    coefficientEnergyOn m n' q P (fun _ => q/(m*(n'-(P.card:ℝ))+(P.card:ℝ)*q)) =\n      deletionRisk m n' q (P.card:ℝ)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.coefficient_energy_on_attained : ∀ {n : ℕ} {m n' q : ℝ} (P : Finset (Fin n)),\n  0 < m →\n    0 ≤ q →\n      ↑P.card < n' →\n        (Project.Structural.Geometry.coefficientEnergyOn m n' q P fun x => q / (m * (n' - ↑P.card) + ↑P.card * q)) =\n          Project.Structural.deletionRisk m n' q ↑P.card",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.unitFit_eq_scaledFit",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 281,
+    "statement": "lemma unitFit_eq_scaledFit {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))\n    (c : Fin m → ℝ) (d : Fin n → ℝ) :\n    unitFit A P c d = scaledFit A P c (fun j => d j / scale m n)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.unitFit_eq_scaledFit : ∀ {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))\n  (c : Fin m → ℝ) (d : Fin n → ℝ),\n  Project.Structural.Geometry.unitFit A P c d =\n    Project.Structural.Geometry.scaledFit A P c fun j => d j / Project.Structural.Geometry.scale m n",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.unitEnergy_eq_scaledEnergy",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 287,
+    "statement": "lemma unitEnergy_eq_scaledEnergy {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))\n    (c : Fin m → ℝ) (d : Fin n → ℝ) :\n    unitEnergy A P c d = scaledEnergy A P c (fun j => d j / scale m n)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.unitEnergy_eq_scaledEnergy : ∀ {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))\n  (c : Fin m → ℝ) (d : Fin n → ℝ),\n  Project.Structural.Geometry.unitEnergy A P c d =\n    Project.Structural.Geometry.scaledEnergy A P c fun j => d j / Project.Structural.Geometry.scale m n",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.support_card_le",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 292,
+    "statement": "lemma support_card_le {m : ℕ} (A : Finset (Fin m)) : (A.card:ℝ) ≤ (m:ℝ)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.support_card_le : ∀ {m : ℕ} (A : Finset (Fin m)), ↑A.card ≤ ↑m",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.scaled_energy_lower_bound",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 295,
+    "statement": "theorem scaled_energy_lower_bound {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    (A : Finset (Fin m)) (P : Finset (Fin n)) (hp : P.card < n)\n    (c : Fin m → ℝ) (d : Fin n → ℝ) :\n    mixedRisk (m:ℝ) (n:ℝ) (A.card:ℝ) (P.card:ℝ) ≤ scaledEnergy A P c d",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.scaled_energy_lower_bound : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),\n        P.card < n →\n          ∀ (c : Fin m → ℝ) (d : Fin n → ℝ),\n            Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card ≤ Project.Structural.Geometry.scaledEnergy A P c d",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.scaled_energy_minimizer",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 312,
+    "statement": "theorem scaled_energy_minimizer {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    (A : Finset (Fin m)) (P : Finset (Fin n)) (hp : P.card < n) :\n    scaledEnergy A P (fun _ => 1-(P.card:ℝ)*minimizingCoefficient A P)\n      (fun _ => minimizingCoefficient A P) =\n      mixedRisk (m:ℝ) (n:ℝ) (A.card:ℝ) (P.card:ℝ)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.scaled_energy_minimizer : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),\n        P.card < n →\n          (Project.Structural.Geometry.scaledEnergy A P\n              (fun x => 1 - ↑P.card * Project.Structural.Geometry.minimizingCoefficient A P) fun x =>\n              Project.Structural.Geometry.minimizingCoefficient A P) =\n            Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.unit_energy_minimizer",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 330,
+    "statement": "theorem unit_energy_minimizer {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    (A : Finset (Fin m)) (P : Finset (Fin n)) (hp : P.card < n) :\n    unitEnergy A P (fun _ => 1-(P.card:ℝ)*minimizingCoefficient A P)\n      (fun _ => scale m n * minimizingCoefficient A P) =\n      mixedRisk (m:ℝ) (n:ℝ) (A.card:ℝ) (P.card:ℝ)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.unit_energy_minimizer : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),\n        P.card < n →\n          (Project.Structural.Geometry.unitEnergy A P\n              (fun x => 1 - ↑P.card * Project.Structural.Geometry.minimizingCoefficient A P) fun x =>\n              Project.Structural.Geometry.scale m n * Project.Structural.Geometry.minimizingCoefficient A P) =\n            Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.complete_new_energy_zero",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 344,
+    "statement": "theorem complete_new_energy_zero {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    (A : Finset (Fin m)) :\n    unitEnergy (n",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.complete_new_energy_zero : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ (A : Finset (Fin m)),\n        (Project.Structural.Geometry.unitEnergy A Finset.univ (fun x => 0) fun x =>\n            Project.Structural.Geometry.scale m n / ↑n) =\n          0",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.unit_energy_attained_minimum",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 362,
+    "statement": "theorem unit_energy_attained_minimum {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    (A : Finset (Fin m)) (P : Finset (Fin n)) :\n    ∃ (c : Fin m → ℝ) (d : Fin n → ℝ),\n      unitEnergy A P c d = mixedRisk (m:ℝ) (n:ℝ) (A.card:ℝ) (P.card:ℝ) ∧\n      ∀ (c' : Fin m → ℝ) (d' : Fin n → ℝ),\n        mixedRisk (m:ℝ) (n:ℝ) (A.card:ℝ) (P.card:ℝ) ≤ unitEnergy A P c' d'",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.unit_energy_attained_minimum : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),\n        ∃ c d,\n          Project.Structural.Geometry.unitEnergy A P c d = Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card ∧\n            ∀ (c' : Fin m → ℝ) (d' : Fin n → ℝ),\n              Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card ≤ Project.Structural.Geometry.unitEnergy A P c' d'",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.refitRisk_eq_mixedRisk",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 386,
+    "statement": "theorem refitRisk_eq_mixedRisk {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    (A : Finset (Fin m)) (P : Finset (Fin n)) :\n    refitRisk A P = mixedRisk (m:ℝ) (n:ℝ) (A.card:ℝ) (P.card:ℝ)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.refitRisk_eq_mixedRisk : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),\n        Project.Structural.Geometry.refitRisk A P = Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.old_family_orthonormal",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 395,
+    "statement": "theorem old_family_orthonormal (m n : ℕ) : Orthonormal ℝ (oldVector (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "Project.Structural.Geometry.old_family_orthonormal : ∀ (m n : ℕ), Orthonormal ℝ Project.Structural.Geometry.oldVector",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.new_family_orthonormal",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 399,
+    "statement": "theorem new_family_orthonormal {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :\n    Orthonormal ℝ (newVector (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.new_family_orthonormal : ∀ {m n : ℕ},\n  0 < m → 0 < n → Orthonormal ℝ Project.Structural.Geometry.newVector",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.scale_div_eq_sqrt_ratio",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 404,
+    "statement": "lemma scale_div_eq_sqrt_ratio {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :\n    scale m n / (n:ℝ) = Real.sqrt ((m:ℝ)/(n:ℝ))",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.scale_div_eq_sqrt_ratio : ∀ {m n : ℕ},\n  0 < m → 0 < n → Project.Structural.Geometry.scale m n / ↑n = √(↑m / ↑n)",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.target_new_representation",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 415,
+    "statement": "theorem target_new_representation {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :\n    target m n = Real.sqrt ((m:ℝ)/(n:ℝ)) • ∑ j : Fin n, (newVector j : Ambient m n)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.target_new_representation : ∀ {m n : ℕ},\n  0 < m → 0 < n → Project.Structural.Geometry.target m n = √(↑m / ↑n) • ∑ j, Project.Structural.Geometry.newVector j",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.resident_card",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 430,
+    "statement": "theorem resident_card {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n)) :\n    (resident A P).card = A.card + P.card",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.resident_card : ∀ {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n)),\n  (Project.Structural.Geometry.resident A P).card = A.card + P.card",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.every_resident_decomposes",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 433,
+    "statement": "theorem every_resident_decomposes {m n : ℕ} (S : Finset (Fin m ⊕ Fin n)) :\n    resident S.toLeft S.toRight = S",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.every_resident_decomposes : ∀ {m n : ℕ} (S : Finset (Fin m ⊕ Fin n)),\n  Project.Structural.Geometry.resident S.toLeft S.toRight = S",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.objective_eq",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 439,
+    "statement": "theorem objective_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    (price : ℝ) (A : Finset (Fin m)) (P : Finset (Fin n)) :\n    objective price A P = mixedRisk (m:ℝ) (n:ℝ) (A.card:ℝ) (P.card:ℝ) +\n      price * ((A.card:ℝ) + (P.card:ℝ))",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.objective_eq : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ (price : ℝ) (A : Finset (Fin m)) (P : Finset (Fin n)),\n        Project.Structural.Geometry.objective price A P =\n          Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card + price * (↑A.card + ↑P.card)",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.old_objective",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 445,
+    "statement": "theorem old_objective {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (price : ℝ) :\n    objective (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.old_objective : ∀ {m n : ℕ},\n  0 < m → 0 < n → ∀ (price : ℝ), Project.Structural.Geometry.objective price Finset.univ ∅ = price * ↑m",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.compact_objective",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 450,
+    "statement": "theorem compact_objective {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (price : ℝ) :\n    objective (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.compact_objective : ∀ {m n : ℕ},\n  0 < m → 0 < n → ∀ (price : ℝ), Project.Structural.Geometry.objective price ∅ Finset.univ = price * ↑n",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.objective_increment",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 455,
+    "statement": "theorem objective_increment {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    (price : ℝ) (A : Finset (Fin m)) (P : Finset (Fin n)) :\n    objective price A P - objective (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.objective_increment : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ (price : ℝ) (A : Finset (Fin m)) (P : Finset (Fin n)),\n        Project.Structural.Geometry.objective price A P - Project.Structural.Geometry.objective price Finset.univ ∅ =\n          Project.Structural.increment (↑m) (↑n) (↑m - ↑A.card) (↑P.card) price",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.support_card_lt_of_ne_univ",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 463,
+    "statement": "lemma support_card_lt_of_ne_univ {m : ℕ} {A : Finset (Fin m)} (hA : A ≠ Finset.univ) :\n    A.card < m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.support_card_lt_of_ne_univ : ∀ {m : ℕ} {A : Finset (Fin m)}, A ≠ Finset.univ → A.card < m",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.strict_admissible_move",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 472,
+    "statement": "theorem strict_admissible_move {m n b : ℕ} (hn : 2 ≤ n) (hmn : n < m) (hbn : b < n)\n    {price : ℝ} (hprice : 0 < price) (hupper : price < threshold (m:ℝ) (n:ℝ) (b:ℝ))\n    (A : Finset (Fin m)) (P : Finset (Fin n)) (hp : P.card ≤ b)\n    (hne : A ≠ Finset.univ ∨ P ≠ ∅) :\n    objective (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.strict_admissible_move : ∀ {m n b : ℕ},\n  2 ≤ n →\n    n < m →\n      b < n →\n        ∀ {price : ℝ},\n          0 < price →\n            price < Project.Structural.threshold ↑m ↑n ↑b →\n              ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),\n                P.card ≤ b →\n                  A ≠ Finset.univ ∨ P ≠ ∅ →\n                    Project.Structural.Geometry.objective price Finset.univ ∅ <\n                      Project.Structural.Geometry.objective price A P",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.sharp_endpoint_objective",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 493,
+    "statement": "theorem sharp_endpoint_objective {m n b : ℕ} (hn : 2 ≤ n) (hmn : n < m) (hbn : b < n)\n    (price : ℝ) (P : Finset (Fin n)) (hP : P.card = b) :\n    objective (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.sharp_endpoint_objective : ∀ {m n b : ℕ},\n  2 ≤ n →\n    n < m →\n      b < n →\n        ∀ (price : ℝ) (P : Finset (Fin n)),\n          P.card = b →\n            Project.Structural.Geometry.objective price ∅ P -\n                Project.Structural.Geometry.objective price Finset.univ ∅ =\n              (Project.Structural.threshold ↑m ↑n ↑b - price) * (↑m - ↑b)",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.endpoint_tie",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 503,
+    "statement": "theorem endpoint_tie {m n b : ℕ} (hn : 2 ≤ n) (hmn : n < m) (hbn : b < n)\n    (P : Finset (Fin n)) (hP : P.card = b) :\n    objective (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.endpoint_tie : ∀ {m n b : ℕ},\n  2 ≤ n →\n    n < m →\n      b < n →\n        ∀ (P : Finset (Fin n)),\n          P.card = b →\n            Project.Structural.Geometry.objective (Project.Structural.threshold ↑m ↑n ↑b) ∅ P =\n              Project.Structural.Geometry.objective (Project.Structural.threshold ↑m ↑n ↑b) Finset.univ ∅",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.endpoint_improvement",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 510,
+    "statement": "theorem endpoint_improvement {m n b : ℕ} (hn : 2 ≤ n) (hmn : n < m) (hbn : b < n)\n    {price : ℝ} (hprice : threshold (m:ℝ) (n:ℝ) (b:ℝ) < price)\n    (P : Finset (Fin n)) (hP : P.card = b) :\n    objective (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.endpoint_improvement : ∀ {m n b : ℕ},\n  2 ≤ n →\n    n < m →\n      b < n →\n        ∀ {price : ℝ},\n          Project.Structural.threshold ↑m ↑n ↑b < price →\n            ∀ (P : Finset (Fin n)),\n              P.card = b →\n                Project.Structural.Geometry.objective price ∅ P <\n                  Project.Structural.Geometry.objective price Finset.univ ∅",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.pure_deletion_risk",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 520,
+    "statement": "lemma pure_deletion_risk {m n q : ℝ} (hm : 0 < m) (hn : 0 < n) :\n    deletionRisk m n q 0 = q",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.pure_deletion_risk : ∀ {m n q : ℝ},\n  0 < m → 0 < n → Project.Structural.deletionRisk m n q 0 = q",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.pure_deletion_tie_at_one",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 526,
+    "statement": "theorem pure_deletion_tie_at_one {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    (A : Finset (Fin m)) :\n    objective (n",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.pure_deletion_tie_at_one : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ (A : Finset (Fin m)),\n        Project.Structural.Geometry.objective 1 A ∅ = Project.Structural.Geometry.objective 1 Finset.univ ∅",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.compact_unique_global",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 535,
+    "statement": "theorem compact_unique_global {m n : ℕ} (hn : 2 ≤ n) (hmn : n < m)\n    {price : ℝ} (hprice : 0 < price) (hupper : price < (m:ℝ)/(n:ℝ))\n    (A : Finset (Fin m)) (P : Finset (Fin n)) (hother : A ≠ ∅ ∨ P ≠ Finset.univ) :\n    objective (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.compact_unique_global : ∀ {m n : ℕ},\n  2 ≤ n →\n    n < m →\n      ∀ {price : ℝ},\n        0 < price →\n          price < ↑m / ↑n →\n            ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),\n              A ≠ ∅ ∨ P ≠ Finset.univ →\n                Project.Structural.Geometry.objective price ∅ Finset.univ <\n                  Project.Structural.Geometry.objective price A P",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.pure_addition_risk_zero",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 554,
+    "statement": "theorem pure_addition_risk_zero {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    (P : Finset (Fin n)) : refitRisk (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.pure_addition_risk_zero : ∀ {m n : ℕ},\n  0 < m → 0 < n → ∀ (P : Finset (Fin n)), Project.Structural.Geometry.refitRisk Finset.univ P = 0",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.single_old_deletion_cost",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 559,
+    "statement": "theorem single_old_deletion_cost {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (i : Fin m) :\n    refitRisk (Finset.univ.erase i) (∅ : Finset (Fin n)) = 1",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.single_old_deletion_cost : ∀ {m n : ℕ},\n  0 < m → 0 < n → ∀ (i : Fin m), Project.Structural.Geometry.refitRisk (Finset.univ.erase i) ∅ = 1",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.old_compact_objective_ratio",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 566,
+    "statement": "theorem old_compact_objective_ratio {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    {price : ℝ} (hprice : 0 < price) :\n    objective (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.old_compact_objective_ratio : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ {price : ℝ},\n        0 < price →\n          Project.Structural.Geometry.objective price Finset.univ ∅ /\n              Project.Structural.Geometry.objective price ∅ Finset.univ =\n            ↑m / ↑n",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.scale_gt_one",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 573,
+    "statement": "lemma scale_gt_one {m n : ℕ} (hn : 2 ≤ n) (hmn : n < m) : 1 < scale m n",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.scale_gt_one : ∀ {m n : ℕ}, 2 ≤ n → n < m → 1 < Project.Structural.Geometry.scale m n",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.old_ne_new",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 581,
+    "statement": "lemma old_ne_new {m n : ℕ} (hn : 2 ≤ n) (hmn : n < m) (i : Fin m) (j : Fin n) :\n    (oldVector i : Ambient m n) ≠ newVector j",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.old_ne_new : ∀ {m n : ℕ},\n  2 ≤ n →\n    n < m → ∀ (i : Fin m) (j : Fin n), Project.Structural.Geometry.oldVector i ≠ Project.Structural.Geometry.newVector j",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.dictionaryFeature_injective",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 595,
+    "statement": "theorem dictionaryFeature_injective {m n : ℕ} (hn : 2 ≤ n) (hmn : n < m) :\n    Function.Injective (dictionaryFeature (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.dictionaryFeature_injective : ∀ {m n : ℕ},\n  2 ≤ n → n < m → Function.Injective Project.Structural.Geometry.dictionaryFeature",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.dictionary_resident_card",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 612,
+    "statement": "theorem dictionary_resident_card {m n : ℕ} (hn : 2 ≤ n) (hmn : n < m)\n    (A : Finset (Fin m)) (P : Finset (Fin n)) :\n    ((resident A P).map ⟨dictionaryFeature, dictionaryFeature_injective hn hmn⟩).card =\n      A.card + P.card",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.dictionary_resident_card : ∀ {m n : ℕ} (hn : 2 ≤ n) (hmn : n < m) (A : Finset (Fin m))\n  (P : Finset (Fin n)),\n  (Finset.map { toFun := Project.Structural.Geometry.dictionaryFeature, inj' := ⋯ }\n        (Project.Structural.Geometry.resident A P)).card =\n    A.card + P.card",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.strict_trap_iff",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 620,
+    "statement": "theorem strict_trap_iff {m n b : ℕ} (hn : 2 ≤ n) (hmn : n < m) (hbn : b < n)\n    {price : ℝ} (hprice : 0 < price) :\n    (∀ (A : Finset (Fin m)) (P : Finset (Fin n)), P.card ≤ b →\n      (A ≠ Finset.univ ∨ P ≠ ∅) →\n      objective (m",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.strict_trap_iff : ∀ {m n b : ℕ},\n  2 ≤ n →\n    n < m →\n      b < n →\n        ∀ {price : ℝ},\n          0 < price →\n            ((∀ (A : Finset (Fin m)) (P : Finset (Fin n)),\n                P.card ≤ b →\n                  A ≠ Finset.univ ∨ P ≠ ∅ →\n                    Project.Structural.Geometry.objective price Finset.univ ∅ <\n                      Project.Structural.Geometry.objective price A P) ↔\n              price < Project.Structural.threshold ↑m ↑n ↑b)",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.residentEnergy_pair",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 648,
+    "statement": "theorem residentEnergy_pair {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))\n    (w : Fin m ⊕ Fin n → ℝ) :\n    residentEnergy (resident A P) w =\n      unitEnergy A P (fun i => w (Sum.inl i)) (fun j => w (Sum.inr j))",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.residentEnergy_pair : ∀ {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))\n  (w : Fin m ⊕ Fin n → ℝ),\n  Project.Structural.Geometry.residentEnergy (Project.Structural.Geometry.resident A P) w =\n    Project.Structural.Geometry.unitEnergy A P (fun i => w (Sum.inl i)) fun j => w (Sum.inr j)",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.residentEnergy_eq",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 655,
+    "statement": "theorem residentEnergy_eq {m n : ℕ} (S : Finset (Fin m ⊕ Fin n))\n    (w : Fin m ⊕ Fin n → ℝ) :\n    residentEnergy S w =\n      unitEnergy S.toLeft S.toRight (fun i => w (Sum.inl i)) (fun j => w (Sum.inr j))",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.residentEnergy_eq : ∀ {m n : ℕ} (S : Finset (Fin m ⊕ Fin n)) (w : Fin m ⊕ Fin n → ℝ),\n  Project.Structural.Geometry.residentEnergy S w =\n    Project.Structural.Geometry.unitEnergy S.toLeft S.toRight (fun i => w (Sum.inl i)) fun j => w (Sum.inr j)",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.arbitrary_resident_minimum",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 666,
+    "statement": "theorem arbitrary_resident_minimum {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    (S : Finset (Fin m ⊕ Fin n)) :\n    ∃ w : Fin m ⊕ Fin n → ℝ,\n      residentEnergy S w = mixedRisk (m:ℝ) (n:ℝ) (S.toLeft.card:ℝ) (S.toRight.card:ℝ) ∧\n      ∀ w' : Fin m ⊕ Fin n → ℝ, residentEnergy S w ≤ residentEnergy S w'",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.arbitrary_resident_minimum : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ (S : Finset (Fin m ⊕ Fin n)),\n        ∃ w,\n          Project.Structural.Geometry.residentEnergy S w =\n              Project.Structural.mixedRisk ↑m ↑n ↑S.toLeft.card ↑S.toRight.card ∧\n            ∀ (w' : Fin m ⊕ Fin n → ℝ),\n              Project.Structural.Geometry.residentEnergy S w ≤ Project.Structural.Geometry.residentEnergy S w'",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.residentObjective_eq",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 683,
+    "statement": "theorem residentObjective_eq {m n : ℕ} (price : ℝ) (S : Finset (Fin m ⊕ Fin n)) :\n    residentObjective price S = objective price S.toLeft S.toRight",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.residentObjective_eq : ∀ {m n : ℕ} (price : ℝ) (S : Finset (Fin m ⊕ Fin n)),\n  Project.Structural.Geometry.residentObjective price S = Project.Structural.Geometry.objective price S.toLeft S.toRight",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.residentObjective_pair",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 688,
+    "statement": "theorem residentObjective_pair {m n : ℕ} (price : ℝ)\n    (A : Finset (Fin m)) (P : Finset (Fin n)) :\n    residentObjective price (resident A P) = objective price A P",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.residentObjective_pair : ∀ {m n : ℕ} (price : ℝ) (A : Finset (Fin m)) (P : Finset (Fin n)),\n  Project.Structural.Geometry.residentObjective price (Project.Structural.Geometry.resident A P) =\n    Project.Structural.Geometry.objective price A P",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.arbitrary_resident_strict_trap",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 694,
+    "statement": "theorem arbitrary_resident_strict_trap {m n b : ℕ} (hn : 2 ≤ n) (hmn : n < m) (hbn : b < n)\n    {price : ℝ} (hprice : 0 < price) (hupper : price < threshold (m:ℝ) (n:ℝ) (b:ℝ))\n    (S : Finset (Fin m ⊕ Fin n)) (hp : S.toRight.card ≤ b)\n    (hne : S ≠ resident (Finset.univ : Finset (Fin m)) (∅ : Finset (Fin n))) :\n    residentObjective price (resident (Finset.univ : Finset (Fin m)) (∅ : Finset (Fin n))) <\n      residentObjective price S",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.arbitrary_resident_strict_trap : ∀ {m n b : ℕ},\n  2 ≤ n →\n    n < m →\n      b < n →\n        ∀ {price : ℝ},\n          0 < price →\n            price < Project.Structural.threshold ↑m ↑n ↑b →\n              ∀ (S : Finset (Fin m ⊕ Fin n)),\n                S.toRight.card ≤ b →\n                  S ≠ Project.Structural.Geometry.resident Finset.univ ∅ →\n                    Project.Structural.Geometry.residentObjective price\n                        (Project.Structural.Geometry.resident Finset.univ ∅) <\n                      Project.Structural.Geometry.residentObjective price S",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.arbitrary_resident_compact_unique",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 709,
+    "statement": "theorem arbitrary_resident_compact_unique {m n : ℕ} (hn : 2 ≤ n) (hmn : n < m)\n    {price : ℝ} (hprice : 0 < price) (hupper : price < (m:ℝ)/(n:ℝ))\n    (S : Finset (Fin m ⊕ Fin n))\n    (hne : S ≠ resident (∅ : Finset (Fin m)) (Finset.univ : Finset (Fin n))) :\n    residentObjective price (resident (∅ : Finset (Fin m)) (Finset.univ : Finset (Fin n))) <\n      residentObjective price S",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.arbitrary_resident_compact_unique : ∀ {m n : ℕ},\n  2 ≤ n →\n    n < m →\n      ∀ {price : ℝ},\n        0 < price →\n          price < ↑m / ↑n →\n            ∀ (S : Finset (Fin m ⊕ Fin n)),\n              S ≠ Project.Structural.Geometry.resident ∅ Finset.univ →\n                Project.Structural.Geometry.residentObjective price\n                    (Project.Structural.Geometry.resident ∅ Finset.univ) <\n                  Project.Structural.Geometry.residentObjective price S",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.resident_width_ratio",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 724,
+    "statement": "theorem resident_width_ratio {m n : ℕ} :\n    ((resident (Finset.univ : Finset (Fin m)) (∅ : Finset (Fin n))).card:ℝ) /\n        ((resident (∅ : Finset (Fin m)) (Finset.univ : Finset (Fin n))).card:ℝ) =\n      (m:ℝ)/(n:ℝ)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.resident_width_ratio : ∀ {m n : ℕ},\n  ↑(Project.Structural.Geometry.resident Finset.univ ∅).card /\n      ↑(Project.Structural.Geometry.resident ∅ Finset.univ).card =\n    ↑m / ↑n",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.residentObjective_eq_infimum",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 732,
+    "statement": "theorem residentObjective_eq_infimum {m n : ℕ} (hm : 0 < m) (hn : 0 < n)\n    (price : ℝ) (S : Finset (Fin m ⊕ Fin n)) :\n    residentObjective price S =\n      sInf {r : ℝ | ∃ w : Fin m ⊕ Fin n → ℝ, residentEnergy S w = r} +\n        price * (S.card:ℝ)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.residentObjective_eq_infimum : ∀ {m n : ℕ},\n  0 < m →\n    0 < n →\n      ∀ (price : ℝ) (S : Finset (Fin m ⊕ Fin n)),\n        Project.Structural.Geometry.residentObjective price S =\n          sInf {r | ∃ w, Project.Structural.Geometry.residentEnergy S w = r} + price * ↑S.card",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.threshold_le_one",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 747,
+    "statement": "lemma threshold_le_one {m n b : ℕ} (hn : 2 ≤ n) (hmn : n < m) (hbn : b < n) :\n    threshold (m:ℝ) (n:ℝ) (b:ℝ) ≤ 1",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.threshold_le_one : ∀ {m n b : ℕ},\n  2 ≤ n → n < m → b < n → Project.Structural.threshold ↑m ↑n ↑b ≤ 1",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.compact_unique_in_strict_trap",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 759,
+    "statement": "theorem compact_unique_in_strict_trap {m n b : ℕ}\n    (hn : 2 ≤ n) (hmn : n < m) (hbn : b < n)\n    {price : ℝ} (hprice : 0 < price) (hupper : price < threshold (m:ℝ) (n:ℝ) (b:ℝ))\n    (S : Finset (Fin m ⊕ Fin n))\n    (hne : S ≠ resident (∅ : Finset (Fin m)) (Finset.univ : Finset (Fin n))) :\n    residentObjective price (resident (∅ : Finset (Fin m)) (Finset.univ : Finset (Fin n))) <\n      residentObjective price S",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.compact_unique_in_strict_trap : ∀ {m n b : ℕ},\n  2 ≤ n →\n    n < m →\n      b < n →\n        ∀ {price : ℝ},\n          0 < price →\n            price < Project.Structural.threshold ↑m ↑n ↑b →\n              ∀ (S : Finset (Fin m ⊕ Fin n)),\n                S ≠ Project.Structural.Geometry.resident ∅ Finset.univ →\n                  Project.Structural.Geometry.residentObjective price\n                      (Project.Structural.Geometry.resident ∅ Finset.univ) <\n                    Project.Structural.Geometry.residentObjective price S",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Structural.Geometry.arbitrary_resident_strict_trap_iff",
+    "module": "Project.StructuralGeometry",
+    "source": "lean/Project/StructuralGeometry.lean",
+    "line": 773,
+    "statement": "theorem arbitrary_resident_strict_trap_iff {m n b : ℕ}\n    (hn : 2 ≤ n) (hmn : n < m) (hbn : b < n) {price : ℝ} (hprice : 0 < price) :\n    (∀ S : Finset (Fin m ⊕ Fin n), S.toRight.card ≤ b →\n      S ≠ resident (Finset.univ : Finset (Fin m)) (∅ : Finset (Fin n)) →\n      residentObjective price (resident (Finset.univ : Finset (Fin m)) (∅ : Finset (Fin n))) <\n        residentObjective price S) ↔ price < threshold (m:ℝ) (n:ℝ) (b:ℝ)",
+    "source_sha256": "df8636c3e610e83e62e55ccb10bcf015a632f2c56b61471f24ee267385aef6e5",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Structural.Geometry.arbitrary_resident_strict_trap_iff : ∀ {m n b : ℕ},\n  2 ≤ n →\n    n < m →\n      b < n →\n        ∀ {price : ℝ},\n          0 < price →\n            ((∀ (S : Finset (Fin m ⊕ Fin n)),\n                S.toRight.card ≤ b →\n                  S ≠ Project.Structural.Geometry.resident Finset.univ ∅ →\n                    Project.Structural.Geometry.residentObjective price\n                        (Project.Structural.Geometry.resident Finset.univ ∅) <\n                      Project.Structural.Geometry.residentObjective price S) ↔\n              price < Project.Structural.threshold ↑m ↑n ↑b)",
+    "type_log": "round4/audits/geometry_20261013T040225432665Z/types_axioms.log"
+  }
+]

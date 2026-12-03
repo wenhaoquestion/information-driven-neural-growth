@@ -1,0 +1,344 @@
+[
+  {
+    "declaration": "Project.NeuralGradients.exp_sum_pos",
+    "module": "Project.NeuralGradients",
+    "source": "lean/Project/NeuralGradients.lean",
+    "line": 18,
+    "statement": "@Project.NeuralGradients.exp_sum_pos : ∀ {C : Type u_1} [inst : Fintype C] (z : C → ℝ) (y : C), 0 < ∑ k, Real.exp (z k)",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.NeuralGradients.exp_sum_pos : ∀ {C : Type u_1} [inst : Fintype C] (z : C → ℝ) (y : C), 0 < ∑ k, Real.exp (z k)",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.NeuralGradients.softmax_sum",
+    "module": "Project.NeuralGradients",
+    "source": "lean/Project/NeuralGradients.lean",
+    "line": 22,
+    "statement": "@Project.NeuralGradients.softmax_sum : ∀ {C : Type u_1} [inst : Fintype C] (z : C → ℝ) (y : C),\n  ∑ k, Project.NeuralGradients.softmax z k = 1",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.NeuralGradients.softmax_sum : ∀ {C : Type u_1} [inst : Fintype C] (z : C → ℝ) (y : C),\n  ∑ k, Project.NeuralGradients.softmax z k = 1",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.NeuralGradients.crossEntropy_hasDerivAt",
+    "module": "Project.NeuralGradients",
+    "source": "lean/Project/NeuralGradients.lean",
+    "line": 28,
+    "statement": "@Project.NeuralGradients.crossEntropy_hasDerivAt : ∀ {C : Type u_1} [inst : Fintype C] [inst_1 : DecidableEq C]\n  (z : C → ℝ → ℝ) (dz : C → ℝ) (y : C) (t : ℝ),\n  (∀ (k : C), HasDerivAt (z k) (dz k) t) →\n    HasDerivAt (fun s => Project.NeuralGradients.crossEntropy (fun k => z k s) y)\n      (∑ k, Project.NeuralGradients.residual (fun l => z l t) y k * dz k) t",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.NeuralGradients.crossEntropy_hasDerivAt : ∀ {C : Type u_1} [inst : Fintype C] [inst_1 : DecidableEq C]\n  (z : C → ℝ → ℝ) (dz : C → ℝ) (y : C) (t : ℝ),\n  (∀ (k : C), HasDerivAt (z k) (dz k) t) →\n    HasDerivAt (fun s => Project.NeuralGradients.crossEntropy (fun k => z k s) y)\n      (∑ k, Project.NeuralGradients.residual (fun l => z l t) y k * dz k) t",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.NeuralGradients.tanh_hasDerivAt",
+    "module": "Project.NeuralGradients",
+    "source": "lean/Project/NeuralGradients.lean",
+    "line": 42,
+    "statement": "Project.NeuralGradients.tanh_hasDerivAt : ∀ (a : ℝ), HasDerivAt Real.tanh (1 - Real.tanh a ^ 2) a",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "Project.NeuralGradients.tanh_hasDerivAt : ∀ (a : ℝ), HasDerivAt Real.tanh (1 - Real.tanh a ^ 2) a",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.NeuralGradients.logits_hasDerivAt",
+    "module": "Project.NeuralGradients",
+    "source": "lean/Project/NeuralGradients.lean",
+    "line": 71,
+    "statement": "@Project.NeuralGradients.logits_hasDerivAt : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]\n  [inst_1 : Fintype J] (x : A → ℝ) (u : J → A → ℝ → ℝ) (V : J → C → ℝ → ℝ) (c : C → ℝ → ℝ) (du : J → A → ℝ)\n  (dV : J → C → ℝ) (dc : C → ℝ) (k : C) (t : ℝ),\n  (∀ (j : J) (a : A), HasDerivAt (u j a) (du j a) t) →\n    (∀ (j : J) (k : C), HasDerivAt (V j k) (dV j k) t) →\n      (∀ (k : C), HasDerivAt (c k) (dc k) t) →\n        HasDerivAt\n          (fun s => Project.NeuralGradients.logits x (fun j a => u j a s) (fun j k => V j k s) (fun k => c k s) k)\n          (∑ j,\n              ((1 - (Project.NeuralGradients.activation x fun a => u j a t) ^ 2) *\n                    Project.NeuralGradients.preAct x (du j) *\n                  V j k t +\n                (Project.NeuralGradients.activation x fun a => u j a t) * dV j k) +\n            dc k)\n          t",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.NeuralGradients.logits_hasDerivAt : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]\n  [inst_1 : Fintype J] (x : A → ℝ) (u : J → A → ℝ → ℝ) (V : J → C → ℝ → ℝ) (c : C → ℝ → ℝ) (du : J → A → ℝ)\n  (dV : J → C → ℝ) (dc : C → ℝ) (k : C) (t : ℝ),\n  (∀ (j : J) (a : A), HasDerivAt (u j a) (du j a) t) →\n    (∀ (j : J) (k : C), HasDerivAt (V j k) (dV j k) t) →\n      (∀ (k : C), HasDerivAt (c k) (dc k) t) →\n        HasDerivAt\n          (fun s => Project.NeuralGradients.logits x (fun j a => u j a s) (fun j k => V j k s) (fun k => c k s) k)\n          (∑ j,\n              ((1 - (Project.NeuralGradients.activation x fun a => u j a t) ^ 2) *\n                    Project.NeuralGradients.preAct x (du j) *\n                  V j k t +\n                (Project.NeuralGradients.activation x fun a => u j a t) * dV j k) +\n            dc k)\n          t",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.NeuralGradients.network_crossEntropy_hasDerivAt",
+    "module": "Project.NeuralGradients",
+    "source": "lean/Project/NeuralGradients.lean",
+    "line": 89,
+    "statement": "@Project.NeuralGradients.network_crossEntropy_hasDerivAt : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (x : A → ℝ) (u : J → A → ℝ → ℝ)\n  (V : J → C → ℝ → ℝ) (c : C → ℝ → ℝ) (du : J → A → ℝ) (dV : J → C → ℝ) (dc : C → ℝ) (y : C) (t : ℝ),\n  (∀ (j : J) (a : A), HasDerivAt (u j a) (du j a) t) →\n    (∀ (j : J) (k : C), HasDerivAt (V j k) (dV j k) t) →\n      (∀ (k : C), HasDerivAt (c k) (dc k) t) →\n        have u₀ := fun j a => u j a t;\n        have V₀ := fun j k => V j k t;\n        have c₀ := fun k => c k t;\n        HasDerivAt\n          (fun s =>\n            Project.NeuralGradients.crossEntropy\n              (Project.NeuralGradients.logits x (fun j a => u j a s) (fun j k => V j k s) fun k => c k s) y)\n          (∑ j, ∑ a, Project.NeuralGradients.inputGradient x u₀ V₀ c₀ y j a * du j a +\n              ∑ j, ∑ k, Project.NeuralGradients.outputGradient x u₀ V₀ c₀ y j k * dV j k +\n            ∑ k, Project.NeuralGradients.residual (Project.NeuralGradients.logits x u₀ V₀ c₀) y k * dc k)\n          t",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.NeuralGradients.network_crossEntropy_hasDerivAt : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (x : A → ℝ) (u : J → A → ℝ → ℝ)\n  (V : J → C → ℝ → ℝ) (c : C → ℝ → ℝ) (du : J → A → ℝ) (dV : J → C → ℝ) (dc : C → ℝ) (y : C) (t : ℝ),\n  (∀ (j : J) (a : A), HasDerivAt (u j a) (du j a) t) →\n    (∀ (j : J) (k : C), HasDerivAt (V j k) (dV j k) t) →\n      (∀ (k : C), HasDerivAt (c k) (dc k) t) →\n        have u₀ := fun j a => u j a t;\n        have V₀ := fun j k => V j k t;\n        have c₀ := fun k => c k t;\n        HasDerivAt\n          (fun s =>\n            Project.NeuralGradients.crossEntropy\n              (Project.NeuralGradients.logits x (fun j a => u j a s) (fun j k => V j k s) fun k => c k s) y)\n          (∑ j, ∑ a, Project.NeuralGradients.inputGradient x u₀ V₀ c₀ y j a * du j a +\n              ∑ j, ∑ k, Project.NeuralGradients.outputGradient x u₀ V₀ c₀ y j k * dV j k +\n            ∑ k, Project.NeuralGradients.residual (Project.NeuralGradients.logits x u₀ V₀ c₀) y k * dc k)\n          t",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.NeuralGradients.augmented_logits_eq",
+    "module": "Project.NeuralGradients",
+    "source": "lean/Project/NeuralGradients.lean",
+    "line": 133,
+    "statement": "@Project.NeuralGradients.augmented_logits_eq : ∀ {I : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype I]\n  [inst_1 : Fintype J] (x : I → ℝ) (W : I → J → ℝ) (b : J → ℝ) (V : J → C → ℝ) (c : C → ℝ),\n  Project.NeuralGradients.logits (Project.NeuralGradients.augment x) (Project.NeuralGradients.augmentWeights W b) V c =\n    Project.Optimizer.networkLogits x W b V c",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.NeuralGradients.augmented_logits_eq : ∀ {I : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype I]\n  [inst_1 : Fintype J] (x : I → ℝ) (W : I → J → ℝ) (b : J → ℝ) (V : J → C → ℝ) (c : C → ℝ),\n  Project.NeuralGradients.logits (Project.NeuralGradients.augment x) (Project.NeuralGradients.augmentWeights W b) V c =\n    Project.Optimizer.networkLogits x W b V c",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.NeuralGradients.mean_sum_pairing",
+    "module": "Project.NeuralGradients",
+    "source": "lean/Project/NeuralGradients.lean",
+    "line": 162,
+    "statement": "@Project.NeuralGradients.mean_sum_pairing : ∀ {B : Type u_1} {I : Type u_2} [inst : Fintype B] [inst_1 : Fintype I]\n  (g : B → I → ℝ) (v : I → ℝ) (n : ℝ), (∑ b, ∑ i, g b i * v i) / n = ∑ i, (∑ b, g b i) / n * v i",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.NeuralGradients.mean_sum_pairing : ∀ {B : Type u_1} {I : Type u_2} [inst : Fintype B] [inst_1 : Fintype I]\n  (g : B → I → ℝ) (v : I → ℝ) (n : ℝ), (∑ b, ∑ i, g b i * v i) / n = ∑ i, (∑ b, g b i) / n * v i",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.NeuralGradients.mean_double_sum_pairing",
+    "module": "Project.NeuralGradients",
+    "source": "lean/Project/NeuralGradients.lean",
+    "line": 168,
+    "statement": "@Project.NeuralGradients.mean_double_sum_pairing : ∀ {B : Type u_1} {I : Type u_2} {J : Type u_3} [inst : Fintype B]\n  [inst_1 : Fintype I] [inst_2 : Fintype J] (g : B → I → J → ℝ) (v : I → J → ℝ) (n : ℝ),\n  (∑ b, ∑ i, ∑ j, g b i j * v i j) / n = ∑ i, ∑ j, (∑ b, g b i j) / n * v i j",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.NeuralGradients.mean_double_sum_pairing : ∀ {B : Type u_1} {I : Type u_2} {J : Type u_3} [inst : Fintype B]\n  [inst_1 : Fintype I] [inst_2 : Fintype J] (g : B → I → J → ℝ) (v : I → J → ℝ) (n : ℝ),\n  (∑ b, ∑ i, ∑ j, g b i j * v i j) / n = ∑ i, ∑ j, (∑ b, g b i j) / n * v i j",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.NeuralGradients.batchLoss_hasDerivAt",
+    "module": "Project.NeuralGradients",
+    "source": "lean/Project/NeuralGradients.lean",
+    "line": 179,
+    "statement": "@Project.NeuralGradients.batchLoss_hasDerivAt : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ → ℝ) (V : J → C → ℝ → ℝ) (c : C → ℝ → ℝ)\n  (du : J → A → ℝ) (dV : J → C → ℝ) (dc : C → ℝ) (t : ℝ),\n  (∀ (j : J) (a : A), HasDerivAt (u j a) (du j a) t) →\n    (∀ (j : J) (k : C), HasDerivAt (V j k) (dV j k) t) →\n      (∀ (k : C), HasDerivAt (c k) (dc k) t) →\n        have u₀ := fun j a => u j a t;\n        have V₀ := fun j k => V j k t;\n        have c₀ := fun k => c k t;\n        HasDerivAt\n          (fun s => Project.NeuralGradients.batchLoss X Y (fun j a => u j a s) (fun j k => V j k s) fun k => c k s)\n          (∑ j, ∑ a, Project.NeuralGradients.batchInputGradient X Y u₀ V₀ c₀ j a * du j a +\n              ∑ j, ∑ k, Project.NeuralGradients.batchOutputGradient X Y u₀ V₀ c₀ j k * dV j k +\n            ∑ k, Project.NeuralGradients.batchBiasGradient X Y u₀ V₀ c₀ k * dc k)\n          t",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.NeuralGradients.batchLoss_hasDerivAt : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4}\n  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ → ℝ) (V : J → C → ℝ → ℝ) (c : C → ℝ → ℝ)\n  (du : J → A → ℝ) (dV : J → C → ℝ) (dc : C → ℝ) (t : ℝ),\n  (∀ (j : J) (a : A), HasDerivAt (u j a) (du j a) t) →\n    (∀ (j : J) (k : C), HasDerivAt (V j k) (dV j k) t) →\n      (∀ (k : C), HasDerivAt (c k) (dc k) t) →\n        have u₀ := fun j a => u j a t;\n        have V₀ := fun j k => V j k t;\n        have c₀ := fun k => c k t;\n        HasDerivAt\n          (fun s => Project.NeuralGradients.batchLoss X Y (fun j a => u j a s) (fun j k => V j k s) fun k => c k s)\n          (∑ j, ∑ a, Project.NeuralGradients.batchInputGradient X Y u₀ V₀ c₀ j a * du j a +\n              ∑ j, ∑ k, Project.NeuralGradients.batchOutputGradient X Y u₀ V₀ c₀ j k * dV j k +\n            ∑ k, Project.NeuralGradients.batchBiasGradient X Y u₀ V₀ c₀ k * dc k)\n          t",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.DuplicationGradients.duplicate_logits",
+    "module": "Project.DuplicationGradients",
+    "source": "lean/Project/DuplicationGradients.lean",
+    "line": 17,
+    "statement": "@Project.DuplicationGradients.duplicate_logits : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]\n  [inst_1 : Fintype J] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ),\n      Project.NeuralGradients.logits x (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c =\n        Project.NeuralGradients.logits x u V c",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "ba4d8d9c377f61887dc144eb869195a85c7f850fc47b82805112a3526289d4a7",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.DuplicationGradients.duplicate_logits : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]\n  [inst_1 : Fintype J] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ),\n      Project.NeuralGradients.logits x (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c =\n        Project.NeuralGradients.logits x u V c",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.DuplicationGradients.duplicate_inputGradient",
+    "module": "Project.DuplicationGradients",
+    "source": "lean/Project/DuplicationGradients.lean",
+    "line": 32,
+    "statement": "@Project.DuplicationGradients.duplicate_inputGradient : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (y : C) (j : Project.DuplicationGradients.Copies r)\n      (a : A),\n      Project.NeuralGradients.inputGradient x (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c y j a =\n        Project.NeuralGradients.inputGradient x u V c y j.fst a / ↑(r j.fst)",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "ba4d8d9c377f61887dc144eb869195a85c7f850fc47b82805112a3526289d4a7",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.DuplicationGradients.duplicate_inputGradient : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (y : C) (j : Project.DuplicationGradients.Copies r)\n      (a : A),\n      Project.NeuralGradients.inputGradient x (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c y j a =\n        Project.NeuralGradients.inputGradient x u V c y j.fst a / ↑(r j.fst)",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.DuplicationGradients.duplicate_outputGradient",
+    "module": "Project.DuplicationGradients",
+    "source": "lean/Project/DuplicationGradients.lean",
+    "line": 42,
+    "statement": "@Project.DuplicationGradients.duplicate_outputGradient : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (y : C) (j : Project.DuplicationGradients.Copies r)\n      (k : C),\n      Project.NeuralGradients.outputGradient x (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c y j k =\n        Project.NeuralGradients.outputGradient x u V c y j.fst k",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "ba4d8d9c377f61887dc144eb869195a85c7f850fc47b82805112a3526289d4a7",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.DuplicationGradients.duplicate_outputGradient : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (x : A → ℝ) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (y : C) (j : Project.DuplicationGradients.Copies r)\n      (k : C),\n      Project.NeuralGradients.outputGradient x (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c y j k =\n        Project.NeuralGradients.outputGradient x u V c y j.fst k",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.DuplicationGradients.duplicate_batchInputGradient",
+    "module": "Project.DuplicationGradients",
+    "source": "lean/Project/DuplicationGradients.lean",
+    "line": 50,
+    "statement": "@Project.DuplicationGradients.duplicate_batchInputGradient : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3}\n  {C : Type u_4} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype C]\n  [inst_4 : DecidableEq C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)\n      (j : Project.DuplicationGradients.Copies r) (a : A),\n      Project.NeuralGradients.batchInputGradient X Y (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c j a =\n        Project.NeuralGradients.batchInputGradient X Y u V c j.fst a / ↑(r j.fst)",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "ba4d8d9c377f61887dc144eb869195a85c7f850fc47b82805112a3526289d4a7",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.DuplicationGradients.duplicate_batchInputGradient : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3}\n  {C : Type u_4} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype C]\n  [inst_4 : DecidableEq C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)\n      (j : Project.DuplicationGradients.Copies r) (a : A),\n      Project.NeuralGradients.batchInputGradient X Y (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c j a =\n        Project.NeuralGradients.batchInputGradient X Y u V c j.fst a / ↑(r j.fst)",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.DuplicationGradients.duplicate_batchOutputGradient",
+    "module": "Project.DuplicationGradients",
+    "source": "lean/Project/DuplicationGradients.lean",
+    "line": 59,
+    "statement": "@Project.DuplicationGradients.duplicate_batchOutputGradient : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3}\n  {C : Type u_4} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype C]\n  [inst_4 : DecidableEq C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)\n      (j : Project.DuplicationGradients.Copies r) (k : C),\n      Project.NeuralGradients.batchOutputGradient X Y (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c j k =\n        Project.NeuralGradients.batchOutputGradient X Y u V c j.fst k",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "ba4d8d9c377f61887dc144eb869195a85c7f850fc47b82805112a3526289d4a7",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.DuplicationGradients.duplicate_batchOutputGradient : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3}\n  {C : Type u_4} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype C]\n  [inst_4 : DecidableEq C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)\n      (j : Project.DuplicationGradients.Copies r) (k : C),\n      Project.NeuralGradients.batchOutputGradient X Y (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c j k =\n        Project.NeuralGradients.batchOutputGradient X Y u V c j.fst k",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.DuplicationGradients.duplicate_batchBiasGradient",
+    "module": "Project.DuplicationGradients",
+    "source": "lean/Project/DuplicationGradients.lean",
+    "line": 67,
+    "statement": "@Project.DuplicationGradients.duplicate_batchBiasGradient : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3}\n  {C : Type u_4} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype C]\n  [inst_4 : DecidableEq C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ),\n      Project.NeuralGradients.batchBiasGradient X Y (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c =\n        Project.NeuralGradients.batchBiasGradient X Y u V c",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "ba4d8d9c377f61887dc144eb869195a85c7f850fc47b82805112a3526289d4a7",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.DuplicationGradients.duplicate_batchBiasGradient : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3}\n  {C : Type u_4} [inst : Fintype B] [inst_1 : Fintype A] [inst_2 : Fintype J] [inst_3 : Fintype C]\n  [inst_4 : DecidableEq C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ),\n      Project.NeuralGradients.batchBiasGradient X Y (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c =\n        Project.NeuralGradients.batchBiasGradient X Y u V c",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.DuplicationGradients.repeated_weighted_squaredNorm",
+    "module": "Project.DuplicationGradients",
+    "source": "lean/Project/DuplicationGradients.lean",
+    "line": 94,
+    "statement": "@Project.DuplicationGradients.repeated_weighted_squaredNorm : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (gU : J → A → ℝ) (gV : J → C → ℝ) (gc : C → ℝ),\n      Project.DuplicationGradients.weightedSquaredNorm r (fun j a => gU j.fst a / ↑(r j.fst)) (fun j k => gV j.fst k)\n          gc =\n        Project.DuplicationGradients.squaredNorm gU gV gc",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "ba4d8d9c377f61887dc144eb869195a85c7f850fc47b82805112a3526289d4a7",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.DuplicationGradients.repeated_weighted_squaredNorm : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (gU : J → A → ℝ) (gV : J → C → ℝ) (gc : C → ℝ),\n      Project.DuplicationGradients.weightedSquaredNorm r (fun j a => gU j.fst a / ↑(r j.fst)) (fun j k => gV j.fst k)\n          gc =\n        Project.DuplicationGradients.squaredNorm gU gV gc",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.DuplicationGradients.repeated_ordinary_squaredNorm",
+    "module": "Project.DuplicationGradients",
+    "source": "lean/Project/DuplicationGradients.lean",
+    "line": 110,
+    "statement": "@Project.DuplicationGradients.repeated_ordinary_squaredNorm : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (gU : J → A → ℝ) (gV : J → C → ℝ) (gc : C → ℝ),\n      Project.DuplicationGradients.squaredNorm (fun j a => gU j.fst a / ↑(r j.fst)) (fun j k => gV j.fst k) gc =\n        ∑ j, (1 / ↑(r j) * ∑ a, gU j a ^ 2 + ↑(r j) * ∑ k, gV j k ^ 2) + ∑ k, gc k ^ 2",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "ba4d8d9c377f61887dc144eb869195a85c7f850fc47b82805112a3526289d4a7",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.DuplicationGradients.repeated_ordinary_squaredNorm : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}\n  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (gU : J → A → ℝ) (gV : J → C → ℝ) (gc : C → ℝ),\n      Project.DuplicationGradients.squaredNorm (fun j a => gU j.fst a / ↑(r j.fst)) (fun j k => gV j.fst k) gc =\n        ∑ j, (1 / ↑(r j) * ∑ a, gU j a ^ 2 + ↑(r j) * ∑ k, gV j k ^ 2) + ∑ k, gc k ^ 2",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.DuplicationGradients.duplication_gradient_clipping_identities",
+    "module": "Project.DuplicationGradients",
+    "source": "lean/Project/DuplicationGradients.lean",
+    "line": 131,
+    "statement": "@Project.DuplicationGradients.duplication_gradient_clipping_identities : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3}\n  {C : Type u_4} [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ),\n      have gU := Project.NeuralGradients.batchInputGradient X Y u V c;\n      have gV := Project.NeuralGradients.batchOutputGradient X Y u V c;\n      have gc := Project.NeuralGradients.batchBiasGradient X Y u V c;\n      have gU' :=\n        Project.NeuralGradients.batchInputGradient X Y (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c;\n      have gV' :=\n        Project.NeuralGradients.batchOutputGradient X Y (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c;\n      have gc' :=\n        Project.NeuralGradients.batchBiasGradient X Y (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c;\n      (∀ (x : A → ℝ),\n          Project.NeuralGradients.logits x (Project.DuplicationGradients.duplicateU r u)\n              (Project.DuplicationGradients.duplicateV r V) c =\n            Project.NeuralGradients.logits x u V c) ∧\n        (∀ (j : Project.DuplicationGradients.Copies r) (a : A), gU' j a = gU j.fst a / ↑(r j.fst)) ∧\n          (∀ (j : Project.DuplicationGradients.Copies r) (k : C), gV' j k = gV j.fst k) ∧\n            gc' = gc ∧\n              Project.DuplicationGradients.weightedNorm r gU' gV' gc' =\n                  Project.DuplicationGradients.gradientNorm gU gV gc ∧\n                (∀ (f : ℝ → ℝ),\n                    f (Project.DuplicationGradients.weightedNorm r gU' gV' gc') =\n                      f (Project.DuplicationGradients.gradientNorm gU gV gc)) ∧\n                  Project.DuplicationGradients.squaredNorm gU' gV' gc' =\n                    ∑ j, (1 / ↑(r j) * ∑ a, gU j a ^ 2 + ↑(r j) * ∑ k, gV j k ^ 2) + ∑ k, gc k ^ 2",
+    "statement_origin": "compiler_exported_type_after_audit",
+    "source_sha256": "ba4d8d9c377f61887dc144eb869195a85c7f850fc47b82805112a3526289d4a7",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.DuplicationGradients.duplication_gradient_clipping_identities : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3}\n  {C : Type u_4} [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype C]\n  [inst_5 : DecidableEq C] (r : J → ℕ),\n  (∀ (j : J), 0 < r j) →\n    ∀ (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ),\n      have gU := Project.NeuralGradients.batchInputGradient X Y u V c;\n      have gV := Project.NeuralGradients.batchOutputGradient X Y u V c;\n      have gc := Project.NeuralGradients.batchBiasGradient X Y u V c;\n      have gU' :=\n        Project.NeuralGradients.batchInputGradient X Y (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c;\n      have gV' :=\n        Project.NeuralGradients.batchOutputGradient X Y (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c;\n      have gc' :=\n        Project.NeuralGradients.batchBiasGradient X Y (Project.DuplicationGradients.duplicateU r u)\n          (Project.DuplicationGradients.duplicateV r V) c;\n      (∀ (x : A → ℝ),\n          Project.NeuralGradients.logits x (Project.DuplicationGradients.duplicateU r u)\n              (Project.DuplicationGradients.duplicateV r V) c =\n            Project.NeuralGradients.logits x u V c) ∧\n        (∀ (j : Project.DuplicationGradients.Copies r) (a : A), gU' j a = gU j.fst a / ↑(r j.fst)) ∧\n          (∀ (j : Project.DuplicationGradients.Copies r) (k : C), gV' j k = gV j.fst k) ∧\n            gc' = gc ∧\n              Project.DuplicationGradients.weightedNorm r gU' gV' gc' =\n                  Project.DuplicationGradients.gradientNorm gU gV gc ∧\n                (∀ (f : ℝ → ℝ),\n                    f (Project.DuplicationGradients.weightedNorm r gU' gV' gc') =\n                      f (Project.DuplicationGradients.gradientNorm gU gV gc)) ∧\n                  Project.DuplicationGradients.squaredNorm gU' gV' gc' =\n                    ∑ j, (1 / ↑(r j) * ∑ a, gU j a ^ 2 + ↑(r j) * ∑ k, gV j k ^ 2) + ∑ k, gc k ^ 2",
+    "type_log": "round4/audits/duplication_gradients_20261013T044945611661Z/types_axioms.log"
+  }
+]

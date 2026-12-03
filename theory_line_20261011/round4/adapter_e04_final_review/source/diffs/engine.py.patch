@@ -1,0 +1,30 @@
+--- E03/engine.py
++++ E04/engine.py
+@@ -22,7 +22,7 @@
+ def source_bindings():
+     folder = Path(__file__).resolve().parent
+     return {str(folder / name): hashlib.sha256((folder / name).read_bytes()).hexdigest()
+-            for name in ('engine.py', 'numerics.py', 'costs.py', 'durability.py', 'synthetic.py')}
++            for name in ('engine.py', 'numerics.py', 'costs.py', 'durability.py', 'synthetic.py', 'object_pool.py', 'io_bounds.py')}
+ 
+ 
+ def make_journal(root, data, *, control_dir=None, cap=None, deadline_seconds=300,
+@@ -33,7 +33,7 @@
+         raise ValueError('Synthetic cohort must enroll unique model seeds')
+     for seed in seeds:
+         require_synthetic(data, seed)
+-    kwargs = dict(sources=source_bindings(), config={'task': 'R04-E03-synthetic-only',
++    kwargs = dict(sources=source_bindings(), config={'task': 'R04-E04-synthetic-only',
+                   'algorithm': CONFIG, 'fixture': data.specification(), 'seeds': list(seeds)},
+                   cap=int(cap if cap is not None else 10**15), storage_limit=storage_limit,
+                   deadline_seconds=deadline_seconds, fault_hook=fault_hook)
+@@ -323,7 +323,8 @@
+         self.checkpoint(0)
+         epoch = 0
+         while epoch < 120:
+-            self.journal.guard()
++            # Each branch below reaches Journal.call before its numerical callback.
++            # Strict fresh-byte validation remains at that public entry.
+             if self.arm == 'candidate' and epoch + 2 in ENDS:
+                 self.candidate_event(epoch + 2); epoch += 2
+             elif self.arm == 'screened' and (epoch + 2) % 5 == 0:

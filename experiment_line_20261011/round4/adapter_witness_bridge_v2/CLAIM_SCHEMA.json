@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "E08-claim-and-admission-source-proposal-v1",
+  "$comment": "SOURCE SCHEMA ONLY. No admission, live claim, grant or certificate is issued by this file. Trusted coordinator pins the external admission digest. Semantic path/source/process checks are in launcher.py and observer.py.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/admission"
+    },
+    {
+      "$ref": "#/$defs/consumed_claim"
+    }
+  ],
+  "$defs": {
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "decision",
+        "attempt_id",
+        "mode",
+        "platform",
+        "source_files",
+        "runtime",
+        "worker_argv",
+        "numeric_argv",
+        "environment",
+        "import_paths",
+        "cwd",
+        "target",
+        "output_root",
+        "overhead_root",
+        "claim_path",
+        "control_path",
+        "stop_paths",
+        "limits",
+        "expected_report",
+        "supervised_call"
+      ],
+      "properties": {
+        "schema": {
+          "const": "E08-execution-admission-v1"
+        },
+        "decision": {
+          "const": "approved_once"
+        },
+        "attempt_id": {
+          "enum": [
+            "R04-E08-FAKE02",
+            "R04-E08-STAGE2-01"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "fake",
+            "stage2"
+          ]
+        },
+        "platform": {
+          "const": "darwin"
+        },
+        "source_files": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "version"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "version": {
+              "const": [
+                3,
+                12,
+                14
+              ]
+            }
+          }
+        },
+        "worker_argv": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "numeric_argv": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "environment": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "import_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "entrypoint",
+            "report"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "entrypoint": {
+              "const": "main"
+            },
+            "report": {
+              "const": "REPORT.json"
+            }
+          }
+        },
+        "output_root": {
+          "type": "string"
+        },
+        "overhead_root": {
+          "type": "string"
+        },
+        "claim_path": {
+          "type": "string"
+        },
+        "control_path": {
+          "type": "string"
+        },
+        "stop_paths": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string"
+          }
+        },
+        "limits": {
+          "const": {
+            "outside_seconds": 120,
+            "inner_seconds": 90,
+            "cleanup_seconds": 10,
+            "worker_bytes": 33554432,
+            "worker_closure_bytes": 1048576,
+            "overhead_bytes": 1048576,
+            "overhead_closure_bytes": 262144,
+            "max_files": 20000,
+            "max_directories": 4096
+          }
+        },
+        "expected_report": {
+          "type": "object",
+          "required": [
+            "scientific_acceptance",
+            "validated_trial_roots"
+          ],
+          "properties": {
+            "scientific_acceptance": {
+              "const": false
+            },
+            "validated_trial_roots": {
+              "const": []
+            }
+          }
+        },
+        "supervised_call": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "entrypoint",
+            "mode"
+          ],
+          "properties": {
+            "kind": {
+              "const": "fork"
+            },
+            "entrypoint": {
+              "const": "launcher._controller"
+            },
+            "mode": {
+              "enum": [
+                "fake",
+                "stage2"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "consumed_claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "attempt_id",
+        "mode",
+        "admission_path",
+        "admission_sha256",
+        "claim_path",
+        "overhead_root",
+        "output_root",
+        "coordinator_pid",
+        "coordinator_runtime",
+        "consumption_started_monotonic_ns",
+        "consumed",
+        "uncertain_attempt_must_never_resume"
+      ],
+      "properties": {
+        "schema": {
+          "const": "E08-consumed-claim-v1"
+        },
+        "attempt_id": {
+          "enum": [
+            "R04-E08-FAKE02",
+            "R04-E08-STAGE2-01"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "fake",
+            "stage2"
+          ]
+        },
+        "admission_path": {
+          "type": "string"
+        },
+        "admission_sha256": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "claim_path": {
+          "type": "string"
+        },
+        "overhead_root": {
+          "type": "string"
+        },
+        "output_root": {
+          "type": "string"
+        },
+        "coordinator_pid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "coordinator_runtime": {
+          "type": "string"
+        },
+        "consumption_started_monotonic_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "consumed": {
+          "const": true
+        },
+        "uncertain_attempt_must_never_resume": {
+          "const": true
+        }
+      }
+    }
+  }
+}

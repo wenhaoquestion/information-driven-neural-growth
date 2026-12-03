@@ -1,0 +1,89 @@
+✖ [3488/3488] Building Project.RareSourcePriceLimits (6.3s)
+trace: .> LEAN_PATH=/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/lib/lean /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/bin/lean /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/RareSourcePriceLimits.lean -o /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/lib/lean/Project/RareSourcePriceLimits.olean -i /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/lib/lean/Project/RareSourcePriceLimits.ilean -c /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/ir/Project/RareSourcePriceLimits.c --setup /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/ir/Project/RareSourcePriceLimits.setup.json --json
+error: Project/RareSourcePriceLimits.lean:58:4: Type mismatch: After simplification, term
+  hh
+ has type
+  @Tendsto ℝ ℝ
+    ((fun x => (SourceMassHierarchy.baseline (sourceWeights x) (sourcePosteriors x) + a x) / (rareWeight x * √x)) /
+      fun x =>
+      (SourceMassHierarchy.baseline (sourceWeights x) (sourcePosteriors x) +
+          rareCost (rareWeight x) (RareSourceFamily.interior x)) /
+        rareWeight x)
+    atTop (𝓝 deterministicCoefficient)
+but is expected to have type
+  @Tendsto ℝ ℝ
+    (fun L =>
+      (SourceMassHierarchy.baseline (sourceWeights L) (sourcePosteriors L) + a L) / (rareWeight L * √L) /
+        ((SourceMassHierarchy.baseline (sourceWeights L) (sourcePosteriors L) +
+            rareCost (rareWeight L) (RareSourceFamily.interior L)) /
+          rareWeight L))
+    atTop (𝓝 deterministicCoefficient)
+error: Project/RareSourcePriceLimits.lean:76:4: Type mismatch: After simplification, term
+  hh
+ has type
+  @Tendsto ℝ ℝ
+    ((fun x =>
+        (SourceMassHierarchy.baseline (sourceWeights x) (sourcePosteriors x) +
+            oneAnchorCost (anchorWeight x) (rareWeight x) (noise x) (RareSourceFamily.interior x)) /
+          (rareWeight x * x)) /
+      fun x => (SourceMassHierarchy.baseline (sourceWeights x) (sourcePosteriors x) + 2 * a x) / (rareWeight x * √x))
+    atTop (𝓝 (1 / (2 * √(Real.log 2))))
+but is expected to have type
+  @Tendsto ℝ ℝ
+    (fun L =>
+      (SourceMassHierarchy.baseline (sourceWeights L) (sourcePosteriors L) +
+            oneAnchorCost (anchorWeight L) (rareWeight L) (noise L) (RareSourceFamily.interior L)) /
+          (rareWeight L * L) /
+        ((SourceMassHierarchy.baseline (sourceWeights L) (sourcePosteriors L) + 2 * a L) / (rareWeight L * √L)))
+    atTop (𝓝 (1 / (2 * √(Real.log 2))))
+error: Project/RareSourcePriceLimits.lean:87:2: linarith failed to find a contradiction
+case h1
+hlog : 0 < Real.log 2
+hnum :
+  Tendsto
+    (fun x =>
+      baseline x / (rareWeight x * x) +
+        oneAnchorCost (anchorWeight x) (rareWeight x) (noise x) (RareSourceFamily.interior x) / (rareWeight x * x))
+    atTop (𝓝 (0 + 1))
+hden :
+  Tendsto (fun x => baseline x / (rareWeight x * √x) + 2 * (a x / (rareWeight x * √x))) atTop
+    (𝓝 (0 + 2 * √(Real.log 2)))
+hh :
+  Tendsto
+    ((fun x =>
+        baseline x / (rareWeight x * x) +
+          oneAnchorCost (anchorWeight x) (rareWeight x) (noise x) (RareSourceFamily.interior x) / (rareWeight x * x)) /
+      fun x => baseline x / (rareWeight x * √x) + 2 * (a x / (rareWeight x * √x)))
+    atTop (𝓝 ((0 + 1) / (0 + 2 * √(Real.log 2))))
+hh' :
+  Tendsto (fun L => (baseline L + t L) / (rareWeight L * L) / ((baseline L + 2 * a L) / (rareWeight L * √L))) atTop
+    (𝓝 deterministicCoefficient)
+L : ℝ
+hL : 16 ≤ L
+ho : CostOrder L
+hL0 : 0 < L
+hw : rareWeight L ≠ 0
+hs : √L ≠ 0
+ha : 0 < a L
+hd : baseline L + 2 * a L ≠ 0
+hsquare : √L ^ 2 = L
+a✝ : (baseline L + t L) * √L ^ 2 < (baseline L + t L) * L
+⊢ False
+failed
+info: Project/RareSourcePriceLimits.lean:111:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: Project/RareSourcePriceLimits.lean:103:85: unsolved goals
+hh :
+  Tendsto (fun a => deterministicPrice a / √a / deterministicCoefficient) atTop
+    (𝓝 (deterministicCoefficient / deterministicCoefficient))
+hh' : Tendsto (fun L => deterministicPrice L / √L / deterministicCoefficient) atTop (𝓝 1)
+L : ℝ
+⊢ (deterministicPrice / fun L => √L * (√(Real.log 2))⁻¹ * (1 / 2)) L =
+    deterministicPrice L * (√L)⁻¹ * (√(Real.log 2))⁻¹⁻¹ * 2
+Some required targets logged failures:
+- Project.RareSourcePriceLimits
+error: build failed

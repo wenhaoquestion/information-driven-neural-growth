@@ -1,0 +1,30 @@
+# File index
+
+- `archives/curvature_hierarchy_source_and_review.zip` — 49688 bytes; SHA-256 `fe6a95031a590ff4f58276a1736bc98900eaa61389ee4ef140a4ddf3d87482cb`
+- `archives/curvature_hierarchy_v1_source_and_review.zip` — 82321 bytes; SHA-256 `602ce20e063f3be4ca439570a103785bfd21a55b7afe0ae36be4dafb263932fa`
+- `v0/curvature_hierarchy_source/FINAL_ASSEMBLY_REVIEW.md` — 8109 bytes; SHA-256 `645570da4717adfed7617411bd44e0be4ebff5acf7e0bad5f026d641febb3124`
+- `v0/curvature_hierarchy_source/PRIOR_ART_AUDIT.md` — 17325 bytes; SHA-256 `7d29d3a91789408dc1f2f739fe2f840580ee33c5675d85e704dd50c71ca4ec09`
+- `v0/curvature_hierarchy_source/QA_RECORD.md` — 2329 bytes; SHA-256 `39c07603b3f80a2736df1b3208f6ff40d8891eaf115737e9bb1a53e0d40538d9`
+- `v0/curvature_hierarchy_source/README.md` — 2501 bytes; SHA-256 `f5dfba9ad0c7373868a1802b0e6b2b45c974a3cddac65bd6075a1b0108e34bdc`
+- `v0/curvature_hierarchy_source/SHA256SUMS.txt` — 666 bytes; SHA-256 `66382a99515e6bacbc867ddc449391878fb829026ab5cd953d7773d69da4f966`
+- `v0/curvature_hierarchy_source/TECHNICAL_REVIEW.md` — 24910 bytes; SHA-256 `65f5435d06f5bef2d311e83a83135d5cb0c238148bc2d56536522ccf0862b6f0`
+- `v0/curvature_hierarchy_source/build.sh` — 229 bytes; SHA-256 `f34a9bb8025163521d79e62c4cc5239a0a2f9061a5c717898346f2af286e2729`
+- `v0/curvature_hierarchy_source/curvature_hierarchy.tex` — 60613 bytes; SHA-256 `cb946069adc4b4ac22be10cd63dbb88bbac102b773d07c7543fe158b453a36d5`
+- `v0/curvature_hierarchy_source/fixed_quartet.tex` — 7014 bytes; SHA-256 `da05b46bec298c4738473b04416ed2db247c4f0587cfc6f4f13abc4d38e9c8dd`
+- `v1/curvature_hierarchy_v1_source/CHANGELOG_V1.md` — 2320 bytes; SHA-256 `26ee613c1dabd65fc43fed3129ff0bd5fa675265d001d4ff1d2ddd4fbf1cb29c`
+- `v1/curvature_hierarchy_v1_source/FINAL_ASSEMBLY_REVIEW_V1.md` — 11735 bytes; SHA-256 `50f04a250aa69e4d1c7d6ca5e18db9f10b5ebaf1b97fe9dfefda6b54c73f7705`
+- `v1/curvature_hierarchy_v1_source/LOCALIZATION_PRIOR_ART_AUDIT.md` — 11658 bytes; SHA-256 `4002288f2278949809ea971ad10435efa158fb3a2d9ceca577844c345c1b75be`
+- `v1/curvature_hierarchy_v1_source/QA_RECORD_V1.md` — 4317 bytes; SHA-256 `7a2705cfc3d3dc922586b3a914cd0a072e7478548a4a46fe4a94c205a3cf07b5`
+- `v1/curvature_hierarchy_v1_source/README.md` — 3449 bytes; SHA-256 `5aeabb689d6d99c069a2d2a7faff8ec11d9f3e7066a19efafe42a5b7ff44b113`
+- `v1/curvature_hierarchy_v1_source/SECOND_REVIEW_V1.md` — 6547 bytes; SHA-256 `50a020cb533f879c6c6cc7beb3738bbeccdf7370e3d9ddb3da43ebbcfad90554`
+- `v1/curvature_hierarchy_v1_source/SHA256SUMS.txt` — 1350 bytes; SHA-256 `3b4eecb8583e212ea264553027b2dd16ae80799f67a115147a6d9ae80fdc3035`
+- `v1/curvature_hierarchy_v1_source/TECHNICAL_REVIEW_V1.md` — 10401 bytes; SHA-256 `8273dc3144795c4322408e41abf61aef06d6a7ad655ce195f550da348d97b3cc`
+- `v1/curvature_hierarchy_v1_source/UNIFORM_LOG_BOUND_PROOF.md` — 10864 bytes; SHA-256 `f660d2ecd55e5e77eca9c8cbcfe5ff2f0dd54611246be32db996818624343644`
+- `v1/curvature_hierarchy_v1_source/build.sh` — 560 bytes; SHA-256 `cdb5244aff957e81eda3eb7b4cdfc324aa7fff9c059ae723e78b30aa2d2e3349`
+- `v1/curvature_hierarchy_v1_source/curvature_hierarchy.tex` — 63062 bytes; SHA-256 `f4226f6e1d33599308e7b034780cd6de470c611d95feae19c80a2862b1edee6f`
+- `v1/curvature_hierarchy_v1_source/fixed_quartet.tex` — 7014 bytes; SHA-256 `da05b46bec298c4738473b04416ed2db247c4f0587cfc6f4f13abc4d38e9c8dd`
+- `v1/curvature_hierarchy_v1_source/previous_reviews/FINAL_ASSEMBLY_REVIEW.md` — 8406 bytes; SHA-256 `bb2b5a13d5b4833238849c1cbcf0ac74599ea543686e8bf54d3743ad8e149d02`
+- `v1/curvature_hierarchy_v1_source/previous_reviews/PRIOR_ART_AUDIT.md` — 17622 bytes; SHA-256 `001067438c9338c88318e7b13ffd21f5fcea76c55fcb7b3d66b9fe0dbe528adc`
+- `v1/curvature_hierarchy_v1_source/previous_reviews/TECHNICAL_REVIEW.md` — 25207 bytes; SHA-256 `819b76b202943022f002b01f4b4a7c9fd8e0192507a5ea581493e8ef9f1dc7d0`
+- `v1/curvature_hierarchy_v1_source/uniform_log_upper.tex` — 8513 bytes; SHA-256 `b558e0e636c592432a5926dbbb2e3fdc46174bb5501fb44c579bd6688728c372`
+- `README.md` — 1043 bytes; SHA-256 `355f9c7e9ce2a4c277abfc737cde0a105ce4ffa84dbd4a4655df9e51f0fb19d7`

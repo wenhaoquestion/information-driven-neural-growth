@@ -1,0 +1,129 @@
+{
+  "task_id": "R04-F11-DG1-AND-CORPUS01",
+  "owner": "/root/dg1_forward",
+  "completed_utc": "2026-10-17T23:00:58.998834+00:00",
+  "status": "strict_compile_passed_no_original_credit",
+  "source": {
+    "path": "formal_verification_20261011/lean/Project/GaugeTranslationGradient.lean",
+    "sha256": "c13a09910564e766b53bdb22776c60c5abb50b81cf839b221d685bb0c432babf",
+    "lines": 200
+  },
+  "theorems": [
+    "Project.GaugeTranslationGradient.logits_translate",
+    "Project.GaugeTranslationGradient.softmax_add",
+    "Project.GaugeTranslationGradient.crossEntropy_add",
+    "Project.GaugeTranslationGradient.residual_add",
+    "Project.GaugeTranslationGradient.residual_sum_zero",
+    "Project.GaugeTranslationGradient.maxLogit_add",
+    "Project.GaugeTranslationGradient.centeredLogits_add",
+    "Project.GaugeTranslationGradient.stable_softmax_eq",
+    "Project.GaugeTranslationGradient.stable_crossEntropy_eq",
+    "Project.GaugeTranslationGradient.maximizers_add",
+    "Project.GaugeTranslationGradient.tie_selection_add",
+    "Project.GaugeTranslationGradient.inputGradient_translate",
+    "Project.GaugeTranslationGradient.outputGradient_translate",
+    "Project.GaugeTranslationGradient.biasGradient_translate",
+    "Project.GaugeTranslationGradient.batchLoss_translate",
+    "Project.GaugeTranslationGradient.batchInputGradient_translate",
+    "Project.GaugeTranslationGradient.batchOutputGradient_translate",
+    "Project.GaugeTranslationGradient.batchBiasGradient_translate",
+    "Project.GaugeTranslationGradient.stateLogits_translate",
+    "Project.GaugeTranslationGradient.evaluationCE_translate",
+    "Project.GaugeTranslationGradient.rawGradient_translate",
+    "Project.GaugeTranslationGradient.rawGradient_norm_translate",
+    "Project.GaugeTranslationGradient.clippedGradient_translate",
+    "Project.GaugeTranslationGradient.rawGradient_is_meanCE_derivative"
+  ],
+  "definitions": [
+    "Project.GaugeTranslationGradient.logitShift",
+    "Project.GaugeTranslationGradient.maxLogit",
+    "Project.GaugeTranslationGradient.centeredLogits",
+    "Project.GaugeTranslationGradient.maximizers"
+  ],
+  "strict_receipt": "runs/forward-007/RECEIPT.json",
+  "all_compile_seconds": 121.48755479100032,
+  "conservative_misc_read_edit_seconds": 10,
+  "all_commands_charge_upper_bound": 131.48755479100032,
+  "allocation_seconds": 300,
+  "failures_preserved": [
+    {
+      "tag": "001",
+      "reason": null,
+      "returncode": 1
+    },
+    {
+      "tag": "002",
+      "reason": null,
+      "returncode": 1
+    },
+    {
+      "tag": "003",
+      "reason": null,
+      "returncode": 1
+    },
+    {
+      "tag": "004",
+      "reason": null,
+      "returncode": 1
+    },
+    {
+      "tag": "005",
+      "reason": "timeout",
+      "returncode": -9
+    },
+    {
+      "tag": "006",
+      "reason": null,
+      "returncode": 1
+    }
+  ],
+  "misc_failure": {
+    "operation": "Read own compiler process status using subprocess ps",
+    "outcome": "PermissionError: Operation not permitted; no retry",
+    "charge_included_in_misc": true
+  },
+  "owned_processes_closed": true,
+  "axiom_audit_status": "parent strict export pending",
+  "dependencies_reused": [
+    "Project.NeuralGradients.batchLoss_hasDerivAt",
+    "Project.NeuralGradients.softmax_sum",
+    "Project.Network.cross_entropy_shift",
+    "Project.DuplicationConjugacy.rawGradient",
+    "Project.GaugeTranslationBasic.translate"
+  ],
+  "model_scope": "Arbitrary finite incoming, hidden and class types. Loss and raw-gradient statements need no global Nonempty C because every row label witnesses a class. Stable-max statements require Nonempty C. Incoming block includes every augmented coordinate. Raw gradient is explicitly linked to the accepted analytic mean-CE derivative theorem.",
+  "clause_results": {
+    "logits": "Explicit tanh outgoing row shifts give common scalar logitShift.",
+    "stability": "Max logit shifts by same scalar; centered logits exactly equal; stable softmax and CE equal ordinary formulas.",
+    "ties": "Entire maximizer set equal, so any fixed selector on the set has equal output; no arbitrary-logit-selection invariance premise.",
+    "gradients": "Residual sum zero cancels row shift in hidden backprop. Incoming/outgoing/bias and batch arrays all equal.",
+    "clipping": "Full norm and arbitrary shared norm-factor clipped gradient equal; parent supplies exact source floor factor.",
+    "analytic_bridge": "rawGradient_is_meanCE_derivative proved via accepted batchLoss_hasDerivAt, not assumed formula."
+  },
+  "remaining_parent_obligations": [
+    "Exact W/b augmentation and source metadata bridge",
+    "Source floor factor binding",
+    "Adam validity and finite sequence induction",
+    "Independent fidelity/type/axiom audit and scoped fresh replay before original promotion"
+  ],
+  "source_inspection": {
+    "PROOF_NOTE.md": {
+      "lines": [
+        7,
+        61
+      ],
+      "previously_frozen_read_source": true
+    },
+    "SOURCE_INTERFACE.md": {
+      "lines": [
+        1,
+        50
+      ],
+      "previously_frozen_read_source": true
+    },
+    "new_nonbaseline_source_lines": 0,
+    "numerics_or_data_read": false,
+    "lean_library_reads_not_corpus_units": true
+  },
+  "original_completion_credit": 0
+}

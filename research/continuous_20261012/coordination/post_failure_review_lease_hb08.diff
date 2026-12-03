@@ -1,0 +1,18 @@
+--- research/continuous_20261012/coordination/post_failure_review_lease_hb06.py
++++ research/continuous_20261012/coordination/post_failure_review_lease_hb08.py
+@@ -208,12 +208,12 @@
+     if hashlib.sha256(phase_raw).hexdigest() != 'c4985e0a6702f0e907ee143c4d1a21b02b93461f73328decd54260818ce79b91':
+         raise RuntimeError('historical failure phase changed')
+     state=_parse(phase_raw)
+-    policy_path=RESEARCH/'RESUME08_HB06_REVIEW_POLICY.json'
++    policy_path=RESEARCH/'RESUME08_HB08_REVIEW_POLICY.json'
+     policy_raw=bounded_read(policy_path,131072)
+-    if hashlib.sha256(policy_raw).hexdigest() != '19614c6d1d96690fb6b6c416bbcd01840c8dffe1da95cbc2a9dd74c34ce11e6b':
++    if hashlib.sha256(policy_raw).hexdigest() != 'f32ae39f94c1ad9b76a7e5c912c0483271ca81297ef3627fa03a174b086f4c99':
+         raise RuntimeError('review policy changed')
+     policy=_parse(policy_raw)
+-    acceptance=_parse(bounded_read(RESEARCH/'reviews/RESUME08_HB06_GATE_ACCEPTANCE.json',131072))
++    acceptance=_parse(bounded_read(RESEARCH/'reviews/RESUME08_HB08_GATE_ACCEPTANCE.json',131072))
+     if (acceptance.get('decision')!='accepted_nontraining_only' or
+             acceptance.get('policy_sha256')!=hashlib.sha256(policy_raw).hexdigest() or
+             acceptance.get('gate_sha256')!=hashlib.sha256(bounded_read(Path(__file__).absolute(),2097152)).hexdigest()):

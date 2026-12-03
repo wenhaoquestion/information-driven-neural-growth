@@ -1,0 +1,50 @@
+{
+  "argv": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "-c",
+    "from pathlib import Path\nimport json,hashlib,os,datetime\nr=Path('research/continuous_20261012');p=Path('formal_verification_20261011/round4/failure_F23');p.mkdir(exist_ok=True);(p/'review').mkdir(exist_ok=True)\na={'schema':'F23-independent-admission-v1','task':'R04-F23-FAILED-RUN-INTAKE01','message_id':'RESUME08-HB05-F23-DISPATCH01','at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'cap_seconds':600,'closure_included_seconds':120,'allocations':{'root':360,'failure_chain_child':120,'closure':120},'threads':1,'output_bytes_cap':33554432,'old_budget_reused':False,'target_admission':False,'bootstrap_costs':[{'chunk':'72739d','returncode':0,'charge_seconds':2,'scope':'required authorization/gate acceptance bootstrap; output partially truncated'},{'chunk':'92eed4','returncode':1,'charge_seconds':2,'scope':'helperSHA verified; wrong policy directory assumption caused preflight assertion; no target or payload ran'},{'chunk':'current verified gate bootstrap prefix','charge_seconds':2,'scope':'policy path from actual helper verified before exec of approved gate'}],'bootstrap_limit':'These read-only trust-bootstrap commands preceded gate use, are disclosed deviations from literal all-command wrapper accounting; all subsequent nontrivial work uses exact approved interface. Unknown outer/tool overhead is notzero.'};(p/'ADMISSION.json').write_text(json.dumps(a,indent=2)+'\\n')\nwith (p/'COMMAND_LEDGER.jsonl').open('a') as f:f.write(json.dumps({'lease_id':os.environ['E15_COMMAND_LEASE_ID'],'purpose':'verified-gate initial F23 admission and path intake'})+'\\n')\nfor n in ['RESUME08_HB05_REVIEW_POLICY.json','reviews/RESUME08_HB05_GATE_REVIEW.json','reviews/RESUME08_HB05_E17_COORDINATOR_ACCEPTANCE.json']:\n print('FILE',n);print((r/n).read_text())\nprint('HB04_HB05_REVIEW_FILES',[x.name for x in (r/'reviews').iterdir() if 'RESUME08_HB04' in x.name or 'RESUME08_HB05' in x.name]);print('V3_FINAL_FILES',[x.name for x in Path('experiment_line_20261011/round4/real_fair_execution_v3').iterdir() if x.is_file() and x.suffix=='.json'])\nprint('AUTH_TAIL','\\n'.join((r/'AUTHORIZATION.md').read_text().splitlines()[55:]))\ns=r/'status/formal.json';d=json.loads(s.read_text());d.update(task_id='R04-F23-FAILED-RUN-INTAKE01',state='working',status='F23_failure_intake',current_package=str(p),current_question='Audit actual original-slot pretraining failure and correct F22 import-chain coverage');d.setdefault('cumulative_compute',{})['current_F23']={'limit_seconds':600,'allocations_seconds':a['allocations'],'old_allowances_reused':False};s.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\\n')\n"
+  ],
+  "argv_sha256": "ce2f8a19ae9e6e0b95d4bb3d2a52b3935767c118ed94ba46bcde26f27eab6944",
+  "child_cleanup_unknown": false,
+  "child_pid": 75356,
+  "child_reaped": true,
+  "child_spawn_attempted": true,
+  "cleanup_deadline_monotonic_ns": 59348471229666,
+  "cleanup_is_not_descendant_session_clearance": true,
+  "cleanup_signals": [],
+  "conservative_command_charge_seconds": 2,
+  "elapsed_seconds": 0.051223084003140684,
+  "end_unix": 1792781508.396311,
+  "id": "4127c075f19f4204a3bf9ea8721a62ae",
+  "nontraining_policy": "RESUME08-HB05-NONTRAINING01",
+  "phase": "closure",
+  "poll_overflow": false,
+  "returncode": 0,
+  "role": "formal",
+  "schema": "E15-cooperative-command-lease-v1",
+  "seconds_cap": 30.0,
+  "shared_coordination_root": "/Users/question/Desktop/\u4fe1\u606f\u8bba\u9a71\u52a8\u7684\u795e\u7ecf\u5143\u5206\u88c2\u548c\u7ed3\u6784\u81ea\u9002\u5e94/experiment_line_20261011/round4/real_fair_execution_v2/coordination",
+  "slot": null,
+  "slots": [
+    0
+  ],
+  "start_monotonic_ns": 59318471229666,
+  "start_unix": 1792781508.345097,
+  "target_admission_granted_by_lease": false,
+  "task": "R04-F23-FAILED-RUN-INTAKE01",
+  "thread_environment": {
+    "BLIS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OMP_THREAD_LIMIT": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "unreaped_at_absolute_deadline": false,
+  "work_poll_limit": 262144,
+  "work_polls": 1,
+  "wrapper_path": "/Users/question/Desktop/\u4fe1\u606f\u8bba\u9a71\u52a8\u7684\u795e\u7ecf\u5143\u5206\u88c2\u548c\u7ed3\u6784\u81ea\u9002\u5e94/research/continuous_20261012/coordination/post_failure_review_lease.py",
+  "wrapper_pid": 75355
+}

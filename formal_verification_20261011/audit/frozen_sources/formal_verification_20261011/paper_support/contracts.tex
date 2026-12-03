@@ -1,0 +1,59 @@
+\clearpage
+\section{Mathematical operations of the trained classifier}
+\label{app:contracts}
+Let $W\in\R^{d\times h}$, $b\in\R^h$, $V\in\R^{h\times C}$, $c\in\R^C$, with $C\ge2$. For a nonempty batch $X$, define $H=\tanh(XW+\mathbf1b^T)$ and $Z=HV+\mathbf1c^T$. With label $y$, cross-entropy is $\ell(z,y)=\log\sum_ke^{z_k}-z_y$. For any finite scalar $m$,
+\[
+ \ell(z,y)=\log\sum_ke^{z_k-m}-(z_y-m),
+\]
+because the factored $e^m$ contributes $m$ to the logarithm. The maximum-coordinate choice is a numerical evaluation convention; it does not change the real function.
+
+For a batch of size $n$, let $P$ be rowwise softmax, $Y$ the one-hot label matrix, and $R=(P-Y)/n$. Differentiating log-sum-exp gives $\partial\ell/\partial z_k=P_k-\mathbf1_{k=y}$. The matrix chain rule and $\tanh'(u)=1-\tanh^2(u)$ then give
+\[
+ g_V=H^TR,\quad g_c=\mathbf1^TR,\quad
+ D=(RV^T)\mathbin{\odot}(1-H\mathbin{\odot}H),\quad
+ g_W=X^TD,\quad g_b=\mathbf1^TD.
+\]
+The global clipping factor $a=\min\{1,5/\max(\|g\|_2,10^{-300})\}$ ensures $\|ag\|_2\le5$: if the unclipped norm is at most five, $a\le1$ suffices; otherwise the denominator equals the norm and $a=5/\|g\|_2$. Each coordinate then uses
+\[
+ m_i'=.9m_i+.1\widetilde g_i,\quad
+ v_i'=.999v_i+.001\widetilde g_i^2,\quad t_i'=t_i+1,
+\]
+\[
+ p_i'=p_i-\eta\frac{m_i'}{1-.9^{t_i'}}
+ \left(\sqrt{\frac{v_i'}{1-.999^{t_i'}}}+10^{-8}\right)^{-1}.
+\]
+Nonnegative second moments remain nonnegative. Nonnegative initial integer ages make the bias-correction denominators positive after an update. The global minibatch counter is not the bias-correction age. Architectures sharing examples may have different gradients, clipping factors, moments, and updates.
+
+\subsection{Birth, deletion, and memory accounting}
+Appending zero columns to $W$ and zero coordinates to $b$ creates identically zero new activations. Any finite outgoing rows therefore contribute zero, proving function preservation at birth. New moment and age coordinates start at zero; all old entries and the output-bias state remain. Deleting hidden indices uses the same keep-set in columns of $W$, coordinates of $b$, rows of $V$, their optimizer arrays, and unit metadata. The surviving dimensions are therefore consistent.
+
+For one deleted unit $j$, $Z=\sum_kH_kV_k+\mathbf1c^T$ immediately yields $Z_{-j}=Z-H_jV_j$. This real identity does not by itself preserve floating-point ordering of close ablation scores. A complete reranking fallback and a cancellation-aware tolerance can be useful engineering measures without being a universal numerical error enclosure.
+
+The parameter count is $P=dh+h+hC+C=(d+C+1)h+C$. Deleting $q$ units removes $q(d+C+1)$ parameters. Three float64 arrays for parameters and moments and one int64 coordinate-age array cost $32P$ bytes; two int64 per-unit arrays add $16h$. The result $32P+16h$ excludes headers, counters, data, gradients, work arrays, and allocation overhead.
+
+\subsection{Eligibility, ties, and conditional branch observations}
+Let $\ell_0$ and $\ell_r$ be the structure-set loss vectors after common refit opportunities, with $N>1$ examples. Set
+\[
+ g_r=\operatorname{mean}(\ell_0-\ell_r),\quad
+ s_r=\operatorname{sd}(\ell_0-\ell_r)/\sqrt N,\quad
+ Q_r=\operatorname{mean}(\ell_r)+.001h_r.
+\]
+Continuation is eligible. Growth is eligible when $g_r>.002+.5s_r$; deletion is eligible when $-g_r\le.002$. Among eligible candidates, minimize the tuple $(Q_r,h_r,o_r)$, where $o_r$ is its distinct original order. A finite nonempty candidate set with finite losses has a unique lexicographic minimizer, because the final distinct key resolves any preceding ties. This is deterministic selection, not statistical error control.
+
+For deletion of $q>0$ units, let $\Delta=\operatorname{mean}(\ell_r-\ell_0)$. Its eligibility is $\Delta\le.002$, while its penalized score is no larger than continuation exactly when $\Delta\le.001q$. At equality the smaller width wins the next tie. Thus
+\[
+ \Delta\le\min\{.002,.001q\}
+\]
+is equivalent to eligibility and being no worse than continuation alone. Another structural candidate can still win. The strict versus nonstrict inequalities and finite tie convention are part of the rule.
+
+One-epoch screening retains continuation and one structural candidate by the midpoint tuple before completing their second epoch. There is no result ensuring that this retains the full-menu winner. Completing discarded candidates from disjoint copied states, with no feedback into production decisions, measures conditional omissions at that visited checkpoint. It does not recover a counterfactual trajectory that would visit different later states.
+
+\subsection{Declared work quantities}
+The accounting model defines
+\begin{align*}
+ F(d,h,C,n)&=2n(dh+hC)+n(5h+5C),\\
+ W_{\mathrm{CE}}(n,C)&=n(4C+3),\\
+ W_{\mathrm{loss}}&=F+W_{\mathrm{CE}},\qquad
+ W_{\mathrm{train}}=3F+30P+4n.
+\end{align*}
+A joint CE/accuracy evaluation is charged $2F+W_{\mathrm{CE}}$. Initialization is charged $8P$. State-copy accounting is $4(B_{\mathrm{source}}+B_{\mathrm{target}})/8$; the array-byte formulas make the numerator divisible by eight, so integer division agrees with this expression. These are stipulated operation proxies rather than literal instruction counts. Resource totals are sums of the charged operations actually included by their convention. A future budget theorem must include failed proposals, continuation, discarded candidates, memory transformations, and any fallback work that it charges. Whole-process memory and wall time remain measurements.

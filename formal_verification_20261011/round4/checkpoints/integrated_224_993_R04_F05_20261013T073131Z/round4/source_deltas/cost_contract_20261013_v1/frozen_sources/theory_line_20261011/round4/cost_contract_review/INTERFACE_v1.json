@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "review_id": "R04-E02-THEORY-01",
+  "source_request": "R04-E02-M001",
+  "created_at_utc": "2026-10-13T06:28:52.925587+00:00",
+  "decision": "revise_before_separately_assigned_numerical_adapter",
+  "reviewed_manifest": "experiment_line_20261011/round4/cost_contract/MANIFEST_v1.json",
+  "reviewed_manifest_sha256": "02639ca4852720b4172b2f9b16d1e8becdb8466d568cf6d2153f2b7b149e1cc7",
+  "scope": "Independent source/standard-library scalar design review only. No implementation rollout, model fitting or test access.",
+  "blocking_findings": [
+    {
+      "id": "R1-paired-gain-interface",
+      "source": "experiment_line_20261011/round4/cost_contract/contract.py",
+      "line": 172,
+      "problem": "Difference of separate CE means replaces inherited mean of per-example paired gains; finite arithmetic can reverse strict eligibility.",
+      "required_change": "Pass canonical paired_mean_gain and paired ddof1 SE explicitly for eligibility; preserve separate mean CEs for score ordering, same inequalities/margins, finite validation, and a source-only boundary regression.",
+      "evidence": "PAIRED_SELECTION_PROBE.json",
+      "witness_scope": "Two synthetic scalar items, not a 662-row gate reconstruction or pilot occurrence/frequency claim."
+    }
+  ],
+  "clarifications": [
+    {
+      "id": "C1-norm-check-scope",
+      "blocking_on_reachable_default_paths": false,
+      "request": "Specify whether only eligible norms are computed or all computed norms must be checked."
+    },
+    {
+      "id": "C2-utility-complete-cohort",
+      "blocking_current_design": false,
+      "request": "Preserve all-unit diagnostics for every complete failure-free cohort, including failed feasibility; none automatically for failed partial fits."
+    }
+  ],
+  "accepted_design_scope": [
+    "Pre-refit shape/metadata causality, fixed alternating schedule and absence of future winner inputs.",
+    "Declared complete cost expressions, 3646 independent scalar checks, full continuation-tail and historical selected-width output reservation, explicit fixed16-versus-selected-width limitation.",
+    "State/Adam/clipping/absolute-stream/checkpoint requirements coherent as pending adapter obligations.",
+    "Symmetric applicable control changes, changed early-failure timing disclosed, durable intents/blockers required but not yet implemented.",
+    "Four-seed development falsifiers and exposed-data status remain contingent; no quality, useful-unit or global growth success inferred."
+  ],
+  "one_next_action": "Experiment owner returns one versioned source correction of R1, with boundary regression and norm-scope clarification, for a bounded independent source recheck. Preserve frozen v1; do not launch an adapter or learner under this review.",
+  "later_not_yet_satisfied": [
+    "Separate coordinator adapter task",
+    "Source-to-real-operation mapping and full-stage fitting/diagnostic reservations",
+    "Synthetic numerical full-state/selection/shared-forward checks",
+    "Durable intent/partial/crash/global-blocker fixtures",
+    "Exact hash-reviewed implementation before any fitting authorization"
+  ],
+  "formal_source_delta": "FORMAL_SOURCE_DELTA_v1.md: three deterministic source obligations, paper/scalar reviewed and kernel pending; scalar floating witness is source correction evidence, not a Lean proof.",
+  "artifacts": {
+    "DESIGN_DISPOSITION_v1.md": "fbd3c9789f4d43a220db0926029f044010378240ff680e9788da6ee893066d4b",
+    "DECISION_ZH_v1.md": "e3f2c4b8aa0110632ccda103bf377cd2baf9f2dbb61f4a4c0fe5f92b6c92814e",
+    "COST_REVIEW.md": "3da8f2ac346b7f8fc90187a0f93b91e86795e81644a0da6bcd4c93d231202697",
+    "STATE_CAUSAL_REVIEW.md": "b7a232ab395e75bb71e45ab61b7a97e3fa63f955d7f4d8e8cbb8ea092bf78a04",
+    "DEVELOPMENT_FAILURE_REVIEW.md": "2d43aecb01014be0b796eed93e6205598828cc79e74676ec4c7f60f08b24aa4a",
+    "PAIRED_SELECTION_REVIEW_ADDENDUM.md": "94984910b0bcb4a023b853546cabc601924f38938dcb65945ad414671566d2f3",
+    "FINAL_DISPOSITION_REVIEW.md": "72a73548ba57c174c6663d7c53e2bcc4b2fbce803c6e9e6e07ec467c732bf522",
+    "PAIRED_SELECTION_PROBE.json": "5a07d7a2ccbab0de5a57b7272dd5ed474f75ba72f53eeca8bd2c8dffdff246db",
+    "paired_selection_probe.py": "05796fe60dff61c8701449d4453150c36aa126024a75715734ce10e12278bd60",
+    "FORMAL_SOURCE_DELTA_v1.md": "d4c8dfdf791b786eeb34b7d6fcb2ca43f040641d22259f5c2184c59c4c6f625b",
+    "RESOURCE_ACCOUNTING_v1.json": "7d3f375ed12d1eb2d8918bb7957204162fcc348aeac117d7dfdacadb1c00d45e"
+  },
+  "communication": {
+    "mode": "shared_file_pickup",
+    "direct_send_attempted_this_review": false,
+    "reason": "Prior automatic direct-send rejection remains; R04-E02-M001 explicitly permits substantive saved review for coordinator pickup. No retry or indirect message."
+  },
+  "research_acceptance": "not_met",
+  "full_formal_acceptance": "not_met"
+}

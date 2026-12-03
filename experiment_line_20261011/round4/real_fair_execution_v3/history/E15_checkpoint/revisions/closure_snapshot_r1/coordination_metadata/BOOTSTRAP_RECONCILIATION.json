@@ -1,0 +1,52 @@
+{
+  "schema": "E15-bootstrap-command-reconciliation-v1",
+  "retrieval": "read_thread current E15 turn 01a167b5-fdca-7332-9ce7-ed7185f1539f, app commandExecution records",
+  "commands": [
+    {
+      "id": "exec-0715fe34-6e3e-4de7-aa3f-60d9616c24d0",
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport json\nr=Path('research/continuous_20261012')\nfor name in ['STOP','STOP.json']:\n print(name,(r/name).exists())\nfor name in ['FAIR01_HB03_OPERATIONAL_ALLOCATION.json','reviews/FAIR01_HB03_RUNTIME_SCOPE.json','AUTHORIZATION.md','COLLABORATION_PROTOCOL.md']:\n p=r/name\n print('\\\\nFILE',name,'exists',p.exists())\n if p.exists(): print(p.read_text())\nc=json.loads((r/'CONTROL.json').read_text());print('\\\\nCONTROL',json.dumps({k:c[k] for k in ['mode','workers','updated_at_utc'] if k in c},ensure_ascii=False,indent=2))\nprint('ROOT CONFIG',[str(p) for p in Path('.').glob('AGENTS.md')])\nprint('PLAN FILES',[str(p) for p in r.iterdir() if any(s in p.name for s in ['PLAN','AUTH','PROTOCOL','E15','LEASE'])])\nPY\"",
+      "durationMs": 0,
+      "exitCode": 0,
+      "status": "completed"
+    },
+    {
+      "id": "exec-6cd7106a-7146-4476-9ef8-7f5acdb13bb0",
+      "command": "/bin/zsh -lc \"rg --files research/continuous_20261012 | rg 'HB03_NEXT|COLLABORATION_PROTOCOL|coordination|lease|E15'\"",
+      "durationMs": 0,
+      "exitCode": 0,
+      "status": "completed"
+    },
+    {
+      "id": "exec-4e941511-6092-4e5e-ab1b-f137e7ff81be",
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nfor p in [Path('research/continuous_20261012/FAIR01_HB03_NEXT_STEP_EN.md'),Path('research/continuous_20261012/COLLABORATION_PROTOCOL_EN.md')]:\n print('\\\\nFILE',p);print(p.read_text())\nPY\"",
+      "durationMs": 0,
+      "exitCode": 0,
+      "status": "completed"
+    },
+    {
+      "id": "exec-370ffcd7-cc25-4a09-ac03-a94483afcb31",
+      "command": "/bin/zsh -lc 'mkdir -p experiment_line_20261011/round4/real_fair_execution_v2/coordination/records experiment_line_20261011/round4/real_fair_execution_v2/revisions experiment_line_20261011/round4/real_fair_execution_v2/tests experiment_line_20261011/round4/real_fair_execution_v2/admissions'",
+      "durationMs": 0,
+      "exitCode": 0,
+      "status": "completed"
+    },
+    {
+      "id": "exec-019c62a1-aa97-47f1-86da-8cfc72e1ab60",
+      "command": "/bin/zsh -lc 'cat theory_line_20261011/round4/real_execution_contract_v1/COMMAND_LEASE_PROTOCOL.json theory_line_20261011/round4/real_execution_contract_v1/command_lease.py'",
+      "durationMs": 0,
+      "exitCode": 0,
+      "status": "completed"
+    },
+    {
+      "id": "exec-f7a95678-0fbc-443e-8be4-1e65b1dd9bf8",
+      "command": "/bin/zsh -lc \"python3 theory_line_20261011/round4/real_execution_contract_v1/command_lease.py --role experiments --phase static --timeout 30 --ledger experiment_line_20261011/round4/real_fair_execution_v2/coordination/root_commands.jsonl -- python3 - <<'PY'\nfrom pathlib import Path\nimport json,hashlib,datetime\nb=Path('experiment_line_20261011/round4/real_fair_execution_v2'); old=Path('experiment_line_20261011/round4/adapter_growth_contest_v1')\nrec={'schema':'E15-lease-adoption-v1','at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'adopted':'theory_line_20261011/round4/real_execution_contract_v1/command_lease.py','sha256':hashlib.sha256(Path('theory_line_20261011/round4/real_execution_contract_v1/command_lease.py').read_bytes()).hexdigest(),'lock_root':'/private/tmp/fair01-hb03-project-command-leases','own_command_lease_py':'Unexecuted parallel bootstrap draft; superseded by theory shared wrapper. Not the active lease contract. Retained as source preparation artifact.','bootstrap':'Four short root gate/source/lease-discovery shell commands plus mkdir and lease source publication preceded adoption; no target, imports or data. No OS-wide historical concurrency claim. All further nontrivial command batches use adopted shared lease.','target':'Both slots held; exact outer timer and peer idle phase required separately. No execution approval supplied by lease.'}\n(b/'coordination/ADOPTION.json').write_text(json.dumps(rec,indent=2)+'\\\\n')\nprint('E13 root files',[p.name for p in old.glob('*.py')])\nfor n in ['attempts.py','journal_bridge.py','entry_gate.py']:\n p=Path('experiment_line_20261011/round4/real_fair_comparison_v1')/n\n import ast\n t=ast.parse(p.read_text()); print(n,[(x.name,x.lineno,x.end_lineno) for x in t.body if isinstance(x,(ast.FunctionDef,ast.ClassDef))])\nfor n in ['durability.py','object_pool.py']:\n p=Path('experiment_line_20261011/round4/adapter_trace_v1')/n\n t=ast.parse(p.read_text()); print(n,[(x.name,x.lineno,x.end_lineno,[(y.name,y.lineno,y.end_lineno) for y in x.body if isinstance(y,ast.FunctionDef)] if isinstance(x,ast.ClassDef) else []) for x in t.body if isinstance(x,(ast.FunctionDef,ast.ClassDef))])\nPY\"",
+      "durationMs": 33,
+      "exitCode": 0,
+      "status": "completed"
+    }
+  ],
+  "note": "Five unleased metadata/creation commands reported durationMs=0 by app; this is rounded/uninformative timing, not zero compute. Assign 2 conservative seconds each. One source fileChange has no command timer; assign 2 administrative seconds without claiming measurement. Superseded theory-wrapper commands are separately ceil(elapsed)+1.",
+  "unleased_command_conservative_seconds": 10,
+  "source_publication_administrative_seconds": 2,
+  "global_historical_concurrency_certified": false
+}

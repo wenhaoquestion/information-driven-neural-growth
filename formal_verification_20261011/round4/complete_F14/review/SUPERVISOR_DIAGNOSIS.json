@@ -1,0 +1,21 @@
+{
+  "reviewer": "/root/supervisor_review",
+  "task": "R04-F14-DG3-RECOVERY01",
+  "at_utc": "2026-10-22T09:14:43.049664+00:00",
+  "state": "diagnosis_complete_awaiting_frozen_source",
+  "launch_clearance": false,
+  "historical_fresh_receipt_sha256": "6f85d0bcf4520dd11c6a14df062f307ea1a2a6e0dcbc21400549cdd994ace8c7",
+  "historical_unknown_exit_must_remain_unknown": true,
+  "diagnosis": "The cleanup loop combines wait4 reaping and killpg(0) absence probing in one try. PermissionError from either syscall aborts the loop; the receipt cannot localize which syscall failed. This is an observer robustness failure, not evidence of kernel rejection or success.",
+  "required_checks": [
+    "Actual frozen supervisor and driver source hashes, exact argv/environment/cwd and executable identity must bind the admission.",
+    "One distinct F14 slot, no reuse of F13 consumed slot or budget; fail closed on STOP/control/owner mismatch.",
+    "Separate wait-status observation from group-presence observation; PermissionError means unknown, never absent, and must not discard already obtained exit status.",
+    "Continue independent bounded observations after a recoverable probe error; no blocking unbounded wait.",
+    "Signal only current owned identities; do not signal recycled IDs or unverified groups.",
+    "Successful result requires actual zero exit, observed reap, known absent owned group, no STOP/timeout, stable runtime bindings, strict/fidelity checks and within-budget result.",
+    "Bound cleanup and output; preserve finalization reserve and count all reviewer/test commands.",
+    "Fault and normal tests must use synthetic Python processes only and preserve receipts."
+  ],
+  "source_review_pending": true
+}

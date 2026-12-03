@@ -1,0 +1,108 @@
+{
+  "task_id": "R04-F21-E15-CONTRACT-REVIEW01",
+  "reviewer": "/root/semantic_intake",
+  "status": "provisional_changes_required_and_chain_incomplete",
+  "execution_admission_granted": false,
+  "command_phase_released": true,
+  "commands_running": false,
+  "stable_final_freeze": false,
+  "source_hashes": {
+    "command_lease.py": "cd9c669d060075157976ba2fa7987ded9ad445cb14582d6a8ea340aff57ed81e",
+    "launcher.py": "a1b443afcec237dcac9e28df129c33acb165592dbb732c7d933f2a605e048242",
+    "observer.py": "d6efd0a26fd01d92edcf7391f7abf55772f291d3f352f256aa5b0dec2523c4a3",
+    "outer.py": "2d1705e9ed371145612538500881373a06638428a8edfe1b15df3a9c90543888",
+    "runtime_contract.py": "939b4ba0b0831209ca75b466b2a3f55f71b5ec0443bc6891f40a3013e61a5988",
+    "startup_env.py": "0683417d683711eaf66de61393ff6368b2f44043cec353951addcd3c40571217",
+    "verified_imports.py": "ff0c7e3a517a91b822ac69f82a8c48171b2f282ca50a069972da93ca53d0cbd9"
+  },
+  "reviewed_scope": "outer, launcher, observer, runtime contract, startup environment, verified imports and canonical command lease; static text only",
+  "findings": [
+    {
+      "id": "F21-LC01",
+      "locations": [
+        "outer.py:42-51",
+        "outer.py:78-86"
+      ],
+      "finding": "Project modules executed using admission-derived pins before caller-supplied admission SHA is checked.",
+      "resolution": "Authenticate bounded admission bytes before deriving code pins or executing project modules."
+    },
+    {
+      "id": "F21-LC02",
+      "locations": [
+        "launcher.py:15-18",
+        "launcher.py:87-88",
+        "observer.py:15-19",
+        "observer.py:22-28",
+        "runtime_contract.py:184-191"
+      ],
+      "finding": "Ordinary bootstrap imports precede verified guard; verified_imports.py is separately reloaded after hashing. Later source hashes are not proof that the executed bytes were the checked bytes.",
+      "resolution": "Close checked-byte bootstrap/import origins, or explicitly submit a narrower accurate immutable-source boundary for review."
+    },
+    {
+      "id": "F21-LC03",
+      "locations": [
+        "verified_imports.py:21-25",
+        "verified_imports.py:35-46",
+        "observer.py:42-48"
+      ],
+      "finding": "VerifiedLoader imports read_file from bounded_io before guarded module execution; bounded_io itself is guard-loaded without preloading, causing a partial-initialization bootstrap cycle.",
+      "resolution": "Use an independent pinned reader that is not loaded through this same finder."
+    },
+    {
+      "id": "F21-LC04",
+      "locations": [
+        "command_lease.py:108-115"
+      ],
+      "finding": "After SIGKILL timeout handling uses unbounded proc.wait().",
+      "resolution": "Bound remaining wait by the single absolute cleanup deadline and retain explicit unreaped/unknown failure with consumed attempt."
+    }
+  ],
+  "cleanup_correction": {
+    "status": "partially_resolved_fail_closed_phase_state",
+    "locations": [
+      "command_lease.py:121-155"
+    ],
+    "resolved": "target_closed now requires admission-bound outer receipt, matching lease, reap, exit notification, session clearance and no unknown residual. Otherwise target_failed_unknown.",
+    "remaining": "OS locks release after either outcome. Quarantine metadata is not descendant termination proof; final exact outer chain required. Unexpected wrapper interruption has no explicit child-cleanup handler beyond finally state publication.",
+    "positive_properties": [
+      "fixed attempt claim before bootstrap",
+      "stopped coordinator anchor and NOTE_EXIT before continuation",
+      "normal session clearance before coordinator reap",
+      "guardian retained through group signal/census",
+      "deadlines from lease-start clock",
+      "worker and audit phases sequential"
+    ]
+  },
+  "unresolved_integration": [
+    "driver/worker/real_audit absent in observed inventory, admissions empty",
+    "no stable final spec/source freeze/admission",
+    "exact sanitized outer launch environment not yet bound",
+    "returned metrics and full numeric witness truth require actual implementation",
+    "resource/addendum/cadence/final-seal and evidence gates separate"
+  ],
+  "limits": {
+    "tests_or_project_imports_or_model_or_rawdata_or_Lean": false,
+    "slots_issued": 0,
+    "new_original_credit": 0,
+    "global_two_thread_adherence_certified": false,
+    "same_allocation_seconds": 180,
+    "allocation_reset": false,
+    "allocation_charged_once": true,
+    "command_ids": [
+      "104587",
+      "f2fd3e",
+      "77c67f"
+    ]
+  },
+  "root_preservation": {
+    "at_utc": "2026-10-23T08:05:24.609052+00:00",
+    "report_received_as_agent_final": true,
+    "root_corroborated": [
+      "F21-LC01",
+      "F21-LC02-launcher",
+      "F21-LC03",
+      "F21-LC04"
+    ],
+    "root_command_phase": "sole formal command phase"
+  }
+}

@@ -1,0 +1,1 @@
+请开始 R38，仅写 research/pivot_20261024/R_paid_structural_recourse/round38_hidden_masses_low_entropy_joint_budgets。R37 已接收。保留隐藏质量、已知次序，允许后验贴近端点，只给 H₀≥a。检验 R34 的 ln(e/a)ln(2/δ)/(aε²) 标签阶能否让同一份承诺历史在同一高概率事件上同时满足所有原容量真风险、真搬运和按真轻点数计的动作预算。每份返回都要完整合法、逐次真实收费。区分高概率主终点与更强的逐条费用，保留未采到的原子。先读 QUESTION.md、DISPATCH.json 及协议。纯解析，保留首稿、稳定原件、唯一非作者正式复核与全部修正。更新的人类暂停及 live STOP 优先。

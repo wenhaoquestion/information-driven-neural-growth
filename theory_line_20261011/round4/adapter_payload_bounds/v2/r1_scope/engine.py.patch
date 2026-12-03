@@ -1,0 +1,24 @@
+--- immutable_v3/engine.py
++++ source_only_R1/engine.py
+@@ -22,18 +22,18 @@
+ def source_bindings():
+     folder = Path(__file__).resolve().parent
+     return {str(folder / name): hashlib.sha256((folder / name).read_bytes()).hexdigest()
+-            for name in ('engine.py', 'numerics.py', 'costs.py', 'durability.py', 'synthetic.py', 'object_pool.py', 'io_bounds.py')}
++            for name in ('engine.py', 'numerics.py', 'costs.py', 'durability.py', 'synthetic.py', 'object_pool.py', 'io_bounds.py', 'attempts.py', 'evidence.py')}
+ 
+ 
+ def make_journal(root, data, *, control_dir=None, cap=None, deadline_seconds=300,
+-                 storage_limit=256 * 1024**2, fault_hook=None, seeds=(17,)):
++                 storage_limit=256 * 1024**2, fault_hook=None, seeds=(17,), execution=None):
+     data.validate()
+     num.verify_source_bindings()
+     if not seeds or len(set(seeds)) != len(seeds):
+         raise ValueError('Synthetic cohort must enroll unique model seeds')
+     for seed in seeds:
+         require_synthetic(data, seed)
+-    kwargs = dict(sources=source_bindings(), config={'task': 'R04-E05-synthetic-only',
++    kwargs = dict(sources=source_bindings(), execution=execution, config={'task': 'R04-E05-R1-synthetic-only',
+                   'algorithm': CONFIG, 'fixture': data.specification(), 'seeds': list(seeds)},
+                   cap=int(cap if cap is not None else 10**15), storage_limit=storage_limit,
+                   deadline_seconds=deadline_seconds, fault_hook=fault_hook)

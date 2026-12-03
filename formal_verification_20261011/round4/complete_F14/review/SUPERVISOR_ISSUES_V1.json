@@ -1,0 +1,27 @@
+{
+  "at_utc": "2026-10-22T09:18:13.853668+00:00",
+  "passed": false,
+  "source_hashes": {
+    "source/supervisor.py": "60275d23b13067e4e303fbddb4add6399f7bca2cd2b0595dce4f4b149365efb3",
+    "source/driver.py": "62a9b6e96a0f1e43e69f0fa1297c3f4d8dc117ff2496ad07b23078cdc86035ac"
+  },
+  "blocking_findings": [
+    {
+      "id": "S1",
+      "finding": "ECHILD leaves reaped false, so kill_owned fallback can signal a PID after wait ownership has been lost.",
+      "fix": "Record lost wait ownership separately; require a still-owned direct child before PID fallback; never infer identity merely from reaped=false."
+    },
+    {
+      "id": "S2",
+      "finding": "Leader exit with live descendants is observed but not cleaned because kill_owned is skipped after leader reaping.",
+      "fix": "Track actual descendant identities or keep a known owned leader identity until group cleanup; clean only proven owned processes and fail with durable evidence on unknown identity."
+    },
+    {
+      "id": "S3",
+      "finding": "Fresh launch checks supplied approved hashes without requiring a complete mandatory key set and does not validate declared budget allocation sum.",
+      "fix": "Require exact review/proposal/supervisor/driver/budget/preflight source bindings in the admission, and verify maximum task budget with full reviewer/finalization allocations."
+    }
+  ],
+  "launch_clearance": false,
+  "next": "Owner fixes these actual-source issues, then independent targeted normal/fault tests and exact proposal/hash review."
+}

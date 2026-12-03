@@ -1,0 +1,136 @@
+--- before/runtime_contract.py
++++ after/runtime_contract.py
+@@ -67,6 +67,7 @@
+ 
+ def safe_path(path, missing=False):
+     path = Path(path)
++    need(len(str(path).encode())<=policy.PATH_BYTES, 'runtime path byte cap')
+     need(path.is_absolute() and '..' not in path.parts, 'absolute normalized path required')
+     p = Path(path.anchor)
+     for i, part in enumerate(path.parts[1:]):
+@@ -82,6 +83,7 @@
+ 
+ def read(path, cap=2*1024**2):
+     READ_EVENTS.take('runtime_read')
++    need(type(cap) is int and 0<=cap<=134217728,'runtime read cap')
+     safe_path(path)
+     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+     try:
+@@ -97,7 +99,12 @@
+              (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns) ==
+              (after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns), 'read changed')
+         return bytes(raw)
+-    finally: os.close(fd)
++    finally:
++        primary=sys.exc_info()[1]
++        try:os.close(fd)
++        except BaseException:
++            if primary is None:raise
++            primary.add_note('secondary runtime read close failure')
+ 
+ 
+ def parse(raw):
+@@ -117,7 +124,7 @@
+ 
+ 
+ def pin(value, cap=2*1024**2):
+-    need(type(value) is dict and set(value) == {'path','sha256'}, 'exact pin required')
++    policy.validate_pin(value)
+     raw = read(value['path'], cap)
+     need(hashlib.sha256(raw).hexdigest() == value['sha256'], 'pin differs: '+value['path'])
+     return parse(raw)
+@@ -127,7 +134,7 @@
+     EVENTS.take('control_read')
+     need(not any(os.path.lexists(CONTROL/n) for n in ('STOP','STOP.json')), 'live STOP')
+     c = parse(read(CONTROL/'CONTROL.json'))
+-    need(c.get('mode') == 'active' and any(w.get('role') == 'experiments' and
++    need(c.get('mode') == 'active' and c.get('round') == 'round04' and any(w.get('role') == 'experiments' and
+          w.get('task_id') == TASK and w.get('thread_id') == OWNER for w in c.get('workers',[])),
+          'inactive CONTROL or changed owner/task')
+ 
+@@ -137,6 +144,8 @@
+     for k,v in r.items():
+         need(type(v) in (int,float) and math.isfinite(v) and v > 0, 'nonpositive resource '+k)
+         if k.endswith('_bytes') or k.startswith('max_'): need(type(v) is int, 'integer resource '+k)
++    need((r['outer_seconds'],r['work_seconds'],r['cleanup_seconds'],r['receipt_seconds'])==(895,840,40,15),
++         'exact unchanged E16 time partition')
+     need(r['work_seconds']+r['cleanup_seconds']+r['receipt_seconds'] <= r['outer_seconds'] <= 900,
+          'unapproved total time partition')
+     need(0 < r['term_grace_seconds'] < r['cleanup_seconds'] and
+@@ -159,7 +168,7 @@
+     values = dict(admission_path=str(admission_path), admission_sha256=admission_sha256,
+                   claim_path=str(claim_path), worker_result=str(Path(a['paths']['output_root'])/'WORKER_RESULT.json'))
+     argv = a['commands'][name]
+-    need(type(argv) is list and argv and all(type(x) is str for x in argv), 'argv schema')
++    need(type(argv) is list and 0<len(argv)<=128 and all(type(x) is str and len(x.encode())<=4096 for x in argv), 'argv schema')
+     return [values[x[1:-1]] if x.startswith('{') and x.endswith('}') else x for x in argv]
+ 
+ 
+@@ -185,7 +194,7 @@
+         policy.validate_pin(grant[key],kind)
+     a = pin(grant['spec'],policy.DOC_CAPS['runtime_spec'])
+     review = policy.validate_review(pin(grant['review'],policy.DOC_CAPS['review']))
+-    entry = pin(grant['entry_approval'],policy.DOC_CAPS['entry'])
++    entry = policy.validate_entry(pin(grant['entry_approval'],policy.DOC_CAPS['entry']))
+     coordinator = policy.validate_coordinator(pin(grant['coordinator_acceptance'],policy.DOC_CAPS['coordinator']),grant['spec'],grant['review'])
+     policy.validate_sources(a['source_files'])
+     need(a.get('schema') == 'E15-runtime-spec-v1' and a.get('task') == TASK and a.get('slot') == SLOT,
+@@ -212,6 +221,11 @@
+         doc = pin(a[key])
+         need(bindings.get(a[key]['path']) == a[key]['sha256'], 'unreviewed '+key)
+     entry_policy = a['entry_policy']
++    need(entry['conditions']==review['conditions'] and entry['reviewer']==review['reviewer'] and
++         entry['acceptance_id']==review['acceptance_id'],'entry/formal decision identity differs')
++    for key,review_key in (('design_manifest','design_manifest_sha256'),('design_approval','F19_approval_sha256'),('theory_addendum','operational_addendum_sha256')):
++        need(entry[key]['sha256']==review[review_key],'entry/formal evidence differs: '+key)
++    need(entry['source_bindings']==a['source_files'],'entry binds exact complete prospective source inventory')
+     need(grant['entry_approval']['path'] == entry_policy['path'] and entry.get('schema') == entry_policy['schema'],
+          'entry approval policy differs')
+     for k,v in entry_policy['requires'].items(): need(entry.get(k) == v, 'entry approval predicate: '+k)
+@@ -248,9 +262,9 @@
+     need(a['commands']['outer_launch'] == outer_launch, 'exact clean outer launch argv differs')
+     for key,kind,flag in (('worker','E15-real-screened-fit-worker','success'),
+                           ('audit','E15-real-screened-retained-evidence-audit','passed')):
+-        expected=a['expected_reports'][key]
+-        need(expected.get('kind') == kind and expected.get(flag) is True and
+-             expected.get('scientific_acceptance') is False, 'expected report success schema')
++        report_expected=a['expected_reports'][key]
++        need(report_expected.get('kind') == kind and report_expected.get(flag) is True and
++             report_expected.get('scientific_acceptance') is False, 'expected report success schema')
+     need(type(a['import_paths']) is list and a['import_paths'][0] == str(BASE) and
+          len(a['import_paths']) == len(set(a['import_paths'])), 'import path inventory')
+     for p in a['import_paths']: need(safe_path(p).is_dir(), 'import directory')
+@@ -268,10 +282,18 @@
+ 
+ 
+ def lease(a, admission_path, admission_sha256):
+-    phase = parse(read(BASE.parent/'real_fair_execution_v2/coordination/PHASE.json'))
++    coord=BASE.parent/'real_fair_execution_v2/coordination'
++    phase = parse(read(coord/'PHASE.json',65536))
++    need(type(phase.get('lease_id')) is str and len(phase['lease_id'])==32 and
++         all(c in '0123456789abcdef' for c in phase['lease_id']), 'lease token syntax')
++    need(phase.get('task')==TASK and phase.get('slot')==SLOT and
++         phase.get('original_slot_entered_no_retry') is True,'exact E16 target phase')
+     need(phase.get('phase') == 'target' and phase.get('wrapper_pid') == os.getppid() and
+          phase.get('preparation_commands_blocked') is True, 'exclusive target phase absent')
+-    record = parse(read(BASE.parent/'real_fair_execution_v2/coordination/records'/(phase['lease_id']+'.json')))
++    record = parse(read(coord/'records'/(phase['lease_id']+'.json'),65536))
++    need(record.get('task')==TASK and record.get('slot')==SLOT and record.get('id')==phase['lease_id'] and
++         record.get('wrapper_path')==str(BASE/'command_lease.py') and
++         record.get('shared_coordination_root')==str(coord),'exact E16 retained lease identity')
+     need(record['phase'] == 'target' and record['role'] == 'experiments' and record['slots'] == [0,1] and
+          record['wrapper_pid'] == os.getppid() and 'end_unix' not in record and
+          record.get('child_pid',os.getpid()) == os.getpid(), 'live two-slot command lease differs')
+@@ -384,7 +406,11 @@
+ 
+ 
+ def guard_snapshot():
+-    return {'events':EVENTS.snapshot(),'runtime_reads':READ_EVENTS.snapshot()}
++    value={'events':EVENTS.snapshot(),'runtime_reads':READ_EVENTS.snapshot()}
++    module=sys.modules.get('attempts')
++    if module is not None:
++        value['attempt_bound_reads']=module.BOUND_EVENTS.snapshot()
++    return value
+ 
+ 
+ def preserve_guard_failure(budget, aggregate, component, exc):

@@ -1,0 +1,363 @@
+\clearpage
+\section{Optimizer-equivalent duplication and the geometry of a newborn Adam step}
+\label{app:optimizer-controls}
+
+Function preservation at a structural edit need not preserve the subsequent
+training trajectory. We first specify a duplication control that does preserve
+that trajectory with a modified optimizer, and then analyze the different
+zero-input birth used in the training study. These are finite-dimensional
+real-arithmetic statements. Dynamic equivalence under homogeneous optimizers,
+Adam hyperparameter scaling, and optimizer-state transfer are established by
+Ma et al.\ \cite{core-mupscaling}. We use those ideas in an explicit
+heterogeneous-copy construction with hidden biases, coordinate ages, and a
+weighted global clipping norm. No priority claim is made for this construction.
+
+\subsection{The actual network gradient and a duplication map}
+All index sets are finite, $C\ge1$, and labels are valid class indices.
+Let $\bar x=(x,1)$, $u_j=(W_{:j},b_j)$, and
+\[
+ z(x)=\sum_{j=1}^H h_j(x)V_j+c,
+ \qquad h_j(x)=\tanh(\bar x^Tu_j),
+\]
+where $V_j\in\R^C$ and all coordinates, including the output bias $c$, train.
+On a nonempty minibatch $B$, use mean softmax cross-entropy $L_B$.
+For each example put $\delta=\operatorname{softmax}(z)-e_y$.
+Differentiation of log-sum-exp and of tanh gives
+\begin{align}
+ g_{V_j}&=|B|^{-1}\sum_B h_j\delta,\qquad
+ g_c=|B|^{-1}\sum_B\delta,\label{eq:dup-gradients}\\
+ g_{u_j}&=|B|^{-1}\sum_B(\delta^TV_j)(1-h_j^2)\bar x.
+ \nonumber
+\end{align}
+Fix arbitrary positive integers $r_j$. The map $D_r$ replaces neuron $j$ by
+$r_j$ copies indexed by $a=1,\ldots,r_j$:
+\[
+ u'_{ja}=u_j,\qquad V'_{ja}=V_j/r_j,\qquad c'=c.
+\]
+Define a norm on the enlarged gradient coordinates by
+\[
+ N_r(g')^2=\sum_j\sum_{a=1}^{r_j}
+ \left(r_j\|g'_{u_{ja}}\|_2^2+r_j^{-1}\|g'_{V_{ja}}\|_2^2\right)
+ +\|g'_c\|_2^2.
+\]
+
+\begin{proposition}[Duplication gradient and clipping identities]
+\label{prop:duplication-gradients}
+At every embedded parameter vector $D_r\theta$, every input has the original
+logits. On every shared nonempty minibatch,
+\[
+ g'_{u_{ja}}=g_{u_j}/r_j,\qquad
+ g'_{V_{ja}}=g_{V_j},\qquad g'_c=g_c,
+ \qquad N_r(g')=\|g\|_2.
+\]
+Consequently global clipping with the same threshold and these respective
+norms gives identical multipliers, including active clipping and a shared
+zero-norm convention.
+\end{proposition}
+\begin{proof}
+Each family of identical activations contributes
+$\sum_a h_jV_j/r_j=h_jV_j$, so logits and residuals $\delta$ agree.
+Equation~\eqref{eq:dup-gradients} then divides the incoming gradient by $r_j$
+and leaves outgoing and output-bias gradients unchanged. Substitution in
+$N_r^2$ gives one original incoming and one original outgoing squared norm
+per family. The nonnegative square roots are equal. Applying the same scalar
+clipping function to equal norms proves the last assertion. This includes a
+rule with denominator $\max(\|g\|,10^{-300})$.
+\end{proof}
+
+In contrast, ordinary Euclidean clipping in the enlarged coordinates uses
+\[
+ \|g'\|_2^2=\sum_j\left(r_j^{-1}\|g_{u_j}\|_2^2+
+ r_j\|g_{V_j}\|_2^2\right)+\|g_c\|_2^2,
+\]
+which can increase or decrease. A different norm does not by itself establish
+a different first Adam update when moments are zero and epsilon is zero:
+a common positive gradient scale then cancels in that particular update.
+
+\subsection{Complete optimizer-state preservation}
+A coordinate state consists of parameter $p$, moments $(m,\nu)$, and age
+$A\in\mathbb N$. Assume $\nu\ge0$, $0<\beta_1,\beta_2<1$, and
+$\epsilon>0$. For a clipped gradient $q$, Adam updates
+\begin{align*}
+ m^+&=\beta_1m+(1-\beta_1)q,&
+ \nu^+&=\beta_2\nu+(1-\beta_2)q^2,& A^+&=A+1,\\
+ \widehat m&=m^+/(1-\beta_1^{A^+}),&
+ \widehat\nu&=\nu^+/(1-\beta_2^{A^+}),&
+ p^+&=p-\eta_t\widehat m/(\sqrt{\widehat\nu}+\epsilon).
+\end{align*}
+The full state embedding $\mathcal D_r$ and the enlarged optimizer use:
+\begin{center}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Coordinate & Parameter & $m$ & $\nu$ & Age & Epsilon & Rate\\
+\midrule
+Incoming copy & $u_j$ & $m_{u_j}/r_j$ & $\nu_{u_j}/r_j^2$
+ & $A_{u_j}$ & $\epsilon/r_j$ & $\eta_t$\\
+Outgoing copy & $V_j/r_j$ & $m_{V_j}$ & $\nu_{V_j}$
+ & $A_{V_j}$ & $\epsilon$ & $\eta_t/r_j$\\
+Output bias & $c$ & $m_c$ & $\nu_c$ & $A_c$ & $\epsilon$ & $\eta_t$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Incoming coordinates include the hidden bias. The enlarged optimizer clips
+using $N_r$; all other recursions above are unchanged.
+
+\begin{theorem}[Finite-step conjugacy on the duplication image]
+\label{thm:duplication-conjugacy}
+Start with any admissible original state $S_0$, allowing arbitrary inherited
+first moments and coordinate-specific ages, and set
+$S'_0=\mathcal D_rS_0$. Use the same minibatches and arbitrary common scalar
+rates $\eta_t\ge0$ for a finite number $T$ of updates, with the enlarged
+rules just specified. Then
+\[
+ S'_t=\mathcal D_rS_t\quad(0\le t\le T),
+ \qquad U'_t\mathcal D_r=\mathcal D_rU_t.
+\]
+Every input's logits and probabilities, and every nonempty evaluation set's
+mean cross-entropy, agree after every step. Predictions also agree if their
+argmax tie rule agrees. The same conclusions hold for $\epsilon=0$ if every
+updated denominator is positive.
+\end{theorem}
+\begin{proof}
+Induct on time. Proposition~\ref{prop:duplication-gradients} gives incoming
+clipped gradients divided by $r_j$ and other clipped gradients unchanged.
+The moment recursions preserve $m'_u=m_u/r_j$ and
+$\nu'_u=\nu_u/r_j^2$, and preserve equality of outgoing and bias moments.
+Corresponding ages increment together, so bias-correction factors coincide.
+For an incoming copy, positivity of $r_j$ gives
+\[
+ \frac{\widehat m_u/r_j}
+ {\sqrt{\widehat\nu_u}/r_j+\epsilon/r_j}
+ =\frac{\widehat m_u}{\sqrt{\widehat\nu_u}+\epsilon}.
+\]
+Its unchanged rate therefore gives the original incoming update. Outgoing
+moment ratios are unchanged while their rates are divided by $r_j$, giving
+$V_{ja}^{\prime+}=V_j^+/r_j$. The output bias has the original update.
+This proves preservation of every state coordinate, and hence the induction.
+Logit equality then supplies the remaining conclusions. All divisions in
+the positive-epsilon case are defined; the extra condition for zero epsilon
+ensures the same argument applies there.
+\end{proof}
+
+The embedding is injective: recover an incoming parameter from any copy,
+sum outgoing copies, undo incoming moment scaling, and retain one outgoing
+moment copy and the unchanged bias. Thus the theorem is a conjugacy onto
+its invariant image, rather than onto the full enlarged state space. It
+requires the specified optimizer and fixed duplication map. Weight decay,
+extra regularization, independent dropout masks, subsequent structural edits,
+and floating-point rounding are not included in the statement.
+
+Dense materialization changes the parameter count from
+$P=H(d+1+C)+C$ to $P'=\sum_jr_j(d+1+C)+C$, together with the associated
+moments and ages. Weighted clipping and coordinate scales cost $O(P')$ and
+need no extra minibatch. Training the original state and materializing copies
+only on demand realizes the same mathematical function but changes the
+measured cost of physically widened training. The theorem therefore supplies
+an optimizer-equivalent control, not a claim of improved performance or
+resource efficiency.
+
+\begin{proposition}[Ordinary Adam need not preserve a duplicated trajectory]
+\label{prop:ordinary-adam-duplication}
+There is an exact function-preserving duplication with zero optimizer state,
+inactive clipping, and well-defined zero-epsilon Adam whose logits differ
+from the original after one ordinary update.
+\end{proposition}
+\begin{proof}
+Take one example $x=1$, label $0$, two classes, and one neuron with
+$w=1$, $b=0$, $V=(a,-a)$, $a=1/10$, and $c=0$. Put $h=\tanh(1)$ and
+$s=(1+e^{2ah})^{-1}$. With all moments and ages zero,
+\[
+ g_w=g_b=-2as(1-h^2),\quad g_V=(-hs,hs),\quad g_c=(-s,s).
+\]
+Duplicate twice with outgoing rows $V/2$. Every gradient coordinate is
+nonzero, corresponding signs agree, and both gradient norms are below the
+clipping threshold $5$. At epsilon zero, the first bias-corrected Adam ratio
+is each gradient's sign. For any rate $\eta>0$, both networks therefore have
+incoming parameters $w^+=1+\eta$, $b^+=\eta$ and output bias
+$(\eta,-\eta)$. The original outgoing row is
+$(a+\eta,-a-\eta)$, but the two ordinary updated copies sum to
+$(a+2\eta,-a-2\eta)$. Their first logit difference is
+$\eta\tanh(1+2\eta)>0$, and the second is its negative.
+\end{proof}
+
+Positive epsilon gives a separate obstruction even if the outgoing rate is
+corrected. For $r>1$, $\eta>0$, a nonzero incoming gradient $g$, zero moments, and inactive
+clipping, the original first step is $-\eta g/(|g|+\epsilon)$; a copy with
+gradient $g/r$ and unchanged epsilon takes
+$-\eta g/(|g|+r\epsilon)$. Scaling epsilon by $1/r$ removes this discrepancy.
+With inherited moments, changing the clipping multiplier can also change
+the balance between current and historical gradients.
+
+\subsection{A zero-input birth and its first Adam loss coefficient}
+The growth operation considered in the training study instead appends a
+neuron with incoming $u=0$, nonzero outgoing $v$, and zero moments and age.
+It preserves logits because $\tanh(0)=0$; its incoming gradient can already
+be nonzero. For a nonempty batch of size $N$, let $Z_0$ be the old logits,
+$\bar X=[X,\mathbf1]$, and
+\[
+ R_{ik}=\operatorname{softmax}(Z_{0,i})_k-\mathbf1\{y_i=k\},
+ \qquad M=\bar X^TR/N,
+ \qquad Z_i(u)=Z_{0,i}+\tanh(\bar x_i^Tu)v.
+\]
+Write $L_v(u)$ for the mean CE of these logits. Hold old parameters and $v$
+fixed along the following path. The complete initial gradient has an old
+part $g_{\rm old}$ independent of $v$ and newborn incoming part $g=Mv$.
+One explicit clipping convention uses
+\[
+ \alpha(v)=\min\left\{1,
+ \frac{G}{\sqrt{\|g_{\rm old}\|_2^2+\|Mv\|_2^2}}\right\},
+\]
+with $\alpha=1$ at zero norm. Alternatively, clipping only the newborn
+coordinates replaces the denominator by $\|Mv\|_2$. Either convention works
+below if used consistently. In both cases $G>0$ implies $\alpha(v)>0$.
+
+\begin{proposition}[Exact newborn first update and directional derivative]
+\label{prop:birth-coefficient}
+Let $\epsilon>0$. The newborn outgoing update is zero, and its first
+incoming Adam update is $u(\eta)=-\eta\psi_v$, where
+\[
+ (\psi_v)_a=\frac{(Mv)_a}{|(Mv)_a|+\epsilon/\alpha(v)}.
+\]
+With the initial clipping multiplier held fixed along this path,
+\[
+ \left.\frac{d}{d\eta}L_v(-\eta\psi_v)\right|_{\eta=0}
+ =-F_\epsilon(v),\qquad
+ F_\epsilon(v)=\sum_a\frac{(Mv)_a^2}{|(Mv)_a|+\epsilon/\alpha(v)}.
+\]
+If $s(v)$ counts nonzero coordinates of $Mv$, then
+\[
+ \|Mv\|_1-s(v)\epsilon/\alpha(v)
+ \le F_\epsilon(v)\le\|Mv\|_1.
+\]
+In particular $F_\epsilon(v)\to\|Mv\|_1$ as $\epsilon\downarrow0$.
+\end{proposition}
+\begin{proof}
+The network gradient at $u=0$ is $Mv$ in incoming coordinates and zero in
+outgoing coordinates. Zero moments and age imply first bias-corrected
+moments $\alpha g$ and $\alpha^2g^2$, independently of $\beta_1,\beta_2$.
+Their Adam quotient gives the displayed update. The directional derivative
+is $-g^T\psi_v$. For $\tau=\epsilon/\alpha>0$ and $g_a\ne0$,
+\[
+ \frac{g_a^2}{|g_a|+\tau}
+ =|g_a|-\frac{\tau|g_a|}{|g_a|+\tau},
+ \qquad 0\le\frac{\tau|g_a|}{|g_a|+\tau}\le\tau.
+\]
+Zero coordinates contribute zero. Summation gives both bounds and the limit;
+no zero-over-zero Adam update is needed to define that limit.
+\end{proof}
+
+Unclipped SGD instead has first-order coefficient $\|Mv\|_2^2$.
+A leading right singular vector maximizes this squared-norm objective under
+a Euclidean norm constraint, as used by gradient-norm growth methods such as
+GradMax\ \cite{core-gradmax}. The Adam coefficient above is a different
+objective, and its finite-epsilon value includes candidate-dependent
+clipping. For a block $V_{\rm new}$, put $Q=MV_{\rm new}^T$; the same proof
+sums $Q_{aj}^2/(|Q_{aj}|+\epsilon/\alpha)$ over all incoming coordinates,
+with one common global multiplier. This identity does not solve a constrained
+multi-neuron direction problem.
+
+\begin{proposition}[A global finite-step remainder on the frozen-old path]
+\label{prop:birth-remainder}
+Set
+\[
+ D(v)=\max_kv_k-\min_kv_k,\quad
+ A_X=N^{-1}\sum_i\|\bar x_i\|_2^2,\quad
+ H(v)=A_X\left(\frac{D(v)^2}{4}+\frac{4D(v)}{3\sqrt3}\right).
+\]
+For every $\eta\ge0$,
+\[
+ \left|L_v(-\eta\psi_v)-L_v(0)+\eta F_\epsilon(v)\right|
+ \le\tfrac12 H(v)\eta^2\|\psi_v\|_2^2.
+\]
+\end{proposition}
+\begin{proof}
+For a single example put $a=\bar x^Tu$, $h=\tanh(a)$,
+$p=\operatorname{softmax}(Z_0+hv)$, and $\delta=p-e_y$.
+The Hessian with respect to $u$ is $\bar x\bar x^T$ times
+\[
+ (h')^2v^T[\operatorname{diag}(p)-pp^T]v+h''\delta^Tv.
+\]
+The quadratic form is the variance of $v_k$ under $p$. If
+$m=\min_kv_k$ and $M_*=\max_kv_k$, taking expectations in
+$(v_k-m)(M_*-v_k)\ge0$ gives a variance at most
+$(M_*-E_pv)(E_pv-m)\le D(v)^2/4$. Also
+$|\delta^Tv|\le D(v)$, $|h'|\le1$, and
+$|h''|\le4/(3\sqrt3)$, the maximum of $2|t|(1-t^2)$ for $|t|\le1$.
+Since $\|\bar x\bar x^T\|_{\rm op}=\|\bar x\|_2^2$, averaging bounds the
+Hessian norm everywhere by $H(v)$. Taylor's integral remainder along the
+fixed segment from $0$ to $-\eta\psi_v$ proves the claim.
+\end{proof}
+
+\begin{proposition}[SVD need not minimize CE after one Adam step]
+\label{prop:birth-counterexample}
+There is a three-class tanh softmax initialization with unit outgoing birth
+directions for which the unique leading singular direction up to sign
+maximizes the incoming gradient norm, but another direction has strictly
+smaller CE after one full ordinary Adam update. This holds at clipping
+threshold $5$, epsilon $10^{-8}$, and learning rate $0.003$.
+\end{proposition}
+\begin{proof}
+Take $C=N=3$, labels $(0,1,2)$, and orthonormal class-centered vectors
+\[
+ q_1=(1,-1,0)^T/\sqrt2,\qquad q_2=(1,1,-2)^T/\sqrt6.
+\]
+Let the input columns be $X_{:1}=-6q_1$ and $X_{:2}=-3q_2$.
+The old model has one zero-input neuron with outgoing
+$(1,1,1)/\sqrt3$, output bias zero, and all moments and ages zero.
+Its logits vanish. Writing $P=I-\mathbf1\mathbf1^T/3$ gives
+\[
+ R=-P,\qquad M=\bar X^TR/3=
+ \begin{pmatrix}2q_1^T\\q_2^T\\0\quad0\quad0\end{pmatrix}.
+\]
+The old incoming gradient is zero because its outgoing vector is
+class-constant; its outgoing gradient is zero because its activation is
+zero; and its output-bias gradient is zero because labels are balanced.
+Thus every old coordinate has zero first Adam update.
+
+Compare $v_0=q_1$ and $v_*=(2q_1+q_2)/\sqrt5$. The singular values are
+$2,1,0$, so $v_0$ is the leading singular direction. Omitting the bias row,
+as in the training study's proposal, does not change this conclusion.
+The incoming gradients are
+\[
+ g_0=(2,0,0)^T,\qquad g_*=(4,1,0)^T/\sqrt5.
+\]
+Their squared Euclidean norms are $4$ and $17/5$, whereas their $\ell_1$
+norms are $2$ and $\sqrt5$. The latter is maximal under $\|v\|_2\le1$:
+\[
+ 2|q_1^Tv|+|q_2^Tv|
+ \le\sqrt5\sqrt{(q_1^Tv)^2+(q_2^Tv)^2}\le\sqrt5.
+\]
+Both complete gradient norms are below $5$, so clipping is inactive.
+At $\epsilon=10^{-8}$,
+\[
+ F_\epsilon(v_*)-F_\epsilon(v_0)
+ \ge\sqrt5-2-2\epsilon>0.236.
+\]
+Here $A_X=16$, $D(v_0)=\sqrt2$, and $D(v_*)=2\sqrt{2/5}$, giving
+\[
+ H(v_0)=8+\tfrac{64}{3}\sqrt{2/3}<26,
+ \qquad H(v_*)=\tfrac{32}{5}+\tfrac{128}{3}\sqrt{2/15}<23.
+\]
+The two update vectors have squared norms at most $1$ and $2$.
+Both initial losses are $\log3$. Applying
+Proposition~\ref{prop:birth-remainder} to each path therefore yields
+\[
+ L_{v_0}(-\eta\psi_0)-L_{v_*}(-\eta\psi_*)
+ >0.236\eta-36\eta^2=0.000384\quad\text{at }\eta=0.003.
+\]
+All old updates and both newborn outgoing updates are zero, so these paths
+are precisely the full ordinary Adam update in this constructed instance.
+The sign-reversed leading direction has the same newborn contribution after
+its corresponding sign-reversed incoming update.
+\end{proof}
+
+The general first-step formula and remainder freeze old parameters and the
+newborn outgoing vector. Arbitrary inherited states need not satisfy the
+special zero-old-update property of the counterexample. A different gate
+batch also has a different residual matrix and directional derivative.
+Subsequent steps move old and outgoing parameters and accumulate moments,
+so the first-step ranking gives no guarantee for later refits, structure
+selection, or generalization. The constructed initialization is not asserted
+to occur along a stored training trajectory, and its one-neuron comparison
+does not describe the training controller's default multi-neuron menu.

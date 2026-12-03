@@ -1,0 +1,239 @@
+{
+  "schema": "F23-independent-failed-run-intake-v1",
+  "task": "R04-F23-FAILED-RUN-INTAKE01",
+  "message_id": "RESUME08-HB05-F23-RESULT01",
+  "at_utc": "2026-10-23T18:59:47.227008+00:00",
+  "decision": "accept_original_slot_once_pretraining_startup_failure",
+  "intake_pass": true,
+  "reviewer": "formal owner /root with independent failure-chain child",
+  "scope": "Actual E16 failure and necessary E17 reconciliation delta; no source repair, admission, launcher/probe/test/model/raw-data execution, Lean or paper compilation.",
+  "exact_slot": "FAIR01/main/20114300/screened/attempt01",
+  "actual_outcome": {
+    "attempts": 1,
+    "slot_consumed": true,
+    "never_retry": true,
+    "returncode": 1,
+    "exception": "ModuleNotFoundError: No module named codec_bounds",
+    "point": "runtime_contract.py:6 during bootstrap_verified._load at outer.py:157",
+    "stack": [
+      "outer.py:329 run",
+      "outer.py:157 bootstrap_runtime",
+      "outer.py:127 initialize",
+      "bootstrap_verified.py:124 _load(runtime_contract)",
+      "bootstrap_verified.py:68 exec checked bytes",
+      "runtime_contract.py:6 import codec_bounds"
+    ],
+    "learner_entries": 0,
+    "training_epochs": 0,
+    "returned_checkpoints": 0,
+    "returned_width": null,
+    "predictive_quality": null,
+    "numerical_results": null,
+    "scientific_acceptance": false,
+    "zero_counts_mean_not_reached_not_success": true
+  },
+  "verification": {
+    "bound_E16_files": 1112,
+    "bound_E16_bytes": 11632951,
+    "current_source_bindings": 88,
+    "source_manifest_equals_runtime_spec_sources": true,
+    "bound_E17_files": 44,
+    "bound_E17_bytes": 728132,
+    "E17_old_references": 13,
+    "child_prefix_sources": 8,
+    "child_stdlib_pins": 9,
+    "child_payload_files": 14,
+    "all_pins_matched": true,
+    "actual_argv_matches_spec": true,
+    "outer_claim_copy_matches": true,
+    "outer_directory_contains_only": [
+      "CLAIM.json"
+    ],
+    "output_and_overhead_roots_absent": true,
+    "checks_are_metadata_not_runtime_replay": true
+  },
+  "causal_review": {
+    "observed_failure": "The frozen codec_bounds.py exists and matches its binding, while the actual isolated outer execution failed to discover the module.",
+    "source_explanation": "bootstrap_verified loads bounded_events, verified_imports, startup_env, then runtime_contract. VerifiedFinder delegates discovery to PathFinder before checking source bindings; installation adds a meta_path finder but no project search path or lookup by bound filename. This leaves the transitive import undiscoverable in the actual isolated launch.",
+    "explanation_limit": "Static source/argv explanation consistent with observed traceback; no saved full historical sys.path, sys.meta_path, module cache or path-hook trace, and no F23 reexecution.",
+    "F22_review_miss": "independent_executable_pass and exact_runtime_environment_pass were overbroad. The review checked source deltas, byte integrity and clean flags/environment, but did not close transitive project-module discovery under the exact isolated bootstrap. This is an integration-review error, not evidence of altered source bytes.",
+    "Stage2_preflight": "Later admission_check.py:4 inserts BASE into sys.path before importing runtime_contract at line5. Its passed metadata/environment checks do not exercise the failing outer/bootstrap chain and were not F22-executed tests.",
+    "HB03_scope": "465/465 payload, schema, source-binding and receipt checks did not cover the isolated import chain. Old acceptance remains immutable historical evidence.",
+    "resource_arithmetic": "The startup error does not itself refute F22 retention/event arithmetic. It refutes the executable integration assurance; successful training, deadline completion and global cleanup were never established.",
+    "environment_configuration_not_refuted": "The verified eight-key clean environment and -I -S -B flags remain correct. The correction concerns inferring transitive module discoverability/executable integration from them."
+  },
+  "process_and_stdlib_boundary": {
+    "external_wrapper_spawned": true,
+    "wrapper_pid": 73037,
+    "outer_direct_child_pid": 73047,
+    "direct_child_reaped": true,
+    "exception_before_outer_try_line": 165,
+    "later_project_fork_line": 191,
+    "later_explicit_project_spawn_reached": false,
+    "conditional_prefix_only": true,
+    "trust_boundary": "Pinned cooperative project code and interpreter/stdlib/native behavior. Conditional project control-flow argument, not OS-wide process or side-effect proof.",
+    "historical_outer_receipt_present": false,
+    "historical_session_clearance": false,
+    "canonical_phase": "target_failed_unknown",
+    "cleanup_evidence_error": "FileNotFoundError",
+    "E17_observations": "One saved bounded known-PID check: ps denied, then separate signal0 observations found both known PIDs absent. No termination signals; no unrelated process scan or repeated poll. These do not reconstruct historical kernel birth/session identity or descendant clearance.",
+    "stdlib_random": "Reachable importlib.abc → resources → tempfile → random can initialize module Random and register after-fork callback. No scientific/model RNG reached; do not claim no RNG initialization of any kind.",
+    "callback_registration_is_fork": false,
+    "lock_allocation_is_thread_start": false,
+    "native_historical_side_effects": "unknown, not zero",
+    "scientific_RNG_nonreach_scope": "Same pinned cooperative project-prefix boundary; no zero-cost or OS-wide side-effect inference."
+  },
+  "cost_reconciliation": {
+    "E16_charged_seconds": 403,
+    "E16_retired_seconds": 1397,
+    "E16_closed_stage2_receipts": 18,
+    "E17_charged_seconds": 16,
+    "E17_retired_seconds": 104,
+    "E17_closed_receipts": 8,
+    "details": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/round4/failure_F23/COST_RECONCILIATION.json",
+      "sha256": "c21810c7b2fc97526d01b09c0f613fea6be17caaa51a7d2cc8d3e8c38e3c8f64",
+      "bytes": 6242
+    }
+  },
+  "theory_disposition": {
+    "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/theory_line_20261011/round4/fair_attrition_v1/HANDOFF.json",
+    "stable_delivery_present_at_single_check": false,
+    "not_awaited_or_polled": true,
+    "scientific_disposition_deferred_to_frozen_rule_review": true
+  },
+  "preserved_state": {
+    "canonical_files": 27,
+    "all_hashes_match": true,
+    "claim_partition": [
+      242,
+      38,
+      1,
+      4,
+      199
+    ],
+    "full_semantics": [
+      108,
+      154,
+      24695
+    ],
+    "partial_lines": 0,
+    "paper_pages": 167,
+    "global_research_gate": "not_met",
+    "global_full_formal_gate": "not_met",
+    "new_proof_semantic_empirical_credit": 0
+  },
+  "authority": {
+    "new_source_admission": false,
+    "new_execution_admission": false,
+    "new_target_or_retry": false,
+    "phase_changed": false,
+    "grant_changed": false,
+    "old_approval_overwritten": false,
+    "historical_receipt_fabricated": false,
+    "new_scientific_claim": false
+  },
+  "limits": [
+    "Read/hash review only. No actual process probe, project import, launcher, fixture, scientific validator, NumPy/model/data/RNG experiment, proof compilation or paper build was run in F23.",
+    "Original evidence and all failures remain. Missing historical session clearance is not closed by current absence or by the new HB05 gate.",
+    "Separate attrition theory delivery was absent at the one check and was not awaited; this report does not redefine frozen success/attrition rules.",
+    "Own unleased trust-bootstrap deviation and failed policy-path assumption are explicitly disclosed; child receipt-reader KeyError is retained. See ADMISSION and final resource ledger."
+  ],
+  "evidence": {
+    "E16_manifest": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/MANIFEST.json",
+      "sha256": "e213f539a74836d7e230cf7910694aab4f273a4b96dc2f27d58d2b74a4e352ff",
+      "bytes": 198889
+    },
+    "E16_handoff": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/HANDOFF.json",
+      "sha256": "8d44fd89a8cbf8548a6e920a7889f26a5b79d4b9257e652b89a4fc69f0cc9173",
+      "bytes": 8451
+    },
+    "actual_result": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/results/ACTUAL_RESULT.json",
+      "sha256": "38dc22c677c7a72e78801b9eb9bf025225af4e2d72d458b1ec9f4b749307a6fc",
+      "bytes": 6347
+    },
+    "stderr": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/results/TARGET_STDERR.txt",
+      "sha256": "1c0799553a6b26efa7413f229249dced5e21ef8f52d7127363736afe826ce48a",
+      "bytes": 1780
+    },
+    "tool_receipt": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/results/TARGET_TOOL_RECEIPT.json",
+      "sha256": "2093476308c19d46768eceeb50f7694d5e171e88f82690110e7b770b8fe48d64",
+      "bytes": 770
+    },
+    "target_lease": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/results/TARGET_LEASE.json",
+      "sha256": "169ac2cfa2a856497fdbf60b9f22df2d31ee7455d27dd356b75bcc8a0114898f",
+      "bytes": 3316
+    },
+    "claim": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/results/TARGET_CLAIM.json",
+      "sha256": "3afacb67b38dd4bc1688a9c5d00c7f72aad4a5868ea9f673a155870e830d1cba",
+      "bytes": 268
+    },
+    "phase": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/results/TARGET_PHASE.json",
+      "sha256": "c4985e0a6702f0e907ee143c4d1a21b02b93461f73328decd54260818ce79b91",
+      "bytes": 413
+    },
+    "runtime_spec": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/admissions/RUNTIME_SPEC.json",
+      "sha256": "1c1709fb2126c60ff55a9276fb00044492465731fe7450c3d053f071da8f9f09",
+      "bytes": 27893
+    },
+    "runtime_grant": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/admissions/RUNTIME_ADMISSION.json",
+      "sha256": "8328977a765776e6f3f40e837317b841129943f87040a8191e114ac5a8076d87",
+      "bytes": 1186
+    },
+    "source_manifest": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/SOURCE_MANIFEST.json",
+      "sha256": "15e4de826c299c635a74737270103c1e113bd2b41dfedef1b9acc4d65c961cd1",
+      "bytes": 20473
+    },
+    "E17_manifest": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/reconciliation_E17/MANIFEST.json",
+      "sha256": "89f4e122df56a3922302989ff3c5b7d197c34caf0b511cff96ee2a5cad627c66",
+      "bytes": 6487
+    },
+    "E17_handoff": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/reconciliation_E17/HANDOFF.json",
+      "sha256": "bff79bd2960cef8ec7a56547d1e41f6e0199993105a97c1b1416d618dc98fe35",
+      "bytes": 8463
+    },
+    "E17_process_check": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/reconciliation_E17/PROCESS_CHECK.json",
+      "sha256": "aa2d5bc05a166cdc1f8a26316bf9183818c910840c957dbcd1c0d1e329e1e680",
+      "bytes": 2247
+    },
+    "F22_approval": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/round4/execution_F22/EXECUTABLE_RESOURCE_REVIEW.json",
+      "sha256": "9f342eb79de37e2eb8e8e0e91402db18b789005720901172bbd6bda969571939",
+      "bytes": 22990
+    },
+    "F22_report": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/round4/execution_F22/REVIEW_REPORT.json",
+      "sha256": "d1cfdce7411f7ac0a8d19772113337b00f41e3469cb2450ce218a9554f6543e5",
+      "bytes": 12657
+    },
+    "F22_entry": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/experiment_line_20261011/round4/real_fair_execution_v3/admissions/ENTRY_APPROVAL.json",
+      "sha256": "2a042a91bb1e3d1e8d28a7114caf635e089f2aaa565809c7da34cd96d8a2fa48",
+      "bytes": 22859
+    },
+    "HB03_acceptance": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/research/continuous_20261012/reviews/RESUME08_HB03_F22_COORDINATOR_ACCEPTANCE.json",
+      "sha256": "403892433771b8962c64e7b58da38a59f977c4e20c6b988bdb89ae84a1e082d9",
+      "bytes": 7941
+    },
+    "failure_chain_review": {
+      "path": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/round4/failure_F23/review/failure_chain/FAILURE_CHAIN_REVIEW.json",
+      "sha256": "acc55233d48ec0c01456cafd18e0698c2cc583d63b35910e50a8524244740898",
+      "bytes": 9963
+    }
+  }
+}

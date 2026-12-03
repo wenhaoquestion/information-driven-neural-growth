@@ -1,0 +1,77 @@
+--- E15/bootstrap_verified.py
++++ E16/bootstrap_verified.py
+@@ -15,6 +15,7 @@
+ PROJECT=BASE.parents[2]
+ _CONTEXT=None
+ _LOADED={}
++_INITIALIZATIONS=0
+ 
+ 
+ def _need(ok, message):
+@@ -25,7 +26,8 @@
+     # Independent of all guarded project modules; no bounded_io import cycle.
+     import os
+     import stat
+-    p=Path(path);_need(p.is_absolute() and '..' not in p.parts,'bootstrap source path')
++    p=Path(path);_need(type(cap) is int and 0<=cap<=2097152 and len(str(p).encode())<=4096 and
++                       p.is_absolute() and '..' not in p.parts,'bootstrap source path')
+     current=Path(p.anchor)
+     for component in p.parts[1:]:
+         current/=component
+@@ -43,7 +45,12 @@
+         fields=lambda s:(s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+         _need(len(raw)==before.st_size and len(raw)<=cap and fields(before)==fields(after),'bootstrap source changed')
+         return bytes(raw)
+-    finally:os.close(fd)
++    finally:
++        primary=sys.exc_info()[1]
++        try:os.close(fd)
++        except BaseException:
++            if primary is None:raise
++            primary.add_note('secondary checked bootstrap close failure')
+ 
+ 
+ def _load(name,bindings):
+@@ -67,9 +74,12 @@
+ 
+ 
+ def _origins(bindings,guard=None):
++    _need(len(sys.modules)<=16384,'bootstrap module table envelope')
+     for name,module in tuple(sys.modules.items()):
++        _need(type(name) is str and len(name)<=256 and name.isascii(),'bootstrap module name envelope')
+         path=getattr(module,'__file__',None)
+         if not isinstance(path,str):continue
++        _need(len(path.encode())<=4096,'bootstrap origin path envelope')
+         p=Path(path).absolute()
+         if PROJECT not in p.parents:continue
+         expected=bindings.get(str(p))
+@@ -94,19 +104,27 @@
+ 
+ 
+ def initialize(admission_path,admission_sha256,admission,spec):
+-    global _CONTEXT
++    global _CONTEXT,_INITIALIZATIONS
++    _need(_INITIALIZATIONS<8,'bootstrap initialization count')
++    _INITIALIZATIONS+=1
++    _need(str(admission_path)==str(BASE/'admissions/RUNTIME_ADMISSION.json') and
++          admission.get('task')==spec.get('task')=='R04-E16-BOUNDED-IO-SCREENED01' and
++          admission.get('slot')==spec.get('slot')=='FAIR01/main/20114300/screened/attempt01',
++          'bootstrap exact E16 context')
+     bindings=spec['source_files']
+-    _need(type(bindings) is dict and bindings,'bootstrap bindings absent')
++    _need(type(bindings) is dict and 1<=len(bindings)<=128,'bootstrap bindings absent or oversized')
+     context=(str(admission_path),admission_sha256,dict(bindings))
+     _need(_CONTEXT is None or _CONTEXT==context,'bootstrap admission context changed')
+     if _CONTEXT is None:
+         _origins(bindings)
++        _load('bounded_events',bindings)
+         guard=_load('verified_imports',bindings)
+         guard.install(bindings)
+         _load('startup_env',bindings)
+         runtime=_load('runtime_contract',bindings)
+         _CONTEXT=context
+     else:
++        _load('bounded_events',bindings)
+         guard=_load('verified_imports',bindings)
+         runtime=_load('runtime_contract',bindings)
+         _load('startup_env',bindings)

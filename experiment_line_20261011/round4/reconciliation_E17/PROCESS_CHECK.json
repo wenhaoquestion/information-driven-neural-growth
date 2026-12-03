@@ -1,0 +1,60 @@
+{
+  "schema": "E17-bounded-known-process-check-v1",
+  "task": "R04-E17-PREFORK-SAFE-RECONCILE01",
+  "started_at_utc": "2026-10-23T18:18:08.331495+00:00",
+  "finished_at_utc": "2026-10-23T18:18:08.333342+00:00",
+  "elapsed_seconds": 0.001731042,
+  "known_pid_scope": [
+    73037,
+    73047
+  ],
+  "checks": [
+    {
+      "pid": 73037,
+      "at_utc": "2026-10-23T18:18:08.333317+00:00",
+      "method": "kill(pid,0); existence query only, no delivered signal",
+      "state": "absent_ESRCH"
+    },
+    {
+      "pid": 73047,
+      "at_utc": "2026-10-23T18:18:08.333334+00:00",
+      "method": "kill(pid,0); existence query only, no delivered signal",
+      "state": "absent_ESRCH"
+    }
+  ],
+  "bounded_ps": {
+    "argv": [
+      "/bin/ps",
+      "-p",
+      "73037,73047",
+      "-o",
+      "pid=,ppid=,pgid=,sess=,lstart=,comm="
+    ],
+    "error_type": "PermissionError",
+    "error": "[Errno 1] Operation not permitted: '/bin/ps'"
+  },
+  "historical_identity": {
+    "wrapper_pid": 73037,
+    "child_pid": 73047,
+    "lease_start_unix": 1792777964.461673,
+    "lease_end_unix": 1792777964.5705159,
+    "lease_start_monotonic_ns": 55774606962083,
+    "kernel_birth_time_recorded": false,
+    "outer_claim_confirms_child_pid": 73047,
+    "child_expected_ppid_from_Popen_source": 73037,
+    "child_expected_sid_pgid_from_start_new_session_source": 73047,
+    "sid_pgid_values_are_source_expectations_not_observed_receipts": true,
+    "direct_child_reaped_in_closed_lease": true
+  },
+  "current_identity_fields": "No current process birth/parent/session identity can be recovered for absent PIDs; do not replace unavailable values with inferred historical values.",
+  "termination_signals_sent": [],
+  "unrelated_processes_scanned_or_signalled": false,
+  "repeated_process_polling": false,
+  "limits": [
+    "This is one bounded composite check of two known PIDs, not an OS-wide scan.",
+    "signal0 observations are separate instants, not an atomic process-tree snapshot.",
+    "Absence plus historical reaping does not prove all possible descendants absent or reconstruct the missing historical session receipt.",
+    "Any present reused or unidentified PID would not be signalled."
+  ],
+  "command_lease_id": "38840f76442f4334b6579f3645a7e916"
+}

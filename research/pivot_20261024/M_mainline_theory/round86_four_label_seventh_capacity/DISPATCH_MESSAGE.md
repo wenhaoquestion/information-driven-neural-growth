@@ -1,0 +1,1 @@
+请开始 M86，仅写 research/pivot_20261024/M_mainline_theory/round86_four_label_seventh_capacity。M85 已在 t=6 临界域获肯定。新问题为 BH<U₄<B²H 且 U₆>U₄/B≥U₇ 的四标签源，检验第 5、6 层能否一同接进 C T_N B 的全容量原链。重点是 U₅≥BH>U₆ 的新情形，允许重选祖先与末态，N=8 也须实付容量七。先读 QUESTION.md、DISPATCH.json。全非连续 at-most 分母、原内部熵与同一链，纯解析。保留首稿、稳定原件、唯一非作者复核及全部修正。更新暂停与 live STOP 优先。

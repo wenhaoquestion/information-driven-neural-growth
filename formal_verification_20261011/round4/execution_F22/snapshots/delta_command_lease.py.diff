@@ -1,0 +1,267 @@
+--- E15/command_lease.py
++++ E16/command_lease.py
+@@ -11,33 +11,133 @@
+ import os
+ from pathlib import Path
+ import signal
++import stat
+ import subprocess
+ import sys
+ import time
+ import uuid
+ 
+ BASE = Path(__file__).resolve().parent
+-COORD = BASE / 'coordination'
++COORD = BASE.parent / 'real_fair_execution_v2' / 'coordination'
+ PROJECT = BASE.parents[2]
+ RESEARCH = PROJECT / 'research/continuous_20261012'
++TASK = 'R04-E16-BOUNDED-IO-SCREENED01'
++SLOT = 'FAIR01/main/20114300/screened/attempt01'
++GRANT = BASE / 'admissions/RUNTIME_ADMISSION.json'
++SPEC = BASE / 'admissions/RUNTIME_SPEC.json'
++RECEIPT = BASE / 'outer_runs/FAIR01_main_20114300_screened_attempt01/RECEIPT.json'
++POLL_LIMIT = 262144
++READ_CAPS = {'control':2097152,'phase':65536,'record':65536,
++             'grant':16384,'spec':131072,'receipt':32768,'source':2097152}
+ ENV_KEYS = ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS',
+             'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS',
+             'OMP_THREAD_LIMIT', 'NUMBA_NUM_THREADS')
+ 
++def bounded_read(path, cap):
++    """Trusted entry primitive; no project import before admission validation.
++
++Initial interpreter/wrapper/CLI are cooperative immutable startup assumptions,
++not self-attestation. File hash validation below authenticates subsequent bytes.
++"""
++    p=Path(path)
++    if type(cap) is not int or not 0<=cap<=2097152 or len(str(p))>4096 or p.is_symlink():
++        raise RuntimeError('lease read path/cap')
++    fd=os.open(p,os.O_RDONLY|getattr(os,'O_NOFOLLOW',0))
++    try:
++        before=os.fstat(fd)
++        if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or not 0<=before.st_size<=cap:
++            raise RuntimeError('lease pre-read envelope')
++        handle=os.fdopen(fd,'rb',closefd=False)
++        try:raw=handle.read(cap+1)
++        finally:
++            primary=sys.exc_info()[1]
++            try:handle.close()
++            except BaseException:
++                if primary is None:raise
++                primary.add_note('secondary lease read handle-close failure')
++        after=os.fstat(fd)
++        fields=lambda x:(x.st_dev,x.st_ino,x.st_size,x.st_mtime_ns,x.st_ctime_ns)
++        if len(raw)>cap or len(raw)!=before.st_size or fields(before)!=fields(after):
++            raise RuntimeError('lease read changed/grew')
++        return raw
++    finally:
++        primary=sys.exc_info()[1]
++        try:os.close(fd)
++        except BaseException:
++            if primary is None:raise
++            primary.add_note('secondary lease read descriptor-close failure')
++
++def _parse(raw):
++    def pairs(items):
++        out={}
++        for key,value in items:
++            if key in out:raise ValueError('duplicate lease input key')
++            out[key]=value
++        return out
++    def constant(value):raise ValueError('nonfinite lease input')
++    return json.loads(raw,object_pairs_hook=pairs,parse_constant=constant)
++
+ def live():
+     if any((RESEARCH / x).exists() for x in ('STOP', 'STOP.json')):
+         raise RuntimeError('live STOP')
+-    c = json.loads((RESEARCH / 'CONTROL.json').read_text())
++    c = _parse(bounded_read(RESEARCH / 'CONTROL.json', READ_CAPS['control']))
+     if c['mode'] != 'active':
+         raise RuntimeError('CONTROL is not active')
+ 
++def target_bindings(argv, seconds):
++    """Consistency checks only; real formal/entry approval remains outer-owned."""
++    if len(argv)<7 or argv[-3:]!=[str(BASE/'outer.py'),str(GRANT),argv[-1]]:
++        raise RuntimeError('exact E16 target entry/grant path')
++    expected=argv[-1]
++    if len(expected)!=64 or any(c not in '0123456789abcdef' for c in expected):
++        raise RuntimeError('grant digest syntax')
++    raw=bounded_read(GRANT,READ_CAPS['grant'])
++    if hashlib.sha256(raw).hexdigest()!=expected:raise RuntimeError('grant binding')
++    grant=_parse(raw)
++    if (grant.get('schema')!='E15-runtime-admission-v1' or grant.get('decision')!='approved_once'
++            or grant.get('task')!=TASK or grant.get('slot')!=SLOT
++            or grant.get('spec',{}).get('path')!=str(SPEC)):
++        raise RuntimeError('exact E16 target admission identity')
++    spec_raw=bounded_read(SPEC,READ_CAPS['spec'])
++    if hashlib.sha256(spec_raw).hexdigest()!=grant['spec']['sha256']:raise RuntimeError('spec binding')
++    spec=_parse(spec_raw)
++    if (spec.get('schema')!='E15-runtime-spec-v1' or spec.get('task')!=TASK or spec.get('slot')!=SLOT
++            or spec.get('seed')!=20114300 or spec.get('arm')!='screened'
++            or spec['paths'].get('cwd')!=str(BASE)
++            or spec['paths'].get('outer_root')!=str(RECEIPT.parent)
++            or spec['resources'].get('outer_seconds')!=seconds or seconds!=895
++            or spec['resources'].get('work_seconds')!=840
++            or spec['resources'].get('cleanup_seconds')!=40
++            or spec['resources'].get('receipt_seconds')!=15):
++        raise RuntimeError('exact E16 target spec/root/deadline')
++    environment=spec['environment']
++    if type(environment) is not dict or not 0<len(environment)<=32:
++        raise RuntimeError('target environment envelope')
++    for key,value in environment.items():
++        if type(key) is not str or not 0<len(key)<=128 or type(value) is not str or len(value)>4096:
++            raise RuntimeError('target environment row envelope')
++    command=['/usr/bin/env','-i']+[key+'='+value for key,value in sorted(environment.items())]+[
++        spec['runtime']['path'],'-I','-S','-B',str(BASE/'outer.py'),str(GRANT),expected]
++    if type(spec['commands']['outer_launch']) is not list or len(spec['commands']['outer_launch'])>128:
++        raise RuntimeError('target command template envelope')
++    template=[str(GRANT) if x=='{admission_path}' else expected if x=='{admission_sha256}' else x
++              for x in spec['commands']['outer_launch']]
++    if argv!=command or template!=command:raise RuntimeError('exact E16 target command')
++    for source in (BASE/'command_lease.py',BASE/'outer.py'):
++        actual=hashlib.sha256(bounded_read(source,READ_CAPS['source'])).hexdigest()
++        if spec['source_files'].get(str(source))!=actual:raise RuntimeError('target entry source differs')
++    return {'grant_sha256':expected,'spec_sha256':hashlib.sha256(spec_raw).hexdigest(),
++            'receipt_path':str(RECEIPT)}
++
+ def publish(path, obj):
+-    raw = (json.dumps(obj, sort_keys=True, indent=2) + '\n').encode()
++    raw = (json.dumps(obj, sort_keys=True, indent=2, allow_nan=False) + '\n').encode()
+     if len(raw) > 65536:
+         raise ValueError('coordination record cap')
+     tmp = path.with_name(path.name + '.' + uuid.uuid4().hex + '.tmp')
+     with tmp.open('xb') as f:
+-        f.write(raw); f.flush(); os.fsync(f.fileno())
++        written=f.write(raw)
++        if written!=len(raw):raise OSError('short lease publication')
++        f.flush(); os.fsync(f.fileno())
+     os.replace(tmp, path)
+     fd = os.open(path.parent, os.O_RDONLY)
+     try: os.fsync(fd)
+@@ -89,6 +189,8 @@
+     ap.add_argument('command', nargs=argparse.REMAINDER)
+     args = ap.parse_args()
+     argv = args.command[1:] if args.command[:1] == ['--'] else args.command
++    if len(argv)>128 or any(len(x)>4096 for x in argv) or len(json.dumps(argv).encode())>24576:
++        raise ValueError('command argv envelope')
+     if not argv or not 0 < args.seconds <= (900 if args.phase == 'target' else 60):
+         raise ValueError('command and bounded duration required')
+     if args.phase == 'target' and args.role != 'experiments':
+@@ -99,7 +201,7 @@
+     # Fail promptly rather than launch outside coordination or hide queued work.
+     fcntl.flock(gate, mode | fcntl.LOCK_NB)
+     phase_path = COORD / 'PHASE.json'
+-    state = json.loads(phase_path.read_text()) if phase_path.exists() else {'phase': 'preparation'}
++    state = _parse(bounded_read(phase_path,READ_CAPS['phase'])) if phase_path.exists() else {'phase': 'preparation'}
+     if args.phase == 'preparation' and state['phase'] != 'preparation':
+         raise RuntimeError('preparation phase closed')
+     if args.phase == 'closure' and state['phase'] not in ('preparation', 'target_closed'):
+@@ -121,6 +223,9 @@
+     token = uuid.uuid4().hex
+     start = time.monotonic()
+     record = {'schema': 'E15-cooperative-command-lease-v1', 'id': token,
++              'task': TASK, 'slot': SLOT if args.phase=='target' else None,
++              'wrapper_path': str(BASE/'command_lease.py'), 'shared_coordination_root':str(COORD),
++              'work_poll_limit':POLL_LIMIT,'work_polls':0,'poll_overflow':False,
+               'role': args.role, 'phase': args.phase, 'wrapper_pid': os.getpid(),
+               'slots': [x[0] for x in slots], 'start_unix': time.time(),
+               'start_monotonic_ns': int(start * 1000000000),
+@@ -130,7 +235,8 @@
+     record_path = COORD / 'records' / (token + '.json')
+     publish(record_path, record)
+     if args.phase == 'target':
+-        publish(phase_path, {'phase': 'target', 'lease_id': token, 'wrapper_pid': os.getpid(),
++        publish(phase_path, {'phase': 'target', 'task':TASK, 'slot':SLOT,
++                             'original_slot_entered_no_retry':True, 'lease_id': token, 'wrapper_pid': os.getpid(),
+                              'preparation_commands_blocked': True, 'start_monotonic_ns': record['start_monotonic_ns'], 'at_unix': time.time()})
+     proc = None
+     code = 125
+@@ -138,10 +244,14 @@
+     work_deadline = deadline - 2
+     interrupted = [None]
+     previous = {}
++    target_pin = None
+     try:
+         for sig in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP):
+             previous[sig]=signal.signal(sig,lambda n,f:interrupted.__setitem__(0,n))
+         live()
++        if args.phase=='target':
++            target_pin=target_bindings(argv,args.seconds)
++            record['target_bindings']=target_pin
+         if time.monotonic()>=work_deadline:raise RuntimeError('lease startup exhausted work interval')
+         env = dict(os.environ)
+         env.update({k: '1' for k in ENV_KEYS})
+@@ -151,6 +261,11 @@
+         record['child_pid'] = proc.pid
+         publish(record_path, record)
+         while True:
++            if record['work_polls']>=POLL_LIMIT:
++                record['poll_overflow']=True
++                record['rejected_work_poll_attempt']=1
++                raise RuntimeError('command lease work poll ceiling')
++            record['work_polls']+=1
+             live()
+             if interrupted[0] is not None:raise InterruptedError('command lease interrupted')
+             remaining=work_deadline-time.monotonic()
+@@ -165,6 +280,9 @@
+         code=125
+     finally:
+         cleanup_child(proc,deadline,record)
++        if record.get('poll_overflow'):
++            record['cleanup_after_counter_failure']=True
++            record['counter_failure_unknown_residual']=True
+         record.update({'returncode': code, 'elapsed_seconds': time.monotonic() - start,
+                        'end_unix': time.time(), 'child_reaped': (not record.get('child_spawn_attempted',False)) if proc is None else proc.returncode is not None})
+         record['conservative_command_charge_seconds'] = math.ceil(record['elapsed_seconds']) + 1
+@@ -173,23 +291,27 @@
+             cleared = False
+             try:
+                 # Cleanup evidence is separate from fit/evidence acceptance.
+-                outer_index = argv.index(str(BASE / 'outer.py'))
+-                admission_path = Path(argv[outer_index + 1])
+-                admission_raw = admission_path.read_bytes()
+-                if len(admission_raw) > 1048576 or hashlib.sha256(admission_raw).hexdigest() != argv[outer_index + 2]:
+-                    raise ValueError('admission binding')
+-                admission = json.loads(admission_raw)
+-                spec_raw = Path(admission['spec']['path']).read_bytes()
+-                if len(spec_raw) > 2097152 or hashlib.sha256(spec_raw).hexdigest() != admission['spec']['sha256']:
+-                    raise ValueError('spec binding')
+-                spec = json.loads(spec_raw)
+-                receipt_path = Path(spec['paths']['outer_root']) / 'RECEIPT.json'
+-                receipt_raw = receipt_path.read_bytes()
+-                if len(receipt_raw) > 262144:
+-                    raise ValueError('outer receipt bound')
+-                receipt = json.loads(receipt_raw)
++                if target_pin is None:raise RuntimeError('target binding not established')
++                # Re-read exact grant/spec/entry hashes before trusting cleanup.
++                final_pin=target_bindings(argv,args.seconds)
++                if final_pin!=target_pin:raise RuntimeError('target bindings changed')
++                saved_raw=bounded_read(record_path,READ_CAPS['record'])
++                saved_record=_parse(saved_raw)
++                if saved_record!=record:raise RuntimeError('retained lease record bytes/fields differ')
++                if (saved_record.get('id')!=token or saved_record.get('task')!=TASK
++                        or saved_record.get('wrapper_pid')!=os.getpid()
++                        or saved_record.get('target_bindings')!=target_pin
++                        or saved_record.get('argv')!=argv):
++                    raise RuntimeError('retained lease record differs')
++                record['retained_lease_record_sha256']=hashlib.sha256(saved_raw).hexdigest()
++                receipt_raw=bounded_read(RECEIPT,READ_CAPS['receipt'])
++                receipt=_parse(receipt_raw)
+                 cleared = (receipt.get('schema') == 'E15-outer-receipt-v1' and receipt.get('lease_id') == token
+-                           and receipt.get('admission_sha256') == argv[outer_index + 2]
++                           and receipt.get('admission_sha256') == target_pin['grant_sha256']
++                           and receipt.get('slot') == SLOT
++                           and receipt.get('outer_pid') == record.get('child_pid')
++                           and receipt.get('lease_start_ns') == record['start_monotonic_ns']
++                           and record['poll_overflow'] is False
+                            and receipt.get('direct_child_reaped') is True
+                            and receipt.get('exit_notification_seen') is True
+                            and receipt.get('session_clear_before_reap') is True
+@@ -201,6 +323,7 @@
+             record['outer_session_clearance_observed'] = cleared
+             publish(record_path, record)
+             publish(phase_path, {'phase': 'target_closed' if cleared else 'target_failed_unknown',
++                                 'task':TASK,'slot':SLOT,'original_slot_entered_no_retry':True,
+                                  'lease_id': token, 'returncode': code, 'at_unix': time.time(),
+                                  'preparation_commands_blocked': True,
+                                  'session_clearance': cleared,

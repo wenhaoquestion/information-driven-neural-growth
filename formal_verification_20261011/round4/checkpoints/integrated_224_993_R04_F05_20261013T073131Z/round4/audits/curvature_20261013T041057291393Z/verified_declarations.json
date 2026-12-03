@@ -1,0 +1,358 @@
+[
+  {
+    "declaration": "Project.GeneralLossCurvature.bregman_curvature",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 16,
+    "statement": "theorem bregman_curvature {φ : ℝ → ℝ} {a b m M x z : ℝ}\n    (hφ : ContDiffOn ℝ 2 φ (Icc a b)) (hd : DifferentiableAt ℝ φ x)\n    (hcurv : ∀ t ∈ Icc a b, m ≤ deriv (deriv φ) t ∧ deriv (deriv φ) t ≤ M)\n    (hx : x ∈ Icc a b) (hz : z ∈ Icc a b) :\n    m / 2 * (z - x)^2 ≤ bregman φ z x ∧ bregman φ z x ≤ M / 2 * (z - x)^2",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.bregman_curvature : ∀ {φ : ℝ → ℝ} {a b m M x z : ℝ},\n  ContDiffOn ℝ 2 φ (Set.Icc a b) →\n    DifferentiableAt ℝ φ x →\n      (∀ t ∈ Set.Icc a b, m ≤ deriv (deriv φ) t ∧ deriv (deriv φ) t ≤ M) →\n        x ∈ Set.Icc a b →\n          z ∈ Set.Icc a b →\n            m / 2 * (z - x) ^ 2 ≤ Project.GeneralLossCurvature.bregman φ z x ∧\n              Project.GeneralLossCurvature.bregman φ z x ≤ M / 2 * (z - x) ^ 2",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.mass_pos",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 48,
+    "statement": "theorem mass_pos {I : Type*} (p : I → ℝ) (s : Finset I)\n    (hp : ∀ i, 0 < p i) (hs : s.Nonempty) : 0 < mass p s",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.mass_pos : ∀ {I : Type u_1} (p : I → ℝ) (s : Finset I),\n  (∀ (i : I), 0 < p i) → s.Nonempty → 0 < Project.GeneralLossCurvature.mass p s",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.centroid_mem_interval",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 52,
+    "statement": "theorem centroid_mem_interval {I : Type*} (p η : I → ℝ) (s : Finset I)\n    (hp : ∀ i, 0 < p i) (hs : s.Nonempty) {a b : ℝ} (hη : ∀ i, η i ∈ Icc a b) :\n    centroid p η s ∈ Icc a b",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.centroid_mem_interval : ∀ {I : Type u_1} (p η : I → ℝ) (s : Finset I),\n  (∀ (i : I), 0 < p i) →\n    s.Nonempty → ∀ {a b : ℝ}, (∀ (i : I), η i ∈ Set.Icc a b) → Project.GeneralLossCurvature.centroid p η s ∈ Set.Icc a b",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.cellDistortion_eq_bregman",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 70,
+    "statement": "theorem cellDistortion_eq_bregman {I : Type*} (φ : ℝ → ℝ) (p η : I → ℝ)\n    (s : Finset I) (hp : ∀ i, 0 < p i) (hs : s.Nonempty) :\n    cellDistortion φ p η s = ∑ i ∈ s, p i * bregman φ (η i) (centroid p η s)",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.cellDistortion_eq_bregman : ∀ {I : Type u_1} (φ : ℝ → ℝ) (p η : I → ℝ) (s : Finset I),\n  (∀ (i : I), 0 < p i) →\n    s.Nonempty →\n      Project.GeneralLossCurvature.cellDistortion φ p η s =\n        ∑ i ∈ s, p i * Project.GeneralLossCurvature.bregman φ (η i) (Project.GeneralLossCurvature.centroid p η s)",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.cell_comparison",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 105,
+    "statement": "theorem cell_comparison {I : Type*} (φ : ℝ → ℝ) (p η : I → ℝ)\n    (s : Finset I) (hp : ∀ i, 0 < p i) (hs : s.Nonempty)\n    {a b m M : ℝ} (hφ : Curvature φ a b m M) (hη : ∀ i, η i ∈ Icc a b) :\n    m / 2 * cellError p η s ≤ cellDistortion φ p η s ∧\n    cellDistortion φ p η s ≤ M / 2 * cellError p η s",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.cell_comparison : ∀ {I : Type u_1} (φ : ℝ → ℝ) (p η : I → ℝ) (s : Finset I),\n  (∀ (i : I), 0 < p i) →\n    s.Nonempty →\n      ∀ {a b m M : ℝ},\n        Project.GeneralLossCurvature.Curvature φ a b m M →\n          (∀ (i : I), η i ∈ Set.Icc a b) →\n            m / 2 * Project.GeneralLossCurvature.cellError p η s ≤ Project.GeneralLossCurvature.cellDistortion φ p η s ∧\n              Project.GeneralLossCurvature.cellDistortion φ p η s ≤ M / 2 * Project.GeneralLossCurvature.cellError p η s",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.partition_comparison",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 134,
+    "statement": "theorem partition_comparison {I : Type*} [Fintype I] [DecidableEq I]\n    (φ : ℝ → ℝ) (p η : I → ℝ) (hp : ∀ i, 0 < p i)\n    {a b m M : ℝ} (hφ : Curvature φ a b m M) (hη : ∀ i, η i ∈ Icc a b)\n    (P : Partition I) :\n    m / 2 * squaredError p η P ≤ distortion φ p η P ∧\n    distortion φ p η P ≤ M / 2 * squaredError p η P",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.partition_comparison : ∀ {I : Type u_1} [inst : Fintype I] [inst_1 : DecidableEq I]\n  (φ : ℝ → ℝ) (p η : I → ℝ),\n  (∀ (i : I), 0 < p i) →\n    ∀ {a b m M : ℝ},\n      Project.GeneralLossCurvature.Curvature φ a b m M →\n        (∀ (i : I), η i ∈ Set.Icc a b) →\n          ∀ (P : Project.GeneralLossCurvature.Partition I),\n            m / 2 * Project.GeneralLossCurvature.squaredError p η P ≤ Project.GeneralLossCurvature.distortion φ p η P ∧\n              Project.GeneralLossCurvature.distortion φ p η P ≤ M / 2 * Project.GeneralLossCurvature.squaredError p η P",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.fiberPartition_parts",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 169,
+    "statement": "theorem fiberPartition_parts {n k : ℕ} (f : Fin n → Fin k) (hf : Function.Surjective f) :\n    (fiberPartition f hf).parts = Finset.univ.image (fun j => Finset.univ.filter (fun i => f i = j))",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.fiberPartition_parts : ∀ {n k : ℕ} (f : Fin n → Fin k) (hf : Function.Surjective f),\n  (Project.GeneralLossCurvature.fiberPartition f hf).parts = Finset.image (fun j => {i | f i = j}) Finset.univ",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.fiberPartition_card",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 173,
+    "statement": "theorem fiberPartition_card {n k : ℕ} (f : Fin n → Fin k) (hf : Function.Surjective f) :\n    (fiberPartition f hf).parts.card = k",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.fiberPartition_card : ∀ {n k : ℕ} (f : Fin n → Fin k) (hf : Function.Surjective f),\n  (Project.GeneralLossCurvature.fiberPartition f hf).parts.card = k",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.fiberPartition_refines",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 186,
+    "statement": "theorem fiberPartition_refines {n k l : ℕ} (f : Fin n → Fin k) (g : Fin n → Fin l)\n    (hf : Function.Surjective f) (hg : Function.Surjective g)\n    (href : ∀ i j, f i = f j → g i = g j) : fiberPartition f hf ≤ fiberPartition g hg",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.fiberPartition_refines : ∀ {n k l : ℕ} (f : Fin n → Fin k) (g : Fin n → Fin l)\n  (hf : Function.Surjective f) (hg : Function.Surjective g),\n  (∀ (i j : Fin n), f i = f j → g i = g j) →\n    Project.GeneralLossCurvature.fiberPartition f hf ≤ Project.GeneralLossCurvature.fiberPartition g hg",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.canonicalLabel_surjective",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 205,
+    "statement": "theorem canonicalLabel_surjective {n : ℕ} (j : Fin n) : Function.Surjective (canonicalLabel j)",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.canonicalLabel_surjective : ∀ {n : ℕ} (j : Fin n),\n  Function.Surjective (Project.GeneralLossCurvature.canonicalLabel j)",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.canonicalPartition_card",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 215,
+    "statement": "theorem canonicalPartition_card {n : ℕ} (j : Fin n) :\n    (canonicalPartition j).parts.card = j.val + 1",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.canonicalPartition_card : ∀ {n : ℕ} (j : Fin n),\n  (Project.GeneralLossCurvature.canonicalPartition j).parts.card = ↑j + 1",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.canonicalPartition_refines",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 219,
+    "statement": "theorem canonicalPartition_refines {n : ℕ} (i j : Fin n) (hij : i ≤ j) :\n    canonicalPartition j ≤ canonicalPartition i",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.canonicalPartition_refines : ∀ {n : ℕ} (i j : Fin n),\n  i ≤ j → Project.GeneralLossCurvature.canonicalPartition j ≤ Project.GeneralLossCurvature.canonicalPartition i",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.finiteMin_mul",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 261,
+    "statement": "theorem finiteMin_mul {A : Type*} [Fintype A] [Nonempty A]\n    (c : ℝ) (hc : 0 ≤ c) (f : A → ℝ) :\n    Project.PilotEnvelope.finiteMin (fun i => c * f i) =\n      c * Project.PilotEnvelope.finiteMin f",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.finiteMin_mul : ∀ {A : Type u_1} [inst : Fintype A] [inst_1 : Nonempty A] (c : ℝ),\n  0 ≤ c → ∀ (f : A → ℝ), (Project.PilotEnvelope.finiteMin fun i => c * f i) = c * Project.PilotEnvelope.finiteMin f",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.finiteSup_mul",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 276,
+    "statement": "theorem finiteSup_mul {A : Type*} (s : Finset A) (hs : s.Nonempty)\n    (c : ℝ) (hc : 0 ≤ c) (f : A → ℝ) :\n    s.sup' hs (fun i => c * f i) = c * s.sup' hs f",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.finiteSup_mul : ∀ {A : Type u_1} (s : Finset A) (hs : s.Nonempty) (c : ℝ),\n  0 ≤ c → ∀ (f : A → ℝ), (s.sup' hs fun i => c * f i) = c * s.sup' hs f",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.optimum_comparison",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 289,
+    "statement": "theorem optimum_comparison {n : ℕ} (D E : Partition (Fin n) → ℝ) {A B : ℝ}\n    (hA : 0 ≤ A) (hB : 0 ≤ B)\n    (hpoint : ∀ P, A * E P ≤ D P ∧ D P ≤ B * E P) (j : Fin n) :\n    A * optimum E j ≤ optimum D j ∧ optimum D j ≤ B * optimum E j",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.optimum_comparison : ∀ {n : ℕ} (D E : Project.GeneralLossCurvature.Partition (Fin n) → ℝ)\n  {A B : ℝ},\n  0 ≤ A →\n    0 ≤ B →\n      (∀ (P : Project.GeneralLossCurvature.Partition (Fin n)), A * E P ≤ D P ∧ D P ≤ B * E P) →\n        ∀ (j : Fin n),\n          A * Project.GeneralLossCurvature.optimum E j ≤ Project.GeneralLossCurvature.optimum D j ∧\n            Project.GeneralLossCurvature.optimum D j ≤ B * Project.GeneralLossCurvature.optimum E j",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.normalized_cost_comparison",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 303,
+    "statement": "theorem normalized_cost_comparison {n : ℕ} (D E : Partition (Fin n) → ℝ) {A B : ℝ}\n    (hA : 0 < A) (hB : 0 < B) (hE : ∀ P, 0 ≤ E P)\n    (hpoint : ∀ P, A * E P ≤ D P ∧ D P ≤ B * E P)\n    (j : Fin n) (hopt : 0 < optimum E j) (P : Partition (Fin n)) :\n    A / B * (E P / optimum E j) ≤ D P / optimum D j ∧\n    D P / optimum D j ≤ B / A * (E P / optimum E j)",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.normalized_cost_comparison : ∀ {n : ℕ}\n  (D E : Project.GeneralLossCurvature.Partition (Fin n) → ℝ) {A B : ℝ},\n  0 < A →\n    0 < B →\n      (∀ (P : Project.GeneralLossCurvature.Partition (Fin n)), 0 ≤ E P) →\n        (∀ (P : Project.GeneralLossCurvature.Partition (Fin n)), A * E P ≤ D P ∧ D P ≤ B * E P) →\n          ∀ (j : Fin n),\n            0 < Project.GeneralLossCurvature.optimum E j →\n              ∀ (P : Project.GeneralLossCurvature.Partition (Fin n)),\n                A / B * (E P / Project.GeneralLossCurvature.optimum E j) ≤\n                    D P / Project.GeneralLossCurvature.optimum D j ∧\n                  D P / Project.GeneralLossCurvature.optimum D j ≤\n                    B / A * (E P / Project.GeneralLossCurvature.optimum E j)",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.hierarchy_comparison",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 327,
+    "statement": "theorem hierarchy_comparison {n : ℕ} (D E : Partition (Fin n) → ℝ) {A B : ℝ}\n    (hA : 0 < A) (hB : 0 < B) (hE : ∀ P, 0 ≤ E P)\n    (hpoint : ∀ P, A * E P ≤ D P ∧ D P ≤ B * E P)\n    (levels : Finset (Fin n)) (hn : levels.Nonempty)\n    (hopt : ∀ j ∈ levels, 0 < optimum E j) :\n    A / B * hierarchyFactor E levels hn ≤ hierarchyFactor D levels hn ∧\n    hierarchyFactor D levels hn ≤ B / A * hierarchyFactor E levels hn",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.hierarchy_comparison : ∀ {n : ℕ}\n  (D E : Project.GeneralLossCurvature.Partition (Fin n) → ℝ) {A B : ℝ},\n  0 < A →\n    0 < B →\n      (∀ (P : Project.GeneralLossCurvature.Partition (Fin n)), 0 ≤ E P) →\n        (∀ (P : Project.GeneralLossCurvature.Partition (Fin n)), A * E P ≤ D P ∧ D P ≤ B * E P) →\n          ∀ (levels : Finset (Fin n)) (hn : levels.Nonempty),\n            (∀ j ∈ levels, 0 < Project.GeneralLossCurvature.optimum E j) →\n              A / B * Project.GeneralLossCurvature.hierarchyFactor E levels hn ≤\n                  Project.GeneralLossCurvature.hierarchyFactor D levels hn ∧\n                Project.GeneralLossCurvature.hierarchyFactor D levels hn ≤\n                  B / A * Project.GeneralLossCurvature.hierarchyFactor E levels hn",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.squaredError_nonneg",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 354,
+    "statement": "theorem squaredError_nonneg {I : Type*} [Fintype I] [DecidableEq I]\n    (p η : I → ℝ) (hp : ∀ i, 0 < p i) (P : Partition I) : 0 ≤ squaredError p η P",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.squaredError_nonneg : ∀ {I : Type u_1} [inst : Fintype I] [inst_1 : DecidableEq I]\n  (p η : I → ℝ),\n  (∀ (i : I), 0 < p i) →\n    ∀ (P : Project.GeneralLossCurvature.Partition I), 0 ≤ Project.GeneralLossCurvature.squaredError p η P",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.bounded_curvature_full",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 364,
+    "statement": "theorem bounded_curvature_full {n : ℕ} (φ : ℝ → ℝ) (p η : Fin n → ℝ)\n    (hp : ∀ i, 0 < p i) (_hp_sum : ∑ i, p i = 1)\n    {a b m M : ℝ} (hφ : Curvature φ a b m M) (hη : ∀ i, η i ∈ Icc a b)\n    (levels : Finset (Fin n)) (hn : levels.Nonempty)\n    (hopt : ∀ j ∈ levels, 0 < optimum (squaredError p η) j) :\n    (∀ P, m / 2 * squaredError p η P ≤ distortion φ p η P ∧\n      distortion φ p η P ≤ M / 2 * squaredError p η P) ∧\n    (∀ j, m / 2 * optimum (squaredError p η) j ≤ optimum (distortion φ p η) j ∧\n      optimum (distortion φ p η) j ≤ M / 2 * optimum (squaredError p η) j) ∧\n    (∀ j ∈ levels, 0 < optimum (distortion φ p η) j) ∧\n    (m / M * hierarchyFactor (squaredError p η) levels hn ≤\n        hierarchyFactor (distortion φ p η) levels hn ∧\n      hierarchyFactor (distortion φ p η) levels hn ≤\n        M / m * hierarchyFactor (squaredError p η) levels hn)",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.bounded_curvature_full : ∀ {n : ℕ} (φ : ℝ → ℝ) (p η : Fin n → ℝ),\n  (∀ (i : Fin n), 0 < p i) →\n    ∑ i, p i = 1 →\n      ∀ {a b m M : ℝ},\n        Project.GeneralLossCurvature.Curvature φ a b m M →\n          (∀ (i : Fin n), η i ∈ Set.Icc a b) →\n            ∀ (levels : Finset (Fin n)) (hn : levels.Nonempty),\n              (∀ j ∈ levels,\n                  0 < Project.GeneralLossCurvature.optimum (Project.GeneralLossCurvature.squaredError p η) j) →\n                (∀ (P : Project.GeneralLossCurvature.Partition (Fin n)),\n                    m / 2 * Project.GeneralLossCurvature.squaredError p η P ≤\n                        Project.GeneralLossCurvature.distortion φ p η P ∧\n                      Project.GeneralLossCurvature.distortion φ p η P ≤\n                        M / 2 * Project.GeneralLossCurvature.squaredError p η P) ∧\n                  (∀ (j : Fin n),\n                      m / 2 * Project.GeneralLossCurvature.optimum (Project.GeneralLossCurvature.squaredError p η) j ≤\n                          Project.GeneralLossCurvature.optimum (Project.GeneralLossCurvature.distortion φ p η) j ∧\n                        Project.GeneralLossCurvature.optimum (Project.GeneralLossCurvature.distortion φ p η) j ≤\n                          M / 2 *\n                            Project.GeneralLossCurvature.optimum (Project.GeneralLossCurvature.squaredError p η) j) ∧\n                    (∀ j ∈ levels,\n                        0 < Project.GeneralLossCurvature.optimum (Project.GeneralLossCurvature.distortion φ p η) j) ∧\n                      m / M *\n                            Project.GeneralLossCurvature.hierarchyFactor (Project.GeneralLossCurvature.squaredError p η)\n                              levels hn ≤\n                          Project.GeneralLossCurvature.hierarchyFactor (Project.GeneralLossCurvature.distortion φ p η)\n                            levels hn ∧\n                        Project.GeneralLossCurvature.hierarchyFactor (Project.GeneralLossCurvature.distortion φ p η)\n                            levels hn ≤\n                          M / m *\n                            Project.GeneralLossCurvature.hierarchyFactor (Project.GeneralLossCurvature.squaredError p η)\n                              levels hn",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.one_cell_parts",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 393,
+    "statement": "theorem one_cell_parts {n : ℕ} (P : Partition (Fin n)) (hP : P.parts.card = 1) :\n    P.parts = {Finset.univ}",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.GeneralLossCurvature.one_cell_parts : ∀ {n : ℕ} (P : Project.GeneralLossCurvature.Partition (Fin n)),\n  P.parts.card = 1 → P.parts = {Finset.univ}",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.GeneralLossCurvature.quadratic_source_nonvacuous",
+    "module": "Project.GeneralLossCurvature",
+    "source": "lean/Project/GeneralLossCurvature.lean",
+    "line": 402,
+    "statement": "theorem quadratic_source_nonvacuous :\n    Curvature (fun x : ℝ => x^2) (1/4) (3/4) 2 2 ∧\n    (∀ i : Fin 2, 0 < (fun _ : Fin 2 => (1/2 : ℝ)) i) ∧\n    (∑ _i : Fin 2, (1/2 : ℝ)) = 1 ∧\n    (∀ i : Fin 2, (if i = 0 then (1/4 : ℝ) else 3/4) ∈ Icc (1/4 : ℝ) (3/4)) ∧\n    0 < optimum (squaredError (fun _ : Fin 2 => (1/2 : ℝ))\n      (fun i : Fin 2 => if i = 0 then (1/4 : ℝ) else 3/4)) (0 : Fin 2)",
+    "source_sha256": "f13068b667fe8f567a7b71d9394f440eb2ab64f5ccbfd0ff23d1cfa7e940d08a",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "Project.GeneralLossCurvature.quadratic_source_nonvacuous : Project.GeneralLossCurvature.Curvature (fun x => x ^ 2)\n    (1 / 4) (3 / 4) 2 2 ∧\n  (∀ (i : Fin 2), 0 < (fun x => 1 / 2) i) ∧\n    ∑ _i, 1 / 2 = 1 ∧\n      (∀ (i : Fin 2), (if i = 0 then 1 / 4 else 3 / 4) ∈ Set.Icc (1 / 4) (3 / 4)) ∧\n        0 <\n          Project.GeneralLossCurvature.optimum\n            (Project.GeneralLossCurvature.squaredError (fun x => 1 / 2) fun i => if i = 0 then 1 / 4 else 3 / 4) 0",
+    "type_log": "round4/audits/curvature_20261013T041057291393Z/types_axioms.log"
+  }
+]

@@ -1,0 +1,309 @@
+% DG_MAIN_BEGIN
+\subsection{Deletion norms can change while deletion effects do not}
+\label{sec:deletion-translation}
+Softmax translation symmetry is established\ \cite{dg-kunin}, and
+reparameterization already limits the interpretation of weight magnitude in
+pruning\ \cite{dg-ye}. In the present tanh model, this symmetry also preserves
+the complete finite Adam continuation when corresponding optimizer memories
+and coordinate ages are equal. For $a\in\R^h$, let $\mathcal G_a$ add
+$a_j\mathbf1_6$ to outgoing row $V_j$ and leave every other state coordinate
+unchanged. Every residual row sums to zero, so all four gradient blocks,
+the global clipping multiplier, and the subsequent Adam increments agree.
+Consequently $T_K\mathcal G_aS=\mathcal G_aT_KS$ on prescribed common batches.
+This statement allows arbitrary matched first moments, nonnegative second
+moments, and coordinate ages; it does not require a fresh optimizer.
+
+For a stable unit ID $j$, physical deletion slices parameters and their
+optimizer state together. It satisfies
+$D_j\mathcal G_a=\mathcal G_{a_{-j}}D_j$. Thus both
+\[
+ I_j(S)=R_U(D_jS)-R_U(S),\qquad
+ \operatorname{Rec}_{j,K}(S)=R_U(T_KD_jS)-R_U(T_KS)
+\]
+are unchanged by $\mathcal G_a$, simultaneously for every original ID.
+The recovered comparison uses the same continued full model as its reference.
+Yet the raw outgoing-row norm can select a different ID. An eight-unit,
+six-class construction has squared row norms $(2,8,18,\ldots,18)$; translating
+only the first row changes them to $(26,8,18,\ldots,18)$. The unique minimum
+therefore changes from ID $0$ to ID $1$, while their immediate effects satisfy
+$I_1>I_0>0$ and the complete vectors of immediate and recovered effects remain
+unchanged.
+
+Appendix~\ref{app:deletion-translation} proves these exact-real statements
+for independent state coordinates and finite horizons within the integer-age
+limit. The construction concerns an admissible supplied state, conditional on
+a deletion opportunity being admitted. It asserts no recovered-effect order,
+sign, or numerical size, no training-history reachability, and no invariance
+of the complete structural controller. It also supplies no performance
+guarantee for replacing raw norms by centered norms.
+% DG_MAIN_END
+
+% DG_APPENDIX_BEGIN
+\section{Softmax translation, Adam continuation, and deletion selection}
+\label{app:deletion-translation}
+
+\subsection{State, losses, and the prescribed continuation}
+Use the six-class tanh model of Appendix~\ref{app:contracts}, with
+$W\in\R^{d\times h}$, $b\in\R^h$, $V\in\R^{h\times6}$, and $c\in\R^6$.
+For a nonempty finite batch $B=(X,y)$ with finite inputs and labels in
+$\{0,\ldots,5\}$, write
+\[
+ H=\tanh(XW+\mathbf1_nb^T),\qquad
+ Z=HV+\mathbf1_nc^T,\qquad
+ L_B(S)=\frac1n\sum_{i=1}^n\left(\log\sum_{r=0}^5e^{Z_{ir}}-Z_{i,y_i}\right).
+\]
+The maximum-subtracted evaluation of this expression represents the same
+real function. All results below concern exact real arithmetic.
+
+For each parameter coordinate the state also contains a finite first moment
+$M$, a finite nonnegative second moment $Q$, and a nonnegative integer age
+$A$. These arrays have the parameter shapes and are independent state
+coordinates: modifying one array does not modify another. No cross-array
+storage aliasing is part of this model. Ages are at most the global update
+counter $s$. Hidden units have distinct nonnegative stable IDs less than
+the next-ID counter, with nonnegative birth metadata. All integer metadata
+are initially within the signed 64-bit range. Corresponding states
+have identical metadata, moments, and ages; their initial moments need not
+be zero or arise from a common earlier training history.
+
+Fix any finite sequence of nonempty minibatches $B_1,\ldots,B_K$.
+Each step trains all coordinates, without a structural edit, weight decay,
+or an additional regularizer. Let $g$ denote the concatenation of the four
+ordinary cross-entropy gradient blocks and define
+\[
+ N=\|g\|_2,\qquad
+ \alpha=\min\left\{1,\frac5{\max\{N,10^{-300}\}}\right\},\qquad G=\alpha g.
+\]
+The locally aged Adam update\ \cite{core-adam} used here is, coordinatewise,
+\begin{align}
+ M^+&=.9M+.1G,& Q^+&=.999Q+.001G^2,& A^+&=A+1,\nonumber\\
+ \widehat M&=\frac{M^+}{1-.9^{A^+}},&
+ \widehat Q&=\frac{Q^+}{1-.999^{A^+}},&
+ p^+&=p-.003\frac{\widehat M}{\sqrt{\widehat Q}+10^{-8}}.
+ \label{eq:dg-adam}
+\end{align}
+Local ages, the clipping rule, and its constants are specifications of this
+continuation, rather than additional claims about the original Adam method.
+Let $U_B$ be one such update and let
+$T_K=U_{B_K}\circ\cdots\circ U_{B_1}$, with $T_0$ the identity.
+The notation applies at either the full or the deleted width, always using
+the same prescribed batches. There is no state-dependent stopping rule.
+
+These real updates are defined for every finite $K$ with natural-number
+ages: finite logits give positive softmax denominators, gradients are finite,
+the clipping denominator is positive even at $N=0$, $Q^+\ge0$, and
+$A^+\ge1$ makes both bias-correction denominators positive. The Adam epsilon
+makes its final denominator positive. Induction therefore preserves finite
+real state coordinates. To retain the signed 64-bit age and counter domain,
+we additionally require
+\begin{equation}
+ s+K\le2^{63}-1.
+ \label{eq:dg-horizon}
+\end{equation}
+The initial age bound $A\le s$ then prevents age overflow too. This argument
+does not assert representability of the real trajectory in floating-point
+arithmetic.
+
+\subsection{Gradient equality and finite continuation}
+For a finite $a\in\R^h$, define
+\[
+ \mathcal G_aS:quad V\longmapsto V+a\mathbf1_6^T,
+\]
+leaving $W,b,c$, all optimizer arrays, and all metadata unchanged.
+
+\begin{proposition}[Translation commutes with the specified Adam update]
+\label{prop:dg-adam}
+For every admissible $S$, every $a\in\R^h$, and every batch $B$, the
+probability and cross-entropy vectors of $S$ and $\mathcal G_aS$ agree.
+Their complete gradient arrays and clipping multipliers agree, and
+\[
+ U_B\mathcal G_aS=\mathcal G_aU_BS.
+\]
+For every prescribed finite batch sequence satisfying
+\eqref{eq:dg-horizon},
+\[
+ T_k\mathcal G_aS=\mathcal G_aT_kS\qquad(0\le k\le K).
+\]
+In particular, the two states have equal probability and loss vectors on
+every nonempty finite evaluation set after each step.
+\end{proposition}
+\begin{proof}
+The hidden activations are unchanged, while row $i$ of the logits becomes
+$Z_i+(H_i a)\mathbf1_6^T$. Adding a common scalar to all six logits preserves
+softmax, cross-entropy, and maximum-subtracted logits. Put
+$R=(P-Y)/n$, where $P$ is the softmax matrix and $Y$ the one-hot labels.
+Then $R\mathbf1_6=0$. The hidden backpropagation factor is unchanged because
+\[
+ R(V+a\mathbf1_6^T)^T
+ =RV^T+(R\mathbf1_6)a^T=RV^T.
+\]
+Thus, with $D=(RV^T)\odot(1-H\odot H)$,
+\[
+ g_W=X^TD,\qquad g_b=\mathbf1_n^TD,\qquad
+ g_V=H^TR,\qquad g_c=\mathbf1_n^TR
+\]
+are identical in both states. Their complete squared gradient norms and
+$\alpha$ are identical, including at zero gradient and under active clipping.
+
+Corresponding $M,Q,A$ agree initially. Equal clipped gradients in
+\eqref{eq:dg-adam} give equal updated moments, ages, bias corrections,
+and parameter increments. Subtracting these equal increments preserves
+the difference $a\mathbf1_6^T$ in $V$ and equality of every other coordinate.
+The global counters increment equally and the unit metadata do not change.
+This proves one-step commutation. Repeating it proves the finite-step claim;
+the initial softmax identity supplies the evaluation claim at every step.
+\end{proof}
+
+This is a relation between two trajectories. It does not say that the
+class-common component of a single outgoing row is conserved along either
+trajectory. In particular, coordinatewise Adam increments need not sum to
+zero across classes, even though each residual row does.
+
+\subsection{Stable-ID deletion and the common full continuation}
+Let $j$ be an original stable ID and suppose $h>1$. Define $D_jS$ by removing
+its incoming column, hidden bias, and outgoing row, together with the same
+entries in $M,Q,A$ and the unit's ID and birth metadata. The output bias
+and its optimizer state, the global counter, and the next-ID counter remain
+unchanged. Surviving IDs retain their values and order. Write $a_{-j}$ for
+the vector with the corresponding position removed. Directly from these
+definitions,
+\begin{equation}
+ D_j\mathcal G_aS=\mathcal G_{a_{-j}}D_jS.
+ \label{eq:dg-delete}
+\end{equation}
+
+For a fixed nonempty finite evaluation set $E$, define
+\begin{align}
+ I_j(S)&=L_E(D_jS)-L_E(S),\nonumber\\
+ \operatorname{Rec}_{j,K}(S)&=L_E(T_KD_jS)-L_E(T_KS).
+ \label{eq:dg-effects}
+\end{align}
+Each deleted branch starts from a separate deletion of the same original
+state, with inherited optimizer arrays sliced rather than reset. The full
+reference is the continuation of that original state on the common batches.
+It is shared by all IDs; it is not a deletion performed after full-model
+training. Dependence on the prescribed continuation is substantive:
+fine-tuning and rewinding, for example, define distinct pruning procedures
+\cite{dg-renda}.
+
+\begin{corollary}[Simultaneous invariance of all deletion effects]
+\label{cor:dg-effects}
+Under the preceding hypotheses, for every original stable ID $j$,
+\[
+ I_j(\mathcal G_aS)=I_j(S),\qquad
+ \operatorname{Rec}_{j,K}(\mathcal G_aS)=\operatorname{Rec}_{j,K}(S).
+\]
+The corresponding per-example loss-difference vectors are also equal.
+\end{corollary}
+\begin{proof}
+Equation~\eqref{eq:dg-delete} and Proposition~\ref{prop:dg-adam}, applied
+at width $h-1$, give
+\[
+ T_KD_j\mathcal G_aS
+ =T_K\mathcal G_{a_{-j}}D_jS
+ =\mathcal G_{a_{-j}}T_KD_jS.
+\]
+The full branches similarly satisfy
+$T_K\mathcal G_aS=\mathcal G_aT_KS$. Translation invariance of every
+evaluation loss applies to each branch separately, before and after
+continuation. Subtracting the corresponding loss vectors proves the claim
+and averaging proves \eqref{eq:dg-effects}. The argument holds for every
+ID from the same original state, so it proves simultaneous vector equality.
+\end{proof}
+
+No equality is asserted between the effects of different IDs, or between
+immediate and recovered effects. In the specified two-epoch refit with
+$3102$ training examples and batch size $128$, there are $25$ batches per
+epoch and $K=50$ updates. Equal numbers of updates do not mean equal
+arithmetic work at different widths.
+
+\subsection{A strict change of the minimum-norm deletion}
+\begin{proposition}[Equal effect vectors with different selected IDs]
+\label{prop:dg-selector}
+There are two admissible eight-unit states related by $\mathcal G_a$ for
+which the raw outgoing-row norm has different unique minimizing IDs,
+although the complete immediate and recovered effect vectors agree.
+The two selected IDs have strictly ordered positive immediate effects.
+\end{proposition}
+\begin{proof}
+Take $d=5$, $h=8$, $W=0$, $b_j=1$, and $c=0$. Put
+\[
+ q=(1,-1,0,0,0,0),\qquad
+ (\lambda_0,\ldots,\lambda_7)=(1,2,3,3,3,3,3,3),\qquad
+ V_j=\lambda_jq.
+\]
+Use independently stored zero moments and ages, global counter zero,
+IDs $0,\ldots,7$, next-ID counter $8$, and birth metadata zero.
+At a deletion event with event clock $8$, every unit satisfies the
+two-event probation requirement, and width eight permits one deletion
+within the width bounds $4$ and $48$. Condition on admission of that
+deletion opportunity; admission is not part of the construction's conclusion.
+
+Initially the squared row norms are
+$(2,8,18,18,18,18,18,18)$, so the unique minimum is ID $0$.
+Choose $a=(2,0,\ldots,0)$. The first translated row is
+$(3,1,2,2,2,2)$, with squared norm $26$; all other rows are unchanged.
+The new unique minimum is ID $1$. Metadata and thus probation eligibility
+are unchanged, and the strict minima do not depend on tie breaking.
+
+Take two evaluation examples, both $x=0$ with label $0$.
+Let $t=\tanh(1)>0$. The original full
+logits are $21tq$. Deleting ID $0$ gives $20tq$, whereas deleting ID $1$
+gives $19tq$. For logits $uq$ and label zero the loss is
+\[
+ f(u)=\log(1+e^{-2u}+4e^{-u}),\qquad
+ f'(u)=\frac{-2e^{-2u}-4e^{-u}}{1+e^{-2u}+4e^{-u}}<0.
+\]
+Consequently
+\[
+ I_1=f(19t)-f(21t)>I_0=f(20t)-f(21t)>0.
+\]
+Every hidden activation is the nonzero constant $t$, and every row has a
+nonzero class-centered contribution. Thus the extra six units are not
+zero-contribution padding; no independence or necessity of their features
+is asserted. Corollary~\ref{cor:dg-effects} preserves the entire immediate
+vector and, for any prescribed continuation satisfying the horizon bound,
+the entire recovered vector under this same translation.
+\end{proof}
+
+The displayed strict inequalities concern immediate deletion only. The
+construction gives no ordering, sign, or numerical magnitude for recovered
+effects, no eligibility conclusion for a loss threshold, and no claim that
+these supplied states occur along a particular training run. It does not
+compare overall controller performance. Once the norm selector chooses
+different IDs, the two chosen branches are not the fixed-ID pair in
+Corollary~\ref{cor:dg-effects}; growth, later selection, or stopping may
+depend on quantities outside the symmetry. Exact-real equality likewise
+does not establish floating-point equality or a numerical comparison tolerance.
+
+Finally, if $\bar v=\frac16\sum_{r=0}^5v_r$, orthogonality gives
+\[
+ \|v+a\mathbf1_6\|_2^2
+ =\|v-\bar v\mathbf1_6\|_2^2+6(\bar v+a)^2.
+\]
+The centered norm is therefore invariant under this translation. This
+identity removes one dependence on the parameter representation; it does
+not establish that the centered norm estimates deletion loss or that a
+controller based on it improves performance.
+% DG_APPENDIX_END
+
+% DG_BIB_BEGIN
+\bibitem{dg-kunin}
+Daniel Kunin, Javier Sagastuy-Brena, Surya Ganguli, Daniel L. K. Yamins,
+and Hidenori Tanaka.
+Neural Mechanics: Symmetry and Broken Conservation Laws in Deep Learning
+Dynamics. \emph{ICLR}, 2021.
+\url{https://arxiv.org/abs/2012.04728}.
+
+\bibitem{dg-ye}
+Jianbo Ye, Xin Lu, Zhe Lin, and James Z. Wang.
+Rethinking the Smaller-Norm-Less-Informative Assumption in Channel Pruning
+of Convolution Layers. \emph{ICLR}, 2018.
+\url{https://arxiv.org/abs/1802.00124}.
+
+\bibitem{dg-renda}
+Alex Renda, Jonathan Frankle, and Michael Carbin.
+Comparing Rewinding and Fine-tuning in Neural Network Pruning.
+\emph{ICLR}, 2020.
+\url{https://arxiv.org/abs/2003.02389}.
+% DG_BIB_END

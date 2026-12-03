@@ -1,0 +1,13 @@
+{
+  "task": "R04-T-E15-RESOURCE-CONTRACT01",
+  "schema": "FAIR01-HB03-shared-command-lease-v1",
+  "lock_root": "/private/tmp/fair01-hb03-project-command-leases",
+  "script": "theory_line_20261011/round4/real_execution_contract_v1/command_lease.py",
+  "static": "Each nontrivial command batch holds one atomic slot0/slot1 directory lease until all child commands are reaped. Every role uses this root; theory serializes its own commands and children to one compute thread.",
+  "target": "E15 must acquire BOTH slots exclusively before any actual target phase and retain them through learner/audit/cleanup/reaping. Theory and F21 do not run commands while either target lease is held. No target is admitted by a command lease.",
+  "no_stale_auto_recovery": true,
+  "scope": "cooperating project roles only, not hostile-process prevention or OS-wide CPU guarantees",
+  "bootstrap": "Only minimal gate/lease discovery and lease protocol publication precede adoption; no target/model/data/probe work.",
+  "fallback": "If a peer cannot use this wrapper, freeze recorded serialized phases with the same two-slot exclusivity before nontrivial overlapping batches. Busy leases do not authorize bypass.",
+  "role_ledgers": "Each role chooses a JSONL ledger under its own output or messages directory. Failed lease acquisitions are recorded; they do not launch the command."
+}

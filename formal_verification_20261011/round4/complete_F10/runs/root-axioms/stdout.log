@@ -1,0 +1,555 @@
+Project.OrientationWitnessGeometry.D : Fin 2 → Fin 3 → ℝ
+'Project.OrientationWitnessGeometry.D' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessGeometry.D : Fin 2 → Fin 3 → ℝ :=
+Matrix.vecCons.{0} Project.BirthWitnessGeometry.q₁
+  (Matrix.vecCons.{0} Project.BirthWitnessGeometry.q₂ Matrix.vecEmpty.{0})
+Project.OrientationWitnessGeometry.Q : Fin 2 → Fin 2 → ℝ
+'Project.OrientationWitnessGeometry.Q' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessGeometry.Q : Fin 2 → Fin 2 → ℝ :=
+Matrix.vecCons.{0}
+  (Matrix.vecCons.{0} (HDiv.hDiv.{0, 0, 0} 1 √2) (Matrix.vecCons.{0} (HDiv.hDiv.{0, 0, 0} (-1) √2) Matrix.vecEmpty.{0}))
+  (Matrix.vecCons.{0}
+    (Matrix.vecCons.{0} (HDiv.hDiv.{0, 0, 0} 1 √2) (Matrix.vecCons.{0} (HDiv.hDiv.{0, 0, 0} 1 √2) Matrix.vecEmpty.{0}))
+    Matrix.vecEmpty.{0})
+Project.OrientationWitnessGeometry.rotated : Fin 2 → Fin 3 → ℝ
+'Project.OrientationWitnessGeometry.rotated' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessGeometry.rotated : Fin 2 → Fin 3 → ℝ :=
+Project.OrthogonalBirthControl.rotate.{0, 0} Project.OrientationWitnessGeometry.D Project.OrientationWitnessGeometry.Q
+Project.OrientationWitnessGeometry.g : Fin 2 → Fin 3 → ℝ
+'Project.OrientationWitnessGeometry.g' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessGeometry.g : Fin 2 → Fin 3 → ℝ :=
+fun j => Project.BirthWitnessGeometry.gradient (Project.OrientationWitnessGeometry.D j)
+Project.OrientationWitnessGeometry.gRot : Fin 2 → Fin 3 → ℝ
+'Project.OrientationWitnessGeometry.gRot' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessGeometry.gRot : Fin 2 → Fin 3 → ℝ :=
+fun j => Project.BirthWitnessGeometry.gradient (Project.OrientationWitnessGeometry.rotated j)
+Project.OrientationWitnessGeometry.frame_D : Project.OrthogonalBirthRemainder.Frame.{0, 0}
+  Project.OrientationWitnessGeometry.D
+'Project.OrientationWitnessGeometry.frame_D' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessGeometry.orthogonal_Q : Project.OrthogonalBirthControl.Orthogonal.{0}
+  Project.OrientationWitnessGeometry.Q
+'Project.OrientationWitnessGeometry.orthogonal_Q' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessGeometry.rotation_determinant : Eq.{1}
+  (HSub.hSub.{0, 0, 0}
+    (HMul.hMul.{0, 0, 0} (Project.OrientationWitnessGeometry.Q 0 0) (Project.OrientationWitnessGeometry.Q 1 1))
+    (HMul.hMul.{0, 0, 0} (Project.OrientationWitnessGeometry.Q 0 1) (Project.OrientationWitnessGeometry.Q 1 0)))
+  1
+'Project.OrientationWitnessGeometry.rotation_determinant' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessGeometry.frame_rotated : Project.OrthogonalBirthRemainder.Frame.{0, 0}
+  Project.OrientationWitnessGeometry.rotated
+'Project.OrientationWitnessGeometry.frame_rotated' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessGeometry.g_eq : Eq.{1} Project.OrientationWitnessGeometry.g
+  (Matrix.vecCons.{0} (Matrix.vecCons.{0} 2 (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} 0 Matrix.vecEmpty.{0})))
+    (Matrix.vecCons.{0} (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} 1 (Matrix.vecCons.{0} 0 Matrix.vecEmpty.{0})))
+      Matrix.vecEmpty.{0}))
+'Project.OrientationWitnessGeometry.g_eq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessGeometry.actual_incoming_D : Eq.{1}
+  (Project.BirthStep.incoming.{0, 0, 0}
+    (Project.FrozenBirthLoss.moment.{0, 0, 0} Project.BirthWitnessGeometry.inputs Project.BirthWitnessGeometry.labels
+      Project.BirthWitnessGeometry.baseLogits)
+    Project.OrientationWitnessGeometry.D)
+  Project.OrientationWitnessGeometry.g
+'Project.OrientationWitnessGeometry.actual_incoming_D' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessGeometry.actual_incoming_rotated : Eq.{1}
+  (Project.BirthStep.incoming.{0, 0, 0}
+    (Project.FrozenBirthLoss.moment.{0, 0, 0} Project.BirthWitnessGeometry.inputs Project.BirthWitnessGeometry.labels
+      Project.BirthWitnessGeometry.baseLogits)
+    Project.OrientationWitnessGeometry.rotated)
+  Project.OrientationWitnessGeometry.gRot
+'Project.OrientationWitnessGeometry.actual_incoming_rotated' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessGeometry.gRot_rotate : Eq.{1} Project.OrientationWitnessGeometry.gRot
+  (Project.OrthogonalBirthControl.rotate.{0, 0} Project.OrientationWitnessGeometry.g
+    Project.OrientationWitnessGeometry.Q)
+'Project.OrientationWitnessGeometry.gRot_rotate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessGeometry.gRot_eq : Eq.{1} Project.OrientationWitnessGeometry.gRot
+  (Matrix.vecCons.{0}
+    (Matrix.vecCons.{0} (√2) (Matrix.vecCons.{0} (HDiv.hDiv.{0, 0, 0} 1 √2) (Matrix.vecCons.{0} 0 Matrix.vecEmpty.{0})))
+    (Matrix.vecCons.{0}
+      (Matrix.vecCons.{0} (Neg.neg.{0} √2)
+        (Matrix.vecCons.{0} (HDiv.hDiv.{0, 0, 0} 1 √2) (Matrix.vecCons.{0} 0 Matrix.vecEmpty.{0})))
+      Matrix.vecEmpty.{0}))
+'Project.OrientationWitnessGeometry.gRot_eq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessGeometry.gradient_squaredNorm : Eq.{1}
+    (Project.OrthogonalBirthRemainder.squaredNorm.{0, 0} Project.OrientationWitnessGeometry.g) 5 ∧
+  Eq.{1} (Project.OrthogonalBirthRemainder.squaredNorm.{0, 0} Project.OrientationWitnessGeometry.gRot) 5
+'Project.OrientationWitnessGeometry.gradient_squaredNorm' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessGeometry.score_D : ∀ (τ : ℝ),
+  Eq.{1} (Project.OrthogonalBirthControl.blockScore.{0, 0} τ Project.OrientationWitnessGeometry.g)
+    (HAdd.hAdd.{0, 0, 0} (HDiv.hDiv.{0, 0, 0} 4 (HAdd.hAdd.{0, 0, 0} 2 τ))
+      (HDiv.hDiv.{0, 0, 0} 1 (HAdd.hAdd.{0, 0, 0} 1 τ)))
+'Project.OrientationWitnessGeometry.score_D' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessGeometry.score_rotated : ∀ (τ : ℝ),
+  Eq.{1} (Project.OrthogonalBirthControl.blockScore.{0, 0} τ Project.OrientationWitnessGeometry.gRot)
+    (HAdd.hAdd.{0, 0, 0} (HDiv.hDiv.{0, 0, 0} 4 (HAdd.hAdd.{0, 0, 0} (√2) τ))
+      (HDiv.hDiv.{0, 0, 0} 1 (HAdd.hAdd.{0, 0, 0} (HDiv.hDiv.{0, 0, 0} 1 √2) τ)))
+'Project.OrientationWitnessGeometry.score_rotated' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessGeometry.score_strict : ∀ (τ : ℝ),
+  LE.le.{0} 0 τ →
+    LT.lt.{0} (Project.OrthogonalBirthControl.blockScore.{0, 0} τ Project.OrientationWitnessGeometry.g)
+      (Project.OrthogonalBirthControl.blockScore.{0, 0} τ Project.OrientationWitnessGeometry.gRot)
+'Project.OrientationWitnessGeometry.score_strict' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessGeometry.score_zero : Eq.{1}
+    (Project.OrthogonalBirthControl.blockScore.{0, 0} 0 Project.OrientationWitnessGeometry.g) 3 ∧
+  Eq.{1} (Project.OrthogonalBirthControl.blockScore.{0, 0} 0 Project.OrientationWitnessGeometry.gRot)
+    (HMul.hMul.{0, 0, 0} 3 √2)
+'Project.OrientationWitnessGeometry.score_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessGeometry.score_limits : Filter.Tendsto.{0, 0}
+    (fun ε => Project.OrthogonalBirthControl.blockScore.{0, 0} ε Project.OrientationWitnessGeometry.g) (nhds.{0} 0)
+    (nhds.{0} 3) ∧
+  Filter.Tendsto.{0, 0}
+    (fun ε => Project.OrthogonalBirthControl.blockScore.{0, 0} ε Project.OrientationWitnessGeometry.gRot) (nhds.{0} 0)
+    (nhds.{0} (HMul.hMul.{0, 0, 0} 3 √2))
+'Project.OrientationWitnessGeometry.score_limits' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessGeometry.score_gap_lower : ∀ (τ : ℝ),
+  LT.lt.{0} 0 τ →
+    LE.le.{0} (HSub.hSub.{0, 0, 0} (HSub.hSub.{0, 0, 0} (HMul.hMul.{0, 0, 0} 3 √2) 3) (HMul.hMul.{0, 0, 0} 4 τ))
+      (HSub.hSub.{0, 0, 0} (Project.OrthogonalBirthControl.blockScore.{0, 0} τ Project.OrientationWitnessGeometry.gRot)
+        (Project.OrthogonalBirthControl.blockScore.{0, 0} τ Project.OrientationWitnessGeometry.g))
+'Project.OrientationWitnessGeometry.score_gap_lower' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessGeometry.epsilon_score_gap : LT.lt.{0} (31 / 25)
+  (HSub.hSub.{0, 0, 0}
+    (Project.OrthogonalBirthControl.blockScore.{0, 0} (1 / 100000000) Project.OrientationWitnessGeometry.gRot)
+    (Project.OrthogonalBirthControl.blockScore.{0, 0} (1 / 100000000) Project.OrientationWitnessGeometry.g))
+'Project.OrientationWitnessGeometry.epsilon_score_gap' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessGeometry.phi_square_le_one : ∀ (τ x : ℝ),
+  LT.lt.{0} 0 τ → LE.le.{0} (HPow.hPow.{0, 0, 0} (Project.BirthStep.phi τ x) 2) 1
+'Project.OrientationWitnessGeometry.phi_square_le_one' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessGeometry.phi_norm_bounds : ∀ (τ : ℝ),
+  LT.lt.{0} 0 τ →
+    LE.le.{0}
+        (Project.OrthogonalBirthRemainder.squaredNorm.{0, 0} fun j a =>
+          Project.BirthStep.phi τ (Project.OrientationWitnessGeometry.g j a))
+        2 ∧
+      LE.le.{0}
+        (Project.OrthogonalBirthRemainder.squaredNorm.{0, 0} fun j a =>
+          Project.BirthStep.phi τ (Project.OrientationWitnessGeometry.gRot j a))
+        4
+'Project.OrientationWitnessGeometry.phi_norm_bounds' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessModel.initial : (Fin 2 → Fin 3 → ℝ) →
+  Project.DuplicationConjugacy.State.{0, 0, 0} (Fin 3) (Sum.{0, 0} Unit (Fin 2)) (Fin 3)
+'Project.OrientationWitnessModel.initial' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessModel.initial : (Fin 2 → Fin 3 → ℝ) →
+  Project.DuplicationConjugacy.State.{0, 0, 0} (Fin 3) (Sum.{0, 0} Unit (Fin 2)) (Fin 3) :=
+fun v => Project.OrthogonalBirthControl.birth.{0, 0, 0, 0} Project.BirthWitnessModel.oldState v
+Project.OrientationWitnessModel.g : (Fin 2 → Fin 3 → ℝ) → Fin 2 → Fin 3 → ℝ
+'Project.OrientationWitnessModel.g' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessModel.g : (Fin 2 → Fin 3 → ℝ) → Fin 2 → Fin 3 → ℝ :=
+fun v j a => Project.BirthWitnessGeometry.gradient (v j) a
+Project.OrientationWitnessModel.zeroOldGradient : Project.DuplicationConjugacy.Gradient.{0, 0, 0} (Fin 3) Unit (Fin 3)
+'Project.OrientationWitnessModel.zeroOldGradient' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessModel.zeroOldGradient : Project.DuplicationConjugacy.Gradient.{0, 0, 0} (Fin 3) Unit
+  (Fin 3) :=
+Project.DuplicationConjugacy.Gradient.mk.{0, 0, 0} (fun x x_1 => 0) (fun x x_1 => 0) fun x => 0
+Project.OrientationWitnessModel.expectedGradient : (Fin 2 → Fin 3 → ℝ) →
+  Project.DuplicationConjugacy.Gradient.{0, 0, 0} (Fin 3) (Sum.{0, 0} Unit (Fin 2)) (Fin 3)
+'Project.OrientationWitnessModel.expectedGradient' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessModel.expectedGradient : (Fin 2 → Fin 3 → ℝ) →
+  Project.DuplicationConjugacy.Gradient.{0, 0, 0} (Fin 3) (Sum.{0, 0} Unit (Fin 2)) (Fin 3) :=
+fun v =>
+  Project.OrthogonalBirthControl.birthGradient.{0, 0, 0, 0} Project.OrientationWitnessModel.zeroOldGradient
+    (Project.OrientationWitnessModel.g v)
+Project.OrientationWitnessModel.newGradient_eq : ∀ (v : Fin 2 → Fin 3 → ℝ),
+  Eq.{1}
+    (Project.OrthogonalBirthControl.newGradient.{0, 0, 0, 0} Project.BirthWitnessModel.batch
+      Project.BirthWitnessModel.oldState v)
+    (Project.OrientationWitnessModel.g v)
+'Project.OrientationWitnessModel.newGradient_eq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessModel.initial_rawGradient : ∀ (v : Fin 2 → Fin 3 → ℝ),
+  Eq.{1}
+    (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+      (Project.OrientationWitnessModel.initial v))
+    (Project.OrientationWitnessModel.expectedGradient v)
+'Project.OrientationWitnessModel.initial_rawGradient' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessModel.actual_gradient_norm : ∀ (v : Fin 2 → Fin 3 → ℝ),
+  Eq.{1}
+    (Project.DuplicationConjugacy.norm.{0, 0, 0}
+      (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+        (Project.OrientationWitnessModel.initial v)))
+    √(∑ j, ∑ a, HPow.hPow.{0, 0, 0} (Project.OrientationWitnessModel.g v j a) 2)
+'Project.OrientationWitnessModel.actual_gradient_norm' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessModel.source_floor_factor_one : ∀ (v : Fin 2 → Fin 3 → ℝ),
+  LE.le.{0}
+      (Project.DuplicationConjugacy.norm.{0, 0, 0}
+        (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+          (Project.OrientationWitnessModel.initial v)))
+      5 →
+    Eq.{1}
+      (Project.DuplicationConjugacy.floorClipFactor 5 Project.BirthWitnessModel.sourceNormFloor
+        (Project.DuplicationConjugacy.norm.{0, 0, 0}
+          (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+            (Project.OrientationWitnessModel.initial v))))
+      1
+'Project.OrientationWitnessModel.source_floor_factor_one' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessModel.clipping_inactive : ∀ (v : Fin 2 → Fin 3 → ℝ),
+  LE.le.{0}
+      (Project.DuplicationConjugacy.norm.{0, 0, 0}
+        (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+          (Project.OrientationWitnessModel.initial v)))
+      5 →
+    Eq.{1}
+      (Project.DuplicationConjugacy.clippedGradient.{0, 0, 0}
+        (Project.DuplicationConjugacy.floorClipFactor 5 Project.BirthWitnessModel.sourceNormFloor)
+        (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+          (Project.OrientationWitnessModel.initial v)))
+      (Project.OrientationWitnessModel.expectedGradient v)
+'Project.OrientationWitnessModel.clipping_inactive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessModel.after : ℝ →
+  ℝ →
+    ℝ → ℝ → (Fin 2 → Fin 3 → ℝ) → Project.DuplicationConjugacy.State.{0, 0, 0} (Fin 3) (Sum.{0, 0} Unit (Fin 2)) (Fin 3)
+'Project.OrientationWitnessModel.after' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessModel.after : ℝ →
+  ℝ →
+    ℝ →
+      ℝ →
+        (Fin 2 → Fin 3 → ℝ) → Project.DuplicationConjugacy.State.{0, 0, 0} (Fin 3) (Sum.{0, 0} Unit (Fin 2)) (Fin 3) :=
+fun β₁ β₂ ε η v =>
+  Project.DuplicationConjugacy.update.{0, 0, 0} β₁ β₂ ε η
+    (Project.DuplicationConjugacy.floorClipFactor 5 Project.BirthWitnessModel.sourceNormFloor)
+    Project.BirthWitnessModel.batch (Project.OrientationWitnessModel.initial v)
+Project.OrientationWitnessModel.after_full_state : ∀ (β₁ β₂ ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ),
+  LE.le.{0}
+      (Project.DuplicationConjugacy.norm.{0, 0, 0}
+        (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+          (Project.OrientationWitnessModel.initial v)))
+      5 →
+    Eq.{1} (Project.OrientationWitnessModel.after β₁ β₂ ε η v)
+      (Project.DuplicationConjugacy.applyGradient.{0, 0, 0} β₁ β₂ ε η (Project.OrientationWitnessModel.initial v)
+        (Project.OrientationWitnessModel.expectedGradient v))
+'Project.OrientationWitnessModel.after_full_state' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.OrientationWitnessModel.after_incoming : ∀ {β₁ β₂ : ℝ},
+  LT.lt.{0} β₁ 1 →
+    LT.lt.{0} β₂ 1 →
+      ∀ (ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ),
+        LE.le.{0}
+            (Project.DuplicationConjugacy.norm.{0, 0, 0}
+              (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+                (Project.OrientationWitnessModel.initial v)))
+            5 →
+          Eq.{1}
+            (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0}
+              (Project.OrientationWitnessModel.after β₁ β₂ ε η v))
+            (Project.BirthStep.appendU.{0, 0, 0} (fun x x_1 => 0) fun j a =>
+              HMul.hMul.{0, 0, 0} (Neg.neg.{0} η) (Project.BirthStep.phi ε (Project.OrientationWitnessModel.g v j a)))
+'Project.OrientationWitnessModel.after_incoming' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.OrientationWitnessModel.after_outgoing : ∀ {β₁ β₂ : ℝ},
+  LT.lt.{0} β₁ 1 →
+    LT.lt.{0} β₂ 1 →
+      ∀ (ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ),
+        LE.le.{0}
+            (Project.DuplicationConjugacy.norm.{0, 0, 0}
+              (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+                (Project.OrientationWitnessModel.initial v)))
+            5 →
+          Eq.{1}
+            (Project.DuplicationConjugacy.outgoingParameters.{0, 0, 0}
+              (Project.OrientationWitnessModel.after β₁ β₂ ε η v))
+            (Project.BirthStep.appendV.{0, 0, 0} (fun x => Project.BirthWitnessGeometry.q₀) v)
+'Project.OrientationWitnessModel.after_outgoing' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.OrientationWitnessModel.after_bias : ∀ {β₁ β₂ : ℝ},
+  LT.lt.{0} β₁ 1 →
+    LT.lt.{0} β₂ 1 →
+      ∀ (ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ),
+        LE.le.{0}
+            (Project.DuplicationConjugacy.norm.{0, 0, 0}
+              (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+                (Project.OrientationWitnessModel.initial v)))
+            5 →
+          Eq.{1}
+            (Project.DuplicationConjugacy.biasParameters.{0, 0, 0} (Project.OrientationWitnessModel.after β₁ β₂ ε η v))
+            fun x => 0
+'Project.OrientationWitnessModel.after_bias' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessModel.fresh_zero_step : ∀ (β₁ β₂ ε η p : ℝ),
+  Eq.{1} (Project.DuplicationConjugacy.coordinateStep β₁ β₂ ε η 0 (Project.OrdinaryDuplicationWitness.fresh p))
+    { parameter := p, first := 0, second := 0, age := 1 }
+'Project.OrientationWitnessModel.fresh_zero_step' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessModel.after_old_coordinate_states : ∀ (β₁ β₂ ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ),
+  LE.le.{0}
+      (Project.DuplicationConjugacy.norm.{0, 0, 0}
+        (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+          (Project.OrientationWitnessModel.initial v)))
+      5 →
+    (∀ (a : Fin 3),
+        Eq.{1}
+          (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} (Project.OrientationWitnessModel.after β₁ β₂ ε η v)
+            (Sum.inl.{0, 0} ()) a)
+          { parameter := 0, first := 0, second := 0, age := 1 }) ∧
+      (∀ (k : Fin 3),
+          Eq.{1}
+            (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} (Project.OrientationWitnessModel.after β₁ β₂ ε η v)
+              (Sum.inl.{0, 0} ()) k)
+            { parameter := Project.BirthWitnessGeometry.q₀ k, first := 0, second := 0, age := 1 }) ∧
+        ∀ (k : Fin 3),
+          Eq.{1}
+            (Project.DuplicationConjugacy.State.bias.{0, 0, 0} (Project.OrientationWitnessModel.after β₁ β₂ ε η v) k)
+            { parameter := 0, first := 0, second := 0, age := 1 }
+'Project.OrientationWitnessModel.after_old_coordinate_states' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessModel.initial_coordinates : ∀ (v : Fin 2 → Fin 3 → ℝ),
+  (∀ (j : Sum.{0, 0} Unit (Fin 2)) (a : Fin 3),
+      Eq.{1} (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} (Project.OrientationWitnessModel.initial v) j a)
+        { parameter := 0, first := 0, second := 0, age := 0 }) ∧
+    (∀ (k : Fin 3),
+        Eq.{1}
+          (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} (Project.OrientationWitnessModel.initial v)
+            (Sum.inl.{0, 0} ()) k)
+          { parameter := Project.BirthWitnessGeometry.q₀ k, first := 0, second := 0, age := 0 }) ∧
+      (∀ (j : Fin 2) (k : Fin 3),
+          Eq.{1}
+            (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} (Project.OrientationWitnessModel.initial v)
+              (Sum.inr.{0, 0} j) k)
+            { parameter := v j k, first := 0, second := 0, age := 0 }) ∧
+        (∀ (k : Fin 3),
+            Eq.{1} (Project.DuplicationConjugacy.State.bias.{0, 0, 0} (Project.OrientationWitnessModel.initial v) k)
+              { parameter := 0, first := 0, second := 0, age := 0 }) ∧
+          Eq.{1} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} (Project.OrientationWitnessModel.initial v)) 0
+'Project.OrientationWitnessModel.initial_coordinates' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessModel.initial_extends_old : ∀ (v : Fin 2 → Fin 3 → ℝ),
+  Eq.{1} (Project.OrthogonalBirthControl.oldPart.{0, 0, 0, 0} (Project.OrientationWitnessModel.initial v))
+    Project.BirthWitnessModel.oldState
+'Project.OrientationWitnessModel.initial_extends_old' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessModel.initial_variance : ∀ (v : Fin 2 → Fin 3 → ℝ),
+  Project.DuplicationConjugacy.NonnegativeVariance.{0, 0, 0} (Project.OrientationWitnessModel.initial v)
+'Project.OrientationWitnessModel.initial_variance' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessModel.initial_logits : ∀ (v : Fin 2 → Fin 3 → ℝ) (x : Fin 3 → ℝ),
+  Eq.{1} (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.OrientationWitnessModel.initial v) x) fun x => 0
+'Project.OrientationWitnessModel.initial_logits' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessModel.after_ages_and_clock : ∀ (β₁ β₂ ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ),
+  (∀ (j : Sum.{0, 0} Unit (Fin 2)) (a : Fin 3),
+      Eq.{1}
+        (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} (Project.OrientationWitnessModel.after β₁ β₂ ε η v) j
+            a).age
+        1) ∧
+    (∀ (j : Sum.{0, 0} Unit (Fin 2)) (k : Fin 3),
+        Eq.{1}
+          (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} (Project.OrientationWitnessModel.after β₁ β₂ ε η v) j
+              k).age
+          1) ∧
+      (∀ (k : Fin 3),
+          Eq.{1}
+            (Project.DuplicationConjugacy.State.bias.{0, 0, 0} (Project.OrientationWitnessModel.after β₁ β₂ ε η v)
+                k).age
+            1) ∧
+        Eq.{1} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} (Project.OrientationWitnessModel.after β₁ β₂ ε η v))
+          1
+'Project.OrientationWitnessModel.after_ages_and_clock' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.OrientationWitnessModel.positive_denominators : ∀ {ε : ℝ},
+  LT.lt.{0} 0 ε →
+    ∀ (β₂ : ℝ) (v : Fin 2 → Fin 3 → ℝ),
+      Project.DuplicationConjugacy.PositiveDenominators.{0, 0, 0} β₂ ε (Project.OrientationWitnessModel.initial v)
+        (Project.DuplicationConjugacy.clippedGradient.{0, 0, 0}
+          (Project.DuplicationConjugacy.floorClipFactor 5 Project.BirthWitnessModel.sourceNormFloor)
+          (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+            (Project.OrientationWitnessModel.initial v)))
+'Project.OrientationWitnessModel.positive_denominators' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.OrientationWitnessModel.complete_step_loss : ∀ {β₁ β₂ : ℝ},
+  LT.lt.{0} β₁ 1 →
+    LT.lt.{0} β₂ 1 →
+      ∀ (ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ),
+        LE.le.{0}
+            (Project.DuplicationConjugacy.norm.{0, 0, 0}
+              (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+                (Project.OrientationWitnessModel.initial v)))
+            5 →
+          Eq.{1}
+            (Project.DuplicationConjugacy.evaluationCE.{0, 0, 0} (Project.OrientationWitnessModel.after β₁ β₂ ε η v)
+              Project.BirthWitnessModel.batch)
+            (Project.FrozenBirthLoss.loss.{0, 0, 0, 0} Project.BirthWitnessGeometry.inputs
+              Project.BirthWitnessGeometry.labels Project.BirthWitnessGeometry.baseLogits
+              (fun j a =>
+                HMul.hMul.{0, 0, 0} (Neg.neg.{0} η) (Project.BirthStep.phi ε (Project.OrientationWitnessModel.g v j a)))
+              v)
+'Project.OrientationWitnessModel.complete_step_loss' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessBounds.epsilon : ℝ
+'Project.OrientationWitnessBounds.epsilon' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessBounds.epsilon : ℝ :=
+1 / 100000000
+Project.OrientationWitnessBounds.rate : ℝ
+'Project.OrientationWitnessBounds.rate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessBounds.rate : ℝ :=
+3 / 1000
+Project.OrientationWitnessBounds.updateBlock : (Fin 2 → Fin 3 → ℝ) → Fin 2 → Fin 3 → ℝ
+'Project.OrientationWitnessBounds.updateBlock' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessBounds.updateBlock : (Fin 2 → Fin 3 → ℝ) → Fin 2 → Fin 3 → ℝ :=
+fun v j a =>
+  Project.BirthStep.phi Project.OrientationWitnessBounds.epsilon (Project.BirthWitnessGeometry.gradient (v j) a)
+Project.OrientationWitnessBounds.afterLoss : (Fin 2 → Fin 3 → ℝ) → ℝ
+'Project.OrientationWitnessBounds.afterLoss' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessBounds.afterLoss : (Fin 2 → Fin 3 → ℝ) → ℝ :=
+fun v =>
+  Project.FrozenBirthLoss.loss.{0, 0, 0, 0} Project.BirthWitnessGeometry.inputs Project.BirthWitnessGeometry.labels
+    Project.BirthWitnessGeometry.baseLogits
+    (fun j a =>
+      HMul.hMul.{0, 0, 0} (Neg.neg.{0} Project.OrientationWitnessBounds.rate)
+        (Project.OrientationWitnessBounds.updateBlock v j a))
+    v
+Project.OrientationWitnessBounds.curvature_bound : LT.lt.{0}
+  (HMul.hMul.{0, 0, 0} 16 (Project.OrthogonalBirthRemainder.blockConstant 1)) 26
+'Project.OrientationWitnessBounds.curvature_bound' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessBounds.actual_hessian_bound : ∀ (v : Fin 2 → Fin 3 → ℝ),
+  Project.OrthogonalBirthRemainder.Frame.{0, 0} v →
+    ∀ (U : EuclideanSpace.{0, 0} ℝ (Prod.{0, 0} (Fin 2) (Fin 3))),
+      LT.lt.{0}
+        (norm.{0}
+          (fderiv.{0, 0, 0} ℝ
+            (fderiv.{0, 0, 0} ℝ
+              (Project.OrthogonalBirthRemainder.euclideanLoss.{0, 0, 0, 0} Project.BirthWitnessGeometry.inputs
+                Project.BirthWitnessGeometry.labels Project.BirthWitnessGeometry.baseLogits v))
+            U))
+        26
+'Project.OrientationWitnessBounds.actual_hessian_bound' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessBounds.initial_loss : ∀ (v : Fin 2 → Fin 3 → ℝ),
+  Eq.{1}
+    (Project.FrozenBirthLoss.loss.{0, 0, 0, 0} Project.BirthWitnessGeometry.inputs Project.BirthWitnessGeometry.labels
+      Project.BirthWitnessGeometry.baseLogits (fun x x_1 => 0) v)
+    (Real.log 3)
+'Project.OrientationWitnessBounds.initial_loss' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessBounds.actual_remainder : ∀ (v : Fin 2 → Fin 3 → ℝ),
+  Project.OrthogonalBirthRemainder.Frame.{0, 0} v →
+    LE.le.{0}
+      (abs.{0}
+        (HAdd.hAdd.{0, 0, 0} (HSub.hSub.{0, 0, 0} (Project.OrientationWitnessBounds.afterLoss v) (Real.log 3))
+          (HMul.hMul.{0, 0, 0} Project.OrientationWitnessBounds.rate
+            (Project.OrthogonalBirthControl.blockScore.{0, 0} Project.OrientationWitnessBounds.epsilon fun j =>
+              Project.BirthWitnessGeometry.gradient (v j)))))
+      (HMul.hMul.{0, 0, 0}
+        (HMul.hMul.{0, 0, 0}
+          (HDiv.hDiv.{0, 0, 0} (HMul.hMul.{0, 0, 0} 16 (Project.OrthogonalBirthRemainder.blockConstant 1)) 2)
+          (HPow.hPow.{0, 0, 0} Project.OrientationWitnessBounds.rate 2))
+        (Project.OrthogonalBirthRemainder.squaredNorm.{0, 0} (Project.OrientationWitnessBounds.updateBlock v)))
+'Project.OrientationWitnessBounds.actual_remainder' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessBounds.same_projector : ∀ (c d : Fin 3),
+  Eq.{1}
+    (∑ j,
+      HMul.hMul.{0, 0, 0} (Project.OrientationWitnessGeometry.rotated j c)
+        (Project.OrientationWitnessGeometry.rotated j d))
+    (∑ j, HMul.hMul.{0, 0, 0} (Project.OrientationWitnessGeometry.D j c) (Project.OrientationWitnessGeometry.D j d))
+'Project.OrientationWitnessBounds.same_projector' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessBounds.same_span : ∀ (w : Fin 3 → ℝ),
+  (∃ a, ∀ (c : Fin 3), Eq.{1} (w c) (∑ j, HMul.hMul.{0, 0, 0} (a j) (Project.OrientationWitnessGeometry.rotated j c))) ↔
+    ∃ b, ∀ (c : Fin 3), Eq.{1} (w c) (∑ j, HMul.hMul.{0, 0, 0} (b j) (Project.OrientationWitnessGeometry.D j c))
+'Project.OrientationWitnessBounds.same_span' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessBounds.same_unit_scale : ∀ (j : Fin 2),
+  Eq.{1} (√(∑ c, HPow.hPow.{0, 0, 0} (Project.OrientationWitnessGeometry.D j c) 2)) 1 ∧
+    Eq.{1} (√(∑ c, HPow.hPow.{0, 0, 0} (Project.OrientationWitnessGeometry.rotated j c) 2)) 1
+'Project.OrientationWitnessBounds.same_unit_scale' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessBounds.source_svd_directions : (Eq.{1}
+    (Project.BirthWitnessSpectral.sourceLeftGram Project.BirthWitnessGeometry.q₁) fun k =>
+    HMul.hMul.{0, 0, 0} 4 (Project.BirthWitnessGeometry.q₁ k)) ∧
+  Eq.{1} (Project.BirthWitnessSpectral.sourceLeftGram Project.BirthWitnessGeometry.q₂) Project.BirthWitnessGeometry.q₂
+'Project.OrientationWitnessBounds.source_svd_directions' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessBounds.complete_norms : Eq.{1}
+    (Project.DuplicationConjugacy.norm.{0, 0, 0}
+      (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+        (Project.OrientationWitnessModel.initial Project.OrientationWitnessGeometry.D)))
+    √5 ∧
+  Eq.{1}
+    (Project.DuplicationConjugacy.norm.{0, 0, 0}
+      (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+        (Project.OrientationWitnessModel.initial Project.OrientationWitnessGeometry.rotated)))
+    √5
+'Project.OrientationWitnessBounds.complete_norms' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessBounds.complete_norms_below_five : LT.lt.{0}
+    (Project.DuplicationConjugacy.norm.{0, 0, 0}
+      (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+        (Project.OrientationWitnessModel.initial Project.OrientationWitnessGeometry.D)))
+    5 ∧
+  LT.lt.{0}
+    (Project.DuplicationConjugacy.norm.{0, 0, 0}
+      (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+        (Project.OrientationWitnessModel.initial Project.OrientationWitnessGeometry.rotated)))
+    5
+'Project.OrientationWitnessBounds.complete_norms_below_five' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessBounds.update_norms : LE.le.{0}
+    (Project.OrthogonalBirthRemainder.squaredNorm.{0, 0}
+      (Project.OrientationWitnessBounds.updateBlock Project.OrientationWitnessGeometry.D))
+    2 ∧
+  LE.le.{0}
+    (Project.OrthogonalBirthRemainder.squaredNorm.{0, 0}
+      (Project.OrientationWitnessBounds.updateBlock Project.OrientationWitnessGeometry.rotated))
+    4
+'Project.OrientationWitnessBounds.update_norms' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessBounds.combined_remainder_strict : LT.lt.{0}
+  (HAdd.hAdd.{0, 0, 0}
+    (abs.{0}
+      (HAdd.hAdd.{0, 0, 0}
+        (HSub.hSub.{0, 0, 0} (Project.OrientationWitnessBounds.afterLoss Project.OrientationWitnessGeometry.D)
+          (Real.log 3))
+        (HMul.hMul.{0, 0, 0} Project.OrientationWitnessBounds.rate
+          (Project.OrthogonalBirthControl.blockScore.{0, 0} Project.OrientationWitnessBounds.epsilon
+            Project.OrientationWitnessGeometry.g))))
+    (abs.{0}
+      (HAdd.hAdd.{0, 0, 0}
+        (HSub.hSub.{0, 0, 0} (Project.OrientationWitnessBounds.afterLoss Project.OrientationWitnessGeometry.rotated)
+          (Real.log 3))
+        (HMul.hMul.{0, 0, 0} Project.OrientationWitnessBounds.rate
+          (Project.OrthogonalBirthControl.blockScore.{0, 0} Project.OrientationWitnessBounds.epsilon
+            Project.OrientationWitnessGeometry.gRot)))))
+  (HMul.hMul.{0, 0, 0} 78 (HPow.hPow.{0, 0, 0} Project.OrientationWitnessBounds.rate 2))
+'Project.OrientationWitnessBounds.combined_remainder_strict' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessBounds.frozen_loss_gap : GT.gt.{0}
+  (HSub.hSub.{0, 0, 0} (Project.OrientationWitnessBounds.afterLoss Project.OrientationWitnessGeometry.D)
+    (Project.OrientationWitnessBounds.afterLoss Project.OrientationWitnessGeometry.rotated))
+  (1509 / 500000)
+'Project.OrientationWitnessBounds.frozen_loss_gap' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.OrientationWitnessBounds.sourceAfter : (Fin 2 → Fin 3 → ℝ) →
+  Project.DuplicationConjugacy.State.{0, 0, 0} (Fin 3) (Sum.{0, 0} Unit (Fin 2)) (Fin 3)
+'Project.OrientationWitnessBounds.sourceAfter' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.OrientationWitnessBounds.sourceAfter : (Fin 2 → Fin 3 → ℝ) →
+  Project.DuplicationConjugacy.State.{0, 0, 0} (Fin 3) (Sum.{0, 0} Unit (Fin 2)) (Fin 3) :=
+fun v =>
+  Project.OrientationWitnessModel.after (9 / 10) (999 / 1000) Project.OrientationWitnessBounds.epsilon
+    Project.OrientationWitnessBounds.rate v
+Project.OrientationWitnessBounds.source_complete_step_loss : ∀ (v : Fin 2 → Fin 3 → ℝ),
+  LE.le.{0}
+      (Project.DuplicationConjugacy.norm.{0, 0, 0}
+        (Project.DuplicationConjugacy.rawGradient.{0, 0, 0} Project.BirthWitnessModel.batch
+          (Project.OrientationWitnessModel.initial v)))
+      5 →
+    Eq.{1}
+      (Project.DuplicationConjugacy.evaluationCE.{0, 0, 0} (Project.OrientationWitnessBounds.sourceAfter v)
+        Project.BirthWitnessModel.batch)
+      (Project.OrientationWitnessBounds.afterLoss v)
+'Project.OrientationWitnessBounds.source_complete_step_loss' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.OrientationWitnessBounds.source_adam_strict_CE_gap : GT.gt.{0}
+  (HSub.hSub.{0, 0, 0}
+    (Project.DuplicationConjugacy.evaluationCE.{0, 0, 0}
+      (Project.OrientationWitnessBounds.sourceAfter Project.OrientationWitnessGeometry.D)
+      Project.BirthWitnessModel.batch)
+    (Project.DuplicationConjugacy.evaluationCE.{0, 0, 0}
+      (Project.OrientationWitnessBounds.sourceAfter Project.OrientationWitnessGeometry.rotated)
+      Project.BirthWitnessModel.batch))
+  (1509 / 500000)
+'Project.OrientationWitnessBounds.source_adam_strict_CE_gap' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]

@@ -1,0 +1,44 @@
+import Project.GeneralLossCurvature
+set_option format.width 140
+#check @Project.GeneralLossCurvature.bregman_curvature
+#print axioms Project.GeneralLossCurvature.bregman_curvature
+#check @Project.GeneralLossCurvature.mass_pos
+#print axioms Project.GeneralLossCurvature.mass_pos
+#check @Project.GeneralLossCurvature.centroid_mem_interval
+#print axioms Project.GeneralLossCurvature.centroid_mem_interval
+#check @Project.GeneralLossCurvature.cellDistortion_eq_bregman
+#print axioms Project.GeneralLossCurvature.cellDistortion_eq_bregman
+#check @Project.GeneralLossCurvature.cell_comparison
+#print axioms Project.GeneralLossCurvature.cell_comparison
+#check @Project.GeneralLossCurvature.partition_comparison
+#print axioms Project.GeneralLossCurvature.partition_comparison
+#check @Project.GeneralLossCurvature.fiberPartition_parts
+#print axioms Project.GeneralLossCurvature.fiberPartition_parts
+#check @Project.GeneralLossCurvature.fiberPartition_card
+#print axioms Project.GeneralLossCurvature.fiberPartition_card
+#check @Project.GeneralLossCurvature.fiberPartition_refines
+#print axioms Project.GeneralLossCurvature.fiberPartition_refines
+#check @Project.GeneralLossCurvature.canonicalLabel_surjective
+#print axioms Project.GeneralLossCurvature.canonicalLabel_surjective
+#check @Project.GeneralLossCurvature.canonicalPartition_card
+#print axioms Project.GeneralLossCurvature.canonicalPartition_card
+#check @Project.GeneralLossCurvature.canonicalPartition_refines
+#print axioms Project.GeneralLossCurvature.canonicalPartition_refines
+#check @Project.GeneralLossCurvature.finiteMin_mul
+#print axioms Project.GeneralLossCurvature.finiteMin_mul
+#check @Project.GeneralLossCurvature.finiteSup_mul
+#print axioms Project.GeneralLossCurvature.finiteSup_mul
+#check @Project.GeneralLossCurvature.optimum_comparison
+#print axioms Project.GeneralLossCurvature.optimum_comparison
+#check @Project.GeneralLossCurvature.normalized_cost_comparison
+#print axioms Project.GeneralLossCurvature.normalized_cost_comparison
+#check @Project.GeneralLossCurvature.hierarchy_comparison
+#print axioms Project.GeneralLossCurvature.hierarchy_comparison
+#check @Project.GeneralLossCurvature.squaredError_nonneg
+#print axioms Project.GeneralLossCurvature.squaredError_nonneg
+#check @Project.GeneralLossCurvature.bounded_curvature_full
+#print axioms Project.GeneralLossCurvature.bounded_curvature_full
+#check @Project.GeneralLossCurvature.one_cell_parts
+#print axioms Project.GeneralLossCurvature.one_cell_parts
+#check @Project.GeneralLossCurvature.quadratic_source_nonvacuous
+#print axioms Project.GeneralLossCurvature.quadratic_source_nonvacuous

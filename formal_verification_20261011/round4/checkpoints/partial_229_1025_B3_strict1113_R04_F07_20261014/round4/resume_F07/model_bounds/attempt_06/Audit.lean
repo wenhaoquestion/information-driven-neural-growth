@@ -1,0 +1,102 @@
+import Project.BirthWitnessBounds
+
+set_option autoImplicit false
+
+#check Project.BirthWitnessModel.incoming_initial
+#print axioms Project.BirthWitnessModel.incoming_initial
+#check Project.BirthWitnessModel.outgoing_initial
+#print axioms Project.BirthWitnessModel.outgoing_initial
+#check Project.BirthWitnessModel.bias_initial
+#print axioms Project.BirthWitnessModel.bias_initial
+#check Project.BirthWitnessModel.initial_logits
+#print axioms Project.BirthWitnessModel.initial_logits
+#check Project.BirthWitnessModel.q₀_gradient
+#print axioms Project.BirthWitnessModel.q₀_gradient
+#check Project.BirthWitnessModel.initial_rawGradient
+#print axioms Project.BirthWitnessModel.initial_rawGradient
+#check Project.BirthWitnessModel.actual_gradient_norm
+#print axioms Project.BirthWitnessModel.actual_gradient_norm
+#check Project.BirthWitnessModel.norms_below_five
+#print axioms Project.BirthWitnessModel.norms_below_five
+#check Project.BirthWitnessModel.clipping_inactive
+#print axioms Project.BirthWitnessModel.clipping_inactive
+#check Project.BirthWitnessModel.after_incoming
+#print axioms Project.BirthWitnessModel.after_incoming
+#check Project.BirthWitnessModel.after_outgoing
+#print axioms Project.BirthWitnessModel.after_outgoing
+#check Project.BirthWitnessModel.after_bias
+#print axioms Project.BirthWitnessModel.after_bias
+#check Project.BirthWitnessModel.complete_step_loss
+#print axioms Project.BirthWitnessModel.complete_step_loss
+#check Project.BirthWitnessModel.old_state_logits
+#print axioms Project.BirthWitnessModel.old_state_logits
+#check Project.BirthWitnessModel.initial_extends_old
+#print axioms Project.BirthWitnessModel.initial_extends_old
+#check Project.BirthWitnessModel.old_raw_gradient_zero
+#print axioms Project.BirthWitnessModel.old_raw_gradient_zero
+#check Project.BirthWitnessModel.initial_coordinates
+#print axioms Project.BirthWitnessModel.initial_coordinates
+#check Project.BirthWitnessModel.initial_variance
+#print axioms Project.BirthWitnessModel.initial_variance
+#check Project.BirthWitnessModel.zero_old_and_outgoing_gradients
+#print axioms Project.BirthWitnessModel.zero_old_and_outgoing_gradients
+#check Project.BirthWitnessModel.source_proposal_scale_one
+#print axioms Project.BirthWitnessModel.source_proposal_scale_one
+#check Project.BirthWitnessModel.source_norm_floor_bounds
+#print axioms Project.BirthWitnessModel.source_norm_floor_bounds
+#check Project.BirthWitnessModel.source_floor_factor_one
+#print axioms Project.BirthWitnessModel.source_floor_factor_one
+#check Project.BirthWitnessModel.source_clipping_inactive
+#print axioms Project.BirthWitnessModel.source_clipping_inactive
+#check Project.BirthWitnessModel.floor_after_eq_after
+#print axioms Project.BirthWitnessModel.floor_after_eq_after
+#check Project.BirthWitnessModel.after_full_state
+#print axioms Project.BirthWitnessModel.after_full_state
+#check Project.BirthWitnessModel.after_ages_and_clock
+#print axioms Project.BirthWitnessModel.after_ages_and_clock
+#check Project.BirthWitnessModel.initial_evaluationCE
+#print axioms Project.BirthWitnessModel.initial_evaluationCE
+#check Project.BirthWitnessBounds.width_values
+#print axioms Project.BirthWitnessBounds.width_values
+#check Project.BirthWitnessBounds.width_squares
+#print axioms Project.BirthWitnessBounds.width_squares
+#check Project.BirthWitnessBounds.width_positive
+#print axioms Project.BirthWitnessBounds.width_positive
+#check Project.BirthWitnessBounds.candidate_intervals
+#print axioms Project.BirthWitnessBounds.candidate_intervals
+#check Project.BirthWitnessBounds.curvature_bounds
+#print axioms Project.BirthWitnessBounds.curvature_bounds
+#check Project.BirthWitnessBounds.l1_gradients
+#print axioms Project.BirthWitnessBounds.l1_gradients
+#check Project.BirthWitnessBounds.epsilon_score_gap_lower
+#print axioms Project.BirthWitnessBounds.epsilon_score_gap_lower
+#check Project.BirthWitnessBounds.positive_epsilon_score_gap
+#print axioms Project.BirthWitnessBounds.positive_epsilon_score_gap
+#check Project.BirthWitnessBounds.phi_square_le_one
+#print axioms Project.BirthWitnessBounds.phi_square_le_one
+#check Project.BirthWitnessBounds.update_norms
+#print axioms Project.BirthWitnessBounds.update_norms
+#check Project.BirthWitnessBounds.initial_loss
+#print axioms Project.BirthWitnessBounds.initial_loss
+#check Project.BirthWitnessBounds.actual_remainder
+#print axioms Project.BirthWitnessBounds.actual_remainder
+#check Project.BirthWitnessBounds.combined_remainder_strict
+#print axioms Project.BirthWitnessBounds.combined_remainder_strict
+#check Project.BirthWitnessBounds.frozen_loss_gap
+#print axioms Project.BirthWitnessBounds.frozen_loss_gap
+#check Project.BirthWitnessBounds.complete_ordinary_adam_loss_gap
+#print axioms Project.BirthWitnessBounds.complete_ordinary_adam_loss_gap
+#check Project.BirthWitnessBounds.class_range_eq_width
+#print axioms Project.BirthWitnessBounds.class_range_eq_width
+#check Project.BirthWitnessBounds.class_range_values
+#print axioms Project.BirthWitnessBounds.class_range_values
+#check Project.BirthWitnessBounds.curvature_exact
+#print axioms Project.BirthWitnessBounds.curvature_exact
+#check Project.BirthWitnessBounds.source_hyperparameters
+#print axioms Project.BirthWitnessBounds.source_hyperparameters
+#check Project.BirthWitnessBounds.source_denominators_positive
+#print axioms Project.BirthWitnessBounds.source_denominators_positive
+#check Project.BirthWitnessBounds.source_complete_step_loss
+#print axioms Project.BirthWitnessBounds.source_complete_step_loss
+#check Project.BirthWitnessBounds.source_adam_strict_CE_gap
+#print axioms Project.BirthWitnessBounds.source_adam_strict_CE_gap

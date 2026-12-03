@@ -1,0 +1,61 @@
+# R04-E05 exact-content snapshot summary cache
+
+Disposition: implement one source-only proposal for review. It removes repeated schema interpretation of unchanged snapshot metadata. It does not remove fresh public-boundary reads or hashes, change the numerical kernel, admit a future run, or establish a runtime improvement. No runtime diagnostic or target-module import has been performed for this proposal.
+
+## Source diagnosis and scope
+
+The immutable v2 `object_pool.py` SHA256 is **adb670b88cd7d3fc3b1fe29256717d919a492518ad570b157f8175d88a4fe297**. Its `_walk_envelope` (lines172–248) traverses the whole tagged tree, checks every dtype/shape, deep-copies every logical typed reference, and serializes the whole tree to check its canonical metadata length. In v2 `durability.py`, `_verify_bundle` calls both `collect_references` and `validate_tree` (lines458–467); `validate_tree` repeats that walk and validates every reference again (pool lines560–565). End-of-guard `validate_references` repeats the reference header checks (pool lines567–578). The initial `_checked_bundle` also parses JSON (journal lines450–456).
+
+Thus, for one old snapshot containing R logical array/scalar references, an ordinary full guard performs two whole schema walks, two sets of reference deep copies, four dtype/header checks per reference (one in each walk and one in each of two reference-validation loops), two canonical envelope serializations and two canonical typed-header serializations per reference. This count describes source paths, not a measured performance profile. The current guard also freshly reads and hashes all historical metadata and all distinct typed objects; those required operations remain.
+
+The proposed cache covers snapshot summaries only. Admissions-log JSON parsing, directory traversal, per-file opens/stats, and fresh object hashing remain untouched. No admission-record cache, persisted manifest cache, mmap trust shortcut, or second representation candidate is included.
+
+## Agreed interface and immutable values
+
+`ObjectPool.summarize_bytes(raw: bytes, *, expected_sha256) -> SnapshotSummary` always computes SHA256 over the supplied current bytes and records that hashing. The expected receipt hash is a required keyword; null/noncanonical values or mismatch reject before lookup, insertion, hit/miss changes, or use of an old summary. The Journal must have freshly read those bytes in the current public operation. Its existing expected receipt hash is supplied at that call.
+
+The cache key is `(domain, all_concrete_limits, SHA256(raw), len(raw))`. The versioned parser domain is `R04-E05-SNAPSHOT-SUMMARY-v1`; the persisted typed-object and snapshot byte formats remain v2, in a new cohort root. SHA256 collision resistance is the same integrity assumption used for the durable receipt and object hashes. No mtime, file size alone, path alone, retained PoolView, or old blob hash is a cache key.
+
+`SnapshotSummary` is a frozen slotted dataclass. It contains only digest, parser domain, concrete-limits tuple, raw length, an immutable tuple of `TypedRef`, root tag, and a bounded root-key summary. `TypedRef` contains `id: str`, `dtype: str`, `shape: tuple[int,...]`, `nbytes: int`. Neither cache value stores decoded arrays, mutable dictionaries/lists, raw object payloads, raw snapshot bytes, complete parsed trees, or view-bound validation results.
+
+`root_kind` is exact. `root_keys` contains the exact sorted key tuple only for a dictionary with at most two keys; otherwise it is None. This is sufficient to preserve the sole output-wrapper check: `root_kind == 'dict' and root_keys == ('state', 'value')`. It also avoids retaining an arbitrary large root-key list for scalar-heavy input. The full root structure was checked on a successful cache miss; the compact key field is not a substitute for that schema check.
+
+On a miss, parse with the same duplicate-key and nonfinite-JSON rejection as v2; do not newly require raw canonical JSON spelling. Run `_walk_envelope` once, then freeze only its typed-reference summary. Insert only after the complete schema/quota validation succeeds. On a hit, skip parse/walk/deepcopy/canonicalization. Returned frozen objects may be shared safely. A malformed digest is never negative-cached.
+
+`validate_references(fresh_view, refs)` accepts these typed summaries as well as the original public reference dictionaries. Every logical reference still counts against the whole-cohort limit. For a TypedRef, enforce strict canonical field types, then compare id/dtype/shape/nbytes against the entries admitted and freshly byte-verified in the current PoolView. Preserve exact no-orphan ID coverage. A reference summary does not certify current object existence, object bytes, current generation, source/config binding, stage completion, or call receipt validity.
+
+`decode` remains the existing uncached tagged-tree validation and fresh detached-array construction. Encode publication order, fault hooks, prewrite quotas, append files, prefix/tail boundary and failure retention are unchanged.
+
+## Fixed cache limits and observable counters
+
+Use an in-memory LRU with at most **12,800 entries** and **1,048,576 logical typed-reference slots**. A cache entry is never required for acceptance: an entry too large for the slot cap is validated and returned without storage; eviction only changes later parsing work. These are logical retention bounds, not a promised Python RSS limit. Each retained shape has at most the existing max_ndim8 dimensions, dtype strings retain the existing max_dtype_bytes16 bound, IDs have64 hex characters, and at most two root keys retain the existing256-byte key bound. No persisted pool format or pool Limit changes are needed for this optimization; the policy constants and parser domain are bound by the v3 source manifest.
+
+Counters separate cache hits, misses, actual parse attempts, evictions, oversize noninsertions, current entry/ref-slot gauges, and freshly hashed snapshot metadata bytes. Existing pool read/hash/open/stat/fsync counters continue to count their actual paths. Clearing/resetting counters never permits trusting old bytes. Cache memory exists only for the lifetime of one pool instance; restarting begins cold and validates all durable files again.
+
+## Work reduction and limits
+
+For repeated byte-identical metadata that fits the cache, the first valid appearance pays one parse/schema interpretation. Later appearances still read/hash the complete metadata, but use frozen references and comparisons against the fresh object table. For N retained snapshots with reference counts R_i visited G times, the removable repeated parser/schema work changes from proportional to `G * sum(R_i)` to one initial interpretation per admitted cached digest; the unavoidable reads/hashes and `G * sum(R_i)` typed comparisons remain. New digests, eviction, admission-log parsing, and object-byte growth retain their existing costs. No duration is inferred from this source count.
+
+The two logical cache caps do not prove that the prospective6312-call pipeline fits memory, disk, or wall time. Cold or cache-thrashing cases retain correctness and can remain infeasible. Root-owned resource accounting must distinguish unavoidable distinct-byte rereads, snapshot metadata interpretation, admission parsing, and syscall costs. Prior failed costs remain E04 **82.65840783398016 seconds** and E03 **577.320322292071 seconds**, with their complete failed tails preserved.
+
+## Review and prospective checks
+
+The root must freeze v3 source, field/counter definitions, exact fixture plan and resource admission before execution. Independent tests should cover cold/warm verdict equivalence; content-hash mismatch before lookup effects; same-size/restored-mtime metadata mutation; malformed bytes and negative-cache absence; immutable returned nested values; source/limit-domain isolation; stale/fresh PoolView behavior; all logical references and orphan/dangling errors; eviction/oversize behavior; fresh unique-object hash counts on successive guards; existing failure/stage/restart blockers; and detached decode equality.
+
+This file and the proposed source are prepared using text and stdlib source operations only. No arrays, target imports, tests, diagnostic subprocess, optimizer, learner, prediction, real-data or official-test access is part of this step. Source preparation writes are confined to adapter_io_v3 under its64MiB new-artifact ceiling. The complete120-epoch three-arm/all-unit fixture remains a future coordinator-admitted diagnostic, not an achieved milestone.
+
+## Implemented proposal interface and source-only check
+
+The saved proposal is `object_pool.py` SHA256 `c4eb2e0739921bd9c1c015ca667f81448557b233c9582a3d944909d8492ab7d1` (38,150 bytes). Policy names are `SNAPSHOT_CACHE_DOMAIN`, `SNAPSHOT_CACHE_MAX_ENTRIES`, and `SNAPSHOT_CACHE_MAX_REF_SLOTS`. Counter names are `snapshot_metadata_hash_bytes`, `metadata_cache_hits`, `metadata_cache_misses`, `metadata_cache_parses`, `snapshot_schema_walks`, `metadata_cache_evictions`, `metadata_cache_oversize`, `metadata_cache_entries`, and `metadata_cache_ref_slots`. Parse/walk counters include attempts that later reject; failed data is never inserted. A digest mismatch changes only the mandatory hashing counters before rejection.
+
+`reset_io()` preserves the cache and restores its live entry/ref-slot gauges while zeroing work counters. `clear_metadata_cache()` discards the optimization and zeroes only those gauges; later calls must parse afresh. Neither method changes durable files or relaxes fresh object validation. Test authors may temporarily patch the two policy constants to exercise small eviction/oversize cases; production source-bound constants remain fixed.
+
+A stdlib AST comparison (0.0227435 seconds, no target imports) found exactly four changed old methods: `ObjectPool.__init__`, `reset_io`, `_validate_ref`, `validate_references`; two new methods: `clear_metadata_cache`, `summarize_bytes`; and the new immutable metadata types, constants and counters. All pre-existing encode, decode, read, append, strict_guard, validate_tail, initialization, schema parser and publication methods are AST-identical to v2. An earlier source-edit helper had a quoting SyntaxError before any source write; it imported no target and ran no diagnostics. This is a source-preparation error, not a hidden executed fixture or test result.
+
+The root source review identified that an optional None hash could accidentally accept a persisted null expected hash. Before any execution, the proposed API was tightened to require the expected_sha256 keyword and always validate its canonical hash spelling and equality before cache lookup. The null-hash regression belongs in the prospective tests.
+
+## Independent baseline blockers: no runtime admission from this proposal
+
+The independent [E04 journal failure review](/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/theory_line_20261011/round4/adapter_e04_final_review/JOURNAL_FAILURE_REVIEW.md), SHA256 `ce963dc02324d16d4d85a5b57d883c5d97277864aa7cf5b0f5053b1ee8979da4`, found two source counterexamples outside this snapshot-cache change: (1) unsuccessful `begin_stage` after live ownership assignment can leave the same instance privileged; (2) an exception after closed publication, followed by a failed emergency marker, can leave apparently complete durable success files that restart accepts. These counterexamples are source findings, not executed reproductions.
+
+This cache deliberately retains those baseline stage/publication methods unchanged. Its disposition is **source-cache candidate only**; neither cache correctness nor the existing50 scoped E04 checks establishes the claimed whole-cohort failure semantics. No runtime admission is justified until a separately scoped failure-protocol repair and its commit/ambiguous-publication boundary receive review. In particular, a cache cannot supply a missing durable failure latch. Do not add automatic runtime fixes or relabel the failed E04 cohort as complete. The independent HB10 intake likewise grants only a bounded partial E04 checkpoint and proposes a separately admitted diagnostic; unused historical seconds are not an execution lease.

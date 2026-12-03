@@ -1,0 +1,36 @@
+--- before/runtime_contract.py
++++ runtime_contract.py
+@@ -3,6 +3,7 @@
+ No function in this module creates approval. Startup and final full pin checks
+ are explicit boundaries; sampled metadata is not continuous byte identity.
+ """
++import codec_bounds
+ from pathlib import Path
+ import ctypes
+ import hashlib
+@@ -62,6 +63,7 @@
+ 
+ 
+ def canonical(value):
++    codec_bounds.take('codec')
+     return (json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)+'\n').encode()
+ 
+ 
+@@ -108,6 +110,7 @@
+ 
+ 
+ def parse(raw):
++    codec_bounds.take('codec')
+     def pairs(rows):
+         value = {}
+         for k,v in rows:
+@@ -410,6 +413,9 @@
+     module=sys.modules.get('attempts')
+     if module is not None:
+         value['attempt_bound_reads']=module.BOUND_EVENTS.snapshot()
++    module=sys.modules.get('codec_bounds')
++    if module is not None:
++        value['codec_bounds']=module.snapshot()
+     return value
+ 
+ 

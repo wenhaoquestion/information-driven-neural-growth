@@ -1,0 +1,62 @@
+import Project.RareSourceAsymptotics
+set_option format.width 140
+#check @Project.RareSourceAsymptotics.convergent_div_parameter
+#print axioms Project.RareSourceAsymptotics.convergent_div_parameter
+#check @Project.RareSourceAsymptotics.mass_entropy_leading_limit
+#print axioms Project.RareSourceAsymptotics.mass_entropy_leading_limit
+#check @Project.RareSourceAsymptotics.scaled_mean_log_limit
+#print axioms Project.RareSourceAsymptotics.scaled_mean_log_limit
+#check @Project.RareSourceAsymptotics.interior_times_parameter
+#print axioms Project.RareSourceAsymptotics.interior_times_parameter
+#check @Project.RareSourceAsymptotics.interior_times_parameter_tendsto
+#print axioms Project.RareSourceAsymptotics.interior_times_parameter_tendsto
+#check @Project.RareSourceAsymptotics.log_interior_over_parameter_tendsto
+#print axioms Project.RareSourceAsymptotics.log_interior_over_parameter_tendsto
+#check @Project.RareSourceAsymptotics.eventual_parameter_bounds
+#print axioms Project.RareSourceAsymptotics.eventual_parameter_bounds
+#check @Project.RareSourceAsymptotics.eventual_interior_pos
+#print axioms Project.RareSourceAsymptotics.eventual_interior_pos
+#check @Project.RareSourceAsymptotics.rareWeight_over_interior_tendsto
+#print axioms Project.RareSourceAsymptotics.rareWeight_over_interior_tendsto
+#check @Project.RareSourceAsymptotics.pairTotalMass_tendsto
+#print axioms Project.RareSourceAsymptotics.pairTotalMass_tendsto
+#check @Project.RareSourceAsymptotics.tripleTotalMass_tendsto
+#print axioms Project.RareSourceAsymptotics.tripleTotalMass_tendsto
+#check @Project.RareSourceAsymptotics.nearMass_scale_tendsto
+#print axioms Project.RareSourceAsymptotics.nearMass_scale_tendsto
+#check @Project.RareSourceAsymptotics.farMass_scale_tendsto
+#print axioms Project.RareSourceAsymptotics.farMass_scale_tendsto
+#check @Project.RareSourceAsymptotics.tripleMass_scale_tendsto
+#print axioms Project.RareSourceAsymptotics.tripleMass_scale_tendsto
+#check @Project.RareSourceAsymptotics.nearMass_valid
+#print axioms Project.RareSourceAsymptotics.nearMass_valid
+#check @Project.RareSourceAsymptotics.farMass_valid
+#print axioms Project.RareSourceAsymptotics.farMass_valid
+#check @Project.RareSourceAsymptotics.tripleMass_valid
+#print axioms Project.RareSourceAsymptotics.tripleMass_valid
+#check @Project.RareSourceAsymptotics.near_entropy_leading_limit
+#print axioms Project.RareSourceAsymptotics.near_entropy_leading_limit
+#check @Project.RareSourceAsymptotics.far_entropy_leading_limit
+#print axioms Project.RareSourceAsymptotics.far_entropy_leading_limit
+#check @Project.RareSourceAsymptotics.triple_entropy_leading_limit
+#print axioms Project.RareSourceAsymptotics.triple_entropy_leading_limit
+#check @Project.RareSourceAsymptotics.removedEntropy_over_mass_tendsto
+#print axioms Project.RareSourceAsymptotics.removedEntropy_over_mass_tendsto
+#check @Project.RareSourceAsymptotics.removedEntropy_over_mass_parameter_tendsto
+#print axioms Project.RareSourceAsymptotics.removedEntropy_over_mass_parameter_tendsto
+#check @Project.RareSourceAsymptotics.removedEntropy_over_near_scale_tendsto
+#print axioms Project.RareSourceAsymptotics.removedEntropy_over_near_scale_tendsto
+#check @Project.RareSourceAsymptotics.nearCost_normalized_tendsto
+#print axioms Project.RareSourceAsymptotics.nearCost_normalized_tendsto
+#check @Project.RareSourceAsymptotics.farCost_normalized_tendsto
+#print axioms Project.RareSourceAsymptotics.farCost_normalized_tendsto
+#check @Project.RareSourceAsymptotics.oneAnchorCost_normalized_tendsto
+#print axioms Project.RareSourceAsymptotics.oneAnchorCost_normalized_tendsto
+#check @Project.RareSourceAsymptotics.twoAnchorCost_difference_bounds
+#print axioms Project.RareSourceAsymptotics.twoAnchorCost_difference_bounds
+#check @Project.RareSourceAsymptotics.twoAnchorCost_tendsto
+#print axioms Project.RareSourceAsymptotics.twoAnchorCost_tendsto
+#check @Project.RareSourceAsymptotics.rareCost_normalized_tendsto
+#print axioms Project.RareSourceAsymptotics.rareCost_normalized_tendsto
+#check @Project.RareSourceAsymptotics.six_costs_and_baseline
+#print axioms Project.RareSourceAsymptotics.six_costs_and_baseline

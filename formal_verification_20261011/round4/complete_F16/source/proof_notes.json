@@ -1,0 +1,702 @@
+{
+  "schema_version": 1,
+  "task_id": "R04-F16-CU-SOURCE-BRIDGE01",
+  "created_utc": "2026-10-23T03:46:42.412780+00:00",
+  "role": "proof_author_only",
+  "independent_review_performed": false,
+  "source": {
+    "path": "formal_verification_20261011/lean/Project/CenteredUtility.lean",
+    "sha256": "69a7a275546157cbb198052d309eeb36994788e40d546cdadf9362f807f464e6",
+    "bytes": 16799
+  },
+  "source_package_manifest": {
+    "path": "theory_line_20261011/round4/centered_utility_v1/MANIFEST_v1.json",
+    "sha256": "e70beacf5f5e3dd0599b2272fc4b16cbb6b3d023632b23b4f871017e7fe3c3bd",
+    "bytes": 8204
+  },
+  "source_pins": {
+    "path": "theory_line_20261011/round4/centered_utility_v1/SOURCE_PINS.json",
+    "sha256": "7739a4f0050600154264139a72b0e84f06f725b2cd66001bcc5e517fde2bc392",
+    "bytes": 2562
+  },
+  "full_target": "Complete original CU2 exact-real supplied-state counterexample; no weaker replacement.",
+  "author_assessment": "Full requested CU2 source bridge implemented and strict compiled; independent source-fidelity/export/axiom/fresh acceptance belongs to root and separate reviewer.",
+  "top_level_declaration": "Project.CenteredUtility.cu2",
+  "declaration_count": 33,
+  "definition_count_excluded_from_theorem_credit": 5,
+  "declarations": [
+    {
+      "kind": "def",
+      "name": "Project.CenteredUtility.a",
+      "line": 19,
+      "source_signature": "def a (side : Bool) (j : Fin 8) : ℝ"
+    },
+    {
+      "kind": "def",
+      "name": "Project.CenteredUtility.supplied",
+      "line": 24,
+      "source_signature": "def supplied (side : Bool) : SourceState 5 8"
+    },
+    {
+      "kind": "def",
+      "name": "Project.CenteredUtility.A",
+      "line": 35,
+      "source_signature": "def A : SourceState 5 8"
+    },
+    {
+      "kind": "def",
+      "name": "Project.CenteredUtility.B",
+      "line": 36,
+      "source_signature": "def B : SourceState 5 8"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.activation_bounds",
+      "line": 38,
+      "source_signature": "theorem activation_bounds (side : Bool) (j : Fin 8) : 0 < a side j ∧ a side j < 1"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.bias_literal",
+      "line": 41,
+      "source_signature": "theorem bias_literal (side : Bool) (j : Fin 8) :\n    hiddenBias (supplied side) j = Real.artanh (a side j) ∧\n    hiddenBias (supplied side) j = (1/2 : ℝ) * Real.log ((1 + a side j)/(1 - a side j))"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.source_blocks",
+      "line": 48,
+      "source_signature": "theorem source_blocks (side : Bool) (i : Fin 5) (j : Fin 8) (k : Fin 6) :\n    (supplied side).core.incoming j (.inl i) = ⟨0,0,0,0⟩ ∧\n    (supplied side).core.incoming j (.inr ()) = ⟨Real.artanh (a side j),0,0,0⟩ ∧\n    (supplied side).core.outgoing j k = ⟨coefficient j * q k,0,0,0⟩ ∧\n    (supplied side).core.bias k = ⟨0,0,0,0⟩"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.metadata",
+      "line": 54,
+      "source_signature": "theorem metadata (side : Bool) : (supplied side).core.clock = 0 ∧\n    (supplied side).ids = Fin.val ∧ (supplied side).born = (fun _ => 0) ∧\n    (supplied side).nextId = 8"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.source_valid",
+      "line": 58,
+      "source_signature": "theorem source_valid (side : Bool) : SourceValid (supplied side)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.metadata_int64",
+      "line": 68,
+      "source_signature": "theorem metadata_int64 (side : Bool) :\n    (∀ j, (supplied side).ids j ≤ int64Max ∧ (supplied side).born j ≤ int64Max) ∧\n    (supplied side).nextId ≤ int64Max ∧ (supplied side).core.clock ≤ int64Max ∧\n    (∀ j i, ((supplied side).core.incoming j i).age ≤ int64Max) ∧\n    (∀ j k, ((supplied side).core.outgoing j k).age ≤ int64Max) ∧\n    (∀ k, ((supplied side).core.bias k).age ≤ int64Max)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.activation_exact",
+      "line": 82,
+      "source_signature": "theorem activation_exact (side : Bool) (x : Fin 5 → ℝ) (j : Fin 8) :\n    activation (augment x) (incomingParameters (supplied side).core j) = a side j"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.centered_row",
+      "line": 89,
+      "source_signature": "theorem centered_row (side : Bool) (j : Fin 8) (k : Fin 6) :\n    classCenteredRow (supplied side) j k = coefficient j * q k"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.contribution_exact",
+      "line": 94,
+      "source_signature": "theorem contribution_exact (side : Bool) (x : Fin 5 → ℝ) (j : Fin 8) (k : Fin 6) :\n    centeredContribution (supplied side) x j k = a side j * coefficient j * q k"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.all_units_active",
+      "line": 98,
+      "source_signature": "theorem all_units_active (side : Bool) (x : Fin 5 → ℝ) (j : Fin 8) :\n    (fun k => centeredContribution (supplied side) x j k) ≠ 0"
+    },
+    {
+      "kind": "def",
+      "name": "Project.CenteredUtility.centeredSquaredNorm",
+      "line": 107,
+      "source_signature": "def centeredSquaredNorm (side : Bool) (j : Fin 8) : ℝ"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.norms_exact",
+      "line": 110,
+      "source_signature": "theorem norms_exact (side : Bool) (j : Fin 8) :\n    centeredSquaredNorm side j = if j = 0 then 2 else if j = 1 then 8 else 18"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.unique_norm_minimum",
+      "line": 116,
+      "source_signature": "theorem unique_norm_minimum (side : Bool) (j : Fin 8) (hj : j ≠ 0) :\n    centeredSquaredNorm side 0 < centeredSquaredNorm side j"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.weighted_sum",
+      "line": 122,
+      "source_signature": "theorem weighted_sum (side : Bool) : (∑ j : Fin 8, a side j * coefficient j) = 3/2"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.full_logits",
+      "line": 125,
+      "source_signature": "theorem full_logits (side : Bool) (x : Fin 5 → ℝ) :\n    stateLogits (supplied side).core (augment x) = fun k => (3/2 : ℝ) * q k"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.same_observations",
+      "line": 133,
+      "source_signature": "theorem same_observations (x : Fin 5 → ℝ) (y : Fin 6) :\n    stateLogits A.core (augment x) = stateLogits B.core (augment x) ∧\n    (∀ k, softmax (stateLogits A.core (augment x)) k =\n      softmax (stateLogits B.core (augment x)) k) ∧\n    rowCE A x y = rowCE B x y ∧\n    firstArgmax (stateLogits A.core (augment x)) = firstArgmax (stateLogits B.core (augment x))"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.unique_maximum_zero",
+      "line": 144,
+      "source_signature": "theorem unique_maximum_zero (side : Bool) (x : Fin 5 → ℝ) (k : Fin 6) (hk : k ≠ 0) :\n    stateLogits (supplied side).core (augment x) k <\n      stateLogits (supplied side).core (augment x) 0"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.same_meanCE",
+      "line": 149,
+      "source_signature": "theorem same_meanCE (E : SourceBatch 5) : meanCE A E = meanCE B E"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.all_eligible",
+      "line": 154,
+      "source_signature": "theorem all_eligible (side : Bool) : eligible (supplied side) 8 = Finset.univ"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.deletion_geometry",
+      "line": 157,
+      "source_signature": "theorem deletion_geometry (side : Bool) (r : Fin 8) :\n    SourceValid (physicalDelete (supplied side) r) ∧\n    (physicalDelete (supplied side) r).ids = (supplied side).ids ∘ r.succAbove ∧\n    (physicalDelete (supplied side) r).born = (supplied side).born ∘ r.succAbove ∧\n    (physicalDelete (supplied side) r).nextId = 8 ∧\n    (physicalDelete (supplied side) r).core.clock = 0 ∧\n    (4 < (7 : ℕ) ∧ 7 < (48 : ℕ))"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.stable_id_deletion",
+      "line": 167,
+      "source_signature": "theorem stable_id_deletion (side : Bool) (r : Fin 8) :\n    deleteById (supplied side) r.val ⟨r,rfl⟩ = physicalDelete (supplied side) r"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.deleted_logits",
+      "line": 171,
+      "source_signature": "theorem deleted_logits (side : Bool) (x : Fin 5 → ℝ) (r : Fin 8) :\n    stateLogits (physicalDelete (supplied side) r).core (augment x) =\n      fun k => ((3/2 : ℝ) - a side r * coefficient r) * q k"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.full_rowCE",
+      "line": 185,
+      "source_signature": "theorem full_rowCE (side : Bool) (x : Fin 5 → ℝ) :\n    rowCE (supplied side) x 0 = Project.SixClassWitnessCE.f (3/2)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.deleted_rowCE",
+      "line": 189,
+      "source_signature": "theorem deleted_rowCE (side : Bool) (x : Fin 5 → ℝ) (r : Fin 8) :\n    rowCE (physicalDelete (supplied side) r) x 0 =\n      Project.SixClassWitnessCE.f (3/2 - a side r * coefficient r)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.batchMean_constant",
+      "line": 194,
+      "source_signature": "theorem batchMean_constant (E : SourceBatch 5) (v : ℝ) : batchMean E (fun _ => v) = v"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.immediate_rows",
+      "line": 200,
+      "source_signature": "theorem immediate_rows (side : Bool) (E : SourceBatch 5) (hy : ∀ i, E.labels i = 0)\n    (r : Fin 8) (i : Fin E.size) : immediateRows (supplied side) E r i =\n      Project.SixClassWitnessCE.f (3/2 - a side r * coefficient r) -\n        Project.SixClassWitnessCE.f (3/2)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.immediate_means",
+      "line": 207,
+      "source_signature": "theorem immediate_means (side : Bool) (E : SourceBatch 5) (hy : ∀ i, E.labels i = 0)\n    (r : Fin 8) : immediateMeans (supplied side) E r =\n      Project.SixClassWitnessCE.f (3/2 - a side r * coefficient r) -\n        Project.SixClassWitnessCE.f (3/2)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.pair_formulas",
+      "line": 215,
+      "source_signature": "theorem pair_formulas (E : SourceBatch 5) (hy : ∀ i, E.labels i = 0) :\n    immediateMeans A E 0 = Project.SixClassWitnessCE.f 1 - Project.SixClassWitnessCE.f (3/2) ∧\n    immediateMeans A E 1 = Project.SixClassWitnessCE.f (5/4) - Project.SixClassWitnessCE.f (3/2) ∧\n    immediateMeans B E 0 = Project.SixClassWitnessCE.f (5/4) - Project.SixClassWitnessCE.f (3/2) ∧\n    immediateMeans B E 1 = Project.SixClassWitnessCE.f 1 - Project.SixClassWitnessCE.f (3/2)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.strict_pair_reversal",
+      "line": 223,
+      "source_signature": "theorem strict_pair_reversal (E : SourceBatch 5) (hy : ∀ i, E.labels i = 0) :\n    immediateMeans A E 1 < immediateMeans A E 0 ∧ 0 < immediateMeans A E 1 ∧\n    immediateMeans B E 0 < immediateMeans B E 1 ∧ 0 < immediateMeans B E 0"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.other_effects",
+      "line": 232,
+      "source_signature": "theorem other_effects (E : SourceBatch 5) (hy : ∀ i, E.labels i = 0)\n    (r : Fin 8) (h0 : r ≠ 0) (h1 : r ≠ 1) :\n    (∀ side, immediateMeans (supplied side) E r =\n      Project.SixClassWitnessCE.f (11/8) - Project.SixClassWitnessCE.f (3/2)) ∧\n    (∀ side, 0 < immediateMeans (supplied side) E r ∧\n      immediateMeans (supplied side) E r < immediateMeans (supplied side) E 0 ∧\n      immediateMeans (supplied side) E r < immediateMeans (supplied side) E 1)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.predicted_zero",
+      "line": 252,
+      "source_signature": "theorem predicted_zero (side : Bool) (x : Fin 5 → ℝ) :\n    firstArgmax (stateLogits (supplied side).core (augment x)) = 0"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.euclidean_norms_exact",
+      "line": 257,
+      "source_signature": "theorem euclidean_norms_exact (side : Bool) (j : Fin 8) :\n    ‖(WithLp.toLp 2 (classCenteredRow (supplied side) j) : EuclideanSpace ℝ (Fin 6))‖^2 =\n      if j = 0 then 2 else if j = 1 then 8 else 18"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.activation_table",
+      "line": 263,
+      "source_signature": "theorem activation_table :\n    a false 0 = 1/2 ∧ a false 1 = 1/8 ∧ a true 0 = 1/4 ∧ a true 1 = 1/4 ∧\n    (∀ j, j ≠ 0 → j ≠ 1 → a false j = 1/24 ∧ a true j = 1/24)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CenteredUtility.cu2",
+      "line": 271,
+      "source_signature": "theorem cu2 :\n    (∀ side i j k,\n      (supplied side).core.incoming j (.inl i) = ⟨0,0,0,0⟩ ∧\n      (supplied side).core.incoming j (.inr ()) = ⟨Real.artanh (a side j),0,0,0⟩ ∧\n      (supplied side).core.outgoing j k = ⟨coefficient j * q k,0,0,0⟩ ∧\n      (supplied side).core.bias k = ⟨0,0,0,0⟩) ∧\n    (∀ side, SourceValid (supplied side) ∧\n      (supplied side).core.clock = 0 ∧ (supplied side).ids = Fin.val ∧\n      (supplied side).born = (fun _ => 0) ∧ (supplied side).nextId = 8) ∧\n    (∀ side j, 0 < a side j ∧ a side j < 1) ∧\n    (∀ side x j, activation (augment x) (incomingParameters (supplied side).core j) = a side j) ∧\n    (∀ side x, stateLogits (supplied side).core (augment x) = fun k => (3/2 : ℝ) * q k) ∧\n    (∀ x y,\n      (∀ k, softmax (stateLogits A.core (augment x)) k =\n        softmax (stateLogits B.core (augment x)) k) ∧ rowCE A x y = rowCE B x y) ∧\n    (∀ E : SourceBatch 5, meanCE A E = meanCE B E) ∧\n    (∀ side x, firstArgmax (stateLogits (supplied side).core (augment x)) = 0 ∧\n      ∀ k, k ≠ 0 → stateLogits (supplied side).core (augment x) k <\n        stateLogits (supplied side).core (augment x) 0) ∧\n    (∀ side x j, (fun k => centeredContribution (supplied side) x j k) ≠ 0) ∧\n    (∀ side j, centeredSquaredNorm side j = if j = 0 then 2 else if j = 1 then 8 else 18) ∧\n    (∀ side j, j ≠ 0 → centeredSquaredNorm side 0 < centeredSquaredNorm side j) ∧\n    (∀ side, eligible (supplied side) 8 = Finset.univ) ∧\n    (∀ side r, SourceValid (physicalDelete (supplied side) r) ∧\n      deleteById (supplied side) r.val ⟨r,rfl⟩ = physicalDelete (supplied side) r) ∧\n    (4 < (7 : ℕ) ∧ 7 < (8 : ℕ) ∧ 8 < (48 : ℕ)) ∧\n    (∀ E : SourceBatch 5, (∀ i, E.labels i = 0) →\n      (immediateMeans A E 0 = Project.SixClassWitnessCE.f 1 - Project.SixClassWitnessCE.f (3/2) ∧\n       immediateMeans A E 1 = Project.SixClassWitnessCE.f (5/4) - Project.SixClassWitnessCE.f (3/2) ∧\n       immediateMeans B E 0 = Project.SixClassWitnessCE.f (5/4) - Project.SixClassWitnessCE.f (3/2) ∧\n       immediateMeans B E 1 = Project.SixClassWitnessCE.f 1 - Project.SixClassWitnessCE.f (3/2)) ∧\n      (immediateMeans A E 1 < immediateMeans A E 0 ∧ 0 < immediateMeans A E 1 ∧\n       immediateMeans B E 0 < immediateMeans B E 1 ∧ 0 < immediateMeans B E 0) ∧\n      ∀ r, r ≠ 0 → r ≠ 1 →\n        (∀ side, immediateMeans (supplied side) E r =\n          Project.SixClassWitnessCE.f (11/8) - Project.SixClassWitnessCE.f (3/2)) ∧\n        (∀ side, 0 < immediateMeans (supplied side) E r ∧\n          immediateMeans (supplied side) E r < immediateMeans (supplied side) E 0 ∧\n          immediateMeans (supplied side) E r < immediateMeans (supplied side) E 1))"
+    }
+  ],
+  "clause_map": [
+    {
+      "source": "PROOF_NOTE.md:19–31",
+      "clause": "d5/h8/C6, W0, c0, same q/2q/3q outgoing rows; source A/B positive activations and literal atanh biases",
+      "declarations": [
+        "Project.CenteredUtility.a",
+        "Project.CenteredUtility.supplied",
+        "Project.CenteredUtility.A",
+        "Project.CenteredUtility.B",
+        "Project.CenteredUtility.activation_table",
+        "Project.CenteredUtility.activation_bounds",
+        "Project.CenteredUtility.bias_literal",
+        "Project.CenteredUtility.source_blocks",
+        "Project.CenteredUtility.activation_exact"
+      ],
+      "bridge": "SourceState5 8 enforces exact four-block geometry through Fin5⊕Unit,Fin8,Fin6. artanh is Mathlib real atanh; bias_literal also supplies half-log-ratio correspondence. tanh_artanh applies using proven 0<a<1."
+    },
+    {
+      "source": "PROOF_NOTE.md:33–35; SOURCE_INTERFACE.md:7,17",
+      "clause": "Every parameter/moment/variance/age array and all metadata explicitly supplied; legal real state and int64 metadata",
+      "declarations": [
+        "Project.CenteredUtility.source_blocks",
+        "Project.CenteredUtility.metadata",
+        "Project.CenteredUtility.source_valid",
+        "Project.CenteredUtility.metadata_int64"
+      ],
+      "bridge": "Each Coordinate has parameter/first/second/age. source_blocks fixes all optimizer fields to literal zero in both states, including every incoming W,b, outgoing V and c coordinate. NaturalValid supplies Q≥0, ages≤step, IDs injective and IDs<nextId; SourceValid and metadata_int64 cover upper integer limits. Nonnegativity is built into Nat metadata. Real-valued fields are finite mathematical reals; no float64-validity claim."
+    },
+    {
+      "source": "PROOF_NOTE.md:31,37–41",
+      "clause": "All-input active units, exact 3/2q logits, same probabilities/predictions/row CE/arbitrary-common-label mean CE, unique label0",
+      "declarations": [
+        "Project.CenteredUtility.centered_row",
+        "Project.CenteredUtility.contribution_exact",
+        "Project.CenteredUtility.all_units_active",
+        "Project.CenteredUtility.weighted_sum",
+        "Project.CenteredUtility.full_logits",
+        "Project.CenteredUtility.same_observations",
+        "Project.CenteredUtility.unique_maximum_zero",
+        "Project.CenteredUtility.predicted_zero",
+        "Project.CenteredUtility.same_meanCE"
+      ],
+      "bridge": "x ranges over every Fin5→Real; no zero-input restriction. predicted_zero explicitly proves the actual accepted firstArgmax equals0. unique_maximum_zero supplies strict exclusion of all other classes. same_meanCE accepts any SourceBatch5 with arbitrary labels."
+    },
+    {
+      "source": "PROOF_NOTE.md:23–29,41",
+      "clause": "Entire squared centered Euclidean norm vector2,8,18×6 identical and unique minimumID0",
+      "declarations": [
+        "Project.CenteredUtility.centeredSquaredNorm",
+        "Project.CenteredUtility.norms_exact",
+        "Project.CenteredUtility.euclidean_norms_exact",
+        "Project.CenteredUtility.unique_norm_minimum"
+      ],
+      "bridge": "centered_row equals coefficient*q with exact zero class mean; norms reuse accepted raw_norm_initial for the same rows. euclidean_norms_exact identifies the sum of squares with the actual EuclideanSpace norm squared. No duplicated DG4 theorem."
+    },
+    {
+      "source": "PROOF_NOTE.md:33–35; SOURCE_INTERFACE.md:10–13",
+      "clause": "Supplied event8 eligibility, width8→7 within4/48 bounds, physical all-block slicing and stable-ID deletion",
+      "declarations": [
+        "Project.CenteredUtility.all_eligible",
+        "Project.CenteredUtility.deletion_geometry",
+        "Project.CenteredUtility.stable_id_deletion"
+      ],
+      "bridge": "Uses accepted eligible and physicalDelete. Width is fixed by SourceState types. Accepted physicalDelete slices the complete Coordinate records, ids,born and retains bias, clock,nextId. stable_id_deletion equates source stable-ID removal with the chosen physical position because ids=Fin.val. No controller admission or epoch40 reachability claim."
+    },
+    {
+      "source": "PROOF_NOTE.md:43–57; SOURCE_INTERFACE.md:12,19",
+      "clause": "Any nonempty common SourceBatch5 with every label0: exact instantaneous row/mean effects, A I0>I1>0 and B I1>I0>0; all six other effects f11/8−f3/2 positive and smaller than both",
+      "declarations": [
+        "Project.CenteredUtility.deleted_logits",
+        "Project.CenteredUtility.full_rowCE",
+        "Project.CenteredUtility.deleted_rowCE",
+        "Project.CenteredUtility.batchMean_constant",
+        "Project.CenteredUtility.immediate_rows",
+        "Project.CenteredUtility.immediate_means",
+        "Project.CenteredUtility.pair_formulas",
+        "Project.CenteredUtility.strict_pair_reversal",
+        "Project.CenteredUtility.other_effects"
+      ],
+      "bridge": "SourceBatch enforces size>0. Reuses SixClassWitnessCE.crossEntropy_q and f_strictAnti; all surviving activations remain fixed. immediateRows/immediateMeans are accepted deleted-minus-full endpoints before any optimizer step. No restriction to repeated zero rows; no recovered endpoint or global least-harmful reversal."
+    },
+    {
+      "source": "PROOF_NOTE.md:19–57",
+      "clause": "Full combined CU2 conjunction",
+      "declarations": [
+        "Project.CenteredUtility.cu2"
+      ],
+      "bridge": "Top theorem includes source blocks, legality/metadata, activation bounds/all-input values, logits, probabilities/CE and arbitrary common batch mean agreement, actual prediction0 and strict unique maximum, all-unit activity, whole norm vector/unique minimum, eligibility, legal stable-ID removal, width bounds, and universally quantified exact-effect formulas/reversal/other-unit inequalities."
+    }
+  ],
+  "accepted_reuse": [
+    "GaugeWitnessBasic.q, coefficient, initialCoordinate",
+    "RawNormWitness.classCenteredRow, centeredContribution, raw_norm_initial, eligible, q_sum_zero, coefficient_positive",
+    "SixClassWitnessCE.f, f_strictAnti, crossEntropy_q",
+    "GaugeTranslationSource.SourceState, SourceBatch, SourceValid, int64Max, firstArgmax and firstArgmax_spec",
+    "StableIdDeletion.physicalDelete, physicalDelete_source_valid, deleteById_of_position",
+    "DeletionEndpoints.rowCE, meanCE, batchMean, immediateRows, immediateMeans, meanCE_eq_rowMean",
+    "Mathlib Real.artanh, artanh_eq_half_log, tanh_artanh; EuclideanSpace.real_norm_sq_eq"
+  ],
+  "local_comparison_scope": "Narrow accepted-module API and witness reuse only; no global novelty or dedup claim. CU1 is not assumed or proved as a prerequisite. CU3/CU4 are not promoted. General DG4 identity was not re-proved.",
+  "source_read_ledger": {
+    "research_reads": [
+      {
+        "path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+        "sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+        "bytes": 8389,
+        "ranges": [
+          [
+            1,
+            79
+          ]
+        ],
+        "new_external_research_union_lines": 0,
+        "overlap_basis": "Root explicitly reported these complete documents/spans already read for F16; no duplicate union credit."
+      },
+      {
+        "path": "theory_line_20261011/round4/centered_utility_v1/SOURCE_INTERFACE.md",
+        "sha256": "a4df3ae6b0d2455a56958de298be48e329f7f01925c166902cb884749ae5351c",
+        "bytes": 3992,
+        "ranges": [
+          [
+            1,
+            23
+          ]
+        ],
+        "new_external_research_union_lines": 0,
+        "overlap_basis": "Root explicitly reported these complete documents/spans already read for F16; no duplicate union credit."
+      },
+      {
+        "path": "theory_line_20261011/round4/centered_utility_v1/SOURCE_PINS.json",
+        "sha256": "7739a4f0050600154264139a72b0e84f06f725b2cd66001bcc5e517fde2bc392",
+        "bytes": 2562,
+        "ranges": [
+          [
+            1,
+            68
+          ]
+        ],
+        "new_external_research_union_lines": 0,
+        "overlap_basis": "Provenance pin metadata, checked as metadata; no new research-source semantic-line credit claimed."
+      },
+      {
+        "path": "theory_line_20261011/round4/centered_utility_v1/source/e07_numerics.py",
+        "sha256": "c8096d048862fac69581df9cd793810e40660a1dd5a45c8dd5a4b23fe47cb3eb",
+        "bytes": 25302,
+        "ranges": [
+          [
+            76,
+            110
+          ],
+          [
+            242,
+            320
+          ]
+        ],
+        "new_external_research_union_lines": 0,
+        "overlap_basis": "Root explicitly reported these complete documents/spans already read for F16; no duplicate union credit."
+      },
+      {
+        "path": "theory_line_20261011/round4/centered_utility_v1/source/e07_engine.py",
+        "sha256": "c880bce11e3f9b099ffa296d164648990ccaaef524d2c25b54c2b48409724e75",
+        "bytes": 28549,
+        "ranges": [
+          [
+            16,
+            19
+          ],
+          [
+            199,
+            234
+          ],
+          [
+            484,
+            502
+          ]
+        ],
+        "new_external_research_union_lines": 0,
+        "overlap_basis": "Root explicitly reported these complete documents/spans already read for F16; no duplicate union credit."
+      }
+    ],
+    "full_CU_proof_and_interface_lines": 102,
+    "pinned_source_context_lines": 173,
+    "new_additional_union_lines": 0,
+    "accepted_Lean_reads": [
+      {
+        "path": "formal_verification_20261011/lean/Project/RawNormWitness.lean",
+        "sha256": "142fa723705e46208cb4366c566bdeeb711db724ffee1f7e594a025458204f6c",
+        "bytes": 12864,
+        "ranges": [
+          [
+            1,
+            273
+          ]
+        ],
+        "semantic_intake_credit": 0
+      },
+      {
+        "path": "formal_verification_20261011/lean/Project/GaugeWitnessBasic.lean",
+        "sha256": "0ed186c9072bc32520512cea9e5ffe63c8d5766223839fcfd5c66c7be5f26a57",
+        "bytes": 1373,
+        "ranges": [
+          [
+            1,
+            42
+          ]
+        ],
+        "semantic_intake_credit": 0
+      },
+      {
+        "path": "formal_verification_20261011/lean/Project/SixClassWitnessCE.lean",
+        "sha256": "2ff7680ec4e1e0cb33a3650df07cfa82df253b0a0c7f12928cc10c1db8558c99",
+        "bytes": 6941,
+        "ranges": [
+          [
+            1,
+            174
+          ]
+        ],
+        "semantic_intake_credit": 0
+      },
+      {
+        "path": "formal_verification_20261011/lean/Project/GaugeTranslationSource.lean",
+        "sha256": "91ad97835be1f58a82553680b7fced6e818cdaba87515a34522686d668c2375a",
+        "bytes": 14521,
+        "ranges": [
+          [
+            1,
+            90
+          ],
+          [
+            145,
+            198
+          ]
+        ],
+        "semantic_intake_credit": 0
+      },
+      {
+        "path": "formal_verification_20261011/lean/Project/StableIdDeletion.lean",
+        "sha256": "4da2f2eee525f77e5cb973fa6095d94c8937629a3b9f593b6bb55276b2f27df4",
+        "bytes": 8141,
+        "ranges": [
+          [
+            1,
+            155
+          ]
+        ],
+        "semantic_intake_credit": 0
+      },
+      {
+        "path": "formal_verification_20261011/lean/Project/DeletionEndpoints.lean",
+        "sha256": "f516050a70c2aa36d6743f65926bb74758d06be9680f3e1f65e691a29151bbd8",
+        "bytes": 12980,
+        "ranges": [
+          [
+            1,
+            150
+          ]
+        ],
+        "semantic_intake_credit": 0
+      },
+      {
+        "path": "formal_verification_20261011/lean/Project/GaugeTranslationGradient.lean",
+        "sha256": "c13a09910564e766b53bdb22776c60c5abb50b81cf839b221d685bb0c432babf",
+        "bytes": 10073,
+        "ranges": [
+          [
+            1,
+            70
+          ],
+          [
+            74,
+            109
+          ]
+        ],
+        "semantic_intake_credit": 0
+      },
+      {
+        "path": "formal_verification_20261011/lean/Project/EndpointSelection.lean",
+        "sha256": "8c91808a25d5d6ea2c54d32aa04d91ae1ec7c5d438774cd3015f17951a59cc87",
+        "bytes": 12568,
+        "ranges": [
+          [
+            1,
+            60
+          ]
+        ],
+        "semantic_intake_credit": 0
+      }
+    ],
+    "mathlib_lookup": {
+      "source": {
+        "path": "formal_verification_20261011/lean/.lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/Artanh.lean",
+        "sha256": "bbece7a5259edb5df74c6e34c8da20d642243e5c437f7f424a1f0b7283f5e6bf",
+        "bytes": 5898
+      },
+      "method": "Narrow rg symbol search for artanh/tanh_artanh/half-log theorem; prebuilt Artanh.olean exists; no dependency build.",
+      "semantic_intake_credit": 0
+    },
+    "additional_external_research_reads_over_200": false
+  },
+  "strict_compile": {
+    "successful_tag": "strict02",
+    "flags": [
+      "-DwarningAsError=true",
+      "-DautoImplicit=false"
+    ],
+    "supervisor": {
+      "path": "formal_verification_20261011/round4/complete_F16/source/supervisor.py",
+      "sha256": "d0d3a9cb4880fdd3b42635889e3355823634f3f01cb156f02c943aa872ae96a8",
+      "bytes": 6174
+    },
+    "runner": {
+      "path": "formal_verification_20261011/round4/complete_F16/source/author_runner.py",
+      "sha256": "252356f4c38208f6a4c79d0e30dc405e845ec5d397612946707c724dadde54ad",
+      "bytes": 1924
+    },
+    "same_reviewed_F15_supervisor_bytes": true,
+    "Lean_processes_per_attempt": 1,
+    "Lean_workers": 2,
+    "fresh_runs": 0,
+    "dependency_builds": 0,
+    "old_Lean_or_object_overwrites_by_author": 0,
+    "runs": [
+      {
+        "tag": "strict01",
+        "receipt": {
+          "path": "formal_verification_20261011/round4/complete_F16/source/author_runs/strict01/RECEIPT.json",
+          "sha256": "19043d58c4c7dfcbd27194e46614fceabb9a56a4791fb22e94cb72ac789bfe40",
+          "bytes": 19219
+        },
+        "source_binding": {
+          "path": "formal_verification_20261011/round4/complete_F16/source/author_runs/strict01/SOURCE_BINDING.json",
+          "sha256": "a5b1620102a889ba4266b4756a9e1c8c082e7e2a5d2bb9171c2f8d5e373e356e",
+          "bytes": 618
+        },
+        "source_snapshot": {
+          "path": "formal_verification_20261011/round4/complete_F16/source/attempt_strict01.lean",
+          "sha256": "0f6317c2f7cfa6ac1a1455520cfee45cb98bfd52a8ed07886653c45daff5ccf7",
+          "bytes": 12252
+        },
+        "success": false,
+        "returncode": 1,
+        "elapsed_seconds_including_cleanup": 27.60609200000181,
+        "cap_seconds": 90,
+        "process_reaped": true,
+        "group_absent": true,
+        "cleanup_known": true,
+        "failure_explanation": "First source attempt: centered-norm rewrite was not definitionally equal; generic congr caused heartbeat exhaustion in meanCE equality; simp_rw did not rewrite the un-applied immediateRows function. Repaired via centered_row, explicit congrArg of batchMean, and funext. Failed source and all diagnostics retained; no proof credit.",
+        "stdout": {
+          "path": "formal_verification_20261011/round4/complete_F16/source/author_runs/strict01/stdout.log",
+          "sha256": "e5cd917395abc76fc81fb4f40f6d4f0144c23c95b5bc01413238e513c2258c1b",
+          "bytes": 594
+        },
+        "stderr": {
+          "path": "formal_verification_20261011/round4/complete_F16/source/author_runs/strict01/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      },
+      {
+        "tag": "strict02",
+        "receipt": {
+          "path": "formal_verification_20261011/round4/complete_F16/source/author_runs/strict02/RECEIPT.json",
+          "sha256": "156e05fcb8d0755c01c74a9c4ef72b503610fa9cffd67a0ceff39ed794571b32",
+          "bytes": 18974
+        },
+        "source_binding": {
+          "path": "formal_verification_20261011/round4/complete_F16/source/author_runs/strict02/SOURCE_BINDING.json",
+          "sha256": "b62890b4976620652613aeac43977ded0fdf9f4ee3269695570d61dad599948b",
+          "bytes": 634
+        },
+        "source_snapshot": {
+          "path": "formal_verification_20261011/round4/complete_F16/source/attempt_strict02.lean",
+          "sha256": "69a7a275546157cbb198052d309eeb36994788e40d546cdadf9362f807f464e6",
+          "bytes": 16799
+        },
+        "success": true,
+        "returncode": 0,
+        "elapsed_seconds_including_cleanup": 14.750990541000647,
+        "cap_seconds": 90,
+        "process_reaped": true,
+        "group_absent": true,
+        "cleanup_known": true,
+        "failure_explanation": null,
+        "stdout": {
+          "path": "formal_verification_20261011/round4/complete_F16/source/author_runs/strict02/stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "stderr": {
+          "path": "formal_verification_20261011/round4/complete_F16/source/author_runs/strict02/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      }
+    ],
+    "successful_emitted_parts": [
+      {
+        "path": "formal_verification_20261011/round4/complete_F16/source/author_runs/strict02/CenteredUtility.olean",
+        "sha256": "055e56cf5e693a01895cae35bda1567a9fee238e2f3e74a04a06586e982c4d51",
+        "bytes": 742312
+      }
+    ],
+    "absent_emitted_parts": [
+      "CenteredUtility.olean.private",
+      "CenteredUtility.olean.server",
+      "CenteredUtility.ir",
+      "CenteredUtility.ir.sig"
+    ],
+    "actual_compiler_export_types_and_axiom_audit": "Root pipeline pending; source signatures above are source signatures, not a substitute for actual exported types."
+  },
+  "budget": {
+    "allocation_seconds": 440,
+    "new_distinct_allocation_no_prior_balance_reused": true,
+    "measured_supervised_compile_seconds": 42.357082541002455,
+    "conservative_all_author_commands_and_finalization_charge_seconds": 80,
+    "included_noncompile_read_write_review_reserve_seconds": 37.642917458997545,
+    "cap_per_attempt_seconds": 90,
+    "runner_compile_subbudget_seconds": 390,
+    "failures_charged": true,
+    "all_attempts_retained": true,
+    "no_further_Lean_author_runs_planned": true
+  },
+  "credit_and_limits": {
+    "author_grants_original_credit": 0,
+    "CU2_only_candidate_for_independent_original_eligibility": true,
+    "CU1_CU3_CU4_pending": true,
+    "binary64_refinement": false,
+    "initialization_or_training_reachability": false,
+    "controller_or_budget_admission": false,
+    "recovered_utility_claim": false,
+    "global_minimum_harm_reversal_claim": false,
+    "global_research_or_full_formal_gate_claim": false
+  },
+  "command_ledger": [
+    "Read live CONTROL and F16 ADMISSION; full CONTROL output was truncated, current formal role/task and live mode were observed. Subsequent batches checked mode and both STOP forms.",
+    "Read complete frozen CU PROOF_NOTE79, SOURCE_INTERFACE23 and SOURCE_PINS.",
+    "Read named accepted Lean witness/state/deletion/endpoint modules and narrow helper ranges; one rg lookup included absent optional RawNormDeletionWitness.lean and exited2 without any mutation or proof execution.",
+    "Narrow Mathlib artanh search and prebuilt object existence check; no dependency rebuild.",
+    "Copy exact F15 supervisor and create new F16 author_runner; create only new CenteredUtility Lean source.",
+    "Strict01 under approved escalation: exit1, known cleanup, full failed source/diagnostics retained.",
+    "Correct three proof-tactic issues and add full cu2 conjunction plus actual argmax/Euclidean norm bridges.",
+    "Strict02 under approved escalation: exit0, known cleanup, exact task-local object emitted.",
+    "Read pinned e07 source context173 lines already in root union; read output receipt/object metadata; write author proof notes."
+  ]
+}

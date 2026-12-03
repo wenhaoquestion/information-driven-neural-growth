@@ -1,0 +1,215 @@
+@Project.RareSourceAsymptotics.convergent_div_parameter : ∀ {f : ℝ → ℝ} {a : ℝ},
+  Filter.Tendsto f Filter.atTop (nhds a) → Filter.Tendsto (fun L => f L / L) Filter.atTop (nhds 0)
+'Project.RareSourceAsymptotics.convergent_div_parameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.mass_entropy_leading_limit : ∀ (M z g : ℝ → ℝ) (a : ℝ),
+  (∀ᶠ (L : ℝ) in Filter.atTop, 0 < M L ∧ 0 ≤ z L ∧ z L ≤ M L ∧ 0 < g L) →
+    Filter.Tendsto (fun L => z L / g L) Filter.atTop (nhds a) →
+      Filter.Tendsto (fun L => Real.log (z L / M L) / L) Filter.atTop (nhds (-1)) →
+        Filter.Tendsto (fun L => M L * Real.binEntropy (z L / M L) / (g L * L)) Filter.atTop (nhds a)
+'Project.RareSourceAsymptotics.mass_entropy_leading_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.scaled_mean_log_limit : ∀ (M z s : ℝ → ℝ) {m a : ℝ},
+  0 < m →
+    0 < a →
+      Filter.Tendsto M Filter.atTop (nhds m) →
+        (∀ᶠ (L : ℝ) in Filter.atTop, 0 < s L) →
+          Filter.Tendsto (fun L => z L / (Project.RareSourceFamily.rareWeight L * s L)) Filter.atTop (nhds a) →
+            Filter.Tendsto (fun L => Real.log (s L) / L) Filter.atTop (nhds 0) →
+              Filter.Tendsto (fun L => Real.log (z L / M L) / L) Filter.atTop (nhds (-1))
+'Project.RareSourceAsymptotics.scaled_mean_log_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.interior_times_parameter : ∀ (L : ℝ),
+  0 < L → Project.RareSourceFamily.interior L * L = √(Real.log 2) * √L
+'Project.RareSourceAsymptotics.interior_times_parameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.interior_times_parameter_tendsto : Filter.Tendsto
+  (fun L => Project.RareSourceFamily.interior L * L) Filter.atTop Filter.atTop
+'Project.RareSourceAsymptotics.interior_times_parameter_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceAsymptotics.log_interior_over_parameter_tendsto : Filter.Tendsto
+  (fun L => Real.log (Project.RareSourceFamily.interior L) / L) Filter.atTop (nhds 0)
+'Project.RareSourceAsymptotics.log_interior_over_parameter_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceAsymptotics.eventual_parameter_bounds : ∀ᶠ (L : ℝ) in Filter.atTop,
+  0 < Project.RareSourceFamily.anchorWeight L ∧
+    0 < Project.RareSourceFamily.rareWeight L ∧
+      0 ≤ Project.RareSourceFamily.noise L ∧
+        Project.RareSourceFamily.noise L ≤ 1 ∧
+          0 ≤ Project.RareSourceFamily.interior L ∧ Project.RareSourceFamily.interior L ≤ 1
+'Project.RareSourceAsymptotics.eventual_parameter_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.eventual_interior_pos : ∀ᶠ (L : ℝ) in Filter.atTop,
+  0 < Project.RareSourceFamily.interior L
+'Project.RareSourceAsymptotics.eventual_interior_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.rareWeight_over_interior_tendsto : Filter.Tendsto
+  (fun L => Project.RareSourceFamily.rareWeight L / Project.RareSourceFamily.interior L) Filter.atTop (nhds 0)
+'Project.RareSourceAsymptotics.rareWeight_over_interior_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceAsymptotics.pairTotalMass_tendsto : Filter.Tendsto Project.RareSourceAsymptotics.pairTotalMass
+  Filter.atTop (nhds (1 / 2))
+'Project.RareSourceAsymptotics.pairTotalMass_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.tripleTotalMass_tendsto : Filter.Tendsto Project.RareSourceAsymptotics.tripleTotalMass
+  Filter.atTop (nhds (1 / 2))
+'Project.RareSourceAsymptotics.tripleTotalMass_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.nearMass_scale_tendsto : Filter.Tendsto
+  (fun L =>
+    Project.RareSourceAsymptotics.nearMass L /
+      (Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L))
+  Filter.atTop (nhds 1)
+'Project.RareSourceAsymptotics.nearMass_scale_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.farMass_scale_tendsto : Filter.Tendsto
+  (fun L => Project.RareSourceAsymptotics.farMass L / Project.RareSourceFamily.rareWeight L) Filter.atTop (nhds 1)
+'Project.RareSourceAsymptotics.farMass_scale_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.tripleMass_scale_tendsto : Filter.Tendsto
+  (fun L => Project.RareSourceAsymptotics.tripleMass L / Project.RareSourceFamily.rareWeight L) Filter.atTop (nhds 1)
+'Project.RareSourceAsymptotics.tripleMass_scale_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.nearMass_valid : ∀ᶠ (L : ℝ) in Filter.atTop,
+  0 < Project.RareSourceAsymptotics.pairTotalMass L ∧
+    0 ≤ Project.RareSourceAsymptotics.nearMass L ∧
+      Project.RareSourceAsymptotics.nearMass L ≤ Project.RareSourceAsymptotics.pairTotalMass L ∧
+        0 < Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L
+'Project.RareSourceAsymptotics.nearMass_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.farMass_valid : ∀ᶠ (L : ℝ) in Filter.atTop,
+  0 < Project.RareSourceAsymptotics.pairTotalMass L ∧
+    0 ≤ Project.RareSourceAsymptotics.farMass L ∧
+      Project.RareSourceAsymptotics.farMass L ≤ Project.RareSourceAsymptotics.pairTotalMass L ∧
+        0 < Project.RareSourceFamily.rareWeight L
+'Project.RareSourceAsymptotics.farMass_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.tripleMass_valid : ∀ᶠ (L : ℝ) in Filter.atTop,
+  0 < Project.RareSourceAsymptotics.tripleTotalMass L ∧
+    0 ≤ Project.RareSourceAsymptotics.tripleMass L ∧
+      Project.RareSourceAsymptotics.tripleMass L ≤ Project.RareSourceAsymptotics.tripleTotalMass L ∧
+        0 < Project.RareSourceFamily.rareWeight L
+'Project.RareSourceAsymptotics.tripleMass_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.near_entropy_leading_limit : Filter.Tendsto
+  (fun L =>
+    Project.RareSourceAsymptotics.pairTotalMass L *
+        Real.binEntropy (Project.RareSourceAsymptotics.nearMass L / Project.RareSourceAsymptotics.pairTotalMass L) /
+      (Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L * L))
+  Filter.atTop (nhds 1)
+'Project.RareSourceAsymptotics.near_entropy_leading_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.far_entropy_leading_limit : Filter.Tendsto
+  (fun L =>
+    Project.RareSourceAsymptotics.pairTotalMass L *
+        Real.binEntropy (Project.RareSourceAsymptotics.farMass L / Project.RareSourceAsymptotics.pairTotalMass L) /
+      (Project.RareSourceFamily.rareWeight L * L))
+  Filter.atTop (nhds 1)
+'Project.RareSourceAsymptotics.far_entropy_leading_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.triple_entropy_leading_limit : Filter.Tendsto
+  (fun L =>
+    Project.RareSourceAsymptotics.tripleTotalMass L *
+        Real.binEntropy (Project.RareSourceAsymptotics.tripleMass L / Project.RareSourceAsymptotics.tripleTotalMass L) /
+      (Project.RareSourceFamily.rareWeight L * L))
+  Filter.atTop (nhds 1)
+'Project.RareSourceAsymptotics.triple_entropy_leading_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.removedEntropy_over_mass_tendsto : ∀ (k : ℝ),
+  Filter.Tendsto (fun L => Project.RareSourceAsymptotics.removedEntropy k L / Project.RareSourceFamily.rareWeight L)
+    Filter.atTop (nhds 0)
+'Project.RareSourceAsymptotics.removedEntropy_over_mass_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceAsymptotics.removedEntropy_over_mass_parameter_tendsto : ∀ (k : ℝ),
+  Filter.Tendsto
+    (fun L => Project.RareSourceAsymptotics.removedEntropy k L / (Project.RareSourceFamily.rareWeight L * L))
+    Filter.atTop (nhds 0)
+'Project.RareSourceAsymptotics.removedEntropy_over_mass_parameter_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceAsymptotics.removedEntropy_over_near_scale_tendsto : Filter.Tendsto
+  (fun L =>
+    Project.RareSourceAsymptotics.removedEntropy 1 L /
+      (Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L * L))
+  Filter.atTop (nhds 0)
+'Project.RareSourceAsymptotics.removedEntropy_over_near_scale_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceAsymptotics.nearCost_normalized_tendsto : Filter.Tendsto
+  (fun L =>
+    Project.RareSourceFamily.nearCost (Project.RareSourceFamily.anchorWeight L) (Project.RareSourceFamily.rareWeight L)
+        (Project.RareSourceFamily.noise L) (Project.RareSourceFamily.interior L) /
+      (Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L * L))
+  Filter.atTop (nhds 1)
+'Project.RareSourceAsymptotics.nearCost_normalized_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.farCost_normalized_tendsto : Filter.Tendsto
+  (fun L =>
+    Project.RareSourceFamily.farCost (Project.RareSourceFamily.anchorWeight L) (Project.RareSourceFamily.rareWeight L)
+        (Project.RareSourceFamily.noise L) (Project.RareSourceFamily.interior L) /
+      (Project.RareSourceFamily.rareWeight L * L))
+  Filter.atTop (nhds 1)
+'Project.RareSourceAsymptotics.farCost_normalized_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.oneAnchorCost_normalized_tendsto : Filter.Tendsto
+  (fun L =>
+    Project.RareSourceFamily.oneAnchorCost (Project.RareSourceFamily.anchorWeight L)
+        (Project.RareSourceFamily.rareWeight L) (Project.RareSourceFamily.noise L)
+        (Project.RareSourceFamily.interior L) /
+      (Project.RareSourceFamily.rareWeight L * L))
+  Filter.atTop (nhds 1)
+'Project.RareSourceAsymptotics.oneAnchorCost_normalized_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceAsymptotics.twoAnchorCost_difference_bounds : ∀ᶠ (L : ℝ) in Filter.atTop,
+  0 ≤
+      Project.RareSourceFamily.twoAnchorCost (Project.RareSourceFamily.anchorWeight L)
+          (Project.RareSourceFamily.rareWeight L) (Project.RareSourceFamily.noise L)
+          (Project.RareSourceFamily.interior L) -
+        Project.RareSourceFamily.anchorCost (Project.RareSourceFamily.anchorWeight L)
+          (Project.RareSourceFamily.noise L) ∧
+    Project.RareSourceFamily.twoAnchorCost (Project.RareSourceFamily.anchorWeight L)
+          (Project.RareSourceFamily.rareWeight L) (Project.RareSourceFamily.noise L)
+          (Project.RareSourceFamily.interior L) -
+        Project.RareSourceFamily.anchorCost (Project.RareSourceFamily.anchorWeight L)
+          (Project.RareSourceFamily.noise L) ≤
+      Project.RareSourceFamily.rareWeight L * Real.log 2
+'Project.RareSourceAsymptotics.twoAnchorCost_difference_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceAsymptotics.twoAnchorCost_tendsto : Filter.Tendsto
+  (fun L =>
+    Project.RareSourceFamily.twoAnchorCost (Project.RareSourceFamily.anchorWeight L)
+      (Project.RareSourceFamily.rareWeight L) (Project.RareSourceFamily.noise L) (Project.RareSourceFamily.interior L))
+  Filter.atTop (nhds (Real.log 2))
+'Project.RareSourceAsymptotics.twoAnchorCost_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.rareCost_normalized_tendsto : Filter.Tendsto
+  (fun L =>
+    Project.RareSourceFamily.rareCost (Project.RareSourceFamily.rareWeight L) (Project.RareSourceFamily.interior L) /
+      (2 * Project.RareSourceFamily.rareWeight L * Real.log 2))
+  Filter.atTop (nhds 1)
+'Project.RareSourceAsymptotics.rareCost_normalized_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceAsymptotics.six_costs_and_baseline : (Asymptotics.IsEquivalent Filter.atTop
+    (fun L =>
+      Project.RareSourceFamily.nearCost (Project.RareSourceFamily.anchorWeight L)
+        (Project.RareSourceFamily.rareWeight L) (Project.RareSourceFamily.noise L)
+        (Project.RareSourceFamily.interior L))
+    fun L => Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L * L) ∧
+  (Asymptotics.IsEquivalent Filter.atTop
+      (fun L =>
+        Project.RareSourceFamily.farCost (Project.RareSourceFamily.anchorWeight L)
+          (Project.RareSourceFamily.rareWeight L) (Project.RareSourceFamily.noise L)
+          (Project.RareSourceFamily.interior L))
+      fun L => Project.RareSourceFamily.rareWeight L * L) ∧
+    (Asymptotics.IsEquivalent Filter.atTop
+        (fun L =>
+          Project.RareSourceFamily.rareCost (Project.RareSourceFamily.rareWeight L)
+            (Project.RareSourceFamily.interior L))
+        fun L => 2 * Project.RareSourceFamily.rareWeight L * Real.log 2) ∧
+      (Asymptotics.IsEquivalent Filter.atTop
+          (fun L =>
+            Project.RareSourceFamily.oneAnchorCost (Project.RareSourceFamily.anchorWeight L)
+              (Project.RareSourceFamily.rareWeight L) (Project.RareSourceFamily.noise L)
+              (Project.RareSourceFamily.interior L))
+          fun L => Project.RareSourceFamily.rareWeight L * L) ∧
+        Filter.Tendsto
+            (fun L =>
+              Project.RareSourceFamily.anchorCost (Project.RareSourceFamily.anchorWeight L)
+                (Project.RareSourceFamily.noise L))
+            Filter.atTop (nhds (Real.log 2)) ∧
+          Filter.Tendsto
+              (fun L =>
+                Project.RareSourceFamily.twoAnchorCost (Project.RareSourceFamily.anchorWeight L)
+                  (Project.RareSourceFamily.rareWeight L) (Project.RareSourceFamily.noise L)
+                  (Project.RareSourceFamily.interior L))
+              Filter.atTop (nhds (Real.log 2)) ∧
+            (fun L =>
+                Project.SourceMassHierarchy.baseline (Project.RareSourceFamily.sourceWeights L)
+                  (Project.RareSourceFamily.sourcePosteriors L)) =o[Filter.atTop]
+              Project.RareSourceFamily.rareWeight
+'Project.RareSourceAsymptotics.six_costs_and_baseline' depends on axioms: [propext, Classical.choice, Quot.sound]

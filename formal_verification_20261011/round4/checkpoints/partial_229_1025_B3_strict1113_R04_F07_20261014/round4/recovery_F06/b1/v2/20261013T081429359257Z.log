@@ -1,0 +1,131 @@
+@Project.BirthSGDSpectral.topSquared : {E : Type u_1} →
+  {F : Type u_2} →
+    [inst : NormedAddCommGroup E] →
+      [inst_1 : InnerProductSpace ℝ E] →
+        [inst_2 : NormedAddCommGroup F] → [inst_3 : InnerProductSpace ℝ F] → (E →ₗ[ℝ] F) → ℝ
+'Project.BirthSGDSpectral.topSquared' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.gram_inner : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]
+  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] (M : E →ₗ[ℝ] F) (v : E),
+  inner ℝ ((LinearMap.adjoint M ∘ₗ M) v) v = ‖M v‖ ^ 2
+'Project.BirthSGDSpectral.gram_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.quotient_bddAbove : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]
+  [inst_4 : InnerProductSpace ℝ F] (M : E →ₗ[ℝ] F), BddAbove (Set.range fun v => ‖M ↑v‖ ^ 2 / ‖↑v‖ ^ 2)
+'Project.BirthSGDSpectral.quotient_bddAbove' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.coefficient_le_top : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]
+  [inst_4 : InnerProductSpace ℝ F] (M : E →ₗ[ℝ] F) (v : E), ‖M v‖ ^ 2 ≤ Project.BirthSGDSpectral.topSquared M * ‖v‖ ^ 2
+'Project.BirthSGDSpectral.coefficient_le_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.top_is_eigenvalue : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]
+  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] [Nontrivial E] (M : E →ₗ[ℝ] F),
+  Module.End.HasEigenvalue (LinearMap.adjoint M ∘ₗ M) (Project.BirthSGDSpectral.topSquared M)
+'Project.BirthSGDSpectral.top_is_eigenvalue' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.eigenvalue_le_top : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]
+  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] (M : E →ₗ[ℝ] F) (eigenval : ℝ),
+  Module.End.HasEigenvalue (LinearMap.adjoint M ∘ₗ M) eigenval → eigenval ≤ Project.BirthSGDSpectral.topSquared M
+'Project.BirthSGDSpectral.eigenvalue_le_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.top_direction_maximizes : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]
+  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] (M : E →ₗ[ℝ] F) (q : E),
+  ‖q‖ = 1 →
+    (LinearMap.adjoint M ∘ₗ M) q = Project.BirthSGDSpectral.topSquared M • q →
+      ∀ (r : ℝ),
+        ‖M (r • q)‖ ^ 2 = Project.BirthSGDSpectral.topSquared M * r ^ 2 ∧
+          ∀ (v : E), ‖v‖ = |r| → ‖M v‖ ^ 2 ≤ ‖M (r • q)‖ ^ 2
+'Project.BirthSGDSpectral.top_direction_maximizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.exists_top_direction : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : NormedAddCommGroup F]
+  [inst_4 : InnerProductSpace ℝ F] [inst_5 : FiniteDimensional ℝ F] [Nontrivial E] (M : E →ₗ[ℝ] F),
+  ∃ q, ‖q‖ = 1 ∧ (LinearMap.adjoint M ∘ₗ M) q = Project.BirthSGDSpectral.topSquared M • q
+'Project.BirthSGDSpectral.exists_top_direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.newborn_sgd_derivative : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {K : Type u_4}
+  {C : Type u_5} [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype K]
+  [inst_5 : Fintype C] [inst_6 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ)
+  (v : K → C → ℝ) (α : ℝ),
+  HasDerivAt
+    (fun η =>
+      Project.NeuralGradients.batchLoss X Y
+        (Project.BirthStep.appendU u fun j a =>
+          -η * (α * Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a))
+        (Project.BirthStep.appendV V v) c)
+    (-α * ∑ j, ∑ a, Project.BirthStep.incoming (Project.BirthStep.residualMoment X Y u V c) v j a ^ 2) 0
+'Project.BirthSGDSpectral.newborn_sgd_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.coefficient : {A : Type u_1} →
+  {C : Type u_2} → [Fintype A] → [Fintype C] → Matrix A C ℝ → (C → ℝ) → ℝ
+'Project.BirthSGDSpectral.coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.coefficient_eq_norm : ∀ {A : Type u_1} {C : Type u_2} [inst : Fintype A] [inst_1 : Fintype C]
+  [inst_2 : DecidableEq C] (M : Matrix A C ℝ) (v : EuclideanSpace ℝ C),
+  Project.BirthSGDSpectral.coefficient M v.ofLp = ‖(Matrix.toEuclideanLin M) v‖ ^ 2
+'Project.BirthSGDSpectral.coefficient_eq_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.gram_eq_transpose : ∀ {A : Type u_1} {C : Type u_2} [inst : Fintype A] [inst_1 : Fintype C]
+  [inst_2 : DecidableEq C] [DecidableEq A] (M : Matrix A C ℝ),
+  LinearMap.adjoint (Matrix.toEuclideanLin M) ∘ₗ Matrix.toEuclideanLin M = Matrix.toEuclideanLin (M.transpose * M)
+'Project.BirthSGDSpectral.gram_eq_transpose' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.matrix_top_direction_maximizes : ∀ {A : Type u_1} {C : Type u_2} [inst : Fintype A]
+  [inst_1 : Fintype C] [inst_2 : DecidableEq C] (M : Matrix A C ℝ) (q : EuclideanSpace ℝ C),
+  ‖q‖ = 1 →
+    (LinearMap.adjoint (Matrix.toEuclideanLin M) ∘ₗ Matrix.toEuclideanLin M) q =
+        Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) • q →
+      ∀ (r : ℝ),
+        Project.BirthSGDSpectral.coefficient M (r • q).ofLp =
+            Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) * r ^ 2 ∧
+          ∀ (v : EuclideanSpace ℝ C),
+            ‖v‖ = |r| →
+              Project.BirthSGDSpectral.coefficient M v.ofLp ≤ Project.BirthSGDSpectral.coefficient M (r • q).ofLp
+'Project.BirthSGDSpectral.matrix_top_direction_maximizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.single_newborn_sgd_derivative : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype C]
+  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c v : C → ℝ) (α : ℝ),
+  HasDerivAt
+    (fun η =>
+      Project.NeuralGradients.batchLoss X Y
+        (Project.BirthStep.appendU u fun x a => -η * (α * ∑ k, Project.BirthStep.residualMoment X Y u V c a k * v k))
+        (Project.BirthStep.appendV V fun x => v) c)
+    (-α * Project.BirthSGDSpectral.coefficient (Project.BirthStep.residualMoment X Y u V c) v) 0
+'Project.BirthSGDSpectral.single_newborn_sgd_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.source_sgd_spectral_maximum : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype C]
+  [inst_5 : DecidableEq C] [Nonempty C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ) (V : J → C → ℝ) (c : C → ℝ) (r : ℝ),
+  have M := Project.BirthStep.residualMoment X Y u V c;
+  ∃ q,
+    ‖q‖ = 1 ∧
+      (LinearMap.adjoint (Matrix.toEuclideanLin M) ∘ₗ Matrix.toEuclideanLin M) q =
+          Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) • q ∧
+        HasDerivAt
+            (fun η =>
+              Project.NeuralGradients.batchLoss X Y
+                (Project.BirthStep.appendU u fun x a => -η * ∑ k, M a k * (r • q).ofLp k)
+                (Project.BirthStep.appendV V fun x => r • q.ofLp) c)
+            (-(Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) * r ^ 2)) 0 ∧
+          ∀ (v : EuclideanSpace ℝ C),
+            ‖v‖ = |r| →
+              Project.BirthSGDSpectral.coefficient M v.ofLp ≤ Project.BirthSGDSpectral.coefficient M (r • q).ofLp
+'Project.BirthSGDSpectral.source_sgd_spectral_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.fixed_logits_single_sgd_derivative : ∀ {B : Type u_1} {A : Type u_2} {C : Type u_3}
+  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype C] [inst_4 : DecidableEq C] (X : B → A → ℝ)
+  (Y : B → C) (Z₀ : B → C → ℝ) (v : C → ℝ) (α : ℝ),
+  HasDerivAt
+    (fun η =>
+      Project.FrozenBirthLoss.loss X Y Z₀ (fun x a => -η * (α * ∑ k, Project.FrozenBirthLoss.moment X Y Z₀ a k * v k))
+        fun x => v)
+    (-α * Project.BirthSGDSpectral.coefficient (Project.FrozenBirthLoss.moment X Y Z₀) v) 0
+'Project.BirthSGDSpectral.fixed_logits_single_sgd_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.BirthSGDSpectral.fixed_logits_sgd_spectral_maximum : ∀ {B : Type u_1} {A : Type u_2} {C : Type u_3}
+  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype C] [inst_4 : DecidableEq C] [Nonempty C]
+  (X : B → A → ℝ) (Y : B → C) (Z₀ : B → C → ℝ) (r : ℝ),
+  have M := Project.FrozenBirthLoss.moment X Y Z₀;
+  ∃ q,
+    ‖q‖ = 1 ∧
+      (LinearMap.adjoint (Matrix.toEuclideanLin M) ∘ₗ Matrix.toEuclideanLin M) q =
+          Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) • q ∧
+        HasDerivAt
+            (fun η =>
+              Project.FrozenBirthLoss.loss X Y Z₀ (fun x a => -η * ∑ k, M a k * (r • q).ofLp k) fun x => r • q.ofLp)
+            (-(Project.BirthSGDSpectral.topSquared (Matrix.toEuclideanLin M) * r ^ 2)) 0 ∧
+          ∀ (v : EuclideanSpace ℝ C),
+            ‖v‖ = |r| →
+              Project.BirthSGDSpectral.coefficient M v.ofLp ≤ Project.BirthSGDSpectral.coefficient M (r • q).ofLp
+'Project.BirthSGDSpectral.fixed_logits_sgd_spectral_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]

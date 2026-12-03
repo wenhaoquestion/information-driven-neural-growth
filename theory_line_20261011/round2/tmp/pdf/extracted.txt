@@ -1,0 +1,380 @@
+                     Finite-Adam Deletion Decisions:
+        A Valid but Uninformative Bound, and an Optimizer-State
+                              Obstruction
+                                 Theory research line, second milestone
+
+                                               11 October 2026
+
+
+                                                    Abstract
+          We ask whether a hidden-unit deletion can be rejected before its two-epoch, all-parameter Adam
+      refit, using the actual tanh classifier and an already-paid continuation branch. A state-conditioned
+      coordinate reachability bound, propagated through nonlinear features to empirical cross-entropy,
+      gives a sufficient rejection condition in real arithmetic. On 111 retrospective development candidates
+      it rejects none; its median loss-interval width is 84.84, against decision thresholds of .001–.002. The
+      substantive alternative, deleting from the trained continuation, is inexpensive but falsely rejects
+      27 of 48 candidates competitive with continuation. A separate explicit 42-step construction shows
+      that identical present parameters, losses and gradients do not determine deletion eligibility when a
+      deleted unit’s Adam first moment is omitted. Its states are feasible for bounded optimizer-input
+      streams, but reachability from actual network training is not proved. The practical outcome is
+      negative for these hard screens; one-epoch ranking remains a heuristic to evaluate with full-refit
+      observers.
+
+
+1    The executable question
+The learner is a single-hidden-layer classifier
+
+                                                                                             ezk −zy .
+                                                                                        X
+                H = tanh(XW + 1bT ),            Z = HV + 1cT ,          ℓ(z, y) = log
+                                                                                        k
+
+All coordinates of W, b, V, c are trainable. A state contains parameters, first moments m, second
+moments ν, coordinate ages a, and resident-unit identities. Deletion removes a unit’s coordinates from
+every state tensor. Retained moments and ages survive. Adam uses (β1 , β2 ) = (.9, .999), ϵ = 10−8 ,
+global gradient norm clipping at G = 5, and learning rate η = .003. Bias correction uses each
+coordinate’s age, including ages inherited through growth.
+    For a fixed state S, a deletion set J of size q, and a common future minibatch stream B1:K , let TK
+execute the actual Adam updates and DJ physically delete the units. The quantity of interest is
+
+                                                               RU (S) = |U |−1
+                                                                                   X
+            ∆K (J) = RU (TK (DJ S)) − RU (TK (S)),                                          ℓ(fS (x), y),       (1)
+                                                                                 (x,y)∈U
+
+where U is the reused 571-row empirical structure split. Here K = 42 is two epochs over 2,672 fit rows
+with batch size 128, including each epoch’s final short batch. This is neither output-only reoptimization
+nor global optimal replacement. The first milestone’s fixed-dictionary barrier does not establish a
+barrier for this operation.
+
+
+
+                                                        1
+   The current controller makes a deletion eligible when ∆K ≤ .002 and scores eligible models by
+RU + .001h. Continuation is always eligible. A necessary and sufficient condition for a deletion to be
+competitive with continuation alone, in real arithmetic and including the narrower-width tie rule, is
+
+                                       ∆K (J) ≤ τq ,          τq = min{.002, .001q}.                                       (2)
+
+It may still lose to another structural candidate. Floating-point score addition can break a mathematical
+tie differently; all labels reported below are separated from their thresholds by much more than roundoff.
+We do not infer population risk or statistical confidence from this deterministic comparison.
+
+
+2    A state-conditioned finite-step sufficient condition
+The goal is to bound a candidate without its future backward passes. The continuation is actually
+executed and evaluated. The following bound needs only the candidate’s sliced initial optimizer state,
+hyperparameters, and structure examples. It is deliberately valid for any future clipped gradients,
+including gradients created by hidden-feature motion.
+Theorem 1 (Coordinate reachability and rejection condition). Fix K ≥ 0, finite initial coordinates,
+nonnegative integer ages ai , νi,0 ≥ 0, and νi,0 = 0 ⇒ mi,0 = 0. Run the above Adam rule at constant
+η > 0 on any gradient sequence clipped to norm at most G. Set
+                                                              (
+               β2              (1 − β1 )2                         m2i,0 /νi,0   νi,0 > 0,
+            r = 1,        c∗ =            ,        Qi,0 =                                     Qi,t = rQi,t−1 + c∗ .
+               β2               1 − β2                            0             νi,0 = 0,
+
+For 1 ≤ t ≤ K define
+                      q
+                          (1 − β2ai +t )Qi,t
+           Ai,t = η                            ,
+                            1 − β1ai +t
+                                                                                                K
+                                  β1t |mi,0 | + G(1 − β1t )                                     X
+           Bi,t = η                    q                                  ,       ρi (K) =          min(Ai,t , Bi,t ).
+                      (1 − β1ai +t )        β2t νi,0 /(1 − β2ai +t ) + ϵ                        t=1
+
+
+Then |θi,K − θi,0 | ≤ ρi (K) for every coordinate. Propagate these boxes through the network as below to
+obtain per-example loss bounds Ln ≤ ℓn ≤ Un . If CK = RU (TK (S)) is the realized continuation loss
+and
+                                          |U |−1
+                                                 X
+                                                   Ln − CK > τq ,                                    (3)
+                                                          n
+then this deletion cannot be selected over continuation by the real-arithmetic rule.
+Proof. Weighted Cauchy–Schwarz gives, with zero terms interpreted by continuity,
+                                    (β1 m + (1 − β1 )g)2  β 2 m2 (1 − β1 )2
+                                                       2
+                                                         ≤ 1    +           .
+                                     β2 ν + (1 − β2 )g    β2 ν    1 − β2
+
+Thus m2i,t /νi,t ≤ Qi,t . Insert the age-dependent bias corrections in the actual update and drop its
+positive epsilon to obtain Ai,t . Independently, clipping implies |gi,t | ≤ G, hence
+
+                                 |mi,t | ≤ β1t |mi,0 | + G(1 − β1t ),             νi,t ≥ β2t νi,0 ,
+
+which gives Bi,t . Sum the smaller bound using the triangle inequality. No smoothness, convergence,
+local quadratic model, or frozen-feature assumption is used. The loss construction below encloses every
+parameter point in the resulting box; subtract the measured continuation and apply (2).
+
+                                                                   2
+     For a row x, write the radii in tensor form as ρW , ρb , ρV , ρc . The hidden preactivation is enclosed
+by                                                                             
+                                              xW + b ± |x|ρW + ρb .
+Apply monotone tanh to its endpoints, giving h−    +
+                                              j , hj . For each output class, bound every product by
+
+             p−         − − − + + − + +
+              jk = min{hj Vjk , hj Vjk , hj Vjk , hj Vjk },               p+
+                                                                           jk = max{same four products}.
+
+The logit endpoints are zk± =          ±
+                                    j pjk + ck ± ρck . Finally,
+                                 P
+
+                                                                                                 
+                                                  zk− −zy+                                  zk+ −zy− 
+                                       X                                              X
+                       L = log 1 +           e                ,       U = log 1 +          e            .           (4)
+                                       k̸=y                                           k̸=y
+
+The implementation uses stable log-sum-exp. Dependencies between parameters, between examples,
+and between the two branches are discarded; this is a source of slack, not an assumption of independence.
+
+Implementation boundary. The theorem is in real arithmetic. NumPy endpoints and 2 × 10−12
+containment tolerances are numerical checks, not outward-rounded interval certification. A production
+safe screen would require rigorous rounding or a justified numerical error enclosure before treating (3)
+as a certificate. At present it never fires, so no candidate was skipped under a numerical guarantee.
+
+
+3     What immediate observations cannot determine
+The next statement isolates an omitted information channel without claiming a general impossibility
+for fast screening. Its domain is explicitly initialized optimizer states, not demonstrated trained
+checkpoints.
+
+Proposition 2 (A 42-step state-pair obstruction). There exist two initialized states of the same
+tanh/CE/Adam learner, with one input, five hidden units, two classes, and the same future 42 fit
+batches, such that their current parameters, coordinate ages, second moments, predictions, every
+immediate ablation loss, and all current parameter derivatives on fixed data coincide. They differ only
+in the sign of the first moment of a deletable hidden bias. Deleting that unit leaves width four. For
+state signs s ∈ {−1, +1},
+                              ∆42 (−1) > .0115,     ∆42 (+1) < −.0117.
+Their initial moments are realizable by norm-bounded input streams to Adam. Reachability of the
+full states from training this CE network is not established. No predictor using only the common
+observations can always make the exact non-abstaining sign or .002-eligibility decision on this domain.
+
+Proof. All input rows have x = 0. Four padding units have zero parameters. The fifth unit has bias
+b = 0 and outgoing weights (a, −a) with a = 1/2. Output biases are (z, −z) with z = 0. Thus the
+logits are (d, −d), where d = a tanh b + z. Each fit batch has 64 labels of each class; the gate has label
+zero. Ages are A = 1000. Let
+
+                                                         .1(1 − (−.9)999 )
+M = 1 − .91000 ,     B = 1 − .9991000 ,       u=−                          ,       V0 = .999(1 − .999999 ) + .001(−9u)2 .
+                                                               1.9
+The deleted bias has m = sM, ν = B. All other coordinates have m = 0, ν = V0 . Numerically
+B > .6323 and V0 > .6315.
+   To see bounded-input compatibility, feed the deleted coordinate gradient s for 1000 steps from
+zero moments. For every other coordinate use gradients σi (−1)t for 999 steps, then −9σi u, where
+
+                                                                   3
+σi ∈ {−1, +1} is fixed and opposite signs are used within each output-class √ pair. Its final first moment
+is zero and second moment V0 . Every input-vector norm is at most 22 < 5. This verifies the
+optimizer recurrences only; it does not assert that these vectors arise as past gradients of this network.
+In particular, additional identities constrain softmax-CE gradients. Parameters are supplied as the
+specified initial condition.
+     The deleted branch is stationary because all surviving first moments and balanced-data gradients
+are zero. In the continuation branch, symmetry preserves the reduced representation above. With
+gz , ga denoting the first coordinate’s gradients,
+
+                   gz = 12 tanh d,        ga = tanh b gz ,      gb = a tanh d (1 − tanh2 b).
+
+We close the induction box |bt | < .03, |at − .5| < .00004, |zt | < .0011 through t = 42. Within it,
+|dt | < .0161012, and
+
+                        |gz | < .008051,     |ga | < .000242,    |gb | < .008052 =: Gb .
+
+The full gradient norm is below .015, so clipping is inactive. The bias-corrected second-moment
+denominator exceeds .965 and 1 − .91000+t > .999999; each displacement is at most .00311|mt |.
+Consequently
+
+                                 |bt | < .00311(9 + 42Gb ) < .02905 < .03,
+                                 |zt | < 42(.00311)(.008051) < .001052 < .0011,
+                         |at − .5| < 42(.00311)(.000242) < .00003162 < .00004.
+
+These strict inequalities close the first-exit induction. Moreover smb,t ≥ .9t M − Gb (1 − .9t ) > 0 for
+every t ≤ 42. The bias denominator is below 1.01, so bt moves only in direction −s and
+                                 .003 h                                       i
+                      |b42 | ≥         9M (1 − .942 ) − Gb {42 − 9(1 − .942 )} > .0256.
+                                 1.01
+Using a42 > .49996 and |z42 | < .001052 gives |d42 | > .0117 with sign −s. Gate CE is log 2+log cosh d−d,
+while deletion CE is log 2, hence ∆s = d42 − log cosh d42 . Since log cosh d ≤ d2 /2 and |d| < .016102, the
+asserted inequalities follow. All current parameter derivatives agree because the present parameters
+agree; balanced fit gradients are exactly zero.
+
+    The actual reference implementation gives +.0126275905 and −.0127890881; resetting the excep-
+tional first moment gives exactly zero. A zero-future-gradient momentum-drift proxy gives +.0133452171
+and −.0135257236, respectively, but is not certified under gradient feedback. The fit/gate label mis-
+match is deliberate and part of the deterministic construction. It makes no claim about typical
+class distributions. Safe state-blind methods may abstain or return intervals covering both states;
+state-aware methods are not ruled out. For a common scalar prediction the worst-case absolute error
+on this pair exceeds .0116.
+
+
+4    Frozen development diagnostic and substantive alternative
+Before new outcomes, PROTOCOL.md fixed four final development states: adaptive-full and fixed-width-
+32, each at seeds 10111000 and 10111001. Their widths are 20, 23, 32, and 32. We consider every
+single-unit deletion and one four-unit set chosen by the lowest immediate fit ablation scores, yielding
+111 candidates. Unit maturity is deliberately ignored: this is a final-state diagnostic, not replay of
+actual controller opportunities. Growth candidates are absent. Retained states are inherited exactly,
+
+
+                                                        4
+and every branch uses the same original batch generator at epochs 60 and 61. No learning rate or
+threshold is fitted.
+    Only optdigits.tra, the saved split IDs and the four development state files are loaded. The
+official test file, test metrics and pilot states are not used. These checkpoints already reflect earlier
+training and selection, and U is reused. This is an assumption diagnostic, not fresh benchmark
+confirmation.
+
+Primary attempt: safe rejection. At K = 0, 1, 5, 21, 42, all 555 candidate and checkpoint
+combinations and 316,905 per-example enclosures pass, as do all parameter-radius checks. At K = 42,
+the bound rejects 0 of 111 candidates. Loss interval widths range from 59.80 upward, with median 84.84.
+The largest coordinate radius per candidate is about .732. Combining independent coordinate movement
+over 64 inputs makes hidden-activation boxes wide; adding independent output-product intervals
+compounds the looseness. These observations diagnose this bound’s failure, not the impossibility of
+tighter state-aware bounds.
+
+Alternative: reverse the order. The substantive alternative reuses the continuation’s final hidden
+features and logits, then removes the same units:
+                                 e (J) = R (D T (S)) − R (T (S)).
+                                 ∆K       U  J K        U  K
+
+It needs no candidate fitting, but replaces TK DJ by DJ TK . Its discrepancy includes changes in all
+surviving parameters, moments, and clipping factors. No commutation or stability assumption is
+silently imposed. It is tested at the original τq rather than calibrated after seeing outcomes.
+
+       Forecast of ∆42                 Mean absolute error    Max. error   False reject   False retain
+       Immediate deletion                           .004647      .029375            29              1
+       After 1 common update                        .004543      .028564            29              0
+       After 5 common updates                       .003249      .017347            24              2
+       Train then delete                            .004503      .030737            27              1
+       After 21 updates (supplement)                .001564      .008487            17              0
+
+Table 1: Same 111 candidates, including 48 competitive and 63 noncompetitive with continuation
+at 42 updates. “False reject” counts competitive candidates discarded by forecast > τq ; “false retain”
+counts noncompetitive candidates retained. The 21-update summary was added descriptively after
+reading the counterpart interface; it does not replace the frozen main endpoint.
+
+    A compact saved failure is adaptive-full seed 10111000, deleting unit index 0 from width 20:
+immediate difference .00283609, train-then-delete difference .00152897, realized difference .00040703,
+against τ1 = .001. The alternative would discard a competitive deletion. Another single deletion
+changes from proxy +.00773280 to realized −.00555476. Thus this failure is not confined to roundoff
+or exact ties.
+    The one-epoch difference has correlation .917 with the two-epoch difference, yet applying the
+original threshold early falsely rejects 17 competitive candidates. A post-hoc deletion-only ranking by
+∆21 − .001q retains the eventual best eligible deletion at rank one in all four states. This is a four-state
+descriptive observation, with a much larger deletion menu and no growth branches; it does not validate
+the experiment line’s controller or certify early rank stability. The relevant next check is its full-refit
+shadow audit, which observes screened-out winners without feeding them back.
+
+
+
+
+                                                     5
+        Train-then-delete proxy, less τq
+                                            0.04
+
+                                            0.03
+
+                                            0.02
+
+                                            0.01
+
+                                               0
+
+                                           −0.01
+                                                   −0.01   −0.005       0         0.005        0.01       0.015   0.02
+                                                             Realized deletion minus continuation CE, less τq
+
+
+Figure 1: The shaded upper-left quadrant contains 27 false rejections. Positive proxy margin would
+discard a candidate whose realized margin is nonpositive. Correlation (.705) does not control decisions
+at the threshold.
+
+5    Cost and reproducibility
+The bound costs O(KP + N dh + N hC) declared arithmetic and reads the initial candidate state plus
+N gate examples, with no candidate backward pass. Train-then-delete uses one shared continuation
+forward plus O(N qC + N C) arithmetic per candidate. Both comparisons assume continuation has
+already been paid for. The zero-gradient drift illustration costs O(KP ) plus two gate forwards but is
+only a synthetic diagnostic.
+    The saved original kernel ledgers total 7.636 billion declared units for candidate fitting, .276 billion
+for common continuation fitting, 1.008 billion for all final bounds, and .01467 billion for cached endpoint
+proxies including their shared forwards. These are operation proxies, not hardware FLOPs. The bound
+offers no avoided refits, so even a low nominal cost would be pure overhead here. The proxy is cheap
+and inaccurate at the decision boundary.
+    A supplementary audit charges ranking, all five checkpoint forwards and bounds, state copies
+and resizing, assertions and summary arithmetic; total modeled scientific work is 14.625 billion units.
+Python dispatch, hashing and serialization are represented by elapsed time rather than a scalar-
+operation conversion. The original entire diagnostic took 2.916 seconds with approximately 82.5 MB
+peak RSS on the existing M1 Pro/NumPy environment. Its candidate timers include checkpoint copies
+and evaluations, while screen timers are kernels; they must not be used as end-to-end speedup ratios.
+Full exhaustive verification is research cost, not demonstrated algorithm savings.
+    From the project root, use the existing environment:
+      cd theory_line_20261011/round2
+      ../../.venv/bin/python code/finite_refit_diagnostic.py
+      ../../.venv/bin/python code/summarize_diagnostic.py
+      ../../.venv/bin/python research/check_adam_state_obstruction.py
+
+The first two scripts write under round2/results; the third writes its synthetic result beside the proof
+in round2/research. Raw CSV, JSON, source hashes, the frozen protocol and independent review are
+retained. Numerical scientific values are reproducible; wall times and whole-file hashes containing them
+vary. The copied learner is immutable and matches the inspected implementation. First-milestone
+artifacts and the experiment line are preserved.
+
+
+
+
+                                                                              6
+6    Prior art and research decision
+Finite-step pruning sensitivity is established: ProsPr differentiates masks through several full-network
+updates and explicitly permits Adam/AdamW [1]. BiP uses a retraining-aware bilevel objective
+with approximate implicit gradients [2]; TinyFusion optimizes recoverability through shared recovery
+training [3]. These do not supply the present finite-deletion certificate, but rule out presenting optimizer
+unrolling or recoverability as new principles.
+    Reachable-parameter sets followed by target-loss enclosures are also established in Abstract Gradient
+Training and FullCert [4, 5]. Their inspected detailed algorithms use SGD and different perturba-
+tion/clipping domains. Discrete Adam Cauchy–Schwarz displacement bounds occur explicitly in
+Kaiser’s public manuscript, whose publication status is unresolved [6]; Gould and Tanaka give a related
+continuous-time analysis [7]. The dependence on stored moment history is already explicit in Adam
+[8]. Our specialization keeps inherited moments, coordinate ages, actual global clipping, and the
+exact deletion-versus-continuation threshold. We claim an implementation-faithful reduction, a scoped
+explicit witness, and documented negative diagnostics; external originality is not established.
+
+Decision. Do not adopt the proposed universal envelope or train-then-delete threshold as a production
+hard screen. Preserve the theorem as a correctness reference and the state-pair witness as a warning
+against exact future decisions based only on instantaneous observables. Continue evaluating the
+experiment line’s one-epoch allocation heuristic with matched streams, full-refit shadows, actual final
+eligibility and total-work accounting. A useful future certificate would need tighter coupled trajectory
+information and numerical soundness; neither a population guarantee, real-checkpoint reachability of
+the synthetic witness, nor a useful state-aware safe-screening theorem has been proved here.
+
+
+References
+[1] Alizadeh et al. Prospect Pruning: Finding Trainable Weights at Initialization using Meta-Gradients. ICLR
+    2022. https://arxiv.org/abs/2202.08132.
+
+[2] Zhang et al. Advancing Model Pruning via Bi-level Optimization. NeurIPS 2022. https://arxiv.org/abs/
+    2210.04092.
+
+[3] Fang et al. TinyFusion: Diffusion Transformers Learned Shallow. CVPR 2025. https://arxiv.org/abs/
+    2412.01199.
+
+[4] Sosnin et al. Abstract Gradient Training. JMLR 27(128), 2026. https://jmlr.org/papers/v27/25-2206.
+    html.
+
+[5] Lorenz et al. FullCert. GCPR 2024. https://arxiv.org/abs/2406.11522.
+
+[6] A. Kaiser. Exploring the Dynamics of Adam, public manuscript, publication unverified. https://www.
+    alexandrekaiser.com/portfolio/Kaiser-Exploring%20the%20Dynamics%20of%20Adam.pdf.
+
+[7] Gould and Tanaka. Continuous-Time Analysis of Adaptive Optimization and Normalization. 2024. https:
+    //arxiv.org/abs/2411.05746.
+
+[8] Kingma and Ba. Adam: A Method for Stochastic Optimization. https://arxiv.org/abs/1412.6980.
+
+
+
+
+                                                     7
+

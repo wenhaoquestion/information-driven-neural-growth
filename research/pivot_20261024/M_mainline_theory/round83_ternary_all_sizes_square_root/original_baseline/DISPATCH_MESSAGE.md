@@ -1,0 +1,1 @@
+请开始 M83，仅写 research/pivot_20261024/M_mainline_theory/round83_ternary_all_sizes_square_root。M82 已接收，八原子三标签的完整链最坏代价是质量对数的平方根。现在让 N≥8 任意增长：能否用与 N 无关的绝对 C，使同一条二至 N−1 层真实链有 τ_N≤C T_N√[1+ln(1/γ)]？保留原非连续 at-most U_k。请正面处理粗端与末对之间的所有中间容量，或给超界且覆盖全部原链的真源。先读 QUESTION.md、DISPATCH.json。纯解析，数值和训练为零，保留真实首稿、稳定原件及唯一非作者复核与全部修正。更新的人类暂停和 live STOP 优先。

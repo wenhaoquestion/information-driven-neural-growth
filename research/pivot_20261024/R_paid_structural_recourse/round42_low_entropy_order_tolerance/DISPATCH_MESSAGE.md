@@ -1,0 +1,1 @@
+请开始 R42，仅写 research/pivot_20261024/R_paid_structural_recourse/round42_low_entropy_order_tolerance。R41 已接收。现在固定 ε₀=1/8、给出完整真源并保持原物理次序，研究 a≤H₀≤16a、a=2⁻ʲ→0 时的错序容差。检验 η≤c a/ln(e/a) 是否足以让同一真实历史支付所有原 U_k 与 M、J 预算，并分别寻找同阶较大常数的真物理障碍。候选尺度尚待证明；两源样本难度不构成全信息首切障碍。先读 QUESTION.md、DISPATCH.json 与继承双协议。纯解析；保留首稿、稳定原件、唯一非作者复核原报告和全部修正。更新暂停与 live STOP 优先。

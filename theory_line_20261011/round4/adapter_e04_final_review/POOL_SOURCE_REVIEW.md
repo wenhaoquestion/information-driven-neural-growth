@@ -1,0 +1,17 @@
+# Independent pool source review
+
+Reviewer: /root/e04_pool. Root transcribed the substantive returned assessment. The reviewer read all747 lines of object_pool.py, INTEGRITY_BOUNDARY.md, all18 pool-test methods, and the supplied byte-format claims. Source-reading commands were serialized with root/journal reads; no source imports, tests, numerical calls, model/data/archive reads or reviewer writes occurred.
+
+**Conditional source PASS for the pool layer under the documented exclusive-owner contract.** The parent disposition separately covers Journal-level failure semantics; this pool assessment does not override those findings or accept a completed pilot.
+
+`strict_guard` freshly reads FORMAT, the whole admission log and whole pack; validates sequence, offsets, typed headers, content hashes and chain; rejects outstanding admissions and unknown pack tails. Full logical references are checked against admitted IDs. `_fd` rejects nonregular/hard-linked pool files and opens without following final-component symlinks. No prior guard's hash or size/mtime replaces content reads.
+
+Typed identity includes domain separator, header length, dtype, shape, C order, byte count and raw bytes. Logical array values are retained; original strides and mutable aliases are intentionally not retained. `decode` reconstructs each logical array occurrence with a fresh copy. New strict guards invalidate earlier views. Native Python nonfinite floats are category-tagged, so no Python NaN payload/sign guarantee is implied; typed-array floating bytes are retained.
+
+`validate_tail` rereads all bytes added since the original operation-entry watermarks and hashes every newly added object. It does not reread FORMAT or the old prefix. This is conditional on the Journal retaining its exclusive lock and the caller/other writers not mutating journal artifacts during that operation. This is not a hostile concurrent-writer defense.
+
+Object admission preplans bounded metadata and then fsyncs open admission, raw content and close admission before publishing references. Failed admission invalidates the view and retains prior bytes. Incomplete admissions, short packs or closed unreferenced objects block a later full guard. Quotas are safety ceilings, not evidence that a whole cohort fits. Pool operations and detached reconstruction are storage work, not new numerical-proxy charges or hardware-free operations.
+
+Concrete nonblocking diagnostic weakness: `_append` at424–465 unconditionally closes its fd in the finally block at460. A secondary close exception can replace a primary write/fsync exception and skip `_after_write`. `encode` still invalidates the view, retained bytes remain, and reservations stay conservative; this is error-provenance hardening rather than a successful-path integrity escape. Preserve the primary exception and settle observed bytes where possible, while retaining any secondary error as context.
+
+The18 tests cover detached/type/shape/endian/nonfinite round trips, same-stat corruption, repeated tail checks, orphan/dangling/torn/open/missing/chain errors, quotas, unsupported values/cycles, five admission hooks, callback byte accounting, stale/identity/limit checks, symlinks/hard links and reference budgets. They do not directly inject low-level write/fsync/close errors. Such coverage remains required before a broad disk-failure guarantee. No test was rerun for this review.

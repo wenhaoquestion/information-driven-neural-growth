@@ -1,0 +1,127 @@
+--- v2/attempts.py
++++ v3/attempts.py
+@@ -3,7 +3,10 @@
+ No learner, NumPy, Journal, or target runtime is imported. An inner closed
+ record is not an accepted outcome. See ATTEMPT_PROTOCOL.md and adopted policy.
+ """
++import codec_bounds
+ from diagnostics import exception_summary
++from bounded_events import EVENTS, EventBudget
++import admission_policy as policy
+ from pathlib import Path
+ from contextlib import contextmanager
+ import functools
+@@ -39,6 +42,8 @@
+ _TOKEN = object()
+ _CURRENT = None
+ _MAX_JSON = 1024 * 1024
++_BOUND_FILE_BYTES = 16 * 1024**2
++BOUND_EVENTS = EventBudget({'bound_file_hash':4096,'spec_verify':8,'bound_file_set':16})
+ _APPROVAL_ROOT = Path(__file__).resolve().parents[3] / 'research/continuous_20261012/admissions'
+ 
+ 
+@@ -61,11 +66,13 @@
+ 
+ 
+ def _json(value):
++    codec_bounds.take('codec')
+     return json.dumps(value, sort_keys=True, separators=(',', ':'),
+                       ensure_ascii=False, allow_nan=False).encode('utf-8')
+ 
+ 
+ def _hash(raw):
++    codec_bounds.take('array_hash')
+     return hashlib.sha256(raw).hexdigest()
+ 
+ 
+@@ -83,6 +90,7 @@
+ 
+ 
+ def _read(path, *, canonical=True):
++    EVENTS.take('capability_reads')
+     path = Path(path)
+     fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
+     try:
+@@ -97,8 +105,10 @@
+             pieces.append(piece)
+             total += len(piece)
+         raw = b''.join(pieces)
+-        if len(raw) > _MAX_JSON:
+-            raise AttemptBlocked('outer metadata quota')
++        after=os.fstat(fd)
++        fields=lambda x:(x.st_dev,x.st_ino,x.st_size,x.st_mtime_ns,x.st_ctime_ns)
++        if len(raw)>_MAX_JSON or len(raw)!=info.st_size or fields(info)!=fields(after):
++            raise AttemptBlocked('outer metadata quota/growth/identity')
+         value = json.loads(raw, object_pairs_hook=_pairs,
+                            parse_constant=lambda x: (_ for _ in ()).throw(AttemptBlocked('nonfinite JSON')))
+         if canonical and _json(value) != raw:
+@@ -109,6 +119,7 @@
+ 
+ 
+ def _path(path):
++    if len(str(path).encode())>policy.PATH_BYTES:raise AttemptBlocked('attempt path byte cap')
+     original = Path(path).absolute()
+     for part in (original, *original.parents):
+         if part.is_symlink():
+@@ -199,22 +210,32 @@
+ 
+ 
+ def _file_hash(path):
++    BOUND_EVENTS.take('bound_file_hash')
+     path = _path(path)
+     fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
+     try:
+-        if not stat.S_ISREG(os.fstat(fd).st_mode):
+-            raise AttemptBlocked('nonregular bound evidence')
+-        digest = hashlib.sha256()
+-        while True:
+-            raw = os.read(fd, 1024 * 1024)
+-            if not raw:
+-                return digest.hexdigest()
++        before=os.fstat(fd)
++        if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or not 0<=before.st_size<=_BOUND_FILE_BYTES:
++            raise AttemptBlocked('bound evidence pre-read envelope')
++        digest=hashlib.sha256();total=0
++        while total<=before.st_size:
++            raw=os.read(fd,min(1024*1024,before.st_size+1-total))
++            if not raw:break
++            total+=len(raw)
++            if total>before.st_size:raise AttemptBlocked('bound evidence grew')
+             digest.update(raw)
++        after=os.fstat(fd)
++        fields=lambda x:(x.st_dev,x.st_ino,x.st_size,x.st_mtime_ns,x.st_ctime_ns)
++        if total!=before.st_size or fields(before)!=fields(after):
++            raise AttemptBlocked('bound evidence changed during hash')
++        return digest.hexdigest()
+     finally:
+         _close(fd)
+ 
+ 
+ def _bound_files(files):
++    BOUND_EVENTS.take('bound_file_set')
++    policy.validate_sources(files)
+     if type(files) is not dict:
+         raise AttemptBlocked('missing bound evidence files')
+     for name, expected in files.items():
+@@ -229,6 +250,7 @@
+ 
+ 
+ def _verify_spec(spec):
++    BOUND_EVENTS.take('spec_verify')
+     required = ('attempt_id', 'mode', 'sources', 'config', 'plan_path', 'plan_sha256',
+                 'resource_limits', 'resource_receipt_path', 'output_root', 'command', 'validator',
+                 'source_freeze_path', 'source_freeze_sha256', 'aggregate_root')
+@@ -240,6 +262,13 @@
+         raise AttemptBlocked('unknown attempt mode')
+     if type(spec.get('mock_process_fixture', False)) is not bool:
+         raise AttemptBlocked('mock fixture marker must be boolean')
++    if not spec.get('mock_process_fixture',False):
++        if (spec['attempt_id']!=policy.SLOT or spec['mode']!='scientific' or spec['config']!=
++                {'task':policy.TASK,'scope':'incomplete_real_development_cohort','arm':'screened','seed':20114300}
++                or spec['plan_path']!=str(policy.FIXED_PATHS['runtime_spec'])
++                or spec['source_freeze_path']!=spec['plan_path']
++                or spec['source_freeze_sha256']!=spec['plan_sha256']):
++            raise AttemptBlocked('exact E16 one-slot specification differs')
+     limits = spec['resource_limits']
+     if (type(limits) is not dict or type(limits.get('seconds')) not in (int, float)
+             or not math.isfinite(limits['seconds']) or limits['seconds'] <= 0

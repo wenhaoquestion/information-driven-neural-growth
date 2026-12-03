@@ -1,0 +1,76 @@
+@Project.NeuralGradients.exp_sum_pos : ∀ {C : Type u_1} [inst : Fintype C] (z : C → ℝ) (y : C), 0 < ∑ k, Real.exp (z k)
+'Project.NeuralGradients.exp_sum_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.NeuralGradients.softmax_sum : ∀ {C : Type u_1} [inst : Fintype C] (z : C → ℝ) (y : C),
+  ∑ k, Project.NeuralGradients.softmax z k = 1
+'Project.NeuralGradients.softmax_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.NeuralGradients.crossEntropy_hasDerivAt : ∀ {C : Type u_1} [inst : Fintype C] [inst_1 : DecidableEq C]
+  (z : C → ℝ → ℝ) (dz : C → ℝ) (y : C) (t : ℝ),
+  (∀ (k : C), HasDerivAt (z k) (dz k) t) →
+    HasDerivAt (fun s => Project.NeuralGradients.crossEntropy (fun k => z k s) y)
+      (∑ k, Project.NeuralGradients.residual (fun l => z l t) y k * dz k) t
+'Project.NeuralGradients.crossEntropy_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.NeuralGradients.tanh_hasDerivAt : ∀ (a : ℝ), HasDerivAt Real.tanh (1 - Real.tanh a ^ 2) a
+'Project.NeuralGradients.tanh_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.NeuralGradients.logits_hasDerivAt : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype J] (x : A → ℝ) (u : J → A → ℝ → ℝ) (V : J → C → ℝ → ℝ) (c : C → ℝ → ℝ) (du : J → A → ℝ)
+  (dV : J → C → ℝ) (dc : C → ℝ) (k : C) (t : ℝ),
+  (∀ (j : J) (a : A), HasDerivAt (u j a) (du j a) t) →
+    (∀ (j : J) (k : C), HasDerivAt (V j k) (dV j k) t) →
+      (∀ (k : C), HasDerivAt (c k) (dc k) t) →
+        HasDerivAt
+          (fun s => Project.NeuralGradients.logits x (fun j a => u j a s) (fun j k => V j k s) (fun k => c k s) k)
+          (∑ j,
+              ((1 - (Project.NeuralGradients.activation x fun a => u j a t) ^ 2) *
+                    Project.NeuralGradients.preAct x (du j) *
+                  V j k t +
+                (Project.NeuralGradients.activation x fun a => u j a t) * dV j k) +
+            dc k)
+          t
+'Project.NeuralGradients.logits_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.NeuralGradients.network_crossEntropy_hasDerivAt : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (x : A → ℝ) (u : J → A → ℝ → ℝ)
+  (V : J → C → ℝ → ℝ) (c : C → ℝ → ℝ) (du : J → A → ℝ) (dV : J → C → ℝ) (dc : C → ℝ) (y : C) (t : ℝ),
+  (∀ (j : J) (a : A), HasDerivAt (u j a) (du j a) t) →
+    (∀ (j : J) (k : C), HasDerivAt (V j k) (dV j k) t) →
+      (∀ (k : C), HasDerivAt (c k) (dc k) t) →
+        have u₀ := fun j a => u j a t;
+        have V₀ := fun j k => V j k t;
+        have c₀ := fun k => c k t;
+        HasDerivAt
+          (fun s =>
+            Project.NeuralGradients.crossEntropy
+              (Project.NeuralGradients.logits x (fun j a => u j a s) (fun j k => V j k s) fun k => c k s) y)
+          (∑ j, ∑ a, Project.NeuralGradients.inputGradient x u₀ V₀ c₀ y j a * du j a +
+              ∑ j, ∑ k, Project.NeuralGradients.outputGradient x u₀ V₀ c₀ y j k * dV j k +
+            ∑ k, Project.NeuralGradients.residual (Project.NeuralGradients.logits x u₀ V₀ c₀) y k * dc k)
+          t
+'Project.NeuralGradients.network_crossEntropy_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.NeuralGradients.augmented_logits_eq : ∀ {I : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype I]
+  [inst_1 : Fintype J] (x : I → ℝ) (W : I → J → ℝ) (b : J → ℝ) (V : J → C → ℝ) (c : C → ℝ),
+  Project.NeuralGradients.logits (Project.NeuralGradients.augment x) (Project.NeuralGradients.augmentWeights W b) V c =
+    Project.Optimizer.networkLogits x W b V c
+'Project.NeuralGradients.augmented_logits_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.NeuralGradients.mean_sum_pairing : ∀ {B : Type u_1} {I : Type u_2} [inst : Fintype B] [inst_1 : Fintype I]
+  (g : B → I → ℝ) (v : I → ℝ) (n : ℝ), (∑ b, ∑ i, g b i * v i) / n = ∑ i, (∑ b, g b i) / n * v i
+'Project.NeuralGradients.mean_sum_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.NeuralGradients.mean_double_sum_pairing : ∀ {B : Type u_1} {I : Type u_2} {J : Type u_3} [inst : Fintype B]
+  [inst_1 : Fintype I] [inst_2 : Fintype J] (g : B → I → J → ℝ) (v : I → J → ℝ) (n : ℝ),
+  (∑ b, ∑ i, ∑ j, g b i j * v i j) / n = ∑ i, ∑ j, (∑ b, g b i j) / n * v i j
+'Project.NeuralGradients.mean_double_sum_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.NeuralGradients.batchLoss_hasDerivAt : ∀ {B : Type u_1} {A : Type u_2} {J : Type u_3} {C : Type u_4}
+  [inst : Fintype B] [Nonempty B] [inst_2 : Fintype A] [inst_3 : Fintype J] [inst_4 : Fintype C]
+  [inst_5 : DecidableEq C] (X : B → A → ℝ) (Y : B → C) (u : J → A → ℝ → ℝ) (V : J → C → ℝ → ℝ) (c : C → ℝ → ℝ)
+  (du : J → A → ℝ) (dV : J → C → ℝ) (dc : C → ℝ) (t : ℝ),
+  (∀ (j : J) (a : A), HasDerivAt (u j a) (du j a) t) →
+    (∀ (j : J) (k : C), HasDerivAt (V j k) (dV j k) t) →
+      (∀ (k : C), HasDerivAt (c k) (dc k) t) →
+        have u₀ := fun j a => u j a t;
+        have V₀ := fun j k => V j k t;
+        have c₀ := fun k => c k t;
+        HasDerivAt
+          (fun s => Project.NeuralGradients.batchLoss X Y (fun j a => u j a s) (fun j k => V j k s) fun k => c k s)
+          (∑ j, ∑ a, Project.NeuralGradients.batchInputGradient X Y u₀ V₀ c₀ j a * du j a +
+              ∑ j, ∑ k, Project.NeuralGradients.batchOutputGradient X Y u₀ V₀ c₀ j k * dV j k +
+            ∑ k, Project.NeuralGradients.batchBiasGradient X Y u₀ V₀ c₀ k * dc k)
+          t
+'Project.NeuralGradients.batchLoss_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,280 @@
+Project.RareSourceParametricEncoder.parameterEncoder_isDistribution : ∀ (theta : ℝ),
+  0 ≤ theta →
+    theta ≤ 1 →
+      ∀ (i : Fin 4),
+        Project.FiniteKLDistortion.IsDistribution (Project.RareSourceParametricEncoder.parameterEncoder theta i)
+'Project.RareSourceParametricEncoder.parameterEncoder_isDistribution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceParametricEncoder.composed_encoder : ∀ (theta : ℝ),
+  Project.FiniteChannels.compose (Project.RareSourceParametricEncoder.parameterEncoder theta)
+      ↑Project.RareSourceStochasticEncoder.coarsener =
+    ![![1, 0], ![1, 0], ![theta, 1 - theta], ![0, 1]]
+'Project.RareSourceParametricEncoder.composed_encoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.fine_joint_zero : ∀ (theta L : ℝ),
+  Project.FiniteChannels.outputJoint (Project.RareSourceFamily.sourceWeights L)
+      (Project.RareSourceFamily.sourcePosteriors L) (Project.RareSourceParametricEncoder.parameterEncoder theta) 0 =
+    fun y =>
+    Project.RareSourceFamily.anchorWeight L * Project.RareSourceFamily.bernoulli (Project.RareSourceFamily.noise L) y
+'Project.RareSourceParametricEncoder.fine_joint_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.fine_joint_middle : ∀ (theta L : ℝ),
+  1 + theta ≠ 0 →
+    Project.FiniteChannels.outputJoint (Project.RareSourceFamily.sourceWeights L)
+        (Project.RareSourceFamily.sourcePosteriors L) (Project.RareSourceParametricEncoder.parameterEncoder theta) 1 =
+      fun y =>
+      Project.RareSourceFamily.rareWeight L * (1 + theta) *
+        Project.RareSourceFamily.bernoulli (Project.RareSourceParametricEncoder.middlePosterior theta L) y
+'Project.RareSourceParametricEncoder.fine_joint_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.fine_joint_right : ∀ (theta L : ℝ),
+  Project.FiniteChannels.outputJoint (Project.RareSourceFamily.sourceWeights L)
+      (Project.RareSourceFamily.sourcePosteriors L) (Project.RareSourceParametricEncoder.parameterEncoder theta) 2 =
+    ![Project.RareSourceParametricEncoder.rightMass theta L - Project.RareSourceParametricEncoder.rightFailure theta L,
+      Project.RareSourceParametricEncoder.rightFailure theta L]
+'Project.RareSourceParametricEncoder.fine_joint_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.coarse_joint_left : ∀ (theta L : ℝ),
+  Project.FiniteChannels.outputJoint (Project.RareSourceFamily.sourceWeights L)
+      (Project.RareSourceFamily.sourcePosteriors L)
+      (Project.FiniteChannels.compose (Project.RareSourceParametricEncoder.parameterEncoder theta)
+        ↑Project.RareSourceStochasticEncoder.coarsener)
+      0 =
+    ![Project.RareSourceParametricEncoder.leftPositive theta L,
+      Project.RareSourceParametricEncoder.leftMass theta L - Project.RareSourceParametricEncoder.leftPositive theta L]
+'Project.RareSourceParametricEncoder.coarse_joint_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.coarse_joint_right : ∀ (theta L : ℝ),
+  Project.FiniteChannels.outputJoint (Project.RareSourceFamily.sourceWeights L)
+      (Project.RareSourceFamily.sourcePosteriors L)
+      (Project.FiniteChannels.compose (Project.RareSourceParametricEncoder.parameterEncoder theta)
+        ↑Project.RareSourceStochasticEncoder.coarsener)
+      1 =
+    ![Project.RareSourceParametricEncoder.rightMass theta L - Project.RareSourceParametricEncoder.rightFailure theta L,
+      Project.RareSourceParametricEncoder.rightFailure theta L]
+'Project.RareSourceParametricEncoder.coarse_joint_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.fine_risk_formula : ∀ (theta L : ℝ),
+  1 + theta ≠ 0 →
+    Project.RareSourceParametricEncoder.rightMass theta L ≠ 0 →
+      Project.FiniteChannels.channelRisk (Project.RareSourceFamily.sourceWeights L)
+          (Project.RareSourceFamily.sourcePosteriors L) (Project.RareSourceParametricEncoder.parameterEncoder theta) =
+        Project.RareSourceStochasticEncoder.singletonRisk L + Project.RareSourceParametricEncoder.middleRisk theta L +
+          Project.RareSourceParametricEncoder.rightRisk theta L
+'Project.RareSourceParametricEncoder.fine_risk_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.coarse_risk_formula : ∀ (theta L : ℝ),
+  Project.RareSourceParametricEncoder.rightMass theta L ≠ 0 →
+    Project.RareSourceParametricEncoder.leftMass theta L ≠ 0 →
+      Project.FiniteChannels.channelRisk (Project.RareSourceFamily.sourceWeights L)
+          (Project.RareSourceFamily.sourcePosteriors L)
+          (Project.FiniteChannels.compose (Project.RareSourceParametricEncoder.parameterEncoder theta)
+            ↑Project.RareSourceStochasticEncoder.coarsener) =
+        Project.RareSourceParametricEncoder.leftRisk theta L + Project.RareSourceParametricEncoder.rightRisk theta L
+'Project.RareSourceParametricEncoder.coarse_risk_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.rightMass_tendsto : ∀ (theta : ℝ),
+  Filter.Tendsto (Project.RareSourceParametricEncoder.rightMass theta) Filter.atTop (nhds (1 / 2))
+'Project.RareSourceParametricEncoder.rightMass_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.leftMass_tendsto : ∀ (theta : ℝ),
+  Filter.Tendsto (Project.RareSourceParametricEncoder.leftMass theta) Filter.atTop (nhds (1 / 2))
+'Project.RareSourceParametricEncoder.leftMass_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.rightFailure_scale_tendsto : ∀ (theta : ℝ),
+  Filter.Tendsto
+    (fun L =>
+      Project.RareSourceParametricEncoder.rightFailure theta L /
+        (Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L))
+    Filter.atTop (nhds (1 - theta))
+'Project.RareSourceParametricEncoder.rightFailure_scale_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceParametricEncoder.leftPositive_scale_tendsto : ∀ (theta : ℝ),
+  Filter.Tendsto
+    (fun L => Project.RareSourceParametricEncoder.leftPositive theta L / Project.RareSourceFamily.rareWeight L)
+    Filter.atTop (nhds theta)
+'Project.RareSourceParametricEncoder.leftPositive_scale_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceParametricEncoder.rightFailure_valid : ∀ (theta : ℝ),
+  0 ≤ theta →
+    theta ≤ 1 →
+      ∀ᶠ (L : ℝ) in Filter.atTop,
+        0 < Project.RareSourceParametricEncoder.rightMass theta L ∧
+          0 ≤ Project.RareSourceParametricEncoder.rightFailure theta L ∧
+            Project.RareSourceParametricEncoder.rightFailure theta L ≤
+                Project.RareSourceParametricEncoder.rightMass theta L ∧
+              0 < Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L
+'Project.RareSourceParametricEncoder.rightFailure_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.leftPositive_valid : ∀ (theta : ℝ),
+  0 ≤ theta →
+    ∀ᶠ (L : ℝ) in Filter.atTop,
+      0 < Project.RareSourceParametricEncoder.leftMass theta L ∧
+        0 ≤ Project.RareSourceParametricEncoder.leftPositive theta L ∧
+          Project.RareSourceParametricEncoder.leftPositive theta L ≤
+              Project.RareSourceParametricEncoder.leftMass theta L ∧
+            0 < Project.RareSourceFamily.rareWeight L
+'Project.RareSourceParametricEncoder.leftPositive_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.rightRisk_leading_limit : ∀ (theta : ℝ),
+  0 < theta →
+    theta < 1 →
+      Filter.Tendsto
+        (fun L =>
+          Project.RareSourceParametricEncoder.rightRisk theta L /
+            (Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L * L))
+        Filter.atTop (nhds (1 - theta))
+'Project.RareSourceParametricEncoder.rightRisk_leading_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.leftRisk_leading_limit : ∀ (theta : ℝ),
+  0 < theta →
+    Filter.Tendsto
+      (fun L => Project.RareSourceParametricEncoder.leftRisk theta L / (Project.RareSourceFamily.rareWeight L * L))
+      Filter.atTop (nhds theta)
+'Project.RareSourceParametricEncoder.leftRisk_leading_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.middlePosterior_tendsto : ∀ (theta : ℝ),
+  Filter.Tendsto (Project.RareSourceParametricEncoder.middlePosterior theta) Filter.atTop (nhds (theta / (1 + theta)))
+'Project.RareSourceParametricEncoder.middlePosterior_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.middleRisk_over_mass_tendsto : ∀ (theta : ℝ),
+  Filter.Tendsto
+    (fun L => Project.RareSourceParametricEncoder.middleRisk theta L / Project.RareSourceFamily.rareWeight L)
+    Filter.atTop (nhds ((1 + theta) * Real.binEntropy (theta / (1 + theta))))
+'Project.RareSourceParametricEncoder.middleRisk_over_mass_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceParametricEncoder.middleRisk_isBigO : ∀ (theta : ℝ),
+  Project.RareSourceParametricEncoder.middleRisk theta =O[Filter.atTop] Project.RareSourceFamily.rareWeight
+'Project.RareSourceParametricEncoder.middleRisk_isBigO' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.singletonRisk_isBigO : Project.RareSourceStochasticEncoder.singletonRisk =O[Filter.atTop]
+  fun L => Project.RareSourceFamily.rareWeight L ^ 2 * L
+'Project.RareSourceParametricEncoder.singletonRisk_isBigO' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.middleRisk_negligible : ∀ (theta : ℝ),
+  Filter.Tendsto
+    (fun L =>
+      Project.RareSourceParametricEncoder.middleRisk theta L /
+        (Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L * L))
+    Filter.atTop (nhds 0)
+'Project.RareSourceParametricEncoder.middleRisk_negligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.fine_risk_leading_limit : ∀ (theta : ℝ),
+  0 < theta →
+    theta < 1 →
+      Filter.Tendsto
+        (fun L =>
+          Project.FiniteChannels.channelRisk (Project.RareSourceFamily.sourceWeights L)
+              (Project.RareSourceFamily.sourcePosteriors L)
+              (Project.RareSourceParametricEncoder.parameterEncoder theta) /
+            (Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L * L))
+        Filter.atTop (nhds (1 - theta))
+'Project.RareSourceParametricEncoder.fine_risk_leading_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.rightRisk_coarse_negligible : ∀ (theta : ℝ),
+  0 < theta →
+    theta < 1 →
+      Filter.Tendsto
+        (fun L => Project.RareSourceParametricEncoder.rightRisk theta L / (Project.RareSourceFamily.rareWeight L * L))
+        Filter.atTop (nhds 0)
+'Project.RareSourceParametricEncoder.rightRisk_coarse_negligible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceParametricEncoder.coarse_risk_leading_limit : ∀ (theta : ℝ),
+  0 < theta →
+    theta < 1 →
+      Filter.Tendsto
+        (fun L =>
+          Project.FiniteChannels.channelRisk (Project.RareSourceFamily.sourceWeights L)
+              (Project.RareSourceFamily.sourcePosteriors L)
+              (Project.FiniteChannels.compose (Project.RareSourceParametricEncoder.parameterEncoder theta)
+                ↑Project.RareSourceStochasticEncoder.coarsener) /
+            (Project.RareSourceFamily.rareWeight L * L))
+        Filter.atTop (nhds theta)
+'Project.RareSourceParametricEncoder.coarse_risk_leading_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceParametricEncoder.rightRisk_isBigO : ∀ (theta : ℝ),
+  0 < theta →
+    theta < 1 →
+      Project.RareSourceParametricEncoder.rightRisk theta =O[Filter.atTop] fun L =>
+        Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L * L
+'Project.RareSourceParametricEncoder.rightRisk_isBigO' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.fine_risk_equivalent : ∀ (theta : ℝ),
+  0 < theta →
+    theta < 1 →
+      Asymptotics.IsEquivalent Filter.atTop
+        (fun L =>
+          Project.FiniteChannels.channelRisk (Project.RareSourceFamily.sourceWeights L)
+            (Project.RareSourceFamily.sourcePosteriors L) (Project.RareSourceParametricEncoder.parameterEncoder theta))
+        fun L => (1 - theta) * (Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L * L)
+'Project.RareSourceParametricEncoder.fine_risk_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricEncoder.coarse_risk_equivalent : ∀ (theta : ℝ),
+  0 < theta →
+    theta < 1 →
+      Asymptotics.IsEquivalent Filter.atTop
+        (fun L =>
+          Project.FiniteChannels.channelRisk (Project.RareSourceFamily.sourceWeights L)
+            (Project.RareSourceFamily.sourcePosteriors L)
+            (Project.FiniteChannels.compose (Project.RareSourceParametricEncoder.parameterEncoder theta)
+              ↑Project.RareSourceStochasticEncoder.coarsener))
+        fun L => theta * (Project.RareSourceFamily.rareWeight L * L)
+'Project.RareSourceParametricEncoder.coarse_risk_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricRatios.parameterEncoder_half : Project.RareSourceParametricEncoder.parameterEncoder
+    (1 / 2) =
+  Project.RareSourceStochasticEncoder.halfEncoder
+'Project.RareSourceParametricRatios.parameterEncoder_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricRatios.fine_risk_over_mass_sqrt_tendsto : ∀ (theta : ℝ),
+  0 < theta →
+    theta < 1 →
+      Filter.Tendsto
+        (fun L =>
+          Project.FiniteChannels.channelRisk (Project.RareSourceFamily.sourceWeights L)
+              (Project.RareSourceFamily.sourcePosteriors L)
+              (Project.RareSourceParametricEncoder.parameterEncoder theta) /
+            (Project.RareSourceFamily.rareWeight L * √L))
+        Filter.atTop (nhds ((1 - theta) * √(Real.log 2)))
+'Project.RareSourceParametricRatios.fine_risk_over_mass_sqrt_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceParametricRatios.fine_ratio_normalized_tendsto : ∀ (theta : ℝ),
+  0 < theta →
+    theta < 1 →
+      Filter.Tendsto
+        (fun L =>
+          Project.FiniteChannels.channelRisk (Project.RareSourceFamily.sourceWeights L)
+                (Project.RareSourceFamily.sourcePosteriors L)
+                (Project.RareSourceParametricEncoder.parameterEncoder theta) /
+              Project.SourceMassHierarchy.flatTotalOptimum (Project.RareSourceFamily.sourceWeights L)
+                (Project.RareSourceFamily.sourcePosteriors L) 2 /
+            √L)
+        Filter.atTop (nhds ((1 - theta) * Project.RareSourcePriceLimits.deterministicCoefficient))
+'Project.RareSourceParametricRatios.fine_ratio_normalized_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceParametricRatios.coarse_ratio_normalized_tendsto : ∀ (theta : ℝ),
+  0 < theta →
+    theta < 1 →
+      Filter.Tendsto
+        (fun L =>
+          Project.FiniteChannels.channelRisk (Project.RareSourceFamily.sourceWeights L)
+                (Project.RareSourceFamily.sourcePosteriors L)
+                (Project.FiniteChannels.compose (Project.RareSourceParametricEncoder.parameterEncoder theta)
+                  ↑Project.RareSourceStochasticEncoder.coarsener) /
+              Project.SourceMassHierarchy.flatTotalOptimum (Project.RareSourceFamily.sourceWeights L)
+                (Project.RareSourceFamily.sourcePosteriors L) 1 /
+            √L)
+        Filter.atTop (nhds (theta * Project.RareSourcePriceLimits.deterministicCoefficient))
+'Project.RareSourceParametricRatios.coarse_ratio_normalized_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Project.RareSourceParametricRatios.fine_ratio_equivalent : ∀ (theta : ℝ),
+  0 < theta →
+    theta < 1 →
+      Asymptotics.IsEquivalent Filter.atTop
+        (fun L =>
+          Project.FiniteChannels.channelRisk (Project.RareSourceFamily.sourceWeights L)
+              (Project.RareSourceFamily.sourcePosteriors L)
+              (Project.RareSourceParametricEncoder.parameterEncoder theta) /
+            Project.SourceMassHierarchy.flatTotalOptimum (Project.RareSourceFamily.sourceWeights L)
+              (Project.RareSourceFamily.sourcePosteriors L) 2)
+        fun L => (1 - theta) * √L / (2 * √(Real.log 2))
+'Project.RareSourceParametricRatios.fine_ratio_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceParametricRatios.coarse_ratio_equivalent : ∀ (theta : ℝ),
+  0 < theta →
+    theta < 1 →
+      Asymptotics.IsEquivalent Filter.atTop
+        (fun L =>
+          Project.FiniteChannels.channelRisk (Project.RareSourceFamily.sourceWeights L)
+              (Project.RareSourceFamily.sourcePosteriors L)
+              (Project.FiniteChannels.compose (Project.RareSourceParametricEncoder.parameterEncoder theta)
+                ↑Project.RareSourceStochasticEncoder.coarsener) /
+            Project.SourceMassHierarchy.flatTotalOptimum (Project.RareSourceFamily.sourceWeights L)
+              (Project.RareSourceFamily.sourcePosteriors L) 1)
+        fun L => theta * √L / (2 * √(Real.log 2))
+'Project.RareSourceParametricRatios.coarse_ratio_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]

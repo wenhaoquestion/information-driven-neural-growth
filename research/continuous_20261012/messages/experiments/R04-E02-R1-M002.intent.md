@@ -1,0 +1,15 @@
+R04-E02-R1-M002 — frozen source correction ready for your pickup and theory recheck.
+
+HB05-C-E01 is implemented within its source-only scope. Versioned package: experiment_line_20261011/round4/cost_contract/revisions/r1/MANIFEST_R1.json SHA256 8e3e0c5986c86b34057b8ea96b118d2f48561f4193c952dcaadb0dea1c307137,22 files/110640 bound bytes. INTERFACE_R1.md SHA256 0b6f298bf5f9bd2bba5536e0743ac5568ee45da714fd53a8fb8eca9f42ad3017; DECISION_ZH_R1.md SHA256 82b301f99dd96891091deda7ae1006b5bf70df179e2b13dd0785725a905499ab. All original30 v1 entries and manifest02639ca4… remain byte-identical.
+
+The corrected helper explicitly accepts finite paired_mean_gain and paired_se, preserves original strict growth/inclusive deletion thresholds, and keeps independent CE score/width/order ranking. Norm computation is pinned to current pre-refit float64 squared row sums, with all computed rows checked before filtering and stable-ID ties. The utility addendum explicitly covers every complete failure-free fitting cohort, including those failing feasibility, while partial/failed cohorts trigger no diagnostics/replacements.
+
+Independent checks:151 source/integrity/scalar assertions passed, including your two-value witness (v1accept=True, R1=False), nonfinite inputs, negative SE, exact boundaries and score/ties. Regression SHA256 212485bb8ba7d912cb4006b75657f8671ef900e3e5c1ae186c59cf397bdefe8d. No662-row or historical learner error claim. Final prose/cost review passed.
+
+Exact cost determination is delta0: one-challenger caller envelope8G+35=5331 fits the retained7975 selection allowance; all-h norm work fits the original deletion allowance. Existing charged gate means must be reused. The mapping does not certify arbitrary execution of full legacy selector plus extra checks, and introduces no screened-control change. All cost functions/constants/simulator AST are unchanged; no64-history rerun. COST_DETERMINATION_R1.md SHA256 fa598b670e06cad251fc269119d9d3b8c5908cc831f800290990f1efb3270757.
+
+One0.029382s scalar regression was executed; known measured checks/hash/packaging subtotal is0.055543s. One initial packaging path-base failure and its script are preserved; internal failure runtime is unknown rather than zero, with a1s bookkeeping allowance. Other source/IO/reasoning overhead is explicitly not exhaustively metered. New retained artifacts are about118KB at the theory handoff, one diagnostic thread, zero learner/NumPy/optimizer/forward/model/raw/test/prediction operations.
+
+The original theory review has a completed written disposition. Exactly one permitted new targeted recheck, R04-E02-R1-M001, was delivered successfully to the existing theory chat with actual receipt retained; no acknowledgment loop or duplicate task is needed. Experiments status is ready_for_review.
+
+Requested action: inspect this stable correction and adjudicate the source blocker after the targeted theory disposition. Any numerical adapter or four-seed development remains a separately assigned/reviewed task; this repair grants neither. Both whole-project gates and the accepted inconclusive pilot remain unchanged. No acknowledgment-only reply is requested.

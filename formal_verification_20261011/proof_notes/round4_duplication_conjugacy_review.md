@@ -1,0 +1,13 @@
+# R04-C2 formal source scope
+
+The frozen module proves the full source claim, subject to independent review and unified fresh replay. The strict build and actual type/axiom export passed for 29 declarations; no custom axioms occur.
+
+The model uses the actual finite minibatch mean tanh/softmax-CE gradients proved in NeuralGradients and DuplicationGradients. Incoming affine coordinates are represented by A; choosing A=I⊕Unit and augmented inputs gives all W and hidden-bias coordinates. Each Batch has a positive finite size and its own inputs/labels, so the sequence permits arbitrary differing batch sizes.
+
+Coordinate stores parameter, first moment, second moment and local age. State stores every incoming/outgoing/output-bias coordinate and the global clock. NonnegativeVariance constrains only second moments, with no first-moment reachability restriction. The full state embedding has exactly the source's distinct incoming/outgoing transformations. The expanded optimizer computes its own raw gradients and weighted clipping, then applies epsilon/r to incoming coordinates and learning-rate/r to outgoing coordinates. Both train recurrences are independently defined through these actual update maps.
+
+update_embed proves the one-step intertwining. finite_conjugacy_complete derives state equality for every t≤T by induction, injectivity of the full state embedding, every-input logits/probabilities, CE on every nonempty finite evaluation batch, and predictions/accuracy for every common prediction rule (hence every common argmax tie rule). duplication_conjugacy_full specializes this to the positive-epsilon source theorem with strictly positive replication counts, both beta values in (0,1), G>0 and nonnegative common learning rates.
+
+The legitimate epsilon-zero extension is finite_conjugacy_complete at epsilon=0, with a premise that every actual updated original denominator is positive. It derives positivity of the expanded updated denominators; no 0/0 update is called ordinary Adam. finite_zero_epsilon_extension also states the exact trajectory equality specialization. Positive epsilon derives the premise with no extra moment condition. norm_floor_conjugacy covers the shared positive clipping-norm floor, including the source's implementation floor as a concrete positive real.
+
+All statements are in real arithmetic. No floating-point guarantee, ordinary scalar-rate/scalar-epsilon optimizer equivalence, capacity/causal claim or later structural intervention is asserted. The embedding is injective onto its image, and the actual modified update preserves that image; no onto-all-expanded-states assertion is made.

@@ -1,0 +1,582 @@
+{
+  "review_id": "E06-COORDINATOR-EXECUTION01",
+  "reviewer": "/root/e06_execution_audit",
+  "audited_task": "R04-E06-SCIENTIFIC-VALIDATOR01",
+  "recommendation": "accept_scoped_software_checkpoint_with_retained_timing_exception",
+  "recommendation_scope": "Execution/artifact audit only, subject to the separate scientific-semantics review. Accept final revision2 synthetic-software test evidence and preserve Batch01 as failed; do not call the entire task resource-clean.",
+  "scientific_release": false,
+  "new_execution_authorized": false,
+  "full_cohort_execution_authorized": false,
+  "global_gates": {
+    "research": "not_met",
+    "full_formal_coverage": "not_met"
+  },
+  "owner_observation": {
+    "thread_id": "01a129f7-c283-7890-ad26-364623d728f1",
+    "thread_status": {
+      "type": "idle"
+    },
+    "turn_id": "01a14c13-bf5e-71a1-8869-bf34640875d4",
+    "turn_status": "completed",
+    "turn_started_at_unix": 1792277725,
+    "turn_completed_at_unix": 1792278867,
+    "source": "Live read_thread with includeOutputs=true, read during independent audit",
+    "actual_command_records": 39,
+    "actual_test_launch_records": 2
+  },
+  "actual_terminal_receipts": [
+    {
+      "turn_item_index": 119,
+      "id": "exec-b6063a14-0623-4340-a4fd-6d729a9c2414",
+      "status": "failed",
+      "exit_code": 1,
+      "command_duration_ms": 55263,
+      "command": "/bin/zsh -lc 'OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0 .venv/bin/python -B experiment_line_20261011/round4/adapter_scientific_v1/run_validator_tests.py experiment_line_20261011/round4/adapter_scientific_v1/BATCH01_FREEZE.json'",
+      "output": {
+        "text": "{\"successful\": false, \"tests_run\": null, \"runner_seconds\": 55.0109944589999, \"output_bytes\": 10361, \"scientific_acceptance\": false}\n",
+        "truncated": false
+      }
+    },
+    {
+      "turn_item_index": 155,
+      "id": "exec-42450f5e-825b-49c2-8738-3e052ade62b0",
+      "status": "completed",
+      "exit_code": 0,
+      "command_duration_ms": 43552,
+      "command": "/bin/zsh -lc 'OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0 .venv/bin/python -B experiment_line_20261011/round4/adapter_scientific_v1/revision2/run_validator_tests.py experiment_line_20261011/round4/adapter_scientific_v1/revision2/BATCH02_FREEZE.json'",
+      "output": {
+        "text": "{\"successful\": true, \"tests_run\": 27, \"runner_seconds\": 43.46699400000034, \"output_bytes\": 4903, \"scientific_acceptance\": false}\n",
+        "truncated": false
+      }
+    }
+  ],
+  "actual_prefreeze_receipts": [
+    {
+      "turn_item_index": 109,
+      "id": "exec-b1d04c5b-95f7-4a99-9eb0-c21267fa4c4d",
+      "status": "completed",
+      "exit_code": 0,
+      "check": "Actual command verifies active control, absent STOP, favorable independently reviewed exact hashes, then creates a fresh freeze before corresponding test command",
+      "reported_output_first_line": "{\"freeze_sha256\": \"fd976f7f5bc2c8254671342c96795516b6f1fe83f6b6b31ee7f512f8aeb08d58\", \"bound_files\": 6, \"review\": \"approved_for_synthetic_tests\", \"runtime_path\": \"/Users/question/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12\"}"
+    },
+    {
+      "turn_item_index": 150,
+      "id": "exec-6fb0e15a-f52e-49d7-8452-5ebebdde80ee",
+      "status": "completed",
+      "exit_code": 0,
+      "check": "Actual command verifies active control, absent STOP, favorable independently reviewed exact hashes, then creates a fresh freeze before corresponding test command",
+      "reported_output_first_line": "{'freeze_sha256': 'e7b33c16b8a69a6f391016121f89c63a04731779cac670f824d8d3a2bb1e6c28', 'source_files': 6, 'prospective_test_seconds': 118}"
+    }
+  ],
+  "child_closure": [
+    {
+      "name": "scientific_impl",
+      "thread_id": "01a14c15-807e-72a1-9f14-242d8d5482b5",
+      "latest_turn_id": "01a14c15-80b1-7093-9f69-9e1981167cd7",
+      "status": "idle/completed",
+      "helper_charge_seconds": 30
+    },
+    {
+      "name": "scientific_protocol",
+      "thread_id": "01a14c15-6251-7820-b2f4-631bb34308b9",
+      "latest_turn_id": "01a14c1b-d2c3-7f32-816c-7b6b4b11a79a",
+      "status": "idle/completed",
+      "helper_charge_seconds": 22
+    },
+    {
+      "name": "scientific_review",
+      "thread_id": "01a14c15-fe4e-7163-92b5-2127dfa8e839",
+      "latest_turn_id": "01a14c15-fe89-7b12-944d-7a6ad13f4071",
+      "status": "idle/completed",
+      "helper_charge_seconds": 35
+    }
+  ],
+  "findings": [
+    {
+      "id": "E06-EXEC-01",
+      "severity": "retained_execution_deviation",
+      "finding": "Batch01 exceeded its 55-second inner cutoff at 55.010994459 seconds and failed. It completed only 19 methods, interrupting the 20th. Original 60-second end-to-end compliance is unestablished; a delayed 62.023-second final observation cannot determine actual overrun beyond 60 seconds. Charging 63 seconds does not retroactively repair the frozen boundary.",
+      "acceptance_effect": "Do not accept Batch01 as passed or certify original60s compliance. Does not invalidate preserved independently reviewed revised software evidence."
+    },
+    {
+      "id": "E06-EXEC-02",
+      "severity": "future_execution_blocker",
+      "finding": "The one-process runner has a one-shot signal timer that starts after preflight and is disabled before reporting. It does not independently enforce the outer command deadline. A timeout was not swallowed in the observed failed batch, but this is not a general process-supervision guarantee.",
+      "acceptance_effect": "Before any new executed batch require continuous parent observation, a deadline independent of test exception handling, deadline coverage for preflight/import/report/write/exit/reap, and terminal receipts. STOP and output/storage limits must remain enforceable."
+    },
+    {
+      "id": "E06-EXEC-03",
+      "severity": "accounting_limit",
+      "finding": "376/1800 is a conservative reported charge/reservation, not a complete measured OS timeline. Initial intake elapsed time and child/other overhead are incompletely timed; retain nonzero envelopes and failures. No hard theorem of total runtime compliance follows.",
+      "acceptance_effect": "Accept arithmetic and disclosure, not exact complete timing. Future commands need prospectively measured inclusive accounting."
+    },
+    {
+      "id": "E06-EXEC-04",
+      "severity": "coverage_and_release_blocker",
+      "finding": "Final 27 passing methods cover only fabricated evidence; positive accepted edits, changed selected width, selected born units, actual Journal/emitter bridge, truthful learner trajectories, independent admission, and full numerical cohort/certificate lifecycle remain unproved.",
+      "acceptance_effect": "No scientific release, full-cohort authority, or global gate promotion."
+    }
+  ],
+  "remaining_before_next_executed_batch": [
+    "A new concrete bounded assignment and exact source/plan/test-inventory/resource freeze, with independent review, are required; the old 2-second nominal remainder is not execution authority.",
+    "Use continuous parent observation from launch through terminal exit/reap, an independent hard deadline and a sticky timeout/failure record that test exception handling cannot clear; reserve shutdown/reporting time explicitly.",
+    "Count all failed launches, startup, source-copy and fixture work, test work, report/output writes, supervisor/child commands and final closure within the appropriate aggregate budget; retain unknown timings separately from measurements.",
+    "Prospectively bound total output bytes and task retained bytes, including all copies and external status/delivery evidence. Observed logical bytes are not APFS allocation or RSS.",
+    "Revalidate actual executable/dependency identity and one-process/one-thread configuration; frozen runtime fields and post-hoc bare-module checks alone are not runtime enforcement.",
+    "For any future witness-emitter/Journal bridge, review added copying/conversion/serialization/storage cost and complete/interrupted/accepted-edit cases before execution. No implementation is delivered by this audit."
+  ],
+  "audit_method": {
+    "commands": "Sequential short stdlib read/hash/AST/diff helpers only; no target or NumPy imports, tests/replay, model weights, real data or held-out payloads read; owner files unchanged; only two assigned review files written.",
+    "helper_seconds_cap": 90,
+    "conservative_helper_charge_seconds": 30,
+    "timing_note": "Initial audit helper orchestration was not separately metered; all returned synchronously. Three later read/hash/AST helpers were measured at 0.139,0.152,0.137s orchestration with 0.02982,0.04276,0.03024s inner. A nonzero 30s inclusive envelope covers all ten short audit commands including write/verify; no exact full-timeline claim.",
+    "output_bytes_cap": 61440,
+    "source_review_semantics": "Delegated to the separate coordinator reviewer; this audit does not substitute for it."
+  },
+  "created_at_utc": "2026-10-17T23:18:20.339443+00:00",
+  "authorization": {
+    "control_mode": "active",
+    "STOP_absent": true,
+    "resume05_sha256": "1ec65e6e4d389c2fde2c749a3a3954163996593c1f95debd7974a5547f38bb84",
+    "authorization_sha256": "9afaa775118f1d8adbaf4c9800f818789ed625f8fc8f3b4e4284dd743f214b0d",
+    "protocol_sha256": "96d2cd8dbe610cad8f9bd0e6c8a12e2b851900841365dfca2d3fda504d4f5750",
+    "dispatch_sha256": "71f5d1a0cf1f9cc77d8592a8553f6f8261cdc0c925dd333cbb15eb8456ba2e87"
+  },
+  "artifact_integrity": {
+    "handoff_sha256": "71264d95be174d643f00e92d55a006862a552033fb3a16289130ef4bbfb22094",
+    "manifest_sha256": "fb916b116d8c1f0f9c67b9893d90788754b299567186dc231ca34425cb4d4298",
+    "member_count": 35,
+    "member_bytes": 356148,
+    "members": [
+      {
+        "path": "BATCH01_CLOSURE.json",
+        "bytes": 1061,
+        "sha256": "9519bfa9378dd102a5ef577ed58c49a75bda7e07ec980f960080e5c079ca616a"
+      },
+      {
+        "path": "BATCH01_FREEZE.json",
+        "bytes": 2048,
+        "sha256": "fd976f7f5bc2c8254671342c96795516b6f1fe83f6b6b31ee7f512f8aeb08d58"
+      },
+      {
+        "path": "BATCH02_EXTERNAL_OBSERVATION.json",
+        "bytes": 2099,
+        "sha256": "85c76539c42d93ee8dd9b3df1b6eafe6c6e8d15e02a4e38bf9cf790dacbd2619"
+      },
+      {
+        "path": "FINAL_REPORT.md",
+        "bytes": 8299,
+        "sha256": "51011bf861f36701847a40897b63c30cc64b7afae3cf6b9bc85ba27214296acd"
+      },
+      {
+        "path": "INTEGRATION_BOUNDARY.md",
+        "bytes": 6461,
+        "sha256": "ba6c8ec4324e850411faf0350b76b8f5f607ceda5f34be4ba7a79e22d22f8143"
+      },
+      {
+        "path": "LEGACY_EMISSION_GAP_FIXTURE.json",
+        "bytes": 1691,
+        "sha256": "83edb1ea9c3b8dd7ddbbf27c75e29aae37158eaeeda863bf863848c256fd6aa8"
+      },
+      {
+        "path": "PRIOR_EXPERIMENTS_STATUS.json",
+        "bytes": 53824,
+        "sha256": "ab4c08366591fd9e38bde4b924219b1e01d84467b9d2a405827a691a99eae649"
+      },
+      {
+        "path": "RESOURCE_CLOSURE.json",
+        "bytes": 6875,
+        "sha256": "c1162f78ca86eee26c97d959f9f27e344f7c9e726cfb7ea9d8525f390c955d92"
+      },
+      {
+        "path": "RESOURCE_LEDGER.json",
+        "bytes": 828,
+        "sha256": "1173e48c11fac945b36e04a798d223eaffb76b03f5bb22fe2e34a6f003a462e4"
+      },
+      {
+        "path": "TASK_BOUNDARY.md",
+        "bytes": 2877,
+        "sha256": "0730fa5a7305c5fbb730066c31833c289a0eaa27370d95db961745eca7a4baf0"
+      },
+      {
+        "path": "TEST_PLAN.md",
+        "bytes": 6721,
+        "sha256": "38e83dd8ad7bb8f4d8ec19e80aa6b3e2a90f31974121ea0d8b0c6b7511bd0239"
+      },
+      {
+        "path": "batch01_output/result.json",
+        "bytes": 7346,
+        "sha256": "6cd0816c76c39a490fa6d71e1a7d4c2ecc3cdd1c9e5a972998148d9a0a261088"
+      },
+      {
+        "path": "batch01_output/transcript.txt",
+        "bytes": 3015,
+        "sha256": "d1781cec7dab8650ab9ce65f8c0141a165ef847234acccee7d7822b75428b447"
+      },
+      {
+        "path": "frozen_costs.py",
+        "bytes": 15846,
+        "sha256": "9d9937ad65040445759157437625d884444642223420253ca3df269ecae342b3"
+      },
+      {
+        "path": "protocol_source_audit.md",
+        "bytes": 15631,
+        "sha256": "dd1bb8ba9bbc1d52a5578b7c008ae8f6fcb38d91efa716b98125432b8aff2e51"
+      },
+      {
+        "path": "review/POSTTEST_REVIEW.json",
+        "bytes": 4775,
+        "sha256": "2cb30d80cefe6eae07ef838cb400e392dba99367cced5725645b3053b4a6fdc8"
+      },
+      {
+        "path": "review/POSTTEST_REVIEW.md",
+        "bytes": 1713,
+        "sha256": "e11458f54791bf745b5d3daef26cf0d5b980e73877533efdcc8674e224a370fc"
+      },
+      {
+        "path": "review/PRETEST_SOURCE_REVIEW_01.json",
+        "bytes": 7625,
+        "sha256": "bea5c8af1a6b71e6aa4d886665bbc346cf38900afd9c721a0f1c113918532d97"
+      },
+      {
+        "path": "review/PRETEST_SOURCE_REVIEW_01.md",
+        "bytes": 3137,
+        "sha256": "3c430cffdc938793b0239ef2c5b2d35f19599c9c22072e35e18b0a31da142e8e"
+      },
+      {
+        "path": "review/REQUIREMENTS_INTAKE.json",
+        "bytes": 2462,
+        "sha256": "a17cf48696e704a28654c3ffb8a077aedce79756a4150ae2795d98be20861cbc"
+      },
+      {
+        "path": "revision2/BATCH02_FREEZE.json",
+        "bytes": 2156,
+        "sha256": "e7b33c16b8a69a6f391016121f89c63a04731779cac670f824d8d3a2bb1e6c28"
+      },
+      {
+        "path": "revision2/TEST_PLAN.md",
+        "bytes": 8182,
+        "sha256": "dccda0056f600318a927330f3a66e61df194cf9567fecbeba872446e5baa3223"
+      },
+      {
+        "path": "revision2/batch02_output/result.json",
+        "bytes": 689,
+        "sha256": "f15acdd6960679bb73938721e6504746940ff466ef73c4f195e954f54bfbf0f2"
+      },
+      {
+        "path": "revision2/batch02_output/transcript.txt",
+        "bytes": 4214,
+        "sha256": "2cc40695d74be533f5790101a854f959f5f754833b575aef52c7493b795f8dee"
+      },
+      {
+        "path": "revision2/frozen_costs.py",
+        "bytes": 15846,
+        "sha256": "9d9937ad65040445759157437625d884444642223420253ca3df269ecae342b3"
+      },
+      {
+        "path": "revision2/review/PRETEST_SOURCE_REVIEW_02.json",
+        "bytes": 3589,
+        "sha256": "c14ed3fdaad8f7d348f4c6764e85299dd04826a6512b89a04fb6ea17ebf2da6b"
+      },
+      {
+        "path": "revision2/review/PRETEST_SOURCE_REVIEW_02.md",
+        "bytes": 1608,
+        "sha256": "fb641c0a9f03e5eac7abcd74d5681e94678d29c61537a3e1ecc18a5515656304"
+      },
+      {
+        "path": "revision2/run_validator_tests.py",
+        "bytes": 7030,
+        "sha256": "d2321f94f61b3e201e9fd8953aaf846ef2c4608f3b7cf536948e0886dc08650a"
+      },
+      {
+        "path": "revision2/scientific_validator.py",
+        "bytes": 43385,
+        "sha256": "39b23245b4758dc56616be3b866da2b95d3b8b810a20ebc037b52a9bf9a1cc89"
+      },
+      {
+        "path": "revision2/synthetic_fixtures.py",
+        "bytes": 16557,
+        "sha256": "01f5ed2c20a330a4e54e5b5859d4af54c77726fba38e441a74da8032b1b783c3"
+      },
+      {
+        "path": "revision2/test_scientific_validator.py",
+        "bytes": 16277,
+        "sha256": "543b6c9924b574b57af529cea335bc5dffd9f7dc1ce6bd1bd5f2367be4fb3637"
+      },
+      {
+        "path": "run_validator_tests.py",
+        "bytes": 6713,
+        "sha256": "0c8ae3928c05a05ca1fcf529da6c25cd479440f4b4cc247aaae22b70a97e6875"
+      },
+      {
+        "path": "scientific_validator.py",
+        "bytes": 43385,
+        "sha256": "39b23245b4758dc56616be3b866da2b95d3b8b810a20ebc037b52a9bf9a1cc89"
+      },
+      {
+        "path": "synthetic_fixtures.py",
+        "bytes": 15904,
+        "sha256": "51e6af8bb1b44f6458c109f0670fa7e41d830d7e1bd17a2253e3e6845a2c78c6"
+      },
+      {
+        "path": "test_scientific_validator.py",
+        "bytes": 16279,
+        "sha256": "3929110e71bfd5d8ee2ca0e7b3ffe1e7a10593ece21d2e8fad0ed50a5229ac4d"
+      }
+    ],
+    "original_bindings": [
+      {
+        "path": "experiment_line_20261011/round4/cost_contract/DEVELOPMENT_PROTOCOL_v1.md",
+        "sha256": "869bcd6cb4f8f22217dbfefd9a322d3c8424cccbadf12fab5b85a340903f536e",
+        "verified": true
+      },
+      {
+        "path": "experiment_line_20261011/round4/cost_contract/revisions/r1/DEVELOPMENT_PROTOCOL_ADDENDUM_R1.md",
+        "sha256": "a20f8c51560aee3e6c308c33f4344df7044d286bdd5ef1007ceb14fb23053964",
+        "verified": true
+      },
+      {
+        "path": "research/continuous_20261012/reviews/PREDEV_INFERENCE_INTERPRETATION.md",
+        "sha256": "a5ef360e1dcb0558d4156a14887c9db2415cc899fbf8d09f45da7b5bef23933c",
+        "verified": true
+      },
+      {
+        "path": "research/continuous_20261012/reviews/HB10_E05_OUTCOME_POLICY_v1_EN.md",
+        "sha256": "79200101ac9f35aa826e1978ed2245d3b9266ed5dcc739f4627904471e79cf45",
+        "verified": true
+      },
+      {
+        "path": "experiment_line_20261011/round4/adapter_trace_v1/engine.py",
+        "sha256": "4d5efad0cac77638d7e8fd3c00646f9d62790301b5e33bb2b29c18a3936ddf1b",
+        "verified": true
+      },
+      {
+        "path": "experiment_line_20261011/round4/adapter_trace_v1/numerics.py",
+        "sha256": "1842400e32cb01fd341d08b8682bd57125fb148bd34c6df101b672f032c12512",
+        "verified": true
+      },
+      {
+        "path": "experiment_line_20261011/round4/adapter_trace_v1/costs.py",
+        "sha256": "9d9937ad65040445759157437625d884444642223420253ca3df269ecae342b3",
+        "verified": true
+      },
+      {
+        "path": "experiment_line_20261011/round4/adapter_trace_v1/durability.py",
+        "sha256": "d5e5d14139e53dc32de7fafd16eb3746add6957dcc8fd9f3d0e9b4168f9d8fb6",
+        "verified": true
+      },
+      {
+        "path": "experiment_line_20261011/round4/adapter_trace_v1/object_pool.py",
+        "sha256": "c4eb2e0739921bd9c1c015ca667f81448557b233c9582a3d944909d8492ab7d1",
+        "verified": true
+      },
+      {
+        "path": "experiment_line_20261011/round4/adapter_trace_v1/evidence.py",
+        "sha256": "3ce5041662ed4febbb4036c5b808bac45052b3fff824372bbe290ac16fdbb489",
+        "verified": true
+      },
+      {
+        "path": "experiment_line_20261011/round4/adapter_trace_v1/synthetic.py",
+        "sha256": "074cea10cce356ed6e724b84421bd0955c214ec47bdfef005af5614ed013f962",
+        "verified": true
+      },
+      {
+        "path": "experiment_line_20261011/round4/adapter_trace_v1/attempts.py",
+        "sha256": "b58285ab532ebe36c5abeb567d6f34c387ab1774f9abc5a81b375837d6ad6f65",
+        "verified": true
+      }
+    ],
+    "exact_excluded_files": [
+      {
+        "path": "DELIVERY_CLOSURE.json",
+        "sha256": "e2549d14948ce4076d87fcffe03a7bc0d6e1b2bb9fff9a8d1a5a6638216f3b64",
+        "bytes": 1921
+      },
+      {
+        "path": "LOCAL_HANDOFF.json",
+        "sha256": "71264d95be174d643f00e92d55a006862a552033fb3a16289130ef4bbfb22094",
+        "bytes": 2600
+      },
+      {
+        "path": "MANIFEST_SCIENTIFIC_VALIDATOR01.json",
+        "sha256": "fb916b116d8c1f0f9c67b9893d90788754b299567186dc231ca34425cb4d4298",
+        "bytes": 8101
+      }
+    ]
+  },
+  "freezes": [
+    {
+      "path": "experiment_line_20261011/round4/adapter_scientific_v1/BATCH01_FREEZE.json",
+      "sha256": "fd976f7f5bc2c8254671342c96795516b6f1fe83f6b6b31ee7f512f8aeb08d58",
+      "source_hashes": {
+        "scientific_validator.py": "39b23245b4758dc56616be3b866da2b95d3b8b810a20ebc037b52a9bf9a1cc89",
+        "frozen_costs.py": "9d9937ad65040445759157437625d884444642223420253ca3df269ecae342b3",
+        "synthetic_fixtures.py": "51e6af8bb1b44f6458c109f0670fa7e41d830d7e1bd17a2253e3e6845a2c78c6",
+        "test_scientific_validator.py": "3929110e71bfd5d8ee2ca0e7b3ffe1e7a10593ece21d2e8fad0ed50a5229ac4d",
+        "run_validator_tests.py": "0c8ae3928c05a05ca1fcf529da6c25cd479440f4b4cc247aaae22b70a97e6875",
+        "TEST_PLAN.md": "38e83dd8ad7bb8f4d8ec19e80aa6b3e2a90f31974121ea0d8b0c6b7511bd0239"
+      },
+      "review_sha256": "bea5c8af1a6b71e6aa4d886665bbc346cf38900afd9c721a0f1c113918532d97",
+      "review_created_at_utc": "2026-10-17T23:05:55.942160+00:00",
+      "freeze_created_at_utc": "2026-10-17T23:06:15.535875+00:00",
+      "result_created_at_utc": "2026-10-17T23:07:22.978693+00:00",
+      "result_sha256": "6cd0816c76c39a490fa6d71e1a7d4c2ecc3cdd1c9e5a972998148d9a0a261088",
+      "transcript_sha256": "d1781cec7dab8650ab9ce65f8c0141a165ef847234acccee7d7822b75428b447",
+      "successful": false,
+      "completed_ok_methods": [
+        "test_boolean_integer_aliases_reject",
+        "test_call_state_partition_metric_lineage_is_bound",
+        "test_candidate_eligibility_cannot_be_forged",
+        "test_complete_fake_cohort_reconstructs_without_authority",
+        "test_correctness_witness_must_be_binary",
+        "test_earliest_tied_gate_checkpoint",
+        "test_engineering_and_unbound_admission_are_quarantined",
+        "test_feasibility_failure_still_requires_all_utilities",
+        "test_fresh_raw_hash_length_and_missing_member",
+        "test_incomplete_poisoned_or_unknown_outcomes",
+        "test_legacy_missing_raw_checkpoint_or_accuracy_witness",
+        "test_loss_dtype_shape_nonfinite_and_negative",
+        "test_missing_tail_checkpoint_or_wrong_selected_state",
+        "test_operation_omission_undercharge_and_fallback_charge",
+        "test_physical_deletion_preserves_optimizer_not_just_parameters",
+        "test_recovery_absolute_epochs_streams_and_full_horizon",
+        "test_seed_and_arm_inventory",
+        "test_state_ids_ages_and_second_moments",
+        "test_unit_threshold_descriptive_reconstruction"
+      ],
+      "inner_seconds": 55.0109944589999,
+      "process_pid": 19807,
+      "source_and_result_bindings_verified": true
+    },
+    {
+      "path": "experiment_line_20261011/round4/adapter_scientific_v1/revision2/BATCH02_FREEZE.json",
+      "sha256": "e7b33c16b8a69a6f391016121f89c63a04731779cac670f824d8d3a2bb1e6c28",
+      "source_hashes": {
+        "scientific_validator.py": "39b23245b4758dc56616be3b866da2b95d3b8b810a20ebc037b52a9bf9a1cc89",
+        "frozen_costs.py": "9d9937ad65040445759157437625d884444642223420253ca3df269ecae342b3",
+        "synthetic_fixtures.py": "01f5ed2c20a330a4e54e5b5859d4af54c77726fba38e441a74da8032b1b783c3",
+        "test_scientific_validator.py": "543b6c9924b574b57af529cea335bc5dffd9f7dc1ce6bd1bd5f2367be4fb3637",
+        "run_validator_tests.py": "d2321f94f61b3e201e9fd8953aaf846ef2c4608f3b7cf536948e0886dc08650a",
+        "TEST_PLAN.md": "dccda0056f600318a927330f3a66e61df194cf9567fecbeba872446e5baa3223"
+      },
+      "review_sha256": "c14ed3fdaad8f7d348f4c6764e85299dd04826a6512b89a04fb6ea17ebf2da6b",
+      "review_created_at_utc": "2026-10-17T23:10:11.429381+00:00",
+      "freeze_created_at_utc": "2026-10-17T23:10:30.591853+00:00",
+      "result_created_at_utc": "2026-10-17T23:11:18.958640+00:00",
+      "result_sha256": "f15acdd6960679bb73938721e6504746940ff466ef73c4f195e954f54bfbf0f2",
+      "transcript_sha256": "2cc40695d74be533f5790101a854f959f5f754833b575aef52c7493b795f8dee",
+      "successful": true,
+      "completed_ok_methods": [
+        "test_boolean_integer_aliases_reject",
+        "test_call_state_partition_metric_lineage_is_bound",
+        "test_candidate_eligibility_cannot_be_forged",
+        "test_complete_fake_cohort_reconstructs_without_authority",
+        "test_correctness_witness_must_be_binary",
+        "test_earliest_tied_gate_checkpoint",
+        "test_engineering_and_unbound_admission_are_quarantined",
+        "test_feasibility_failure_still_requires_all_utilities",
+        "test_fresh_raw_hash_length_and_missing_member",
+        "test_incomplete_poisoned_or_unknown_outcomes",
+        "test_legacy_missing_raw_checkpoint_or_accuracy_witness",
+        "test_loss_dtype_shape_nonfinite_and_negative",
+        "test_missing_tail_checkpoint_or_wrong_selected_state",
+        "test_operation_omission_undercharge_and_fallback_charge",
+        "test_physical_deletion_preserves_optimizer_not_just_parameters",
+        "test_recovery_absolute_epochs_streams_and_full_horizon",
+        "test_seed_and_arm_inventory",
+        "test_state_ids_ages_and_second_moments",
+        "test_unit_threshold_descriptive_reconstruction",
+        "test_unknown_prior_work_cannot_disappear_or_become_zero",
+        "test_unused_complete_reservation_is_not_charged_as_work",
+        "test_wrong_but_valid_permutation_is_not_the_declared_stream",
+        "test_mutually_exclusive_cost_routes_and_gap",
+        "test_prescribed_four_seed_t_interval",
+        "test_quality_margin_exact_strictness",
+        "test_ratios_of_sums_and_screened_strictness",
+        "test_scratch_directional_margin_does_not_impose_lower_bound"
+      ],
+      "inner_seconds": 43.46699400000034,
+      "process_pid": 21587,
+      "source_and_result_bindings_verified": true
+    }
+  ],
+  "revision_verification": {
+    "all_27_test_method_ASTs_equal": true,
+    "test_method_names": [
+      "test_complete_fake_cohort_reconstructs_without_authority",
+      "test_feasibility_failure_still_requires_all_utilities",
+      "test_seed_and_arm_inventory",
+      "test_engineering_and_unbound_admission_are_quarantined",
+      "test_incomplete_poisoned_or_unknown_outcomes",
+      "test_missing_tail_checkpoint_or_wrong_selected_state",
+      "test_earliest_tied_gate_checkpoint",
+      "test_legacy_missing_raw_checkpoint_or_accuracy_witness",
+      "test_fresh_raw_hash_length_and_missing_member",
+      "test_loss_dtype_shape_nonfinite_and_negative",
+      "test_correctness_witness_must_be_binary",
+      "test_state_ids_ages_and_second_moments",
+      "test_physical_deletion_preserves_optimizer_not_just_parameters",
+      "test_recovery_absolute_epochs_streams_and_full_horizon",
+      "test_operation_omission_undercharge_and_fallback_charge",
+      "test_candidate_eligibility_cannot_be_forged",
+      "test_wrong_but_valid_permutation_is_not_the_declared_stream",
+      "test_call_state_partition_metric_lineage_is_bound",
+      "test_boolean_integer_aliases_reject",
+      "test_unknown_prior_work_cannot_disappear_or_become_zero",
+      "test_unused_complete_reservation_is_not_charged_as_work",
+      "test_unit_threshold_descriptive_reconstruction",
+      "test_prescribed_four_seed_t_interval",
+      "test_quality_margin_exact_strictness",
+      "test_mutually_exclusive_cost_routes_and_gap",
+      "test_ratios_of_sums_and_screened_strictness",
+      "test_scratch_directional_margin_does_not_impose_lower_bound"
+    ],
+    "validator_bytes_equal": true,
+    "cost_bytes_equal": true,
+    "all_final_method_names_exactly_match_transcript": true
+  },
+  "accounting": {
+    "task_charged_or_reserved_seconds": 376,
+    "task_cap_seconds": 1800,
+    "test_charged_seconds": 118,
+    "test_cap_seconds": 120,
+    "exact_full_OS_timeline_available": false,
+    "batch01_original_60s_compliance_established": false,
+    "batch01_inner_cutoff_exceeded": true,
+    "batch01_delayed_observation_seconds": 62.023,
+    "batch01_charge_seconds": 63,
+    "batch02_continuous_observation_seconds": 43.715,
+    "batch02_reserved_charge_seconds": 55,
+    "no_more_target_execution": true
+  },
+  "storage": {
+    "manifest_member_bytes": 356148,
+    "package_files": 38,
+    "package_bytes": 368770,
+    "external_owned_files": [
+      {
+        "path": "research/continuous_20261012/status/experiments.json",
+        "bytes": 56820,
+        "sha256": "b7d5ff0f25fbbfd29a0bf983b33401a842ae84490cd9bf61202caec6ce49bdfa"
+      },
+      {
+        "path": "research/continuous_20261012/messages/experiments/R04-E06-SCIENTIFIC-VALIDATOR01-M001.sent_prompt.txt",
+        "bytes": 2541,
+        "sha256": "fa9be9a58acc01b04ee62d7805cd8b04a4ee1e1fd4597d2d51553356e66e1946"
+      },
+      {
+        "path": "research/continuous_20261012/messages/experiments/R04-E06-SCIENTIFIC-VALIDATOR01-M001.receipt.json",
+        "bytes": 149,
+        "sha256": "172a604448cf3abf4449b753dc93c4b4fbabd29212d4002804a6a41e1fdad2cd"
+      }
+    ],
+    "external_owned_bytes": 59510,
+    "actual_total_bytes": 428280,
+    "closure_conservative_upper_bytes": 434551,
+    "task_cap_bytes": 67108864,
+    "test_output_bytes": 15264,
+    "test_output_cap_bytes": 16777216,
+    "copied_cost_source_bytes": 31692,
+    "logical_bytes_only": true
+  }
+}

@@ -1,0 +1,369 @@
+@Project.DuplicationConjugacy.rawGradient_embed : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (r : J → ℕ),
+  (∀ (j : J), 0 < r j) →
+    ∀ (B : Project.DuplicationConjugacy.Batch A C) (S : Project.DuplicationConjugacy.State A J C),
+      Project.DuplicationConjugacy.rawGradient B (Project.DuplicationConjugacy.embed r S) =
+        Project.DuplicationConjugacy.embedGradient r (Project.DuplicationConjugacy.rawGradient B S)
+'Project.DuplicationConjugacy.rawGradient_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.norm_embedGradient : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype J] [inst_2 : Fintype C] (r : J → ℕ),
+  (∀ (j : J), 0 < r j) →
+    ∀ (g : Project.DuplicationConjugacy.Gradient A J C),
+      Project.DuplicationConjugacy.duplicateNorm r (Project.DuplicationConjugacy.embedGradient r g) =
+        Project.DuplicationConjugacy.norm g
+'Project.DuplicationConjugacy.norm_embedGradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.clipping_embed : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype J] [inst_2 : Fintype C] (factor : ℝ → ℝ) (r : J → ℕ),
+  (∀ (j : J), 0 < r j) →
+    ∀ (g : Project.DuplicationConjugacy.Gradient A J C),
+      Project.DuplicationConjugacy.duplicateClippedGradient factor r (Project.DuplicationConjugacy.embedGradient r g) =
+        Project.DuplicationConjugacy.embedGradient r (Project.DuplicationConjugacy.clippedGradient factor g)
+'Project.DuplicationConjugacy.clipping_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.nextSecond_nonnegative : ∀ {β : ℝ},
+  0 ≤ β →
+    β ≤ 1 →
+      ∀ (q : ℝ) (s : Project.DuplicationConjugacy.Coordinate),
+        0 ≤ s.second → 0 ≤ Project.DuplicationConjugacy.nextSecond β q s
+'Project.DuplicationConjugacy.nextSecond_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.denominator_positive : ∀ {β ε : ℝ},
+  0 < ε → ∀ (q : ℝ) (s : Project.DuplicationConjugacy.Coordinate), 0 < Project.DuplicationConjugacy.denominator β ε q s
+'Project.DuplicationConjugacy.denominator_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.DuplicationConjugacy.inputCopy_first : ∀ (β q r : ℝ) (s : Project.DuplicationConjugacy.Coordinate),
+  Project.DuplicationConjugacy.nextFirst β (q / r) (Project.DuplicationConjugacy.inputCopy r s) =
+    Project.DuplicationConjugacy.nextFirst β q s / r
+'Project.DuplicationConjugacy.inputCopy_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.DuplicationConjugacy.inputCopy_second : ∀ (β q r : ℝ) (s : Project.DuplicationConjugacy.Coordinate),
+  Project.DuplicationConjugacy.nextSecond β (q / r) (Project.DuplicationConjugacy.inputCopy r s) =
+    Project.DuplicationConjugacy.nextSecond β q s / r ^ 2
+'Project.DuplicationConjugacy.inputCopy_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.inputCopy_denominator : ∀ {β r : ℝ},
+  0 < β →
+    β < 1 →
+      0 < r →
+        ∀ (ε q : ℝ) (s : Project.DuplicationConjugacy.Coordinate),
+          0 ≤ s.second →
+            Project.DuplicationConjugacy.denominator β (ε / r) (q / r) (Project.DuplicationConjugacy.inputCopy r s) =
+              Project.DuplicationConjugacy.denominator β ε q s / r
+'Project.DuplicationConjugacy.inputCopy_denominator' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.coordinateStep_inputCopy : ∀ {β₁ β₂ r : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          0 < r →
+            ∀ (ε η q : ℝ) (s : Project.DuplicationConjugacy.Coordinate),
+              0 ≤ s.second →
+                0 < Project.DuplicationConjugacy.denominator β₂ ε q s →
+                  Project.DuplicationConjugacy.coordinateStep β₁ β₂ (ε / r) η (q / r)
+                      (Project.DuplicationConjugacy.inputCopy r s) =
+                    Project.DuplicationConjugacy.inputCopy r (Project.DuplicationConjugacy.coordinateStep β₁ β₂ ε η q s)
+'Project.DuplicationConjugacy.coordinateStep_inputCopy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.DuplicationConjugacy.coordinateStep_outputCopy : ∀ (β₁ β₂ ε η q r : ℝ)
+  (s : Project.DuplicationConjugacy.Coordinate),
+  Project.DuplicationConjugacy.coordinateStep β₁ β₂ ε (η / r) q (Project.DuplicationConjugacy.outputCopy r s) =
+    Project.DuplicationConjugacy.outputCopy r (Project.DuplicationConjugacy.coordinateStep β₁ β₂ ε η q s)
+'Project.DuplicationConjugacy.coordinateStep_outputCopy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.positive_epsilon_denominators : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} {β₂ ε : ℝ},
+  0 < ε →
+    ∀ (S : Project.DuplicationConjugacy.State A J C) (q : Project.DuplicationConjugacy.Gradient A J C),
+      Project.DuplicationConjugacy.PositiveDenominators β₂ ε S q
+'Project.DuplicationConjugacy.positive_epsilon_denominators' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.applyGradient_embed : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} {β₁ β₂ : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          ∀ (r : J → ℕ),
+            (∀ (j : J), 0 < r j) →
+              ∀ (ε η : ℝ) (S : Project.DuplicationConjugacy.State A J C)
+                (q : Project.DuplicationConjugacy.Gradient A J C),
+                Project.DuplicationConjugacy.NonnegativeVariance S →
+                  Project.DuplicationConjugacy.PositiveDenominators β₂ ε S q →
+                    Project.DuplicationConjugacy.duplicateApplyGradient r β₁ β₂ ε η
+                        (Project.DuplicationConjugacy.embed r S) (Project.DuplicationConjugacy.embedGradient r q) =
+                      Project.DuplicationConjugacy.embed r (Project.DuplicationConjugacy.applyGradient β₁ β₂ ε η S q)
+'Project.DuplicationConjugacy.applyGradient_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.update_embed : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] {β₁ β₂ : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          ∀ (r : J → ℕ),
+            (∀ (j : J), 0 < r j) →
+              ∀ (ε η : ℝ) (factor : ℝ → ℝ) (B : Project.DuplicationConjugacy.Batch A C)
+                (S : Project.DuplicationConjugacy.State A J C),
+                Project.DuplicationConjugacy.NonnegativeVariance S →
+                  Project.DuplicationConjugacy.PositiveDenominators β₂ ε S
+                      (Project.DuplicationConjugacy.clippedGradient factor
+                        (Project.DuplicationConjugacy.rawGradient B S)) →
+                    Project.DuplicationConjugacy.duplicateUpdate r β₁ β₂ ε η factor B
+                        (Project.DuplicationConjugacy.embed r S) =
+                      Project.DuplicationConjugacy.embed r (Project.DuplicationConjugacy.update β₁ β₂ ε η factor B S)
+'Project.DuplicationConjugacy.update_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.applyGradient_variance : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} {β₂ : ℝ},
+  0 ≤ β₂ →
+    β₂ ≤ 1 →
+      ∀ (β₁ ε η : ℝ) (S : Project.DuplicationConjugacy.State A J C) (q : Project.DuplicationConjugacy.Gradient A J C),
+        Project.DuplicationConjugacy.NonnegativeVariance S →
+          Project.DuplicationConjugacy.NonnegativeVariance (Project.DuplicationConjugacy.applyGradient β₁ β₂ ε η S q)
+'Project.DuplicationConjugacy.applyGradient_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.embed_variance : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} (r : J → ℕ)
+  (S : Project.DuplicationConjugacy.State A J C),
+  Project.DuplicationConjugacy.NonnegativeVariance S →
+    Project.DuplicationConjugacy.NonnegativeVariance (Project.DuplicationConjugacy.embed r S)
+'Project.DuplicationConjugacy.embed_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.train_variance : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] {β₂ : ℝ},
+  0 ≤ β₂ →
+    β₂ ≤ 1 →
+      ∀ (β₁ ε : ℝ) (η : ℕ → ℝ) (factor : ℝ → ℝ) (B : ℕ → Project.DuplicationConjugacy.Batch A C)
+        (S : Project.DuplicationConjugacy.State A J C),
+        Project.DuplicationConjugacy.NonnegativeVariance S →
+          ∀ (t : ℕ),
+            Project.DuplicationConjugacy.NonnegativeVariance (Project.DuplicationConjugacy.train β₁ β₂ ε η factor B S t)
+'Project.DuplicationConjugacy.train_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.embedded_denominators_positive : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} {β₂ : ℝ},
+  0 < β₂ →
+    β₂ < 1 →
+      ∀ (r : J → ℕ),
+        (∀ (j : J), 0 < r j) →
+          ∀ (ε : ℝ) (S : Project.DuplicationConjugacy.State A J C) (q : Project.DuplicationConjugacy.Gradient A J C),
+            Project.DuplicationConjugacy.NonnegativeVariance S →
+              Project.DuplicationConjugacy.PositiveDenominators β₂ ε S q →
+                Project.DuplicationConjugacy.ModifiedPositiveDenominators r β₂ ε
+                  (Project.DuplicationConjugacy.embed r S) (Project.DuplicationConjugacy.embedGradient r q)
+'Project.DuplicationConjugacy.embedded_denominators_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.finite_conjugacy_of_positive_denominators : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] {β₁ β₂ : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          ∀ (r : J → ℕ),
+            (∀ (j : J), 0 < r j) →
+              ∀ (ε : ℝ) (η : ℕ → ℝ) (factor : ℝ → ℝ) (B : ℕ → Project.DuplicationConjugacy.Batch A C)
+                (S : Project.DuplicationConjugacy.State A J C),
+                Project.DuplicationConjugacy.NonnegativeVariance S →
+                  ∀ (T : ℕ),
+                    (∀ t < T,
+                        Project.DuplicationConjugacy.PositiveDenominators β₂ ε
+                          (Project.DuplicationConjugacy.train β₁ β₂ ε η factor B S t)
+                          (Project.DuplicationConjugacy.clippedGradient factor
+                            (Project.DuplicationConjugacy.rawGradient (B t)
+                              (Project.DuplicationConjugacy.train β₁ β₂ ε η factor B S t)))) →
+                      ∀ t ≤ T,
+                        Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ ε η factor B
+                            (Project.DuplicationConjugacy.embed r S) t =
+                          Project.DuplicationConjugacy.embed r
+                            (Project.DuplicationConjugacy.train β₁ β₂ ε η factor B S t)
+'Project.DuplicationConjugacy.finite_conjugacy_of_positive_denominators' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.DuplicationConjugacy.inputCopy_injective : ∀ {r : ℝ},
+  0 < r → Function.Injective (Project.DuplicationConjugacy.inputCopy r)
+'Project.DuplicationConjugacy.inputCopy_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.outputCopy_injective : ∀ {r : ℝ},
+  0 < r → Function.Injective (Project.DuplicationConjugacy.outputCopy r)
+'Project.DuplicationConjugacy.outputCopy_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.embed_injective : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} (r : J → ℕ),
+  (∀ (j : J), 0 < r j) → Function.Injective (Project.DuplicationConjugacy.embed r)
+'Project.DuplicationConjugacy.embed_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.embed_logits : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype J] (r : J → ℕ),
+  (∀ (j : J), 0 < r j) →
+    ∀ (S : Project.DuplicationConjugacy.State A J C) (x : A → ℝ),
+      Project.DuplicationConjugacy.stateLogits (Project.DuplicationConjugacy.embed r S) x =
+        Project.DuplicationConjugacy.stateLogits S x
+'Project.DuplicationConjugacy.embed_logits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.embed_observations : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (r : J → ℕ),
+  (∀ (j : J), 0 < r j) →
+    ∀ (S : Project.DuplicationConjugacy.State A J C),
+      (∀ (x : A → ℝ),
+          Project.DuplicationConjugacy.stateLogits (Project.DuplicationConjugacy.embed r S) x =
+            Project.DuplicationConjugacy.stateLogits S x) ∧
+        (∀ (x : A → ℝ) (k : C),
+            Project.NeuralGradients.softmax
+                (Project.DuplicationConjugacy.stateLogits (Project.DuplicationConjugacy.embed r S) x) k =
+              Project.NeuralGradients.softmax (Project.DuplicationConjugacy.stateLogits S x) k) ∧
+          (∀ (B : Project.DuplicationConjugacy.Batch A C),
+              Project.DuplicationConjugacy.evaluationCE (Project.DuplicationConjugacy.embed r S) B =
+                Project.DuplicationConjugacy.evaluationCE S B) ∧
+            (∀ (pick : (C → ℝ) → C) (x : A → ℝ),
+                pick (Project.DuplicationConjugacy.stateLogits (Project.DuplicationConjugacy.embed r S) x) =
+                  pick (Project.DuplicationConjugacy.stateLogits S x)) ∧
+              ∀ (pick : (C → ℝ) → C) (B : Project.DuplicationConjugacy.Batch A C),
+                Project.DuplicationConjugacy.accuracy pick (Project.DuplicationConjugacy.embed r S) B =
+                  Project.DuplicationConjugacy.accuracy pick S B
+'Project.DuplicationConjugacy.embed_observations' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.finite_conjugacy : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] {β₁ β₂ ε : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          0 < ε →
+            ∀ (r : J → ℕ),
+              (∀ (j : J), 0 < r j) →
+                ∀ (G : ℝ),
+                  0 < G →
+                    ∀ (η : ℕ → ℝ) (B : ℕ → Project.DuplicationConjugacy.Batch A C)
+                      (S : Project.DuplicationConjugacy.State A J C),
+                      Project.DuplicationConjugacy.NonnegativeVariance S →
+                        ∀ (T : ℕ),
+                          (∀ t < T, 0 ≤ η t) →
+                            Function.Injective (Project.DuplicationConjugacy.embed r) ∧
+                              ∀ t ≤ T,
+                                Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ ε η
+                                    (Project.DuplicationConjugacy.clipFactor G) B
+                                    (Project.DuplicationConjugacy.embed r S) t =
+                                  Project.DuplicationConjugacy.embed r
+                                    (Project.DuplicationConjugacy.train β₁ β₂ ε η
+                                      (Project.DuplicationConjugacy.clipFactor G) B S t)
+'Project.DuplicationConjugacy.finite_conjugacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.finite_zero_epsilon_extension : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] {β₁ β₂ : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          ∀ (r : J → ℕ),
+            (∀ (j : J), 0 < r j) →
+              ∀ (G : ℝ),
+                0 < G →
+                  ∀ (η : ℕ → ℝ) (B : ℕ → Project.DuplicationConjugacy.Batch A C)
+                    (S : Project.DuplicationConjugacy.State A J C),
+                    Project.DuplicationConjugacy.NonnegativeVariance S →
+                      ∀ (T : ℕ),
+                        (∀ t < T, 0 ≤ η t) →
+                          (∀ t < T,
+                              Project.DuplicationConjugacy.PositiveDenominators β₂ 0
+                                (Project.DuplicationConjugacy.train β₁ β₂ 0 η
+                                  (Project.DuplicationConjugacy.clipFactor G) B S t)
+                                (Project.DuplicationConjugacy.clippedGradient
+                                  (Project.DuplicationConjugacy.clipFactor G)
+                                  (Project.DuplicationConjugacy.rawGradient (B t)
+                                    (Project.DuplicationConjugacy.train β₁ β₂ 0 η
+                                      (Project.DuplicationConjugacy.clipFactor G) B S t)))) →
+                            ∀ t ≤ T,
+                              Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ 0 η
+                                  (Project.DuplicationConjugacy.clipFactor G) B (Project.DuplicationConjugacy.embed r S)
+                                  t =
+                                Project.DuplicationConjugacy.embed r
+                                  (Project.DuplicationConjugacy.train β₁ β₂ 0 η
+                                    (Project.DuplicationConjugacy.clipFactor G) B S t)
+'Project.DuplicationConjugacy.finite_zero_epsilon_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.finite_conjugacy_complete : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] {β₁ β₂ : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          ∀ (r : J → ℕ),
+            (∀ (j : J), 0 < r j) →
+              ∀ (ε : ℝ) (η : ℕ → ℝ) (factor : ℝ → ℝ) (B : ℕ → Project.DuplicationConjugacy.Batch A C)
+                (S : Project.DuplicationConjugacy.State A J C),
+                Project.DuplicationConjugacy.NonnegativeVariance S →
+                  ∀ (T : ℕ),
+                    (∀ t < T,
+                        Project.DuplicationConjugacy.PositiveDenominators β₂ ε
+                          (Project.DuplicationConjugacy.train β₁ β₂ ε η factor B S t)
+                          (Project.DuplicationConjugacy.clippedGradient factor
+                            (Project.DuplicationConjugacy.rawGradient (B t)
+                              (Project.DuplicationConjugacy.train β₁ β₂ ε η factor B S t)))) →
+                      Function.Injective (Project.DuplicationConjugacy.embed r) ∧
+                        (∀ t ≤ T,
+                            Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ ε η factor B
+                                  (Project.DuplicationConjugacy.embed r S) t =
+                                Project.DuplicationConjugacy.embed r
+                                  (Project.DuplicationConjugacy.train β₁ β₂ ε η factor B S t) ∧
+                              Project.DuplicationConjugacy.SameObservations
+                                (Project.DuplicationConjugacy.train β₁ β₂ ε η factor B S t)
+                                (Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ ε η factor B
+                                  (Project.DuplicationConjugacy.embed r S) t)) ∧
+                          ∀ t < T,
+                            Project.DuplicationConjugacy.ModifiedPositiveDenominators r β₂ ε
+                              (Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ ε η factor B
+                                (Project.DuplicationConjugacy.embed r S) t)
+                              (Project.DuplicationConjugacy.duplicateClippedGradient factor r
+                                (Project.DuplicationConjugacy.rawGradient (B t)
+                                  (Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ ε η factor B
+                                    (Project.DuplicationConjugacy.embed r S) t)))
+'Project.DuplicationConjugacy.finite_conjugacy_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.duplication_conjugacy_full : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3}
+  [inst : Fintype A] [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] {β₁ β₂ ε : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          0 < ε →
+            ∀ (r : J → ℕ),
+              (∀ (j : J), 0 < r j) →
+                ∀ (G : ℝ),
+                  0 < G →
+                    ∀ (η : ℕ → ℝ) (B : ℕ → Project.DuplicationConjugacy.Batch A C)
+                      (S : Project.DuplicationConjugacy.State A J C),
+                      Project.DuplicationConjugacy.NonnegativeVariance S →
+                        ∀ (T : ℕ),
+                          (∀ t < T, 0 ≤ η t) →
+                            Function.Injective (Project.DuplicationConjugacy.embed r) ∧
+                              (∀ t ≤ T,
+                                  Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ ε η
+                                        (Project.DuplicationConjugacy.clipFactor G) B
+                                        (Project.DuplicationConjugacy.embed r S) t =
+                                      Project.DuplicationConjugacy.embed r
+                                        (Project.DuplicationConjugacy.train β₁ β₂ ε η
+                                          (Project.DuplicationConjugacy.clipFactor G) B S t) ∧
+                                    Project.DuplicationConjugacy.SameObservations
+                                      (Project.DuplicationConjugacy.train β₁ β₂ ε η
+                                        (Project.DuplicationConjugacy.clipFactor G) B S t)
+                                      (Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ ε η
+                                        (Project.DuplicationConjugacy.clipFactor G) B
+                                        (Project.DuplicationConjugacy.embed r S) t)) ∧
+                                ∀ t < T,
+                                  Project.DuplicationConjugacy.ModifiedPositiveDenominators r β₂ ε
+                                    (Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ ε η
+                                      (Project.DuplicationConjugacy.clipFactor G) B
+                                      (Project.DuplicationConjugacy.embed r S) t)
+                                    (Project.DuplicationConjugacy.duplicateClippedGradient
+                                      (Project.DuplicationConjugacy.clipFactor G) r
+                                      (Project.DuplicationConjugacy.rawGradient (B t)
+                                        (Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ ε η
+                                          (Project.DuplicationConjugacy.clipFactor G) B
+                                          (Project.DuplicationConjugacy.embed r S) t)))
+'Project.DuplicationConjugacy.duplication_conjugacy_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.norm_floor_conjugacy : ∀ {A : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype A]
+  [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] {β₁ β₂ ε δ : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          0 < ε →
+            ∀ (r : J → ℕ),
+              (∀ (j : J), 0 < r j) →
+                ∀ (G : ℝ),
+                  0 < G →
+                    0 < δ →
+                      ∀ (η : ℕ → ℝ) (B : ℕ → Project.DuplicationConjugacy.Batch A C)
+                        (S : Project.DuplicationConjugacy.State A J C),
+                        Project.DuplicationConjugacy.NonnegativeVariance S →
+                          ∀ (T : ℕ),
+                            (∀ t < T, 0 ≤ η t) →
+                              ∀ t ≤ T,
+                                Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ ε η
+                                      (Project.DuplicationConjugacy.floorClipFactor G δ) B
+                                      (Project.DuplicationConjugacy.embed r S) t =
+                                    Project.DuplicationConjugacy.embed r
+                                      (Project.DuplicationConjugacy.train β₁ β₂ ε η
+                                        (Project.DuplicationConjugacy.floorClipFactor G δ) B S t) ∧
+                                  Project.DuplicationConjugacy.SameObservations
+                                    (Project.DuplicationConjugacy.train β₁ β₂ ε η
+                                      (Project.DuplicationConjugacy.floorClipFactor G δ) B S t)
+                                    (Project.DuplicationConjugacy.trainDuplicate r β₁ β₂ ε η
+                                      (Project.DuplicationConjugacy.floorClipFactor G δ) B
+                                      (Project.DuplicationConjugacy.embed r S) t)
+'Project.DuplicationConjugacy.norm_floor_conjugacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.DuplicationConjugacy.local_bias_correction_positive : ∀ {β : ℝ},
+  0 < β → β < 1 → ∀ (s : Project.DuplicationConjugacy.Coordinate), 0 < 1 - β ^ (s.age + 1)
+'Project.DuplicationConjugacy.local_bias_correction_positive' depends on axioms: [propext, Classical.choice, Quot.sound]

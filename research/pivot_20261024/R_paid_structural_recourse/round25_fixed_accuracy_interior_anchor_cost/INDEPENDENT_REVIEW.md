@@ -1,0 +1,62 @@
+# R25 independent formal review
+
+**PASS_FULL_AFFIRMATIVE.** For each fixed ε in (0, 1/2], the displayed B(ε) bounds the actual M of one complete original C_int history on every stated source. The pure-S witness assumption can therefore be imposed without changing the conclusion. The same construction gives M ≤ 1 when ln(1/H₀) ≥ (65536/ε²)⁸.
+
+This is the single nonauthor formal review of the stable R25 submission. Mandatory corrections **0** (critical 0, major 0, minor 0). Optional changes **0**. The pending-review fields in the supplied ledger, status and Chinese summary accurately date the submitted version. Closing those fields and recording this report are ordinary delivery bookkeeping. I read the five frozen inputs, the main proof, all three author appendices, the four developmental notes, the result, failure record, ledger, status and source records. I checked the frozen statements used for inherited geometry and benchmark scope without reopening an accepted mathematical review.
+
+## Scalar comparisons
+
+Write H = H₀ and L = ln(1/H). Positivity of every interior Bernoulli entropy gives H > 0, and H ≤ ln 2. A continuous minimizer of the unrestricted at-most-k problem exists by the inherited representative result. An exact such optimizer uses k nonempty cells for k ≤ N, since splitting a nonsingleton at an interior gap creates two different means and strictly improves its fitted entropy.
+
+With v = εH/32 and δ = ε/8, the combined mass of both extreme bins is at most one. Their excess loss is at most 2v, also when one side is empty. On an interior log bin with endpoints l ≤ y = ln(1/x) ≤ b ≤ (1+δ)l, the endpoint report exp(−b) costs at most x(b−y) ≤ δh(x) above the atom entropy. Reflection handles the upper side. Fitting the actual means improves this bound, which gives excess at most (3ε/16)H. Counting intervals on both sides gives exactly the stated upper limit K(L). Empty bins, a shared grid endpoint, and a posterior equal to 1/2 admit consistent one-sided assignment. The comparison uses k_c = min(K(L),N), with U_N = H available as a scalar benchmark even though the history ends at N−1.
+
+The four-point interval inequality has the required orientation. Adding left mass with mean y to the middle interval alone or its union with the right interval has respective derivatives equal to the corresponding cross-entropies. Both fitted reports exceed or equal y, and the latter report is greater or equal throughout the addition. Integrating gives the inequality. In the (k−1,k+1) path comparison, take the first transition from p_i < q_(i+1) to p_(i+1) ≥ q_(i+2). Reconnecting the nested edges joins i prefix edges to one new edge and k−i−1 suffix edges. The other new path likewise has k edges. Strict separation of q_(i+1) and q_(i+2) keeps both replacement edges nonempty at coincident outer endpoints. Hence discrete convexity applies from k = 2 through N−1.
+
+At an active anchor U_k > (1+ε)H, strictness gives k < k_c. Every adjacent merge increases the risk by at least U_(k−1)−U_k. This difference dominates the average decrease up to k_c, which exceeds εU_k/(2K(L)), including ε = 1/2. The alternative argument in AUTHOR_TRANSPORT also works. Adding all missing comparison cuts yields a refinement whose risk is at most the comparison risk. Each insertion earns at most its standalone gain in the larger initial parent by the same cross-entropy monotonicity. A missing cut with gain above the required threshold can replace any cheaper old boundary in a static k-cell competitor. Deleting the old boundary enlarges or preserves the parent of the new cut. Both comparisons concern optimal scalar values and leave the actual tokens untouched.
+
+## Localization on the original mass coordinate
+
+For L ≥ L_* put a = L−√L, u = exp(−a), ρ = L^(−1/4). The two endpoint bands are disjoint, and the middle mass is at most H/(ua) = exp(−√L)/a ≤ ρ. Splitting at 1/2 gives U_k ≤ h(q) where q is the average minority probability. The entropy chord gives q ≤ H/(2 ln 2), and monotonicity of s(1+ln(1/s)) gives U_k ≤ H(1+L).
+
+If the first cut is earlier than m_−−ρ, its first cell is in the low band. If the second is also wholly in that band, take s over the union of the first two cells. Each atom contributes h(x) ≥ ax, so their old fitted risk is at least a s and s ≤ H/a. The merge loss is at most s[1+ln(u/s)]. This expression is increasing up to u and H/a ≤ u. Its value at H/a is ≤ 4H/√L using a ≥ 3L/4 and ln L ≤ √L for L ≥ 16.
+
+If the second cell extends out of that band, it contains all the remaining low mass, at least ρ. Its contribution for a mean v ≥ 1/2 would exceed ρ/2, contradicting U_k ≤ H(1+L). Thus v < 1/2 and v ≤ H(1+L)/ρ, whence ln(1/v) ≥ L/2. For example, (1+L)L^(1/4) ≤ exp(L/2) for L ≥ 16 follows by taking logarithms and differentiating. The contradiction also holds when the cell reaches into the opposite band. Holding v and both masses fixed, increasing the first mean towards v decreases the merge loss by concavity. At first mean zero and with θ = m₂/(m₁+m₂) ≥ ρ the loss is at most m₂v[1+ln(1/θ)], by the upper and lower entropy bounds at θv and v. Since m₂v ln(1/v) ≤ U_k, this gives at most 2U_k[1+(ln L)/4]/L ≤ 4U_k/√L, with no lower bound required on m₁.
+
+In this range K(L) ≤ 4+(32/ε)ln(4L) ≤ (400/ε)L^(1/8). Writing t = L^(1/8), the strict contradiction needed for the two loss bounds follows from t³ > 3200/ε², since t ≥ 65536/ε². Reflection of the entire source preserves the benchmark and puts the last cut below or at 1−m_++ρ. Thus every cut in an active exact mask lies in a common interval of width at most 3ρ. A missing or very small endpoint band makes the corresponding one-sided constraint vacuous. AUTHOR_ENDPOINT's alternative width also follows under its stated hypotheses. With α = L^(−2), second-cell low mass α forces the mean below exp(−L/2) by its entropy bound and minority mass. Bounding the two KL terms separately then gives 2[2+ln(1/α)]U_k/L, as asserted.
+
+## One physical history and its scope
+
+Start at one allowed exact P₂ and stop taking unit anchors at the earlier of the threshold and N−1. At every unit step the maximally shared exact target exists for the actual inherited start. Each chain has one more new cut than old cuts, so the frozen decomposition has exactly one chain for a net increase of one, including a singleton Q. Its selection satisfies the current-maximum rule, including all permissible ties. The two integer chord endpoints are exact. In a nontrivial chain the increasing left moves and decreasing right moves are each ordered so their destination lies between the adjacent fixed or still-current neighbors. Choosing either extreme birth gives one valid sequence of adjacent transactions followed by its single new cut. The two costs partition (q₀,qᵣ] in original mass, leaving the cheaper route at most half that span. For a singleton Q the span and cost both vanish. Route selection changes the individual token history, which is carried forward; the endpoint geometry realizes the chosen target in either case.
+
+Before the last batch both endpoint masks are localized. Every such batch costs at most 3ρ/2. The terminal batch costs at most 1/2 even for a target outside the band. The number of anchored capacities is controlled by b ≤ K(L), since k_c < N guarantees a qualified endpoint by k_c and k_c = N allows the earlier N−1 endpoint. If the starting state qualifies, the batch count is zero. The actual sum over all transactions, including every repeated crossing, is at most 1/2 + (600/ε)L^(−1/8) ≤ 1 in the high-L case. For lower L use the global half-span per batch and monotonicity in L to get M ≤ K(L_*)/2 = B(ε). Since ln L_* is affine in ln(1/ε) and ln(1+ε/8) ≥ ε/16, the stated O(ε⁻¹ ln(2/ε)) follows. In AUTHOR_RELATIVE's auxiliary geometric-batch bound, any two consecutive batches from a nonterminal first anchor cross its value ratio once, by maximality or a forced unit step. Charging at most 1/2 per batch gives the stated source-dependent upper bound.
+
+The pure-S tail starts at the actual qualifying endpoint. A nonsingleton is available at each required capacity. Refinement decreases its risk, giving R(P_k) ≤ (1+ε)H ≤ (1+ε)U_k up to N−1. All capacities are reported, including P₂, and an N−1 endpoint needs no tail. Each E uses the true adjacent merge, serves the union during release and reconstruction, and returns the original token at the new cut. During an E in a unit step towards capacity K the K−1 cells require at most one extra resident buffer. The single S ends with K cells, and the full history has N−3 splits, finite J and W ≤ K+1. The three formulae for old, merged and re-split risk give the required transient reports with the new stage's U_K throughout, even in the merged state. The comparisons and auxiliary fits incur no physical move in this history.
+
+R24's accepted obstruction uses ε tending to zero. R14's inherited <21/ε bound concerns the broader eligible-history class F, and R20's 3(εH₀)^(−1/4) comparator still depends on H₀. R25 gives a threshold-uniform bound in the source for the more constrained original exact-anchor certificate. The optimal dependence on ε and the general full-history fourth-root and square-root questions remain open. Actual network quality, final size and total cost require separate evidence. Source access, exact fitting and comparisons, choice and rejection of proposals, numerical precision, routing, and logs/storage are separate costs. The developmental notes are exploratory records. No scientific instance or candidate evaluations, enumerations, parameter scans, sampling, simulations, training, external lookup, installations, uploads or payments occurred in this review. There was no further review or subdelegation.
+
+## Receipt of the actual submitted files
+
+I separately read the 161359-byte REVIEW_INPUT_BASELINES.json and verified SHA-256 05c160a51995ba4548f27c502170ab6297f79a81f43b8890aee745c68777d3a4. Every strict base64 decoding equals the corresponding actual file byte for byte, with the length and SHA-256 below. The four embedded author first writes (main proof and three appendices) and four embedded development originals likewise decode to the actual files. For the source records I checked one accepted R24 scientific source, two operational intake files, five frozen inputs and 22 inherited protocol copies. Each historical protocol copy also matches its current counterpart byte for byte. All checks succeeded. The live stop file was absent and the active control recorded no pause.
+
+| filename | bytes | sha256 |
+| --- | --- | --- |
+| AUTHOR_ENDPOINT.md | 7718 | 62cc26d55731696a3cbdfc724ec5809575e6bb73d909ec193049ebe887ce57a6 |
+| AUTHOR_FIRST_WRITE_BASELINES.json | 44752 | 78b19f4b2f2b64f08bebaf50569aa78c114a6d7e6dbed29cc41d9050adc7b8f1 |
+| AUTHOR_RELATIVE.md | 5597 | e7cf25b54671d4106dcda704ecf470d28a79dade34ae243a1320bb997933e80f |
+| AUTHOR_TRANSPORT.md | 7650 | e3e83755757ebd70acb816d48cb0b0eba74e72f0d90c55a2cdd32928c7bce137 |
+| DEVELOPMENT_BASELINES.json | 8157 | 99e093e182872f404832eec6590bfe27b13476ad1f987638b50412ea7657b1c3 |
+| DISPATCH.json | 1181 | d05e09c5e19024a0cb1f478a4ee64d1a962dac97ea64e223dff5f62b8e1781e6 |
+| DISPATCH_MESSAGE.md | 987 | 3088adfd6ed9f448e6679289708172604696d2a9fd07378a152bde3d7fb8a3ae |
+| EARLY_ENDPOINT.md | 1262 | b63617683051930f249d76aa605ebd0a4b045086e676e45239ede3f512156c3e |
+| EARLY_RELATIVE.md | 1070 | 129e503e08bea368f716048183600b2f1c8f40c1c4d78a20becde153fbcb3b97 |
+| EARLY_ROOT.md | 1824 | 78d369d2fb5ab8d20cd4c7679ae76a3bc994ccb86f9284b57404f2a2997efe6e |
+| EARLY_TRANSPORT.md | 1261 | ebcc56f6142514144d6b845f06f4370e8f750ece24599adbc18f51e0ddac011b |
+| FAILED.md | 771 | a8e56da5090b31d898a85777500b4aecc37a2713d68448b7007116078de60c94 |
+| OPERATION_PROTOCOL.md | 2388 | beb4fc8233e62ff341223c3db778985039abbd30c21c4b4bc3080c1324f9a6b7 |
+| QUALITY_ADDENDUM.md | 1006 | 3c21d2a20c4ec9dfd02b56950cfa48c55ccdb2334a5ab45a469833870f2f1f2b |
+| QUESTION.md | 5511 | 1166f444e2bcf356c9208c31d25378295bca9fbd76c4cbe1d618e386ade26211 |
+| RESOURCE_LEDGER.json | 1475 | 1217b0c6d48787e7b6092febbc1375354267c3be2e84068ad1d82b261aaff345 |
+| RESULT_ZH.md | 1553 | b3e939eac38c248f9c5abe5b44e2c029cb6c148cd40d7a45426738586e9ee056 |
+| SOURCE_BINDINGS.json | 11157 | f2553d99d99a834f3e6423fdf3d6dde161f1ae7e981a984986fdc38cb9c6dfc7 |
+| STATUS.json | 977 | bf77c804ad40b0a97e0b1208ce0dc1c27ef4e7a6351af31335e42d3f3e838e70 |
+| THEORY.md | 11909 | 08af7856f094f6a6f0b59858e215f3f3e4ce01f28727879a3ca48fd0a5d50a03 |

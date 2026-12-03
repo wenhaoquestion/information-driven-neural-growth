@@ -1,0 +1,115 @@
+--- theory_line_20261011/round4/adapter_cost_review/delta_01/durability.py
++++ experiment_line_20261011/round4/adapter/durability.py
+@@ -232,6 +232,8 @@
+         # Exact-content successful schema checks only; never retain array values.
+         # Every guard still reads and hashes both entire blobs before consulting it.
+         self._bundle_schema_cache = {}
++        self._known_file_bytes = None
++        self._known_size_bytes = None
+         self._deadline_at = float('inf')
+         self._expires_monotonic = float('inf')
+         self.io = {'read_bytes': 0, 'hashed_bytes': 0, 'written_bytes': 0,
+@@ -306,9 +308,14 @@
+             except BlockingIOError as exc:
+                 raise Blocked('cohort is active in another caller') from exc
+             self._active = True
++            # One fresh directory scan per exclusive public operation. Own atomic
++            # writes below keep exact temporary/replacement byte accounting.
++            self._refresh_size()
+             yield
+         finally:
+             self._active = False
++            self._known_file_bytes = None
++            self._known_size_bytes = None
+             os.close(fd)
+ 
+     def _bytes(self, path):
+@@ -329,16 +336,33 @@
+         except Exception as exc:
+             raise Blocked('corrupt JSON: ' + str(path)) from exc
+ 
++    def _refresh_size(self):
++        """Fresh stat sizes, using DirEntry metadata instead of repeated rglob.
++
++        No filesystem size/stat result survives the exclusive operation. A write
++        exception invalidates this map, forcing a new scan before emergency IO.
++        The exclusive-writer contract forbids callback/external artifact writes.
++        """
++        files = {}
++        stack = [str(self.root)]
++        while stack:
++            with os.scandir(stack.pop()) as entries:
++                for entry in entries:
++                    if entry.is_symlink():
++                        raise Blocked('symlink artifact')
++                    if entry.is_dir(follow_symlinks=False):
++                        stack.append(entry.path)
++                    elif entry.is_file(follow_symlinks=False):
++                        files[entry.path] = entry.stat(follow_symlinks=False).st_size
++                    else:
++                        raise Blocked('nonregular artifact')
++        self._known_file_bytes = files
++        self._known_size_bytes = sum(files.values())
++
+     def _size(self):
+-        total = 0
+-        for path in self.root.rglob('*'):
+-            if path.is_symlink():
+-                raise Blocked('symlink artifact')
+-            if path.is_file():
+-                total += path.stat().st_size
+-            elif not path.is_dir():
+-                raise Blocked('nonregular artifact')
+-        return total
++        if not self._active or self._known_size_bytes is None:
++            self._refresh_size()
++        return self._known_size_bytes
+ 
+     def _space(self, extra=0):
+         if self._size() + extra > self.storage_limit:
+@@ -361,17 +385,34 @@
+             if not emergency:
+                 raise
+         self._space(len(payload))
+-        with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.' + path.name + '.', suffix='.tmp', delete=False) as handle:
+-            handle.write(payload)
+-            handle.flush()
+-            os.fsync(handle.fileno())
+-            self.io['fsync_calls'] += 1
+-            self.io['written_bytes'] += len(payload)
+-            temporary = handle.name
+-        # A failed replace deliberately retains the temporary file as a blocker.
+-        os.replace(temporary, path)
+-        self._sync_dir(path.parent)
+-        self._space()
++        destination = str(path)
++        old_bytes = self._known_file_bytes.get(destination, 0)
++        try:
++            with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.' + path.name + '.', suffix='.tmp', delete=False) as handle:
++                temporary = handle.name
++                written = handle.write(payload)
++                if written != len(payload):
++                    raise OSError('short atomic write')
++                handle.flush()
++                os.fsync(handle.fileno())
++                self.io['fsync_calls'] += 1
++                self.io['written_bytes'] += len(payload)
++            self._known_file_bytes[temporary] = len(payload)
++            self._known_size_bytes += len(payload)
++            # Both old target and complete temporary coexist at this point.
++            self._space()
++            os.replace(temporary, path)
++            del self._known_file_bytes[temporary]
++            self._known_file_bytes[destination] = len(payload)
++            self._known_size_bytes -= old_bytes
++            self._sync_dir(path.parent)
++            self._space()
++        except BaseException:
++            # A short write, replace or fsync failure can leave partial/temporary
++            # evidence. Re-scan its actual bytes before any failure dump write.
++            self._known_file_bytes = None
++            self._known_size_bytes = None
++            raise
+ 
+     def _snapshot(self, value):
+         start = time.perf_counter()

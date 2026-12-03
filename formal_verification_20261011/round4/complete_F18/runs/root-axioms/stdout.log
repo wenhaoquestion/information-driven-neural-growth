@@ -1,0 +1,567 @@
+@Project.CenteredUtilityEnvelope.maximum.{u_1} : {C : Type u_1} →
+  [Fintype.{u_1} C] → [Nonempty.{u_1 + 1} C] → (C → ℝ) → ℝ
+'Project.CenteredUtilityEnvelope.maximum' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CenteredUtilityEnvelope.maximum.{u_1} : {C : Type u_1} →
+  [Fintype.{u_1} C] → [Nonempty.{u_1 + 1} C] → (C → ℝ) → ℝ :=
+fun {C} [Fintype.{u_1} C] [Nonempty.{u_1 + 1} C] u => Finset.sup'.{0, u_1} Finset.univ.{u_1} ⋯ u
+@Project.CenteredUtilityEnvelope.minimum.{u_1} : {C : Type u_1} →
+  [Fintype.{u_1} C] → [Nonempty.{u_1 + 1} C] → (C → ℝ) → ℝ
+'Project.CenteredUtilityEnvelope.minimum' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CenteredUtilityEnvelope.minimum.{u_1} : {C : Type u_1} →
+  [Fintype.{u_1} C] → [Nonempty.{u_1 + 1} C] → (C → ℝ) → ℝ :=
+fun {C} [Fintype.{u_1} C] [Nonempty.{u_1 + 1} C] u => Finset.inf'.{0, u_1} Finset.univ.{u_1} ⋯ u
+@Project.CenteredUtilityEnvelope.spread.{u_1} : {C : Type u_1} →
+  [Fintype.{u_1} C] → [Nonempty.{u_1 + 1} C] → (C → ℝ) → ℝ
+'Project.CenteredUtilityEnvelope.spread' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CenteredUtilityEnvelope.spread.{u_1} : {C : Type u_1} →
+  [Fintype.{u_1} C] → [Nonempty.{u_1 + 1} C] → (C → ℝ) → ℝ :=
+fun {C} [Fintype.{u_1} C] [Nonempty.{u_1 + 1} C] u =>
+  HSub.hSub.{0, 0, 0} (Project.CenteredUtilityEnvelope.maximum.{u_1} u)
+    (Project.CenteredUtilityEnvelope.minimum.{u_1} u)
+@Project.CenteredUtilityEnvelope.l2Norm.{u_1} : {C : Type u_1} → [Fintype.{u_1} C] → (C → ℝ) → ℝ
+'Project.CenteredUtilityEnvelope.l2Norm' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CenteredUtilityEnvelope.l2Norm.{u_1} : {C : Type u_1} → [Fintype.{u_1} C] → (C → ℝ) → ℝ :=
+fun {C} [Fintype.{u_1} C] u => norm.{u_1} (WithLp.toLp.{u_1} 2 u)
+@Project.CenteredUtilityEnvelope.finiteMean.{u_1} : {I : Type u_1} → [Fintype.{u_1} I] → (I → ℝ) → ℝ
+'Project.CenteredUtilityEnvelope.finiteMean' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CenteredUtilityEnvelope.finiteMean.{u_1} : {I : Type u_1} → [Fintype.{u_1} I] → (I → ℝ) → ℝ :=
+fun {I} [Fintype.{u_1} I] v => HDiv.hDiv.{0, 0, 0} (∑ i, v i) ↑(Fintype.card.{u_1} I)
+@Project.CenteredUtilityEnvelope.extrema_bounds.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [inst_1 : Nonempty.{u_1 + 1} C] (u : C → ℝ) (k : C),
+  LE.le.{0} (Project.CenteredUtilityEnvelope.minimum.{u_1} u) (u k) ∧
+    LE.le.{0} (u k) (Project.CenteredUtilityEnvelope.maximum.{u_1} u)
+'Project.CenteredUtilityEnvelope.extrema_bounds' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.exponential_enclosure.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [inst_1 : Nonempty.{u_1 + 1} C] (p u : C → ℝ),
+  (∀ (k : C), LE.le.{0} 0 (p k)) →
+    Eq.{1} (∑ k, p k) 1 →
+      LE.le.{0} (Real.exp (Neg.neg.{0} (Project.CenteredUtilityEnvelope.maximum.{u_1} u)))
+          (∑ k, HMul.hMul.{0, 0, 0} (p k) (Real.exp (Neg.neg.{0} (u k)))) ∧
+        LE.le.{0} (∑ k, HMul.hMul.{0, 0, 0} (p k) (Real.exp (Neg.neg.{0} (u k))))
+          (Real.exp (Neg.neg.{0} (Project.CenteredUtilityEnvelope.minimum.{u_1} u)))
+'Project.CenteredUtilityEnvelope.exponential_enclosure' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.log_enclosure.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [inst_1 : Nonempty.{u_1 + 1} C] (p u : C → ℝ),
+  (∀ (k : C), LE.le.{0} 0 (p k)) →
+    Eq.{1} (∑ k, p k) 1 →
+      LT.lt.{0} 0 (∑ k, HMul.hMul.{0, 0, 0} (p k) (Real.exp (Neg.neg.{0} (u k)))) ∧
+        LE.le.{0} (Neg.neg.{0} (Project.CenteredUtilityEnvelope.maximum.{u_1} u))
+            (Real.log (∑ k, HMul.hMul.{0, 0, 0} (p k) (Real.exp (Neg.neg.{0} (u k))))) ∧
+          LE.le.{0} (Real.log (∑ k, HMul.hMul.{0, 0, 0} (p k) (Real.exp (Neg.neg.{0} (u k)))))
+            (Neg.neg.{0} (Project.CenteredUtilityEnvelope.minimum.{u_1} u))
+'Project.CenteredUtilityEnvelope.log_enclosure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.ce_interval.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [inst_1 : Nonempty.{u_1 + 1} C] (z u : C → ℝ) (y : C),
+  LE.le.{0} (HSub.hSub.{0, 0, 0} (u y) (Project.CenteredUtilityEnvelope.maximum.{u_1} u))
+      (HSub.hSub.{0, 0, 0} (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HSub.hSub.{0, 0, 0} (z k) (u k)) y)
+        (Project.NeuralGradients.crossEntropy.{u_1} z y)) ∧
+    LE.le.{0}
+      (HSub.hSub.{0, 0, 0} (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HSub.hSub.{0, 0, 0} (z k) (u k)) y)
+        (Project.NeuralGradients.crossEntropy.{u_1} z y))
+      (HSub.hSub.{0, 0, 0} (u y) (Project.CenteredUtilityEnvelope.minimum.{u_1} u))
+'Project.CenteredUtilityEnvelope.ce_interval' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.ce_abs_spread.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [inst_1 : Nonempty.{u_1 + 1} C] (z u : C → ℝ) (y : C),
+  LE.le.{0}
+    (abs.{0}
+      (HSub.hSub.{0, 0, 0} (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HSub.hSub.{0, 0, 0} (z k) (u k)) y)
+        (Project.NeuralGradients.crossEntropy.{u_1} z y)))
+    (Project.CenteredUtilityEnvelope.spread.{u_1} u)
+'Project.CenteredUtilityEnvelope.ce_abs_spread' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.difference_l2.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] (u : C → ℝ) (r s : C),
+  LE.le.{0} (HSub.hSub.{0, 0, 0} (u r) (u s))
+    (HMul.hMul.{0, 0, 0} (√2) (Project.CenteredUtilityEnvelope.l2Norm.{u_1} u))
+'Project.CenteredUtilityEnvelope.difference_l2' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.spread_l2.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [inst_1 : Nonempty.{u_1 + 1} C] (u : C → ℝ),
+  LE.le.{0} (Project.CenteredUtilityEnvelope.spread.{u_1} u)
+    (HMul.hMul.{0, 0, 0} (√2) (Project.CenteredUtilityEnvelope.l2Norm.{u_1} u))
+'Project.CenteredUtilityEnvelope.spread_l2' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.l2_scaled.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] (a : ℝ) (v : C → ℝ),
+  Eq.{1} (Project.CenteredUtilityEnvelope.l2Norm.{u_1} fun k => HMul.hMul.{0, 0, 0} a (v k))
+    (HMul.hMul.{0, 0, 0} (abs.{0} a) (Project.CenteredUtilityEnvelope.l2Norm.{u_1} v))
+'Project.CenteredUtilityEnvelope.l2_scaled' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtilityEnvelope.tanh_abs_lt_one : ∀ (t : ℝ), LT.lt.{0} (abs.{0} (Real.tanh t)) 1
+'Project.CenteredUtilityEnvelope.tanh_abs_lt_one' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.centered_ce_envelope.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [Nonempty.{u_1 + 1} C] (z v : C → ℝ) (a : ℝ) (y : C),
+  LE.le.{0}
+      (abs.{0}
+        (HSub.hSub.{0, 0, 0}
+          (Project.NeuralGradients.crossEntropy.{u_1} (fun k => HSub.hSub.{0, 0, 0} (z k) (HMul.hMul.{0, 0, 0} a (v k)))
+            y)
+          (Project.NeuralGradients.crossEntropy.{u_1} z y)))
+      (HMul.hMul.{0, 0, 0} (√2)
+        (Project.CenteredUtilityEnvelope.l2Norm.{u_1} fun k =>
+          HMul.hMul.{0, 0, 0} a (Project.CeDeletionIdentity.centeredVector.{u_1} v k))) ∧
+    Eq.{1}
+      (HMul.hMul.{0, 0, 0} (√2)
+        (Project.CenteredUtilityEnvelope.l2Norm.{u_1} fun k =>
+          HMul.hMul.{0, 0, 0} a (Project.CeDeletionIdentity.centeredVector.{u_1} v k)))
+      (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} (√2) (abs.{0} a))
+        (Project.CenteredUtilityEnvelope.l2Norm.{u_1} (Project.CeDeletionIdentity.centeredVector.{u_1} v)))
+'Project.CenteredUtilityEnvelope.centered_ce_envelope' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.mean_mono.{u_1} : ∀ {I : Type u_1} [inst : Fintype.{u_1} I] (v w : I → ℝ),
+  (∀ (i : I), LE.le.{0} (v i) (w i)) →
+    LE.le.{0} (Project.CenteredUtilityEnvelope.finiteMean.{u_1} v) (Project.CenteredUtilityEnvelope.finiteMean.{u_1} w)
+'Project.CenteredUtilityEnvelope.mean_mono' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.mean_const.{u_1} : ∀ {I : Type u_1} [inst : Fintype.{u_1} I] [Nonempty.{u_1 + 1} I]
+  (b : ℝ), Eq.{1} (Project.CenteredUtilityEnvelope.finiteMean.{u_1} fun x => b) b
+'Project.CenteredUtilityEnvelope.mean_const' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.mean_abs.{u_1} : ∀ {I : Type u_1} [inst : Fintype.{u_1} I] (v : I → ℝ),
+  LE.le.{0} (abs.{0} (Project.CenteredUtilityEnvelope.finiteMean.{u_1} v))
+    (Project.CenteredUtilityEnvelope.finiteMean.{u_1} fun i => abs.{0} (v i))
+'Project.CenteredUtilityEnvelope.mean_abs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.mean_envelope.{u_1} : ∀ {I : Type u_1} [inst : Fintype.{u_1} I] [Nonempty.{u_1 + 1} I]
+  (δ a : I → ℝ) (b : ℝ),
+  LE.le.{0} 0 b →
+    (∀ (i : I), LE.le.{0} (abs.{0} (δ i)) (HMul.hMul.{0, 0, 0} b (abs.{0} (a i)))) →
+      (∀ (i : I), LE.le.{0} (abs.{0} (a i)) 1) →
+        LE.le.{0} (abs.{0} (Project.CenteredUtilityEnvelope.finiteMean.{u_1} δ))
+            (Project.CenteredUtilityEnvelope.finiteMean.{u_1} fun i => abs.{0} (δ i)) ∧
+          LE.le.{0} (Project.CenteredUtilityEnvelope.finiteMean.{u_1} fun i => abs.{0} (δ i))
+              (HMul.hMul.{0, 0, 0} b (Project.CenteredUtilityEnvelope.finiteMean.{u_1} fun i => abs.{0} (a i))) ∧
+            LE.le.{0} (HMul.hMul.{0, 0, 0} b (Project.CenteredUtilityEnvelope.finiteMean.{u_1} fun i => abs.{0} (a i)))
+              b
+'Project.CenteredUtilityEnvelope.mean_envelope' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.tanh_mean_envelope.{u_1,
+    u_2} : ∀ {C : Type u_1} {I : Type u_2} [inst : Fintype.{u_1} C] [Nonempty.{u_1 + 1} C] [inst_2 : Fintype.{u_2} I]
+  [Nonempty.{u_2 + 1} I] (z : I → C → ℝ) (v : C → ℝ) (t : I → ℝ) (y : I → C),
+  have δ := fun i =>
+    HSub.hSub.{0, 0, 0}
+      (Project.NeuralGradients.crossEntropy.{u_1}
+        (fun k => HSub.hSub.{0, 0, 0} (z i k) (HMul.hMul.{0, 0, 0} (Real.tanh (t i)) (v k))) (y i))
+      (Project.NeuralGradients.crossEntropy.{u_1} (z i) (y i));
+  LE.le.{0} (abs.{0} (Project.CenteredUtilityEnvelope.finiteMean.{u_2} δ))
+      (Project.CenteredUtilityEnvelope.finiteMean.{u_2} fun i => abs.{0} (δ i)) ∧
+    LE.le.{0} (Project.CenteredUtilityEnvelope.finiteMean.{u_2} fun i => abs.{0} (δ i))
+        (HMul.hMul.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0} (√2)
+            (Project.CenteredUtilityEnvelope.l2Norm.{u_1} (Project.CeDeletionIdentity.centeredVector.{u_1} v)))
+          (Project.CenteredUtilityEnvelope.finiteMean.{u_2} fun i => abs.{0} (Real.tanh (t i)))) ∧
+      LE.le.{0}
+        (HMul.hMul.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0} (√2)
+            (Project.CenteredUtilityEnvelope.l2Norm.{u_1} (Project.CeDeletionIdentity.centeredVector.{u_1} v)))
+          (Project.CenteredUtilityEnvelope.finiteMean.{u_2} fun i => abs.{0} (Real.tanh (t i))))
+        (HMul.hMul.{0, 0, 0} (√2)
+          (Project.CenteredUtilityEnvelope.l2Norm.{u_1} (Project.CeDeletionIdentity.centeredVector.{u_1} v)))
+'Project.CenteredUtilityEnvelope.tanh_mean_envelope' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.cu4.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C] [inst_1 : Nonempty.{u_1 + 1} C]
+  (z v : C → ℝ) (a : ℝ) (y : C),
+  have u := fun k => HMul.hMul.{0, 0, 0} a (Project.CeDeletionIdentity.centeredVector.{u_1} v k);
+  (LE.le.{0} (Real.exp (Neg.neg.{0} (Project.CenteredUtilityEnvelope.maximum.{u_1} u)))
+        (Project.CeDeletionIdentity.tiltedSum.{u_1} z u) ∧
+      LE.le.{0} (Project.CeDeletionIdentity.tiltedSum.{u_1} z u)
+        (Real.exp (Neg.neg.{0} (Project.CenteredUtilityEnvelope.minimum.{u_1} u)))) ∧
+    (LT.lt.{0} 0 (Project.CeDeletionIdentity.tiltedSum.{u_1} z u) ∧
+        LE.le.{0} (Neg.neg.{0} (Project.CenteredUtilityEnvelope.maximum.{u_1} u))
+            (Real.log (Project.CeDeletionIdentity.tiltedSum.{u_1} z u)) ∧
+          LE.le.{0} (Real.log (Project.CeDeletionIdentity.tiltedSum.{u_1} z u))
+            (Neg.neg.{0} (Project.CenteredUtilityEnvelope.minimum.{u_1} u))) ∧
+      (LE.le.{0} (HSub.hSub.{0, 0, 0} (u y) (Project.CenteredUtilityEnvelope.maximum.{u_1} u))
+            (HSub.hSub.{0, 0, 0}
+              (Project.NeuralGradients.crossEntropy.{u_1}
+                (fun k => HSub.hSub.{0, 0, 0} (z k) (HMul.hMul.{0, 0, 0} a (v k))) y)
+              (Project.NeuralGradients.crossEntropy.{u_1} z y)) ∧
+          LE.le.{0}
+            (HSub.hSub.{0, 0, 0}
+              (Project.NeuralGradients.crossEntropy.{u_1}
+                (fun k => HSub.hSub.{0, 0, 0} (z k) (HMul.hMul.{0, 0, 0} a (v k))) y)
+              (Project.NeuralGradients.crossEntropy.{u_1} z y))
+            (HSub.hSub.{0, 0, 0} (u y) (Project.CenteredUtilityEnvelope.minimum.{u_1} u))) ∧
+        LE.le.{0}
+            (abs.{0}
+              (HSub.hSub.{0, 0, 0}
+                (Project.NeuralGradients.crossEntropy.{u_1}
+                  (fun k => HSub.hSub.{0, 0, 0} (z k) (HMul.hMul.{0, 0, 0} a (v k))) y)
+                (Project.NeuralGradients.crossEntropy.{u_1} z y)))
+            (Project.CenteredUtilityEnvelope.spread.{u_1} u) ∧
+          LE.le.{0} (Project.CenteredUtilityEnvelope.spread.{u_1} u)
+              (HMul.hMul.{0, 0, 0} (√2) (Project.CenteredUtilityEnvelope.l2Norm.{u_1} u)) ∧
+            Eq.{1} (HMul.hMul.{0, 0, 0} (√2) (Project.CenteredUtilityEnvelope.l2Norm.{u_1} u))
+              (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} (√2) (abs.{0} a))
+                (Project.CenteredUtilityEnvelope.l2Norm.{u_1} (Project.CeDeletionIdentity.centeredVector.{u_1} v)))
+'Project.CenteredUtilityEnvelope.cu4' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.source_activation_bound : ∀ {d h : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d h) (x : Fin d → ℝ) (r : Fin h),
+  LT.lt.{0}
+    (abs.{0}
+      (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+        (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core r)))
+    1
+'Project.CenteredUtilityEnvelope.source_activation_bound' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.source_row_bound : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (x : Fin d → ℝ)
+  (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)) (y : Fin 6),
+  LE.le.{0}
+    (abs.{0}
+      (HSub.hSub.{0, 0, 0} (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete S r) x y)
+        (Project.DeletionEndpoints.rowCE S x y)))
+    (HMul.hMul.{0, 0, 0}
+      (HMul.hMul.{0, 0, 0} (√2)
+        (Project.CenteredUtilityEnvelope.l2Norm.{0} (Project.RawNormWitness.classCenteredRow S r)))
+      (abs.{0}
+        (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+          (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core r))))
+'Project.CenteredUtilityEnvelope.source_row_bound' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.source_mean_envelope : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (E : Project.GaugeTranslationSource.SourceBatch d) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  LE.le.{0} (abs.{0} (Project.DeletionEndpoints.immediateMeans S E r))
+      (Project.DeletionEndpoints.batchMean E fun i => abs.{0} (Project.DeletionEndpoints.immediateRows S E r i)) ∧
+    LE.le.{0} (Project.DeletionEndpoints.batchMean E fun i => abs.{0} (Project.DeletionEndpoints.immediateRows S E r i))
+        (HMul.hMul.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0} (√2)
+            (Project.CenteredUtilityEnvelope.l2Norm.{0} (Project.RawNormWitness.classCenteredRow S r)))
+          (Project.DeletionEndpoints.batchMean E fun i =>
+            abs.{0}
+              (Project.NeuralGradients.activation.{0}
+                (Project.NeuralGradients.augment.{0} (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i))
+                (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core r)))) ∧
+      LE.le.{0}
+        (HMul.hMul.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0} (√2)
+            (Project.CenteredUtilityEnvelope.l2Norm.{0} (Project.RawNormWitness.classCenteredRow S r)))
+          (Project.DeletionEndpoints.batchMean E fun i =>
+            abs.{0}
+              (Project.NeuralGradients.activation.{0}
+                (Project.NeuralGradients.augment.{0} (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i))
+                (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core r))))
+        (HMul.hMul.{0, 0, 0} (√2)
+          (Project.CenteredUtilityEnvelope.l2Norm.{0} (Project.RawNormWitness.classCenteredRow S r)))
+'Project.CenteredUtilityEnvelope.source_mean_envelope' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.stable_mean_envelope : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (E : Project.GaugeTranslationSource.SourceBatch d) (j : Project.DeletionEndpoints.OriginalId S),
+  LE.le.{0} (abs.{0} (Project.DeletionEndpoints.stableImmediateMeans S E j))
+      (Project.DeletionEndpoints.batchMean E fun i => abs.{0} (Project.DeletionEndpoints.stableImmediateRows S E j i)) ∧
+    LE.le.{0}
+        (Project.DeletionEndpoints.batchMean E fun i => abs.{0} (Project.DeletionEndpoints.stableImmediateRows S E j i))
+        (HMul.hMul.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0} (√2)
+            (Project.CenteredUtilityEnvelope.l2Norm.{0}
+              (Project.RawNormWitness.classCenteredRow S (Project.StableIdDeletion.locateId S ↑j ⋯))))
+          (Project.DeletionEndpoints.batchMean E fun i =>
+            abs.{0}
+              (Project.NeuralGradients.activation.{0}
+                (Project.NeuralGradients.augment.{0} (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i))
+                (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core
+                  (Project.StableIdDeletion.locateId S ↑j ⋯))))) ∧
+      LE.le.{0}
+        (HMul.hMul.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0} (√2)
+            (Project.CenteredUtilityEnvelope.l2Norm.{0}
+              (Project.RawNormWitness.classCenteredRow S (Project.StableIdDeletion.locateId S ↑j ⋯))))
+          (Project.DeletionEndpoints.batchMean E fun i =>
+            abs.{0}
+              (Project.NeuralGradients.activation.{0}
+                (Project.NeuralGradients.augment.{0} (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i))
+                (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core
+                  (Project.StableIdDeletion.locateId S ↑j ⋯)))))
+        (HMul.hMul.{0, 0, 0} (√2)
+          (Project.CenteredUtilityEnvelope.l2Norm.{0}
+            (Project.RawNormWitness.classCenteredRow S (Project.StableIdDeletion.locateId S ↑j ⋯))))
+'Project.CenteredUtilityEnvelope.stable_mean_envelope' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.tanh_row_envelope.{u_1} : ∀ {C : Type u_1} [inst : Fintype.{u_1} C]
+  [Nonempty.{u_1 + 1} C] (z v : C → ℝ) (t : ℝ) (y : C),
+  LE.le.{0}
+    (abs.{0}
+      (HSub.hSub.{0, 0, 0}
+        (Project.NeuralGradients.crossEntropy.{u_1}
+          (fun k => HSub.hSub.{0, 0, 0} (z k) (HMul.hMul.{0, 0, 0} (Real.tanh t) (v k))) y)
+        (Project.NeuralGradients.crossEntropy.{u_1} z y)))
+    (HMul.hMul.{0, 0, 0} (√2)
+      (Project.CenteredUtilityEnvelope.l2Norm.{u_1} (Project.CeDeletionIdentity.centeredVector.{u_1} v)))
+'Project.CenteredUtilityEnvelope.tanh_row_envelope' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.source_row_chain : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (x : Fin d → ℝ)
+  (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)) (y : Fin 6),
+  have u := Project.RawNormWitness.centeredContribution S x r;
+  (LE.le.{0} (HSub.hSub.{0, 0, 0} (u y) (Project.CenteredUtilityEnvelope.maximum.{0} u))
+        (HSub.hSub.{0, 0, 0} (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete S r) x y)
+          (Project.DeletionEndpoints.rowCE S x y)) ∧
+      LE.le.{0}
+        (HSub.hSub.{0, 0, 0} (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete S r) x y)
+          (Project.DeletionEndpoints.rowCE S x y))
+        (HSub.hSub.{0, 0, 0} (u y) (Project.CenteredUtilityEnvelope.minimum.{0} u))) ∧
+    LE.le.{0}
+        (abs.{0}
+          (HSub.hSub.{0, 0, 0} (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete S r) x y)
+            (Project.DeletionEndpoints.rowCE S x y)))
+        (Project.CenteredUtilityEnvelope.spread.{0} u) ∧
+      LE.le.{0} (Project.CenteredUtilityEnvelope.spread.{0} u)
+          (HMul.hMul.{0, 0, 0} (√2) (Project.CenteredUtilityEnvelope.l2Norm.{0} u)) ∧
+        Eq.{1} (HMul.hMul.{0, 0, 0} (√2) (Project.CenteredUtilityEnvelope.l2Norm.{0} u))
+            (HMul.hMul.{0, 0, 0}
+              (HMul.hMul.{0, 0, 0} (√2)
+                (abs.{0}
+                  (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+                    (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core r))))
+              (Project.CenteredUtilityEnvelope.l2Norm.{0} (Project.RawNormWitness.classCenteredRow S r))) ∧
+          LT.lt.{0}
+            (abs.{0}
+              (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+                (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core r)))
+            1
+'Project.CenteredUtilityEnvelope.source_row_chain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.CenteredUtilityEnvelope.source_cu4 : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)),
+  Project.GaugeTranslationSource.SourceValid S →
+    LT.lt.{0} 0 n →
+      ∀ (E : Project.GaugeTranslationSource.SourceBatch d) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1))
+        (j : Project.DeletionEndpoints.OriginalId S),
+        ((∀ (k : Fin n) (i : Sum.{0, 0} (Fin d) Unit),
+              Eq.{1}
+                (Project.DuplicationConjugacy.State.incoming.{0, 0, 0}
+                  (Project.StableIdDeletion.physicalDelete S r).core k i)
+                (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} S.core (r.succAbove k) i)) ∧
+            (∀ (k : Fin n) (l : Fin 6),
+                Eq.{1}
+                  (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0}
+                    (Project.StableIdDeletion.physicalDelete S r).core k l)
+                  (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core (r.succAbove k) l)) ∧
+              Eq.{1}
+                  (Project.DuplicationConjugacy.State.bias.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core)
+                  (Project.DuplicationConjugacy.State.bias.{0, 0, 0} S.core) ∧
+                Eq.{1}
+                    (Project.DuplicationConjugacy.State.clock.{0, 0, 0}
+                      (Project.StableIdDeletion.physicalDelete S r).core)
+                    (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) ∧
+                  Eq.{1} (Project.StableIdDeletion.physicalDelete S r).ids (Function.comp.{1, 1, 1} S.ids r.succAbove) ∧
+                    Eq.{1} (Project.StableIdDeletion.physicalDelete S r).born
+                        (Function.comp.{1, 1, 1} S.born r.succAbove) ∧
+                      Eq.{1} (Project.StableIdDeletion.physicalDelete S r).nextId S.nextId) ∧
+          Project.GaugeTranslationSource.SourceValid (Project.StableIdDeletion.physicalDelete S r) ∧
+            (Project.GaugeTranslationSource.SourceValid (Project.StableIdDeletion.deleteById S ↑j ⋯) ∧
+                Eq.{1} (S.ids (Project.StableIdDeletion.locateId S ↑j ⋯)) ↑j ∧
+                  ↑j ∉ Set.range.{0, 1} (Project.StableIdDeletion.deleteById S ↑j ⋯).ids) ∧
+              Eq.{1} (Project.DeletionEndpoints.immediateMeans S E r)
+                  (HSub.hSub.{0, 0, 0}
+                    (Project.DeletionEndpoints.meanCE (Project.StableIdDeletion.physicalDelete S r) E)
+                    (Project.DeletionEndpoints.meanCE S E)) ∧
+                Eq.{1} (Project.DeletionEndpoints.stableImmediateMeans S E j)
+                    (HSub.hSub.{0, 0, 0}
+                      (Project.DeletionEndpoints.meanCE (Project.StableIdDeletion.deleteById S ↑j ⋯) E)
+                      (Project.DeletionEndpoints.meanCE S E)) ∧
+                  (∀ (x : Fin d → ℝ) (y : Fin 6),
+                      LE.le.{0}
+                        (abs.{0}
+                          (HSub.hSub.{0, 0, 0}
+                            (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete S r) x y)
+                            (Project.DeletionEndpoints.rowCE S x y)))
+                        (HMul.hMul.{0, 0, 0}
+                          (HMul.hMul.{0, 0, 0} (√2)
+                            (Project.CenteredUtilityEnvelope.l2Norm.{0} (Project.RawNormWitness.classCenteredRow S r)))
+                          (abs.{0}
+                            (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+                              (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core r))))) ∧
+                    (LE.le.{0} (abs.{0} (Project.DeletionEndpoints.immediateMeans S E r))
+                          (Project.DeletionEndpoints.batchMean E fun i =>
+                            abs.{0} (Project.DeletionEndpoints.immediateRows S E r i)) ∧
+                        LE.le.{0}
+                            (Project.DeletionEndpoints.batchMean E fun i =>
+                              abs.{0} (Project.DeletionEndpoints.immediateRows S E r i))
+                            (HMul.hMul.{0, 0, 0}
+                              (HMul.hMul.{0, 0, 0} (√2)
+                                (Project.CenteredUtilityEnvelope.l2Norm.{0}
+                                  (Project.RawNormWitness.classCenteredRow S r)))
+                              (Project.DeletionEndpoints.batchMean E fun i =>
+                                abs.{0}
+                                  (Project.NeuralGradients.activation.{0}
+                                    (Project.NeuralGradients.augment.{0}
+                                      (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i))
+                                    (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core r)))) ∧
+                          LE.le.{0}
+                            (HMul.hMul.{0, 0, 0}
+                              (HMul.hMul.{0, 0, 0} (√2)
+                                (Project.CenteredUtilityEnvelope.l2Norm.{0}
+                                  (Project.RawNormWitness.classCenteredRow S r)))
+                              (Project.DeletionEndpoints.batchMean E fun i =>
+                                abs.{0}
+                                  (Project.NeuralGradients.activation.{0}
+                                    (Project.NeuralGradients.augment.{0}
+                                      (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i))
+                                    (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core r))))
+                            (HMul.hMul.{0, 0, 0} (√2)
+                              (Project.CenteredUtilityEnvelope.l2Norm.{0}
+                                (Project.RawNormWitness.classCenteredRow S r)))) ∧
+                      LE.le.{0} (abs.{0} (Project.DeletionEndpoints.stableImmediateMeans S E j))
+                          (Project.DeletionEndpoints.batchMean E fun i =>
+                            abs.{0} (Project.DeletionEndpoints.stableImmediateRows S E j i)) ∧
+                        LE.le.{0}
+                            (Project.DeletionEndpoints.batchMean E fun i =>
+                              abs.{0} (Project.DeletionEndpoints.stableImmediateRows S E j i))
+                            (HMul.hMul.{0, 0, 0}
+                              (HMul.hMul.{0, 0, 0} (√2)
+                                (Project.CenteredUtilityEnvelope.l2Norm.{0}
+                                  (Project.RawNormWitness.classCenteredRow S
+                                    (Project.StableIdDeletion.locateId S ↑j ⋯))))
+                              (Project.DeletionEndpoints.batchMean E fun i =>
+                                abs.{0}
+                                  (Project.NeuralGradients.activation.{0}
+                                    (Project.NeuralGradients.augment.{0}
+                                      (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i))
+                                    (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core
+                                      (Project.StableIdDeletion.locateId S ↑j ⋯))))) ∧
+                          LE.le.{0}
+                            (HMul.hMul.{0, 0, 0}
+                              (HMul.hMul.{0, 0, 0} (√2)
+                                (Project.CenteredUtilityEnvelope.l2Norm.{0}
+                                  (Project.RawNormWitness.classCenteredRow S
+                                    (Project.StableIdDeletion.locateId S ↑j ⋯))))
+                              (Project.DeletionEndpoints.batchMean E fun i =>
+                                abs.{0}
+                                  (Project.NeuralGradients.activation.{0}
+                                    (Project.NeuralGradients.augment.{0}
+                                      (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i))
+                                    (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core
+                                      (Project.StableIdDeletion.locateId S ↑j ⋯)))))
+                            (HMul.hMul.{0, 0, 0} (√2)
+                              (Project.CenteredUtilityEnvelope.l2Norm.{0}
+                                (Project.RawNormWitness.classCenteredRow S (Project.StableIdDeletion.locateId S ↑j ⋯))))
+'Project.CenteredUtilityEnvelope.source_cu4' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtilityEnvelope.Observation : ℕ → Type
+'Project.CenteredUtilityEnvelope.Observation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@[reducible] def Project.CenteredUtilityEnvelope.Observation : ℕ → Type :=
+fun m =>
+  Prod.{0, 0} ((Fin 5 → ℝ) → Fin 6 → ℝ)
+    (Prod.{0, 0} ((Fin 5 → ℝ) → Fin 6)
+      (Prod.{0, 0} ((Fin 5 → ℝ) → Fin 6 → ℝ)
+        (Prod.{0, 0} (Fin m → Fin 6)
+          (Prod.{0, 0} (Fin m → Fin 5 → ℝ)
+            (Prod.{0, 0} (Fin 8 → Fin 6 → ℝ)
+              (Prod.{0, 0} (Fin 8 → ℝ)
+                (Prod.{0, 0} (Fin 8 → ℕ)
+                  (Prod.{0, 0} (Finset.{0} (Fin 8))
+                    (Prod.{0, 0} (Fin 8 → Sum.{0, 0} (Fin 5) Unit → Prod.{0, 0} ℝ (Prod.{0, 0} ℝ ℕ))
+                      (Prod.{0, 0} (Fin 8 → Fin 6 → Prod.{0, 0} ℝ (Prod.{0, 0} ℝ ℕ))
+                        (Prod.{0, 0} (Fin 6 → Prod.{0, 0} ℝ (Prod.{0, 0} ℝ ℕ))
+                          (Prod.{0, 0} (Fin 6 → ℝ) (Prod.{0, 0} ℕ (Prod.{0, 0} (Fin 8 → ℕ) ℕ))))))))))))))
+Project.CenteredUtilityEnvelope.observable : (E : Project.GaugeTranslationSource.SourceBatch 5) →
+  Project.GaugeTranslationSource.SourceState 5 8 →
+    Project.CenteredUtilityEnvelope.Observation (Project.DuplicationConjugacy.Batch.size.{0, 0} E)
+'Project.CenteredUtilityEnvelope.observable' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CenteredUtilityEnvelope.observable : (E : Project.GaugeTranslationSource.SourceBatch 5) →
+  Project.GaugeTranslationSource.SourceState 5 8 →
+    Project.CenteredUtilityEnvelope.Observation (Project.DuplicationConjugacy.Batch.size.{0, 0} E) :=
+fun E S =>
+  Prod.mk.{0, 0}
+    (fun x k =>
+      Project.NeuralGradients.softmax.{0}
+        (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x)) k)
+    (Prod.mk.{0, 0}
+      (fun x =>
+        Project.GaugeTranslationSource.firstArgmax
+          (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x)))
+      (Prod.mk.{0, 0} (fun x y => Project.DeletionEndpoints.rowCE S x y)
+        (Prod.mk.{0, 0} (Project.DuplicationConjugacy.Batch.labels.{0, 0} E)
+          (Prod.mk.{0, 0} (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E)
+            (Prod.mk.{0, 0} (Project.DuplicationConjugacy.outgoingParameters.{0, 0, 0} S.core)
+              (Prod.mk.{0, 0}
+                (fun j => Project.CenteredUtilityEnvelope.l2Norm.{0} (Project.RawNormWitness.classCenteredRow S j))
+                (Prod.mk.{0, 0} S.ids
+                  (Prod.mk.{0, 0} (Project.RawNormWitness.eligible S 8)
+                    (Prod.mk.{0, 0}
+                      (fun j i =>
+                        Prod.mk.{0, 0} (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} S.core j i).first
+                          (Prod.mk.{0, 0} (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} S.core j i).second
+                            (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} S.core j i).age))
+                      (Prod.mk.{0, 0}
+                        (fun j k =>
+                          Prod.mk.{0, 0} (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core j k).first
+                            (Prod.mk.{0, 0} (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core j k).second
+                              (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core j k).age))
+                        (Prod.mk.{0, 0}
+                          (fun k =>
+                            Prod.mk.{0, 0} (Project.DuplicationConjugacy.State.bias.{0, 0, 0} S.core k).first
+                              (Prod.mk.{0, 0} (Project.DuplicationConjugacy.State.bias.{0, 0, 0} S.core k).second
+                                (Project.DuplicationConjugacy.State.bias.{0, 0, 0} S.core k).age))
+                          (Prod.mk.{0, 0}
+                            (fun k => (Project.DuplicationConjugacy.State.bias.{0, 0, 0} S.core k).parameter)
+                            (Prod.mk.{0, 0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core)
+                              (Prod.mk.{0, 0} S.born S.nextId))))))))))))))
+Project.CenteredUtilityEnvelope.observable_equal : ∀ (E : Project.GaugeTranslationSource.SourceBatch 5),
+  Eq.{1} (Project.CenteredUtilityEnvelope.observable E Project.CenteredUtility.A)
+    (Project.CenteredUtilityEnvelope.observable E Project.CenteredUtility.B)
+'Project.CenteredUtilityEnvelope.observable_equal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtilityEnvelope.StrictCorrect : Option.{0} Ordering →
+  Project.GaugeTranslationSource.SourceState 5 8 → Project.GaugeTranslationSource.SourceBatch 5 → Prop
+'Project.CenteredUtilityEnvelope.StrictCorrect' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CenteredUtilityEnvelope.StrictCorrect : Option.{0} Ordering →
+  Project.GaugeTranslationSource.SourceState 5 8 → Project.GaugeTranslationSource.SourceBatch 5 → Prop :=
+fun answer S E =>
+  match answer with
+  | some.{0} Ordering.lt =>
+    LT.lt.{0} (Project.DeletionEndpoints.immediateMeans S E 0) (Project.DeletionEndpoints.immediateMeans S E 1)
+  | some.{0} Ordering.gt =>
+    LT.lt.{0} (Project.DeletionEndpoints.immediateMeans S E 1) (Project.DeletionEndpoints.immediateMeans S E 0)
+  | x => False
+Project.CenteredUtilityEnvelope.no_mandatory_strict_rule : ∀ (E : Project.GaugeTranslationSource.SourceBatch 5),
+  (∀ (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+      Eq.{1} (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i) 0) →
+    ∀
+      (rule :
+        Project.CenteredUtilityEnvelope.Observation (Project.DuplicationConjugacy.Batch.size.{0, 0} E) →
+          Option.{0} Ordering),
+      ¬(Project.CenteredUtilityEnvelope.StrictCorrect
+            (rule (Project.CenteredUtilityEnvelope.observable E Project.CenteredUtility.A)) Project.CenteredUtility.A
+            E ∧
+          Project.CenteredUtilityEnvelope.StrictCorrect
+            (rule (Project.CenteredUtilityEnvelope.observable E Project.CenteredUtility.B)) Project.CenteredUtility.B E)
+'Project.CenteredUtilityEnvelope.no_mandatory_strict_rule' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.CenteredUtilityEnvelope.tie_and_abstention : ∀ (S : Project.GaugeTranslationSource.SourceState 5 8)
+  (E : Project.GaugeTranslationSource.SourceBatch 5),
+  ¬Project.CenteredUtilityEnvelope.StrictCorrect none.{0} S E ∧
+    ¬Project.CenteredUtilityEnvelope.StrictCorrect (some.{0} Ordering.eq) S E
+'Project.CenteredUtilityEnvelope.tie_and_abstention' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtilityEnvelope.unique_l2_minimum : ∀ (side : Bool) (j : Fin 8),
+  Ne.{1} j 0 →
+    LT.lt.{0}
+      (Project.CenteredUtilityEnvelope.l2Norm.{0}
+        (Project.RawNormWitness.classCenteredRow (Project.CenteredUtility.supplied side) 0))
+      (Project.CenteredUtilityEnvelope.l2Norm.{0}
+        (Project.RawNormWitness.classCenteredRow (Project.CenteredUtility.supplied side) j))
+'Project.CenteredUtilityEnvelope.unique_l2_minimum' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtilityEnvelope.cu3 : ∀ (E : Project.GaugeTranslationSource.SourceBatch 5),
+  (∀ (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+      Eq.{1} (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i) 0) →
+    Eq.{1} (Project.CenteredUtilityEnvelope.observable E Project.CenteredUtility.A)
+        (Project.CenteredUtilityEnvelope.observable E Project.CenteredUtility.B) ∧
+      (∀
+          (rule :
+            Project.CenteredUtilityEnvelope.Observation (Project.DuplicationConjugacy.Batch.size.{0, 0} E) →
+              Option.{0} Ordering),
+          ¬(Project.CenteredUtilityEnvelope.StrictCorrect
+                (rule (Project.CenteredUtilityEnvelope.observable E Project.CenteredUtility.A))
+                Project.CenteredUtility.A E ∧
+              Project.CenteredUtilityEnvelope.StrictCorrect
+                (rule (Project.CenteredUtilityEnvelope.observable E Project.CenteredUtility.B))
+                Project.CenteredUtility.B E)) ∧
+        (∀ (S : Project.GaugeTranslationSource.SourceState 5 8),
+            ¬Project.CenteredUtilityEnvelope.StrictCorrect none.{0} S E ∧
+              ¬Project.CenteredUtilityEnvelope.StrictCorrect (some.{0} Ordering.eq) S E) ∧
+          (∀ (side : Bool) (j : Fin 8),
+              Ne.{1} j 0 →
+                LT.lt.{0}
+                  (Project.CenteredUtilityEnvelope.l2Norm.{0}
+                    (Project.RawNormWitness.classCenteredRow (Project.CenteredUtility.supplied side) 0))
+                  (Project.CenteredUtilityEnvelope.l2Norm.{0}
+                    (Project.RawNormWitness.classCenteredRow (Project.CenteredUtility.supplied side) j))) ∧
+            LT.lt.{0} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.A E 1)
+                (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.A E 0) ∧
+              LT.lt.{0} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.B E 0)
+                (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.B E 1)
+'Project.CenteredUtilityEnvelope.cu3' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

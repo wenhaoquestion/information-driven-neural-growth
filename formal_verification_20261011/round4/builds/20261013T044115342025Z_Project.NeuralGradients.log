@@ -1,0 +1,80 @@
+✖ [3208/3208] Building Project.NeuralGradients (11s)
+trace: .> LEAN_PATH=/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/lib/lean /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/bin/lean /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/NeuralGradients.lean -o /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/lib/lean/Project/NeuralGradients.olean -i /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/lib/lean/Project/NeuralGradients.ilean -c /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/ir/Project/NeuralGradients.c --setup /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/ir/Project/NeuralGradients.setup.json --json
+error: Project/NeuralGradients.lean:112:4: Tactic `apply` failed: could not unify the conclusion of `Finset.sum_congr rfl`
+  Finset.sum ?m.187 ?m.184 = Finset.sum ?m.187 ?m.185
+with the goal
+  ∑ y_1,
+        ∑ x_1,
+          residual (fun l => logits x (fun j a => u j a t) (fun j k => V j k t) (fun k => c k t) l) y x_1 *
+            ((∑ i, (1 - (activation x fun a => u y_1 a t) ^ 2) * (x i * du y_1 i)) * V y_1 x_1 t) +
+      ∑ x_1,
+        ∑ i,
+          residual (fun l => logits x (fun j a => u j a t) (fun j k => V j k t) (fun k => c k t) l) y x_1 *
+            ((activation x fun a => u i a t) * dV i x_1) =
+    ∑ x_1,
+        ∑ x_2,
+          (∑ x_3, residual (logits x (fun j a => u j a t) (fun j k => V j k t) fun k => c k t) y x_3 * V x_1 x_3 t) *
+                (1 - (activation x fun a => u x_1 a t) ^ 2) *
+              x x_2 *
+            du x_1 x_2 +
+      ∑ j,
+        ∑ k,
+          (activation x fun a => u j a t) *
+              residual (logits x (fun j a => u j a t) (fun j k => V j k t) fun k => c k t) y k *
+            dV j k
+
+Note: The full type of `Finset.sum_congr rfl` is
+  (∀ x ∈ ?m.187, ?m.184 x = ?m.185 x) → Finset.sum ?m.187 ?m.184 = Finset.sum ?m.187 ?m.185
+
+case e_a
+A : Type u_1
+J : Type u_2
+C : Type u_3
+inst✝³ : Fintype A
+inst✝² : Fintype J
+inst✝¹ : Fintype C
+inst✝ : DecidableEq C
+x : A → ℝ
+u : J → A → ℝ → ℝ
+V : J → C → ℝ → ℝ
+c : C → ℝ → ℝ
+du : J → A → ℝ
+dV : J → C → ℝ
+dc : C → ℝ
+y : C
+t : ℝ
+hu : ∀ (j : J) (a : A), HasDerivAt (u j a) (du j a) t
+hV : ∀ (j : J) (k : C), HasDerivAt (V j k) (dV j k) t
+hc : ∀ (k : C), HasDerivAt (c k) (dc k) t
+hh :
+  HasDerivAt (fun s => crossEntropy (fun k => logits x (fun j a => u j a s) (fun j k => V j k s) (fun k => c k s) k) y)
+    (∑ k,
+      residual (fun l => logits x (fun j a => u j a t) (fun j k => V j k t) (fun k => c k t) l) y k *
+        (∑ j,
+            ((1 - (activation x fun a => u j a t) ^ 2) * preAct x (du j) * V j k t +
+              (activation x fun a => u j a t) * dV j k) +
+          dc k))
+    t
+⊢ ∑ y_1,
+        ∑ x_1,
+          residual (fun l => logits x (fun j a => u j a t) (fun j k => V j k t) (fun k => c k t) l) y x_1 *
+            ((∑ i, (1 - (activation x fun a => u y_1 a t) ^ 2) * (x i * du y_1 i)) * V y_1 x_1 t) +
+      ∑ x_1,
+        ∑ i,
+          residual (fun l => logits x (fun j a => u j a t) (fun j k => V j k t) (fun k => c k t) l) y x_1 *
+            ((activation x fun a => u i a t) * dV i x_1) =
+    ∑ x_1,
+        ∑ x_2,
+          (∑ x_3, residual (logits x (fun j a => u j a t) (fun j k => V j k t) fun k => c k t) y x_3 * V x_1 x_3 t) *
+                (1 - (activation x fun a => u x_1 a t) ^ 2) *
+              x x_2 *
+            du x_1 x_2 +
+      ∑ j,
+        ∑ k,
+          (activation x fun a => u j a t) *
+              residual (logits x (fun j a => u j a t) (fun j k => V j k t) fun k => c k t) y k *
+            dV j k
+error: Project/NeuralGradients.lean:121:2: No goals to be solved
+Some required targets logged failures:
+- Project.NeuralGradients
+error: build failed

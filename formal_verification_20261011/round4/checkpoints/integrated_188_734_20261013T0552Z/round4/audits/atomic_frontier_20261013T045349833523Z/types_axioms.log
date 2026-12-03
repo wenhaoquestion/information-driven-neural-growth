@@ -1,0 +1,222 @@
+@Project.Structural.AtomicFrontier.oneChange_counts : ∀ {m n : ℕ} {S T : Finset (Fin m ⊕ Fin n)},
+  Project.Structural.AtomicFrontier.OneChange S T →
+    T.toLeft.card + 1 = S.toLeft.card ∧ T.toRight.card = S.toRight.card ∨
+      T.toLeft.card = S.toLeft.card + 1 ∧ T.toRight.card = S.toRight.card ∨
+        T.toLeft.card = S.toLeft.card ∧ T.toRight.card + 1 = S.toRight.card ∨
+          T.toLeft.card = S.toLeft.card ∧ T.toRight.card = S.toRight.card + 1
+'Project.Structural.AtomicFrontier.oneChange_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.path_counts : ∀ {m n w : ℕ}
+  (P : Project.Structural.AtomicFrontier.SupportPath m n w),
+  (P.state 0).toLeft.card = m ∧
+    (P.state P.length).toLeft.card = 0 ∧
+      (∀ t < P.length,
+          Project.Structural.AtomicCounts (fun s => (P.state s).toLeft.card) (fun s => (P.state s).toRight.card) t) ∧
+        ∀ t ≤ P.length, (P.state t).toLeft.card + (P.state t).toRight.card ≤ w
+'Project.Structural.AtomicFrontier.path_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.supportRisk_formula : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (S : Finset (Fin m ⊕ Fin n)),
+        Project.Structural.AtomicFrontier.supportRisk S =
+          Project.Structural.mixedRisk ↑m ↑n ↑S.toLeft.card ↑S.toRight.card
+'Project.Structural.AtomicFrontier.supportRisk_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.count_risk_nonneg : ∀ {m n a p : ℕ},
+  0 < m → 0 < n → a ≤ m → p ≤ n → 0 ≤ Project.Structural.mixedRisk ↑m ↑n ↑a ↑p
+'Project.Structural.AtomicFrontier.count_risk_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.supportRisk_nonneg : ∀ {m n : ℕ},
+  0 < m → 0 < n → ∀ (S : Finset (Fin m ⊕ Fin n)), 0 ≤ Project.Structural.AtomicFrontier.supportRisk S
+'Project.Structural.AtomicFrontier.supportRisk_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.count_risk_antitone_new : ∀ {m n a p p' : ℕ},
+  0 < m →
+    0 < n →
+      a ≤ m → p ≤ p' → p' ≤ n → Project.Structural.mixedRisk ↑m ↑n ↑a ↑p' ≤ Project.Structural.mixedRisk ↑m ↑n ↑a ↑p
+'Project.Structural.AtomicFrontier.count_risk_antitone_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.cuts_nonempty : ∀ {m n w : ℕ},
+  0 < m → w < m + n → (Project.Structural.AtomicFrontier.cuts m n w).Nonempty
+'Project.Structural.AtomicFrontier.cuts_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.path_lower_bound : ∀ {m n w : ℕ},
+  2 ≤ n →
+    ∀ (hmn : n < m) (hmw : m ≤ w) (hw : w < m + n) (P : Project.Structural.AtomicFrontier.SupportPath m n w),
+      Project.Structural.AtomicFrontier.frontier m n w ⋯ hw ≤ Project.Structural.AtomicFrontier.peak P
+'Project.Structural.AtomicFrontier.path_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.initialFeatures_mem : ∀ {n a : ℕ} (i : Fin n),
+  i ∈ Project.Structural.AtomicFrontier.initialFeatures n a ↔ ↑i < a
+'Project.Structural.AtomicFrontier.initialFeatures_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.initialFeatures_card : ∀ {n a : ℕ},
+  a ≤ n → (Project.Structural.AtomicFrontier.initialFeatures n a).card = a
+'Project.Structural.AtomicFrontier.initialFeatures_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Structural.AtomicFrontier.initialFeatures_full : ∀ (n : ℕ),
+  Project.Structural.AtomicFrontier.initialFeatures n n = Finset.univ
+'Project.Structural.AtomicFrontier.initialFeatures_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Structural.AtomicFrontier.initialFeatures_zero : ∀ (n : ℕ),
+  Project.Structural.AtomicFrontier.initialFeatures n 0 = ∅
+'Project.Structural.AtomicFrontier.initialFeatures_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.initialFeatures_succ : ∀ {n a : ℕ} (ha : a < n),
+  Project.Structural.AtomicFrontier.initialFeatures n (a + 1) =
+    insert ⟨a, ha⟩ (Project.Structural.AtomicFrontier.initialFeatures n a)
+'Project.Structural.AtomicFrontier.initialFeatures_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.countSupport_card : ∀ {m n a p : ℕ},
+  a ≤ m → p ≤ n → (Project.Structural.AtomicFrontier.countSupport m n a p).card = a + p
+'Project.Structural.AtomicFrontier.countSupport_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.countSupport_risk : ∀ {m n a p : ℕ},
+  0 < m →
+    0 < n →
+      a ≤ m →
+        p ≤ n →
+          Project.Structural.AtomicFrontier.supportRisk (Project.Structural.AtomicFrontier.countSupport m n a p) =
+            Project.Structural.mixedRisk ↑m ↑n ↑a ↑p
+'Project.Structural.AtomicFrontier.countSupport_risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.countSupport_add_old : ∀ {m n a p : ℕ},
+  a < m →
+    Project.Structural.AtomicFrontier.OneChange (Project.Structural.AtomicFrontier.countSupport m n a p)
+      (Project.Structural.AtomicFrontier.countSupport m n (a + 1) p)
+'Project.Structural.AtomicFrontier.countSupport_add_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.countSupport_add_new : ∀ {m n a p : ℕ},
+  p < n →
+    Project.Structural.AtomicFrontier.OneChange (Project.Structural.AtomicFrontier.countSupport m n a p)
+      (Project.Structural.AtomicFrontier.countSupport m n a (p + 1))
+'Project.Structural.AtomicFrontier.countSupport_add_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.oneChange_symm : ∀ {m n : ℕ} {S T : Finset (Fin m ⊕ Fin n)},
+  Project.Structural.AtomicFrontier.OneChange S T → Project.Structural.AtomicFrontier.OneChange T S
+'Project.Structural.AtomicFrontier.oneChange_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.countSupport_step : ∀ {m n : ℕ} (a p : ℕ → ℕ) (t : ℕ),
+  a t ≤ m →
+    a (t + 1) ≤ m →
+      p t ≤ n →
+        p (t + 1) ≤ n →
+          Project.Structural.AtomicCounts a p t →
+            Project.Structural.AtomicFrontier.OneChange (Project.Structural.AtomicFrontier.countSupport m n (a t) (p t))
+              (Project.Structural.AtomicFrontier.countSupport m n (a (t + 1)) (p (t + 1)))
+'Project.Structural.AtomicFrontier.countSupport_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.staircase_counts : ∀ {m n b : ℕ},
+  n < m →
+    b < n →
+      Project.Structural.AtomicFrontier.stairOld m n b 0 = m ∧
+        Project.Structural.AtomicFrontier.stairNew n b 0 = 0 ∧
+          Project.Structural.AtomicFrontier.stairOld m n b (m + n) = 0 ∧
+            Project.Structural.AtomicFrontier.stairNew n b (m + n) = n ∧
+              (∀ t ≤ m + n,
+                  Project.Structural.AtomicFrontier.stairOld m n b t ≤ m ∧
+                    Project.Structural.AtomicFrontier.stairNew n b t ≤ n ∧
+                      Project.Structural.AtomicFrontier.stairOld m n b t +
+                          Project.Structural.AtomicFrontier.stairNew n b t ≤
+                        m + b) ∧
+                (∀ t < m + n,
+                    Project.Structural.AtomicCounts (Project.Structural.AtomicFrontier.stairOld m n b)
+                      (Project.Structural.AtomicFrontier.stairNew n b) t) ∧
+                  ∀ t ≤ m + n,
+                    Project.Structural.AtomicFrontier.stairOld m n b t = m ∨
+                      Project.Structural.AtomicFrontier.stairNew n b t = n ∨
+                        m + b - n ≤ Project.Structural.AtomicFrontier.stairOld m n b t ∧
+                          Project.Structural.AtomicFrontier.stairOld m n b t < m ∧
+                            m + b - 1 - Project.Structural.AtomicFrontier.stairOld m n b t ≤
+                              Project.Structural.AtomicFrontier.stairNew n b t
+'Project.Structural.AtomicFrontier.staircase_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.frontier_nonneg : ∀ {m n w : ℕ},
+  2 ≤ n → ∀ (hmn : n < m) (hmw : m ≤ w) (hw : w < m + n), 0 ≤ Project.Structural.AtomicFrontier.frontier m n w ⋯ hw
+'Project.Structural.AtomicFrontier.frontier_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.staircase_peak_le : ∀ {m n b : ℕ},
+  2 ≤ n →
+    ∀ (hmn : n < m) (hbn : b < n),
+      Project.Structural.AtomicFrontier.peak (Project.Structural.AtomicFrontier.staircasePath hmn hbn) ≤
+        Project.Structural.AtomicFrontier.frontier m n (m + b) ⋯ ⋯
+'Project.Structural.AtomicFrontier.staircase_peak_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.atomic_frontier_isLeast : ∀ {m n w : ℕ},
+  2 ≤ n →
+    ∀ (hmn : n < m) (hmw : m ≤ w) (hw : w < m + n),
+      IsLeast (Set.range fun P => Project.Structural.AtomicFrontier.peak P)
+        (Project.Structural.AtomicFrontier.frontier m n w ⋯ hw)
+'Project.Structural.AtomicFrontier.atomic_frontier_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.atomic_barrier_eq_frontier : ∀ {m n w : ℕ},
+  2 ≤ n →
+    ∀ (hmn : n < m) (hmw : m ≤ w) (hw : w < m + n),
+      Project.Structural.AtomicFrontier.barrier m n w = Project.Structural.AtomicFrontier.frontier m n w ⋯ hw
+'Project.Structural.AtomicFrontier.atomic_barrier_eq_frontier' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.Structural.AtomicFrontier.unionSupportPath_zero : ∀ {m n w : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (hw : m + n ≤ w),
+        ∀ t ≤ m + n,
+          Project.Structural.AtomicFrontier.supportRisk
+              ((Project.Structural.AtomicFrontier.unionSupportPath hw).state t) =
+            0
+'Project.Structural.AtomicFrontier.unionSupportPath_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.unionSupportPath_peak : ∀ {m n w : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (hw : m + n ≤ w),
+        Project.Structural.AtomicFrontier.peak (Project.Structural.AtomicFrontier.unionSupportPath hw) = 0
+'Project.Structural.AtomicFrontier.unionSupportPath_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.atomic_barrier_zero : ∀ {m n w : ℕ},
+  0 < m → 0 < n → m + n ≤ w → Project.Structural.AtomicFrontier.barrier m n w = 0
+'Project.Structural.AtomicFrontier.atomic_barrier_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.zero_risk_path_iff_width : ∀ {m n w : ℕ},
+  2 ≤ n → n < m → ((∃ P, ∀ t ≤ P.length, Project.Structural.AtomicFrontier.supportRisk (P.state t) = 0) ↔ m + n ≤ w)
+'Project.Structural.AtomicFrontier.zero_risk_path_iff_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.reciprocal_risk : ∀ {m n a p : ℝ},
+  0 < m →
+    0 < n →
+      0 ≤ a →
+        0 ≤ p →
+          a < m →
+            p < n →
+              0 < m / (m - a) + n / (n - p) - 1 ∧
+                Project.Structural.mixedRisk m n a p = m / (m / (m - a) + n / (n - p) - 1)
+'Project.Structural.AtomicFrontier.reciprocal_risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.cut_reciprocal : ∀ {m n w a : ℕ},
+  2 ≤ n →
+    n < m →
+      m ≤ w →
+        w < m + n →
+          a ∈ Project.Structural.AtomicFrontier.cuts m n w →
+            0 < Project.Structural.AtomicFrontier.reciprocalDenominator m n (m + n - w) (m - a) ∧
+              Project.Structural.mixedRisk ↑m ↑n ↑a ↑(w - 1 - a) =
+                ↑m / Project.Structural.AtomicFrontier.reciprocalDenominator m n (m + n - w) (m - a)
+'Project.Structural.AtomicFrontier.cut_reciprocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.q_cut_bijection : ∀ {m n w : ℕ},
+  n < m →
+    m ≤ w →
+      w < m + n →
+        (∀ a ∈ Project.Structural.AtomicFrontier.cuts m n w, m - a ∈ Finset.Icc 1 (m + n - w)) ∧
+          ∀ q ∈ Finset.Icc 1 (m + n - w), m - q ∈ Project.Structural.AtomicFrontier.cuts m n w ∧ m - (m - q) = q
+'Project.Structural.AtomicFrontier.q_cut_bijection' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.frontier_closed_form : ∀ {m n w : ℕ},
+  2 ≤ n →
+    ∀ (hmn : n < m) (hmw : m ≤ w) (hw : w < m + n),
+      Project.Structural.AtomicFrontier.frontier m n w ⋯ hw =
+        ↑m / Project.Structural.AtomicFrontier.denominatorMin m n (m + n - w) ⋯
+'Project.Structural.AtomicFrontier.frontier_closed_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.atomic_barrier_closed_form : ∀ {m n w : ℕ},
+  2 ≤ n →
+    n < m →
+      m ≤ w →
+        ∀ (hw : w < m + n),
+          Project.Structural.AtomicFrontier.barrier m n w =
+            ↑m / Project.Structural.AtomicFrontier.denominatorMin m n (m + n - w) ⋯
+'Project.Structural.AtomicFrontier.atomic_barrier_closed_form' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.Structural.AtomicFrontier.last_gap_exact_positive : ∀ {m n : ℕ},
+  2 ≤ n →
+    n < m →
+      Project.Structural.AtomicFrontier.barrier m n (m + n - 1) = ↑m / (↑m + ↑n - 1) ∧
+        0 < Project.Structural.AtomicFrontier.barrier m n (m + n - 1)
+'Project.Structural.AtomicFrontier.last_gap_exact_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.AtomicFrontier.atomic_path_barrier_full : ∀ {m n w : ℕ},
+  2 ≤ n →
+    ∀ (hmn : n < m) (hmw : m ≤ w),
+      (∃ P,
+          Project.Structural.AtomicFrontier.peak P = Project.Structural.AtomicFrontier.barrier m n w ∧
+            ∀ (Q : Project.Structural.AtomicFrontier.SupportPath m n w),
+              Project.Structural.AtomicFrontier.peak P ≤ Project.Structural.AtomicFrontier.peak Q) ∧
+        (∀ (hw : w < m + n),
+            Project.Structural.AtomicFrontier.barrier m n w = Project.Structural.AtomicFrontier.frontier m n w ⋯ hw ∧
+              Project.Structural.AtomicFrontier.barrier m n w =
+                ↑m / Project.Structural.AtomicFrontier.denominatorMin m n (m + n - w) ⋯) ∧
+          (m + n ≤ w → Project.Structural.AtomicFrontier.barrier m n w = 0) ∧
+            (Project.Structural.AtomicFrontier.barrier m n (m + n - 1) = ↑m / (↑m + ↑n - 1) ∧
+                0 < Project.Structural.AtomicFrontier.barrier m n (m + n - 1)) ∧
+              ((∃ P, ∀ t ≤ P.length, Project.Structural.AtomicFrontier.supportRisk (P.state t) = 0) ↔ m + n ≤ w)
+'Project.Structural.AtomicFrontier.atomic_path_barrier_full' depends on axioms: [propext, Classical.choice, Quot.sound]

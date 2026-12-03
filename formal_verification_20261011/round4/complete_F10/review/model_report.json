@@ -1,0 +1,361 @@
+{
+  "task": "R04-F10-O3-AND-CORPUS01",
+  "owner": "b2_hessian/model",
+  "status": "strict_module_compile_passed_component_ready_for_parent_integration",
+  "completed_utc": "2026-10-15T08:22:16.338153+00:00",
+  "source": {
+    "path": "formal_verification_20261011/lean/Project/OrientationWitnessModel.lean",
+    "sha256": "5f1d278b360be5aa103be69d6db9b8959c42670c8e6024a0bf0ddab3967b2534",
+    "bytes": 10745
+  },
+  "source_line_count": 221,
+  "public_theorem_count": 18,
+  "public_definition_count": 5,
+  "declarations": [
+    {
+      "name": "Project.OrientationWitnessModel.initial",
+      "kind": "definition",
+      "line": 13,
+      "compiled_source_signature": "noncomputable def initial (v : Fin 2 → Fin 3 → ℝ) : State (Fin 3) (Unit ⊕ Fin 2) (Fin 3)"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.g",
+      "kind": "definition",
+      "line": 16,
+      "compiled_source_signature": "noncomputable def g (v : Fin 2 → Fin 3 → ℝ) (j : Fin 2) (a : Fin 3) : ℝ"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.zeroOldGradient",
+      "kind": "definition",
+      "line": 19,
+      "compiled_source_signature": "def zeroOldGradient : Gradient (Fin 3) Unit (Fin 3)"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.expectedGradient",
+      "kind": "definition",
+      "line": 22,
+      "compiled_source_signature": "noncomputable def expectedGradient (v : Fin 2 → Fin 3 → ℝ) :\n    Gradient (Fin 3) (Unit ⊕ Fin 2) (Fin 3)"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.newGradient_eq",
+      "kind": "theorem",
+      "line": 26,
+      "compiled_source_signature": "theorem newGradient_eq (v : Fin 2 → Fin 3 → ℝ) :\n    Project.OrthogonalBirthControl.newGradient Project.BirthWitnessModel.batch\n      Project.BirthWitnessModel.oldState v = g v"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.initial_rawGradient",
+      "kind": "theorem",
+      "line": 49,
+      "compiled_source_signature": "theorem initial_rawGradient (v : Fin 2 → Fin 3 → ℝ) :\n    rawGradient Project.BirthWitnessModel.batch (initial v) = expectedGradient v"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.actual_gradient_norm",
+      "kind": "theorem",
+      "line": 56,
+      "compiled_source_signature": "theorem actual_gradient_norm (v : Fin 2 → Fin 3 → ℝ) :\n    norm (rawGradient Project.BirthWitnessModel.batch (initial v)) =\n      Real.sqrt (∑ j, ∑ a, (g v j a)^2)"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.source_floor_factor_one",
+      "kind": "theorem",
+      "line": 65,
+      "compiled_source_signature": "theorem source_floor_factor_one (v : Fin 2 → Fin 3 → ℝ)\n    (hv : norm (rawGradient Project.BirthWitnessModel.batch (initial v)) ≤ 5) :\n    floorClipFactor 5 Project.BirthWitnessModel.sourceNormFloor\n      (norm (rawGradient Project.BirthWitnessModel.batch (initial v))) = 1"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.clipping_inactive",
+      "kind": "theorem",
+      "line": 75,
+      "compiled_source_signature": "theorem clipping_inactive (v : Fin 2 → Fin 3 → ℝ)\n    (hv : norm (rawGradient Project.BirthWitnessModel.batch (initial v)) ≤ 5) :\n    clippedGradient (floorClipFactor 5 Project.BirthWitnessModel.sourceNormFloor)\n      (rawGradient Project.BirthWitnessModel.batch (initial v)) = expectedGradient v"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.after",
+      "kind": "definition",
+      "line": 84,
+      "compiled_source_signature": "noncomputable def after (β₁ β₂ ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ) :\n    State (Fin 3) (Unit ⊕ Fin 2) (Fin 3)"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.after_full_state",
+      "kind": "theorem",
+      "line": 89,
+      "compiled_source_signature": "theorem after_full_state (β₁ β₂ ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ)\n    (hv : norm (rawGradient Project.BirthWitnessModel.batch (initial v)) ≤ 5) :\n    after β₁ β₂ ε η v = applyGradient β₁ β₂ ε η (initial v) (expectedGradient v)"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.after_incoming",
+      "kind": "theorem",
+      "line": 95,
+      "compiled_source_signature": "theorem after_incoming {β₁ β₂ : ℝ} (hb₁ : β₁ < 1) (hb₂ : β₂ < 1)\n    (ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ)\n    (hv : norm (rawGradient Project.BirthWitnessModel.batch (initial v)) ≤ 5) :\n    incomingParameters (after β₁ β₂ ε η v) =\n      Project.BirthStep.appendU (fun (_ : Unit) (_ : Fin 3) => 0)\n        (fun j a => -η * Project.BirthStep.phi ε (g v j a))"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.after_outgoing",
+      "kind": "theorem",
+      "line": 116,
+      "compiled_source_signature": "theorem after_outgoing {β₁ β₂ : ℝ} (hb₁ : β₁ < 1) (hb₂ : β₂ < 1)\n    (ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ)\n    (hv : norm (rawGradient Project.BirthWitnessModel.batch (initial v)) ≤ 5) :\n    outgoingParameters (after β₁ β₂ ε η v) =\n      Project.BirthStep.appendV (fun (_ : Unit) => q₀) v"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.after_bias",
+      "kind": "theorem",
+      "line": 135,
+      "compiled_source_signature": "theorem after_bias {β₁ β₂ : ℝ} (hb₁ : β₁ < 1) (hb₂ : β₂ < 1)\n    (ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ)\n    (hv : norm (rawGradient Project.BirthWitnessModel.batch (initial v)) ≤ 5) :\n    biasParameters (after β₁ β₂ ε η v) = fun _ => 0"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.fresh_zero_step",
+      "kind": "theorem",
+      "line": 146,
+      "compiled_source_signature": "theorem fresh_zero_step (β₁ β₂ ε η p : ℝ) :\n    coordinateStep β₁ β₂ ε η 0 (Project.OrdinaryDuplicationWitness.fresh p) =\n      ⟨p,0,0,1⟩"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.after_old_coordinate_states",
+      "kind": "theorem",
+      "line": 153,
+      "compiled_source_signature": "theorem after_old_coordinate_states (β₁ β₂ ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ)\n    (hv : norm (rawGradient Project.BirthWitnessModel.batch (initial v)) ≤ 5) :\n    (∀ a, (after β₁ β₂ ε η v).incoming (.inl ()) a = ⟨0,0,0,1⟩) ∧\n    (∀ k, (after β₁ β₂ ε η v).outgoing (.inl ()) k = ⟨q₀ k,0,0,1⟩) ∧\n    (∀ k, (after β₁ β₂ ε η v).bias k = ⟨0,0,0,1⟩)"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.initial_coordinates",
+      "kind": "theorem",
+      "line": 162,
+      "compiled_source_signature": "theorem initial_coordinates (v : Fin 2 → Fin 3 → ℝ) :\n    (∀ j a, (initial v).incoming j a = ⟨0,0,0,0⟩) ∧\n    (∀ k, (initial v).outgoing (.inl ()) k = ⟨q₀ k,0,0,0⟩) ∧\n    (∀ j k, (initial v).outgoing (.inr j) k = ⟨v j k,0,0,0⟩) ∧\n    (∀ k, (initial v).bias k = ⟨0,0,0,0⟩) ∧ (initial v).clock = 0"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.initial_extends_old",
+      "kind": "theorem",
+      "line": 171,
+      "compiled_source_signature": "theorem initial_extends_old (v : Fin 2 → Fin 3 → ℝ) :\n    Project.OrthogonalBirthControl.oldPart (initial v) = Project.BirthWitnessModel.oldState"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.initial_variance",
+      "kind": "theorem",
+      "line": 174,
+      "compiled_source_signature": "theorem initial_variance (v : Fin 2 → Fin 3 → ℝ) : NonnegativeVariance (initial v)"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.initial_logits",
+      "kind": "theorem",
+      "line": 178,
+      "compiled_source_signature": "theorem initial_logits (v : Fin 2 → Fin 3 → ℝ) (x : Fin 3 → ℝ) :\n    stateLogits (initial v) x = fun _ => 0"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.after_ages_and_clock",
+      "kind": "theorem",
+      "line": 182,
+      "compiled_source_signature": "theorem after_ages_and_clock (β₁ β₂ ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ) :\n    (∀ j a, ((after β₁ β₂ ε η v).incoming j a).age = 1) ∧\n    (∀ j k, ((after β₁ β₂ ε η v).outgoing j k).age = 1) ∧\n    (∀ k, ((after β₁ β₂ ε η v).bias k).age = 1) ∧\n    (after β₁ β₂ ε η v).clock = 1"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.positive_denominators",
+      "kind": "theorem",
+      "line": 194,
+      "compiled_source_signature": "theorem positive_denominators {ε : ℝ} (hε : 0 < ε) (β₂ : ℝ)\n    (v : Fin 2 → Fin 3 → ℝ) :\n    PositiveDenominators β₂ ε (initial v)\n      (clippedGradient (floorClipFactor 5 Project.BirthWitnessModel.sourceNormFloor)\n        (rawGradient Project.BirthWitnessModel.batch (initial v)))"
+    },
+    {
+      "name": "Project.OrientationWitnessModel.complete_step_loss",
+      "kind": "theorem",
+      "line": 203,
+      "compiled_source_signature": "theorem complete_step_loss {β₁ β₂ : ℝ} (hb₁ : β₁ < 1) (hb₂ : β₂ < 1)\n    (ε η : ℝ) (v : Fin 2 → Fin 3 → ℝ)\n    (hv : norm (rawGradient Project.BirthWitnessModel.batch (initial v)) ≤ 5) :\n    evaluationCE (after β₁ β₂ ε η v) Project.BirthWitnessModel.batch =\n      Project.FrozenBirthLoss.loss inputs labels baseLogits\n        (fun j a => -η * Project.BirthStep.phi ε (g v j a)) v"
+    }
+  ],
+  "source_documents": [
+    {
+      "path": "theory_line_20261011/round4/FORMALIZATION_DELTA_ORIENTATION.md",
+      "sha256": "af8d212e5a5c65629411ef7bae6f673460e3dad43a739dfcc3d8c291dfe641ba",
+      "bytes": 6657,
+      "source_spans": [
+        [
+          32,
+          43
+        ]
+      ]
+    },
+    {
+      "path": "theory_line_20261011/round4/research/BLOCK_ORIENTATION_ASSESSMENT.md",
+      "sha256": "bca8598d4277c1a8db5bb063111a7509de8cd1707376f475716e300def1f9d73",
+      "bytes": 18990,
+      "source_spans": [
+        [
+          7,
+          34
+        ],
+        [
+          120,
+          222
+        ]
+      ]
+    },
+    {
+      "path": "theory_line_20261011/round4/FORMALIZATION_INTERFACE.md",
+      "sha256": "c522029ddf669f9d84c56838db912bd231ef0bafa111688f465ead8ae55ac773",
+      "bytes": 27580
+    }
+  ],
+  "direct_imports": [
+    {
+      "path": "formal_verification_20261011/lean/Project/BirthWitnessModel.lean",
+      "sha256": "ac87e47ccc64143fd406c955663d89bd8c509e3834b0669421e6d2b90da5756a",
+      "bytes": 11822
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/OrthogonalBirthControl.lean",
+      "sha256": "e97fb9baa562186cd8d85e0fedbf714d7220bebab9bcd84b207a9e98cd272eb2",
+      "bytes": 28317
+    }
+  ],
+  "strict_build": {
+    "attempt_count": 1,
+    "failed_attempt_count": 0,
+    "receipt": {
+      "path": "formal_verification_20261011/round4/complete_F10/runs/model-attempt01/RECEIPT.json",
+      "sha256": "5d4c88ffcdaeedeb8f83dbc09461b815bfb2101ce6df33abb843bcd0b72c51e0",
+      "bytes": 797
+    },
+    "stdout": {
+      "path": "formal_verification_20261011/round4/complete_F10/runs/model-attempt01/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "stderr": {
+      "path": "formal_verification_20261011/round4/complete_F10/runs/model-attempt01/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "receipt_data": {
+      "owner": "model",
+      "tag": "attempt01",
+      "command": [
+        "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/bin/lean",
+        "-j1",
+        "-DwarningAsError=true",
+        "-o",
+        ".lake/build/lib/lean/Project/OrientationWitnessModel.olean",
+        "Project/OrientationWitnessModel.lean"
+      ],
+      "elapsed_seconds": 16.206529124989174,
+      "cap_seconds": 60.0,
+      "returncode": 0,
+      "reason": null,
+      "process_reaped": true,
+      "group_absent": true,
+      "success": true,
+      "environment_policy_reference": "../replay_F08/env_recovery03/ENVIRONMENT_POLICY.json",
+      "override": {
+        "LEAN_NUM_THREADS": "1"
+      },
+      "completed_utc": "2026-10-15T08:19:15.660090+00:00"
+    },
+    "source_snapshot": {
+      "path": "formal_verification_20261011/round4/complete_F10/review/model_attempt01.lean",
+      "sha256": "5f1d278b360be5aa103be69d6db9b8959c42670c8e6024a0bf0ddab3967b2534",
+      "bytes": 10745
+    },
+    "olean": {
+      "path": "formal_verification_20261011/lean/.lake/build/lib/lean/Project/OrientationWitnessModel.olean",
+      "sha256": "8eb5237e19f00a31e693ec50b2fe1efa50bfbe7472634ee06b3cdf836249865d",
+      "bytes": 259816
+    },
+    "warning_as_error": true,
+    "lean_threads": 1,
+    "checker_replay": false,
+    "dependency_rebuild": false
+  },
+  "compiler_seconds_used": 16.206529124989174,
+  "compiler_seconds_allocation": 330,
+  "clause_handoff": [
+    {
+      "source_clause": "Exact B3 old initialized one-neuron model, same three-class batch, two zero-incoming newborn units",
+      "source_lines": [
+        122,
+        137
+      ],
+      "declarations": [
+        "initial",
+        "initial_extends_old",
+        "initial_coordinates",
+        "initial_variance",
+        "initial_logits"
+      ],
+      "notes": "old outgoing row q0 is inherited from BirthWitnessModel.oldState. Every initial first/second moment and coordinate-local age is zero. Batch, inputs, labels, base logits are the existing accepted B3 constants."
+    },
+    {
+      "source_clause": "Actual newborn incoming gradients and zero old/outgoing/bias raw gradients",
+      "source_lines": [
+        129,
+        150
+      ],
+      "declarations": [
+        "newGradient_eq",
+        "initial_rawGradient",
+        "expectedGradient",
+        "zeroOldGradient",
+        "g"
+      ],
+      "notes": "Derives residual moment from real CE and old logits, reuses actual_moment and old_raw_gradient_zero, then invokes actual birth gradient theorem. No oracle gradient premise."
+    },
+    {
+      "source_clause": "Full raw gradient norm; source clipping with common positive 1e-300 norm floor",
+      "source_lines": [
+        150,
+        150
+      ],
+      "additional_source_lines": [
+        52,
+        60
+      ],
+      "declarations": [
+        "actual_gradient_norm",
+        "source_floor_factor_one",
+        "clipping_inactive"
+      ],
+      "notes": "Norm is sqrt of sum of squares of all newborn incoming gradients after deriving zero of every other raw-gradient component. Inactive whenever actual full norm is at most 5. Sibling geometry/root must instantiate sqrt5."
+    },
+    {
+      "source_clause": "Complete ordinary local-age Adam step and exact old-parameter zero displacements",
+      "source_lines": [
+        137,
+        137
+      ],
+      "additional_source_lines": [
+        62,
+        91
+      ],
+      "declarations": [
+        "after",
+        "after_full_state",
+        "after_incoming",
+        "after_outgoing",
+        "after_bias",
+        "fresh_zero_step",
+        "after_old_coordinate_states",
+        "after_ages_and_clock"
+      ],
+      "notes": "after directly calls update on actual rawGradient with source floorClipFactor. Old moments remain zero; old parameters retain initial values; all ages and global clock advance to one. Complete optimizer state is not asserted unchanged."
+    },
+    {
+      "source_clause": "Positive epsilon is a legitimate nonzero denominator domain",
+      "source_lines": [
+        32,
+        32
+      ],
+      "declarations": [
+        "positive_denominators"
+      ],
+      "notes": "All actual post-clipping coordinate denominators are strictly positive under epsilon>0. Algebraic fresh-update formulas permit arbitrary epsilon, but root actual-source specialization must use positive 1e-8; no zero-division premise is substituted."
+    },
+    {
+      "source_clause": "Actual full-step CE equals fixed-old newborn-block CE for this initialized witness",
+      "source_lines": [
+        209,
+        222
+      ],
+      "declarations": [
+        "complete_step_loss"
+      ],
+      "notes": "Equality follows from derived old-coordinate updates and explicit appended logits. Hypotheses only beta1<1, beta2<1, and actual norm<=5; no frozen-old or desired CE equality assumption. Eta is arbitrary real, so eta>=0 and source .003 are included."
+    }
+  ],
+  "remaining_model_clause_gaps": [],
+  "remaining_parent_integration": [
+    "Instantiate outgoing bases and rotation, actual norm sqrt5 and clip inactivity from geometry.",
+    "Specialize beta1=.9 beta2=.999 epsilon=1e-8 and rate=.003; bind positive epsilon and accepted proposal scale one.",
+    "Combine actual CE equality with O2 remainder, update norm and coefficient gap bounds to prove strict actual gap>.003018.",
+    "Export final compiler actual declaration types and axioms for these 18 theorems and five definitions; this report gives signatures from the strictly compiled source, not #print output."
+  ],
+  "canonical_or_paper_changes": false,
+  "source_frozen": true,
+  "compile_slot_released": true
+}

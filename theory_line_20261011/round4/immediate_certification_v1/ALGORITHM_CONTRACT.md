@@ -1,0 +1,46 @@
+# Proposed diagnostic contract — no implementation or adoption
+
+This defines a standalone immediate-loss diagnostic, not an experiment arm or controller replacement. `PROOF_NOTE.md` is its exact-real reference. Neither interval endpoints nor “exact-formula” float values have certified rounding in this task. All frozen selectors, comparison thresholds, recovery endpoints and source tie behavior remain unchanged.
+
+## 1. Inputs, scope and lineage
+
+Freeze one checkpoint and parameter/class ordering; checkpoint hash and source version; a nonempty ordered evaluation partition of N rows with occurrence IDs, feature/label hashes and labels in 0…C−1; event clock e and probation2; widths/minimum4; the mapping physical slot↔unique stable ID; each born clock; query set; interval version; output mode; memory policy; numerical/certification policy; resource reservations. Rows are not shuffled, deduplicated, or dropped. Repeated feature/label rows retain distinct occurrences. Compare every method on exactly these same rows and IDs.
+
+At a legal deletion width h>4, derive E={stable ID_j : e−born_j≥2}, k=|E|, using the frozen ID-to-slot map. Record all h IDs, eligibility flags/reasons, and the full E list sorted by stable ID. Each eligible ID receives a result/status, including failures. k=0 is a complete empty diagnostic with no pair order; k=1 gives one result and no pairs. Invalid geometry, repeated/missing IDs, missing labels, empty evaluation rows, inconsistent row order, bad clocks, or nonfinite state/data fail validation before certification. No silent row/unit deletion, replacement or imputation is permitted. If h≤4, report no legal deletion opportunity instead of claiming a controller decision.
+
+This event-eligible diagnostic is separate from the existing selected-model **all-unit** utility cohort, which includes all h units and paired recovery. It cannot replace or shrink that cohort. A future all-unit diagnostic mode must explicitly set E to all h IDs and identify that different scope; it does not imply event eligibility or controller admission.
+
+The mathematical inputs per row are full-model H_ij=tanh(x_iW_j+b_j), Z_i=(HV+c)_i, p_i=softmax(Z_i), y_i and each V_j. All are from the same unchanged full state. Optimizer memory is not used by the identity, but loading/validating a full source checkpoint may still read its optimizer fields. Probability/hidden caches require parameter, source, class, row-order and label bindings; they must not be assumed to exist merely because a prior gate was run.
+
+## 2. Deterministic interval and pair stage
+
+Freeze BASIC (`mean L`, `mean L+mean R²/8`) or TIGHTENED (per-row CU4 upper intersection, then mean). The example/operation comparisons disclose both and do not tune the version after observing outcomes. In stable-ID order, and rows in their frozen order:
+
+1. Extract H,Z,p with finite/shape checks and account for all work and reads. Precompute each selected row's range and (optionally) centered row. In exact arithmetic L_ij=a_ij(V_j,y_i−p_i·V_j) and R²_ij=a_ij²range(V_j)². Signed a is retained in L; magnitude-only activation is insufficient.
+2. Accumulate all N row contributions for every j∈E. Return one [ℓ_j,U_j] per ID (U* for TIGHTENED), N used, status and lineage. Complete=TRUE requires exact E coverage and N rows for every successful record; any failure makes complete=FALSE. A nonfinite/intermediate overflow, missing cache block, checksum failure, empty or reversed numerical interval produces INVALID/UNRESOLVED with preserved failure metadata, never an order certificate.
+3. The default query set is all unordered pairs of distinct IDs in E, canonically ordered. For valid intervals, record j<k only when U_j<ℓ_k, k<j only when U_k<ℓ_j. Equal proved singleton intervals give EQUAL. Otherwise output UNRESOLVED, including touching intervals. No upper-endpoint ranking is exported as truth. Report counts with denominator k(k−1)/2 and all missing/invalid pairs; do not select only easily separated pairs.
+
+The step-3 comparator assumes simultaneous exact-real intervals or separately certified outward enclosures of the source-real quantity. Floating endpoints without error guarantees produce only NOMINAL_DIAGNOSTIC comparisons, not CERTIFIED ones. An arbitrary gap tolerance, including the current cached-rank tolerance, is not a proof of interval enclosure.
+
+## 3. Optional hybrid refinement and exact-score mode
+
+PARTIAL mode stops with the interval relation and unresolved pairs; unresolved records remain present. HYBRID mode forms Q as the union of IDs incident to unresolved queried pairs after the complete interval stage (exclude only pairs already proved equal or strictly ordered). Freeze this set before the second pass. Let q=|Q|, not the number of unresolved pairs. Evaluate each j∈Q once over all N identical rows using a stable exact-formula reference:
+
+    Δ_ij = u_ij,y_i + logsumexp(log p_i − u_ij),
+    log p_i = Z_i − logsumexp(Z_i).
+
+Alternatively use `CE(Z_i−a_ij V_j,y_i)−CE(Z_i,y_i)` with shared H,Z and baseline losses. These are identical in exact reals. Do not compute log of an underflowed stored probability; derive log p from finite logits. Source-style stable max shifting is required in a numerical candidate, but stability is not an outward-rounding certificate.
+
+In the real-oracle reference, replace each refined interval by [I_j,I_j] and re-run every originally unresolved comparison. All such pairs have both endpoints in Q; the reference resolves them to strict order or exact equality. Earlier interval certificates stay valid. If a practical refined computation supplies certified error bounds [Jlo,Jhi] rather than an exact singleton, intersect with the earlier interval and re-run the same strict comparator; residual overlaps remain UNRESOLVED. An empty intersection is INVALID/inconsistent evidence: preserve both inputs and withhold certificates involving that result until the discrepancy is resolved. If it supplies only a floating point estimate, label it NOMINAL_EXACT_FORMULA and do not claim certified ordering. Failed refinement retains the prior valid interval and a failure flag; completeness of the requested refinement is FALSE.
+
+EXACT_SCORE_EXPORT mode, as defined here, requires direct exact-formula evaluation for **all k IDs**, even those separated by intervals, to export the full formula diagnostic. Non-singleton interval endpoints cannot substitute for those demanded evaluations. Thus q=k for this specified contract and the interval pass is added work. This is not a lower bound for every possible exact-value exporter: a proven singleton interval (for example R=0) already determines an exact value and could support a separately specified shortcut. Such a shortcut must also be offered to the exact-only baseline; it is not automatically a gain from screening. “Exact” here names the mathematical formula, not exact binary64 values. The same separation between nominal values and certified enclosures applies.
+
+Only proven equalities are ties. Use ascending stable IDs for display of ties/unresolved groups, without turning the display into a strict harm order. A future controller using a total order would require its own approved tie policy. Existing `rank_cached` sorts `(score, physical_index, stable_id)` and on ambiguous adjacent gaps recomputes **all** eligible IDs physically; the proposed sparse Q refinement is not that code path and inherits none of its floating-equivalence assumptions.
+
+## 4. Memory, I/O, output and failure contract
+
+Choose a policy before computation. RETAIN keeps the needed full H,Z and baseline information so the refinement stage can reuse them; p can be freed after the interval stage. BLOCKED uses fixed row blocks and O(block-size) activation/logit storage, accumulates all k intervals, then re-extracts H,Z for the q refinement IDs if q>0, or reads a separately paid persistent cache. Do not promise both one extraction and tiny streaming memory without retaining or storing the required data. Input states/rows, validation arrays, temporary u/deleted logits, exp buffers and serialization buffers also count.
+
+Output one checkpoint manifest, all h eligibility entries, k unit records, and k(k−1)/2 pair records (or an explicitly frozen implicit representation with a different cost contract). Each unit includes ID/slot/born, row count, L/U, interval version, source/cache hashes, exact-formula value/enclosure if evaluated, validity and reason. Each pair includes IDs, result, supporting endpoints and stage. Include aggregate extraction/kernel/refinement/I/O times, operation counts, exp/log counts, cache bytes read/written/retained, peak memory measurement, journal/output bytes, and failures. Every record binds the frozen partition and row order.
+
+Existing Journal reads, source checkpoints, cache encoding/decoding, hashing, finite scans, metadata, atomic writes, rereads, normalization/export and cleanup have separate costs and storage reservations. Neither a formula nor asymptotic order establishes bounded runtime/RSS/export success. Abort on a failed required input/provenance check; preserve partial results and do not mark a truncated cohort complete. A new direct STOP overrides this proposal at all times. This task executes no stage of this proposed diagnostic.

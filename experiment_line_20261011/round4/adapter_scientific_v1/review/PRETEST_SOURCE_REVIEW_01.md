@@ -1,0 +1,15 @@
+# Independent pre-test source review
+
+Decision: **approved for the exact isolated synthetic validator test batch only**. This is not acceptance of a scientific runtime bridge or scientific results. The companion JSON binds every reviewed source hash and the actual test method inventory. No target module was imported or test executed by this reviewer.
+
+The reviewer compared the actual implementation with the immutable engine, numerical primitives, cost formulas, frozen development protocol, R1 all-unit clarification, PREDEV inference clarification and HB10 external outcome policy. The code checks twelve ordered fits, every checkpoint and tail, candidate/screened branch inventories, source proxy charges, strict physical-state lineage, exact streams, eight complete utility models, raw member identities and paired inference. The proposed tests include full synthetic evidence reconstruction and concrete adversarial mutations; positive outputs explicitly have no grant or accepted scientific roots.
+
+Pre-freeze findings repaired include forged candidate eligibility, bool/int aliases, source-sensitive reduction differences, stream substitution, absent metric placement bindings, unused-reservation accounting, malformed-field rejection, and a unittest-catchable timeout. The final tests include the coherent false-refusal counterexample and a valid but incorrect permutation. The runner now uses a propagating timeout interrupt and exact source/review hashes.
+
+Independent hand counts for the fixed width-eight continuation-selected fixture are candidate322, screened766 and scratch268 calls per seed, plus48 calls per utility model:5809 total including the cohort terminal. The fixture builder shares call-map helpers with the validator, so these source-derived counts, actual engine comparison and targeted receipt mutations are material independent checks.
+
+The positive fixture does not accept an edit. State/branch/deletion validation is exercised, but positive accepted-edit trajectories and changed selected widths are not covered by this batch. No learner arithmetic or real numerical reachability is asserted. The .002 exact boundary is source reviewed; complete fake utility values are .001 and .003.
+
+Scientific integration remains blocked on an actual reviewed emitter and Journal bridge. The frozen engine currently discards checkpoint raw gate losses and per-row accuracy witnesses, and is explicitly synthetic-only. Caller-supplied external admission/operation-audit flags do not prove process ownership, source-bound execution, ranking/proposal/optimizer truth, complete durable intent/receipt chains, time/storage observations or successful external certificate commitment. The reducer always returns findings with scientific_acceptance=false and empty validated_trial_roots. These limitations must remain in the final handoff.
+
+Permitted batch boundary: first command60seconds, inner55seconds, all unit batches cumulatively120seconds, one process and one numerical thread, at most16MiB test outputs within64MiB task artifacts. A failed batch must remain retained; no unchanged rerun. STOP overrides the batch.

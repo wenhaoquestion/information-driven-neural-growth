@@ -1,0 +1,72 @@
+"""Hash pinned project source bytes at actual import; no historical full rehash loop.
+
+Cooperative immutable-source contract, not hostile-process isolation. Runtime
+stdlib/NumPy bindings are checked separately; no new import is authorized here.
+"""
+import hashlib
+import os
+import stat
+import importlib.abc
+import importlib.machinery
+import importlib.util
+from pathlib import Path
+import sys
+
+PROJECT = Path(__file__).resolve().parents[3]
+_INSTALLED = None
+
+class VerifiedLoader(importlib.abc.Loader):
+    def __init__(self, fullname, origin, expected, package):
+        self.fullname, self.origin, self.expected, self.package = fullname, origin, expected, package
+    def create_module(self, spec):
+        return None
+    def exec_module(self, module):
+        path = Path(self.origin)
+        if str(path) != str(path.resolve()) or any(p.is_symlink() for p in (path,*path.parents)):
+            raise ImportError('project source symlink')
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+        try:
+            before = os.fstat(fd)
+            if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > 2*1024**2:
+                raise ImportError('project source envelope')
+            with os.fdopen(fd, 'rb', closefd=False) as f:
+                raw = f.read(2*1024**2+1)
+            after = os.fstat(fd)
+            if len(raw) != before.st_size or (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns,before.st_ctime_ns) != (after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns):
+                raise ImportError('source changed while loading')
+        finally:
+            os.close(fd)
+        if hashlib.sha256(raw).hexdigest() != self.expected:
+            raise ImportError('source changed before actual import: ' + self.origin)
+        module.__file__ = self.origin
+        module.__cached__ = None
+        if self.package:
+            module.__path__ = [str(Path(self.origin).parent)]
+        exec(compile(raw, self.origin, 'exec', dont_inherit=True), module.__dict__)
+
+class VerifiedFinder(importlib.abc.MetaPathFinder):
+    def __init__(self, bindings):
+        self.bindings = dict(bindings)
+    def find_spec(self, fullname, path=None, target=None):
+        found = importlib.machinery.PathFinder.find_spec(fullname, path)
+        if found is None or found.origin in (None, 'built-in', 'frozen'):
+            return None
+        origin = Path(found.origin).absolute()
+        if PROJECT not in origin.parents:
+            return None
+        if str(origin) != str(origin.resolve()) or origin.suffix != '.py' or str(origin) not in self.bindings:
+            raise ImportError('unbound project module origin: ' + str(origin))
+        return importlib.util.spec_from_loader(fullname,
+            VerifiedLoader(fullname, str(origin), self.bindings[str(origin)], found.submodule_search_locations is not None),
+            origin=str(origin), is_package=found.submodule_search_locations is not None)
+
+def install(bindings):
+    global _INSTALLED
+    if _INSTALLED is not None:
+        if _INSTALLED.bindings != bindings:
+            raise ImportError('verified import bindings changed')
+        return
+    if not sys.dont_write_bytecode or not sys.flags.isolated or not sys.flags.no_site:
+        raise ImportError('verified source loading requires isolated no-site/no-bytecode runtime')
+    _INSTALLED = VerifiedFinder(bindings)
+    sys.meta_path.insert(0, _INSTALLED)

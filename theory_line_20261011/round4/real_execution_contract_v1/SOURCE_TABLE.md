@@ -1,0 +1,38 @@
+# Observed E15 source cut v1
+
+This is an exact observation, not the final E15 runtime freeze. Hashes refer to retained snapshot bytes.
+
+| Source | Bytes | Lines | SHA256 |
+|---|---:|---:|---|
+| attempts.py | 42080 | 842 | 317a6867bcde3588a73b72a40e22a79961449ae468403593fecfa72e25be2203 |
+| bounded_io.py | 15518 | 366 | 19503daed06b47b73ae21b27c57abd8bc6979515dc3a81fcfa91f82172d141ab |
+| command_lease.py | 8185 | 161 | cd9c669d060075157976ba2fa7987ded9ad445cb14582d6a8ea340aff57ed81e |
+| config_guard.py | 838 | 18 | fe818f42e8e85b81c365cee387843d982a7e5f48559e40827d36b93f0c749a2c |
+| dependency_reader.py | 7260 | 126 | 401ec018c13c56dead2c5537198f980b5c3a1c371403d4171bd41ac57c086214 |
+| durability.py | 62426 | 1199 | c38a083bbd46303c2d43f821d8ab8f83185404f1fd349eed68f7c1ab069135da |
+| engine.py | 18608 | 350 | c2dbf175b4804a6b3bcf9e5634361c651d7bfa06e80696c21b345fbce10e8c2d |
+| entry_gate.py | 10315 | 159 | ffffd25fa667fe029bb802765c79e7f0964455d7832f40b87b810784b8b07f9c |
+| factor_audit.py | 3671 | 61 | a858874a0014d8984357478e9e43cce4bb6be4c27a3b84c8ea20e6a93e6f1e37 |
+| frozen_costs.py | 15846 | 342 | 9d9937ad65040445759157437625d884444642223420253ca3df269ecae342b3 |
+| incremental_bytes.py | 3107 | 73 | 529c1ae70cbebb205f8da865eeb00a70b08a1ea3f90cd536b3a529b5bccf541a |
+| io_bounds.py | 23880 | 524 | 9dd59b25ded25de53b1de61ab4e86daff26d6b22a23cfc7ad7c8cdc464d7d380 |
+| journal_bridge.py | 32702 | 423 | 7cbd3cf3f7d24979ca2384f84691204b889c1bbe5d5b3c650d95d7a33fec716e |
+| journal_reader.py | 23065 | 354 | f9c713aa34469b1dde3f99d58e68ee56f77f17f5bc7a3ccb6897e54fb97ed8cf |
+| launcher.py | 11079 | 186 | caa04e51721696f7a26de487e6ca6ea743661d736c50fae74ba138c590570f9f |
+| numerical_audit.py | 3984 | 70 | 1888b17eabc71c35cd58e1fe9d33ce2102b7363bcfe734206cfcef805097459d |
+| numerics.py | 26891 | 628 | 7f6cd3f9123d613b0d4d55182f20a467ed8431de4fc107265f93ff9cedbe00f8 |
+| object_pool.py | 38505 | 872 | ba307838b7dd91215f660122f693e8c628eced7f7ab1770af96d4c6a90a7be59 |
+| observation.py | 10892 | 226 | 31b6d13a0ec0b25f5239248eba9ab5a25af4226108f28663b69e0ee682dc2f29 |
+| observer.py | 8338 | 145 | 397a3b5f3da4b66d67b02143ce96f19f1ddab565162920d376167a8ea9d852a1 |
+| outer.py | 15363 | 248 | fe9a821b7ef5526b7026073d3d711d7f6f9c1d80b64b1e3873ceb96d28ad48c2 |
+| partial_export.py | 12843 | 228 | d3e5f0e666b5874d2ae2256a23a059c6516b8acd92512a4f8677cf10381fcf1a |
+| real_data.py | 9442 | 209 | fb59d05992bc13f356a50729a502114bdee7aaef698d59cb9c23ce75cdb3b0e3 |
+| real_driver.py | 5648 | 98 | 05c68c982116151dad9bf8d54363ef5f5f34a2a75c3616be53ef0cf0e10f6b59 |
+| real_worker.py | 6958 | 112 | c54c8a4c2ec4c888f670947e1be97d5724034765d698c73c9b3b5df88467b9a4 |
+| relation_audit.py | 19844 | 352 | 35cb9fb75f63838e591867cad1744a6642620cd98e2f6b3ef224d67de45b4f6a |
+| resource_limits.py | 620 | 21 | eb40cb08aa32ffe3e08869b47506d37ee127326059b36aa862c87b8652bb7e88 |
+| retained_data.py | 4028 | 72 | ddf900740fa7b612a75e2a0e530d4dc8aa2e56efcd9bb6bc60b069e59528c2e7 |
+| runtime_contract.py | 17892 | 332 | 5686d1447846eac7283267768b7432f29774ae219571dbd9e68bddad5082667b |
+| scientific_validator.py | 57230 | 920 | 90cc34ff4c156c62717d64b39fe14de614ad436af2f0a979b13b174662c44010 |
+| startup_env.py | 3082 | 57 | 0683417d683711eaf66de61393ff6368b2f44043cec353951addcd3c40571217 |
+| verified_imports.py | 3448 | 72 | 3a1fabe637b08953c24d92481258b5a607093e431b9d8da3279316616f01c67f |

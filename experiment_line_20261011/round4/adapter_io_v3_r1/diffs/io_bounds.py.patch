@@ -1,0 +1,243 @@
+--- immutable_v3/io_bounds.py
++++ source_only_R1/io_bounds.py
+@@ -26,6 +26,94 @@
+ 
+ class AggregateQuotaExceeded(RuntimeError):
+     pass
++
++
++def _note_secondary(primary, secondary, operation):
++    """Keep the original traceback when closing an FD also fails."""
++    if hasattr(primary, 'add_note'):
++        primary.add_note(operation + ': ' + type(secondary).__name__ + ': ' + str(secondary))
++
++
++def _close_preserving(fd, primary=None):
++    try:
++        os.close(fd)
++    except BaseException as exc:
++        if primary is None:
++            raise
++        _note_secondary(primary, exc, 'secondary descriptor close failure')
++
++
++def fsync_directory(path):
++    """Sync one containing directory; success includes descriptor close.
++
++    This is cooperative local filesystem durability, not an availability or
++    exactly-once acknowledgement guarantee. Any raised error is unresolved.
++    """
++    path = Path(path).absolute()
++    if path.is_symlink():
++        raise AggregateQuotaExceeded('directory synchronization through symlink')
++    fd = os.open(path, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) |
++                 getattr(os, 'O_NOFOLLOW', 0))
++    primary = None
++    try:
++        if not stat.S_ISDIR(os.fstat(fd).st_mode):
++            raise AggregateQuotaExceeded('directory synchronization requires a directory')
++        os.fsync(fd)
++    except BaseException as exc:
++        primary = exc
++        raise
++    finally:
++        _close_preserving(fd, primary)
++
++
++def durable_makedirs(path):
++    """Create a directory chain and sync every new directory and its parent.
++
++    The supervisor uses this for attempt/source directories before child start.
++    Existing requested directories and their parents are synced as well. No
++    cleanup/resume is attempted if creation or synchronization fails.
++    """
++    path = Path(path).absolute()
++    if '..' in path.parts:
++        raise AggregateQuotaExceeded('noncanonical directory path')
++    chain = list(reversed((path, *path.parents)))
++    for directory in chain:
++        if directory.is_symlink():
++            raise AggregateQuotaExceeded('directory ancestor symlink')
++        if directory.exists():
++            if not directory.is_dir():
++                raise AggregateQuotaExceeded('directory ancestor is not a directory')
++            continue
++        directory.mkdir()
++        fsync_directory(directory)
++        fsync_directory(directory.parent)
++    fsync_directory(path)
++    if path.parent != path:
++        fsync_directory(path.parent)
++    return path
++
++
++def _durable_replace(path, payload):
++    """Retain a failed temporary; never hide a primary write/fsync error."""
++    path = Path(path)
++    durable_makedirs(path.parent)
++    fd, temporary = tempfile.mkstemp(dir=path.parent, prefix='.' + path.name + '.')
++    primary = None
++    try:
++        view = memoryview(payload)
++        while view:
++            written = os.write(fd, view)
++            if written <= 0:
++                raise OSError('short atomic write; reservation retained')
++            view = view[written:]
++        os.fsync(fd)
++    except BaseException as exc:
++        primary = exc
++        raise
++    finally:
++        _close_preserving(fd, primary)
++    os.replace(temporary, path)
++    fsync_directory(path.parent)
+ 
+ 
+ def _integer(x, name):
+@@ -83,7 +171,8 @@
+         self.path = self.root / COUNTER_FILENAME
+         self.lock = self.root / COUNTER_LOCK
+         self._pending = {}
+-        self.root.mkdir(parents=True, exist_ok=True)
++        self._uncertain = None
++        durable_makedirs(self.root)
+         with self._locked():
+             if not self.path.exists():
+                 observed = inventory(self.root)
+@@ -104,14 +193,27 @@
+ 
+     @contextmanager
+     def _locked(self):
++        if self._uncertain is not None:
++            raise AggregateQuotaExceeded('aggregate publication unresolved; external audit required')
+         if self.lock.is_symlink() or self.path.is_symlink():
+             raise AggregateQuotaExceeded('aggregate counter symlink')
+         fd = os.open(self.lock, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0), 0o600)
++        primary = None
+         try:
+             fcntl.flock(fd, fcntl.LOCK_EX)
++            os.fsync(fd)
++            fsync_directory(self.root)
+             yield
++        except BaseException as exc:
++            primary = exc
++            self._uncertain = type(exc).__name__ + ': ' + str(exc)
++            raise
+         finally:
+-            os.close(fd)
++            try:
++                _close_preserving(fd, primary)
++            except BaseException as exc:
++                self._uncertain = type(exc).__name__ + ': ' + str(exc)
++                raise
+ 
+     def _load(self):
+         data = self.path.read_bytes()
+@@ -129,10 +231,7 @@
+         if len(payload) > COUNTER_ALLOWANCE // 2:
+             raise AggregateQuotaExceeded('counter metadata quota')
+         # Old and new metadata together fit the fixed reserved allowance.
+-        with tempfile.NamedTemporaryFile(dir=self.root, prefix='.aggregate_', delete=False) as f:
+-            temporary = f.name
+-            f.write(payload); f.flush(); os.fsync(f.fileno())
+-        os.replace(temporary, self.path)
++        _durable_replace(self.path, payload)
+ 
+     def _check(self, value):
+         if value['retained'] + value['reserved'] + COUNTER_ALLOWANCE > self.limit:
+@@ -154,6 +253,10 @@
+         extra = _integer(additional_bytes, 'additional_bytes')
+         if key in self._pending:
+             raise AggregateQuotaExceeded('same writer has unresolved path reservation')
++        # Retain local evidence even if counter replacement/dir-sync is ambiguous.
++        # A fresh Budget is not a recovery authority; the outer attempt remains
++        # single-use and conservatively charged under the coordinator policy.
++        self._pending[key] = extra
+         with self._locked():
+             value = self._load()
+             value['reserved'] += extra
+@@ -162,7 +265,6 @@
+             value['peak'] = max(value['peak'], value['retained'] + value['reserved'] + COUNTER_ALLOWANCE)
+             self._check(value)
+             self._save(value)
+-        self._pending[key] = extra
+ 
+     def after_write(self, path, actual_delta_bytes):
+         key = self._key(path)
+@@ -189,23 +291,41 @@
+         self._key(path)
+         old = path.stat().st_size if path.exists() else 0
+         self.before_write(path, len(payload))
+-        path.parent.mkdir(parents=True, exist_ok=True)
+-        with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.' + path.name + '.', delete=False) as f:
+-            temporary = f.name
+-            f.write(payload); f.flush(); os.fsync(f.fileno())
+-        os.replace(temporary, path)
+-        self.after_write(path, len(payload) - old)
++        try:
++            _durable_replace(path, payload)
++            self.after_write(path, len(payload) - old)
++        except BaseException as exc:
++            self._uncertain = type(exc).__name__ + ': ' + str(exc)
++            raise
+ 
+     def append_bytes(self, path, payload):
+         path = Path(path)
++        if not isinstance(payload, bytes):
++            raise TypeError('payload must be bytes')
+         self.before_write(path, len(payload))
+-        path.parent.mkdir(parents=True, exist_ok=True)
+-        with path.open('ab') as f:
+-            written = f.write(payload)
+-            f.flush()
+-        if written != len(payload):
+-            raise OSError('short aggregate append; reservation retained')
+-        self.after_write(path, len(payload))
++        try:
++            durable_makedirs(path.parent)
++            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND |
++                         getattr(os, 'O_NOFOLLOW', 0), 0o600)
++            primary = None
++            try:
++                view = memoryview(payload)
++                while view:
++                    written = os.write(fd, view)
++                    if written <= 0:
++                        raise OSError('short aggregate append; reservation retained')
++                    view = view[written:]
++                os.fsync(fd)
++            except BaseException as exc:
++                primary = exc
++                raise
++            finally:
++                _close_preserving(fd, primary)
++            fsync_directory(path.parent)
++            self.after_write(path, len(payload))
++        except BaseException as exc:
++            self._uncertain = type(exc).__name__ + ': ' + str(exc)
++            raise
+ 
+     def write_json(self, path, value):
+         self.write_bytes(path, json.dumps(value, indent=2, sort_keys=True, allow_nan=False).encode())
+@@ -251,13 +371,17 @@
+ 
+ 
+ def future_call_envelope():
+-    """Frozen E03 scientific call topology; stage/control reserve explicit."""
++    """Complete single-root count; external certification is separate I/O."""
+     fits = 4 * (772 + 322 + 268)
+     utilities = 8 * 108
++    subtotal = fits + utilities
++    total = subtotal + 1  # journal.call(cohort/fitting_complete, 0, ...)
+     return dict(screened_per_fit=772, candidate_per_fit=322, scratch_per_fit=268,
+                 utility_per_model=108, fit_calls=fits, utility_calls=utilities,
+-                total_calls=fits + utilities, reserved_records=6400,
+-                stage_control_record_slack=6400 - fits - utilities)
++                fit_utility_subtotal_calls=subtotal, cohort_terminal_calls=1,
++                total_calls=total, reserved_records=6400,
++                stage_control_record_slack=6400 - total,
++                external_certificate_in_numerical_proxy=False)
+ 
+ 
+ def future_storage_envelope():

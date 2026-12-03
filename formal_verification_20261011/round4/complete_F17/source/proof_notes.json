@@ -1,0 +1,570 @@
+{
+  "schema_version": 1,
+  "task_id": "R04-F17-CU1-AND-REGISTRY01",
+  "created_utc": "2026-10-23T04:36:18.802838+00:00",
+  "role": "sole_proof_author_only",
+  "independent_review_performed": false,
+  "source": {
+    "path": "formal_verification_20261011/lean/Project/CeDeletionIdentity.lean",
+    "sha256": "dd98c406c5b62df1706b252af63f904b7c4611e917dd13b18f22aa739e21b0f7",
+    "bytes": 16560
+  },
+  "source_package_manifest": {
+    "path": "theory_line_20261011/round4/centered_utility_v1/MANIFEST_v1.json",
+    "sha256": "e70beacf5f5e3dd0599b2272fc4b16cbb6b3d023632b23b4f871017e7fe3c3bd",
+    "bytes": 8204
+  },
+  "source_pins_metadata": {
+    "path": "theory_line_20261011/round4/centered_utility_v1/SOURCE_PINS.json",
+    "sha256": "7739a4f0050600154264139a72b0e84f06f725b2cd66001bcc5e517fde2bc392",
+    "bytes": 2562
+  },
+  "full_target": "Complete CU1 generic finite-class exact CE deletion identity and actual six-class source physical/stable-ID arbitrary-label batch bridge.",
+  "author_assessment": "Requested complete source authored and strict compiled. Independent fidelity/export/axiom/fresh acceptance remains with root and separate reviewer.",
+  "top_level_declarations": [
+    "Project.CeDeletionIdentity.cu1",
+    "Project.CeDeletionIdentity.source_cu1"
+  ],
+  "declaration_count": 27,
+  "definition_count_excluded_from_theorem_credit": 3,
+  "declarations": [
+    {
+      "kind": "def",
+      "name": "Project.CeDeletionIdentity.tiltedSum",
+      "line": 15,
+      "source_signature": "def tiltedSum {C : Type*} [Fintype C] (z u : C → ℝ) : ℝ"
+    },
+    {
+      "kind": "def",
+      "name": "Project.CeDeletionIdentity.classMean",
+      "line": 19,
+      "source_signature": "def classMean {C : Type*} [Fintype C] (v : C → ℝ) : ℝ"
+    },
+    {
+      "kind": "def",
+      "name": "Project.CeDeletionIdentity.centeredVector",
+      "line": 22,
+      "source_signature": "def centeredVector {C : Type*} [Fintype C] (v : C → ℝ) (k : C) : ℝ"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.tiltedSum_ratio",
+      "line": 25,
+      "source_signature": "theorem tiltedSum_ratio {C : Type*} [Fintype C] (z u : C → ℝ) :\n    tiltedSum z u = (∑ k, Real.exp (z k - u k)) / (∑ k, Real.exp (z k))"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.positive_normalizers",
+      "line": 38,
+      "source_signature": "theorem positive_normalizers {C : Type*} [Fintype C] (z u : C → ℝ) (y : C) :\n    0 < (∑ k, Real.exp (z k)) ∧\n    0 < (∑ k, Real.exp (z k - u k)) ∧ 0 < tiltedSum z u"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.ce_deletion_identity",
+      "line": 46,
+      "source_signature": "theorem ce_deletion_identity {C : Type*} [Fintype C] (z u : C → ℝ) (y : C) :\n    crossEntropy (fun k => z k - u k) y - crossEntropy z y =\n      u y + Real.log (tiltedSum z u)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.tiltedSum_logit_translation",
+      "line": 54,
+      "source_signature": "theorem tiltedSum_logit_translation {C : Type*} [Fintype C]\n    (z u : C → ℝ) (t : ℝ) : tiltedSum (fun k => z k + t) u = tiltedSum z u"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.ce_delta_logit_translation",
+      "line": 58,
+      "source_signature": "theorem ce_delta_logit_translation {C : Type*} [Fintype C]\n    (z u : C → ℝ) (y : C) (t : ℝ) :\n    crossEntropy (fun k => z k + t - u k) y - crossEntropy (fun k => z k + t) y =\n      crossEntropy (fun k => z k - u k) y - crossEntropy z y"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.contribution_translation",
+      "line": 67,
+      "source_signature": "theorem contribution_translation {C : Type*} [Fintype C]\n    (z u : C → ℝ) (y : C) (t : ℝ) :\n    (u y + t) + Real.log (tiltedSum z (fun k => u k + t)) =\n      u y + Real.log (tiltedSum z u)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.classMean_add_const",
+      "line": 80,
+      "source_signature": "theorem classMean_add_const {C : Type*} [Fintype C] [Nonempty C]\n    (v : C → ℝ) (t : ℝ) : classMean (fun k => v k + t) = classMean v + t"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.centeredVector_add_const",
+      "line": 87,
+      "source_signature": "theorem centeredVector_add_const {C : Type*} [Fintype C] [Nonempty C]\n    (v : C → ℝ) (t : ℝ) : centeredVector (fun k => v k + t) = centeredVector v"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.centered_deletion_observations",
+      "line": 94,
+      "source_signature": "theorem centered_deletion_observations {C : Type*} [Fintype C]\n    (z v : C → ℝ) (a : ℝ) (y : C) :\n    (∀ k, softmax (fun l => z l - a * v l) k =\n      softmax (fun l => z l - a * centeredVector v l) k) ∧\n    crossEntropy (fun k => z k - a * v k) y =\n      crossEntropy (fun k => z k - a * centeredVector v k) y"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.centered_deletion_identity",
+      "line": 106,
+      "source_signature": "theorem centered_deletion_identity {C : Type*} [Fintype C]\n    (z v : C → ℝ) (a : ℝ) (y : C) :\n    crossEntropy (fun k => z k - a * v k) y - crossEntropy z y =\n      a * centeredVector v y + Real.log (tiltedSum z (fun k => a * centeredVector v k))"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.finite_mean_identity",
+      "line": 114,
+      "source_signature": "theorem finite_mean_identity {C I : Type*} [Fintype C] [Fintype I] [Nonempty I]\n    (z u : I → C → ℝ) (y : I → C) :\n    (∑ i, (crossEntropy (fun k => z i k - u i k) (y i) - crossEntropy (z i) (y i))) /\n        (Fintype.card I : ℝ) =\n      (∑ i, (u i (y i) + Real.log (tiltedSum (z i) (u i)))) / (Fintype.card I : ℝ)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.network_delete_logits",
+      "line": 122,
+      "source_signature": "theorem network_delete_logits {C X : Type*} [Fintype C] [Fintype X] {n : ℕ}\n    (x : X → ℝ) (w : Fin (n+1) → X → ℝ) (v : Fin (n+1) → C → ℝ)\n    (c : C → ℝ) (r : Fin (n+1)) :\n    logits x (fun j : Fin n => w (r.succAbove j)) (fun j => v (r.succAbove j)) c =\n      fun k => logits x w v c k - activation x (w r) * v r k"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.physical_delete_fields",
+      "line": 133,
+      "source_signature": "theorem physical_delete_fields {d n : ℕ} (S : SourceState d (n+1)) (r : Fin (n+1)) :\n    (∀ j i, (physicalDelete S r).core.incoming j i = S.core.incoming (r.succAbove j) i) ∧\n    (∀ j k, (physicalDelete S r).core.outgoing j k = S.core.outgoing (r.succAbove j) k) ∧\n    (physicalDelete S r).core.bias = S.core.bias ∧\n    (physicalDelete S r).core.clock = S.core.clock ∧\n    (physicalDelete S r).ids = S.ids ∘ r.succAbove ∧\n    (physicalDelete S r).born = S.born ∘ r.succAbove ∧\n    (physicalDelete S r).nextId = S.nextId"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.source_deleted_logits",
+      "line": 143,
+      "source_signature": "theorem source_deleted_logits {d n : ℕ} (S : SourceState d (n+1))\n    (x : Fin d → ℝ) (r : Fin (n+1)) :\n    stateLogits (physicalDelete S r).core (augment x) =\n      fun k => stateLogits S.core (augment x) k -\n        activation (augment x) (incomingParameters S.core r) * (S.core.outgoing r k).parameter"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.source_centered_contribution",
+      "line": 151,
+      "source_signature": "theorem source_centered_contribution {d h : ℕ} (S : SourceState d h)\n    (x : Fin d → ℝ) (r : Fin h) (k : Fin 6) :\n    centeredContribution S x r k = activation (augment x) (incomingParameters S.core r) *\n      centeredVector (outgoingParameters S.core r) k"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.source_centered_translation",
+      "line": 157,
+      "source_signature": "theorem source_centered_translation {d h : ℕ} (S : SourceState d h)\n    (t : Fin h → ℝ) (x : Fin d → ℝ) (r : Fin h) :\n    centeredContribution (rowTranslate t S) x r = centeredContribution S x r"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.source_deleted_observations",
+      "line": 166,
+      "source_signature": "theorem source_deleted_observations {d n : ℕ} (S : SourceState d (n+1))\n    (x : Fin d → ℝ) (r : Fin (n+1)) (y : Fin 6) :\n    (∀ k, softmax (stateLogits (physicalDelete S r).core (augment x)) k =\n      softmax (fun l => stateLogits S.core (augment x) l - centeredContribution S x r l) k) ∧\n    rowCE (physicalDelete S r) x y =\n      crossEntropy (fun k => stateLogits S.core (augment x) k - centeredContribution S x r k) y"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.source_row_identity",
+      "line": 178,
+      "source_signature": "theorem source_row_identity {d n : ℕ} (S : SourceState d (n+1))\n    (x : Fin d → ℝ) (r : Fin (n+1)) (y : Fin 6) :\n    rowCE (physicalDelete S r) x y - rowCE S x y =\n      centeredContribution S x r y +\n        Real.log (tiltedSum (stateLogits S.core (augment x)) (centeredContribution S x r))"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.source_immediate_rows",
+      "line": 186,
+      "source_signature": "theorem source_immediate_rows {d n : ℕ} (S : SourceState d (n+1))\n    (E : SourceBatch d) (r : Fin (n+1)) (i : Fin E.size) :\n    immediateRows S E r i = centeredContribution S (E.inputs i) r (E.labels i) +\n      Real.log (tiltedSum (stateLogits S.core (augment (E.inputs i)))\n        (centeredContribution S (E.inputs i) r))"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.source_immediate_mean",
+      "line": 193,
+      "source_signature": "theorem source_immediate_mean {d n : ℕ} (S : SourceState d (n+1))\n    (E : SourceBatch d) (r : Fin (n+1)) :\n    immediateMeans S E r =\n      (∑ i, (centeredContribution S (E.inputs i) r (E.labels i) +\n        Real.log (tiltedSum (stateLogits S.core (augment (E.inputs i)))\n          (centeredContribution S (E.inputs i) r)))) / (E.size : ℝ)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.stable_id_row_identity",
+      "line": 202,
+      "source_signature": "theorem stable_id_row_identity {d n : ℕ} (S : SourceState d (n+1))\n    (E : SourceBatch d) (j : OriginalId S) (i : Fin E.size) :\n    stableImmediateRows S E j i =\n      centeredContribution S (E.inputs i) (locateId S j.val j.property) (E.labels i) +\n        Real.log (tiltedSum (stateLogits S.core (augment (E.inputs i)))\n          (centeredContribution S (E.inputs i) (locateId S j.val j.property)))"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.stable_id_mean_identity",
+      "line": 210,
+      "source_signature": "theorem stable_id_mean_identity {d n : ℕ} (S : SourceState d (n+1))\n    (E : SourceBatch d) (j : OriginalId S) :\n    stableImmediateMeans S E j =\n      (∑ i, (centeredContribution S (E.inputs i) (locateId S j.val j.property) (E.labels i) +\n        Real.log (tiltedSum (stateLogits S.core (augment (E.inputs i)))\n          (centeredContribution S (E.inputs i) (locateId S j.val j.property))))) / (E.size : ℝ)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.stable_id_legal",
+      "line": 218,
+      "source_signature": "theorem stable_id_legal {d n : ℕ} (S : SourceState d (n+1)) (hs : SourceValid S)\n    (hn : 0 < n) (j : OriginalId S) :\n    SourceValid (deleteById S j.val j.property) ∧\n    S.ids (locateId S j.val j.property) = j.val ∧\n    j.val ∉ Set.range (deleteById S j.val j.property).ids"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.source_activation_formula",
+      "line": 226,
+      "source_signature": "theorem source_activation_formula {d h : ℕ} (S : SourceState d h) (x : Fin d → ℝ)\n    (j : Fin h) : activation (augment x) (incomingParameters S.core j) =\n      Real.tanh ((∑ i, x i * W S i j) + hiddenBias S j)"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.source_network_formula",
+      "line": 231,
+      "source_signature": "theorem source_network_formula {d h : ℕ} (S : SourceState d h) (x : Fin d → ℝ) :\n    stateLogits S.core (augment x) = fun k =>\n      (∑ j, Real.tanh ((∑ i, x i * W S i j) + hiddenBias S j) *\n        (S.core.outgoing j k).parameter) + (S.core.bias k).parameter"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.cu1",
+      "line": 241,
+      "source_signature": "theorem cu1 {C : Type*} [Fintype C] [Nonempty C]\n    (z u v : C → ℝ) (y : C) (a : ℝ) :\n    (0 < (∑ k, Real.exp (z k)) ∧\n      0 < (∑ k, Real.exp (z k - u k)) ∧ 0 < tiltedSum z u) ∧\n    (crossEntropy (fun k => z k - u k) y - crossEntropy z y =\n      u y + Real.log (tiltedSum z u)) ∧\n    (∀ t : ℝ,\n      crossEntropy (fun k => z k + t - u k) y - crossEntropy (fun k => z k + t) y =\n        crossEntropy (fun k => z k - u k) y - crossEntropy z y) ∧\n    (∀ t : ℝ, (u y + t) + Real.log (tiltedSum z (fun k => u k + t)) =\n      u y + Real.log (tiltedSum z u)) ∧\n    (∀ t : ℝ, centeredVector (fun k => v k + t) = centeredVector v) ∧\n    ((∀ k, softmax (fun l => z l - a * v l) k =\n        softmax (fun l => z l - a * centeredVector v l) k) ∧\n      crossEntropy (fun k => z k - a * v k) y =\n        crossEntropy (fun k => z k - a * centeredVector v k) y) ∧\n    (crossEntropy (fun k => z k - a * v k) y - crossEntropy z y =\n      a * centeredVector v y + Real.log (tiltedSum z (fun k => a * centeredVector v k)))"
+    },
+    {
+      "kind": "theorem",
+      "name": "Project.CeDeletionIdentity.source_cu1",
+      "line": 265,
+      "source_signature": "theorem source_cu1 {d n : ℕ} (S : SourceState d (n+1)) (hs : SourceValid S)\n    (hn : 0 < n) (E : SourceBatch d) (r : Fin (n+1)) (j : OriginalId S) :\n    (0 < (E.size : ℝ)) ∧\n    (SourceValid (physicalDelete S r)) ∧\n    ((∀ k i, (physicalDelete S r).core.incoming k i = S.core.incoming (r.succAbove k) i) ∧\n      (∀ k l, (physicalDelete S r).core.outgoing k l = S.core.outgoing (r.succAbove k) l) ∧\n      (physicalDelete S r).core.bias = S.core.bias ∧\n      (physicalDelete S r).core.clock = S.core.clock ∧\n      (physicalDelete S r).ids = S.ids ∘ r.succAbove ∧\n      (physicalDelete S r).born = S.born ∘ r.succAbove ∧\n      (physicalDelete S r).nextId = S.nextId) ∧\n    (∀ x : Fin d → ℝ,\n      stateLogits (physicalDelete S r).core (augment x) =\n        fun k => stateLogits S.core (augment x) k -\n          activation (augment x) (incomingParameters S.core r) * (S.core.outgoing r k).parameter) ∧\n    (∀ x : Fin d → ℝ, ∀ y : Fin 6,\n      (∀ k, softmax (stateLogits (physicalDelete S r).core (augment x)) k =\n        softmax (fun l => stateLogits S.core (augment x) l - centeredContribution S x r l) k) ∧\n      rowCE (physicalDelete S r) x y =\n        crossEntropy (fun k => stateLogits S.core (augment x) k - centeredContribution S x r k) y) ∧\n    (∀ i, immediateRows S E r i = centeredContribution S (E.inputs i) r (E.labels i) +\n      Real.log (tiltedSum (stateLogits S.core (augment (E.inputs i)))\n        (centeredContribution S (E.inputs i) r))) ∧\n    (immediateMeans S E r =\n      (∑ i, (centeredContribution S (E.inputs i) r (E.labels i) +\n        Real.log (tiltedSum (stateLogits S.core (augment (E.inputs i)))\n          (centeredContribution S (E.inputs i) r)))) / (E.size : ℝ)) ∧\n    (∀ i, stableImmediateRows S E j i =\n      centeredContribution S (E.inputs i) (locateId S j.val j.property) (E.labels i) +\n        Real.log (tiltedSum (stateLogits S.core (augment (E.inputs i)))\n          (centeredContribution S (E.inputs i) (locateId S j.val j.property)))) ∧\n    (stableImmediateMeans S E j =\n      (∑ i, (centeredContribution S (E.inputs i) (locateId S j.val j.property) (E.labels i) +\n        Real.log (tiltedSum (stateLogits S.core (augment (E.inputs i)))\n          (centeredContribution S (E.inputs i) (locateId S j.val j.property))))) / (E.size : ℝ)) ∧\n    (SourceValid (deleteById S j.val j.property) ∧\n      S.ids (locateId S j.val j.property) = j.val ∧\n      j.val ∉ Set.range (deleteById S j.val j.property).ids) ∧\n    (∀ t x, centeredContribution (rowTranslate t S) x r = centeredContribution S x r)"
+    }
+  ],
+  "full_clause_map": [
+    {
+      "source": "PROOF_NOTE.md:5–15",
+      "claim": "Finite generic class domain, arbitrary real logits, true class and signed contribution; actual CE and softmax, positive log normalizers",
+      "new": [
+        "Project.CeDeletionIdentity.tiltedSum",
+        "Project.CeDeletionIdentity.positive_normalizers"
+      ],
+      "detail": "C is arbitrary Fintype; y:C supplies an actual class. Top cu1 additionally states Nonempty C for class-mean translation. No cardinality≥2, positivity/sign or boundedness assumption on u. C=1 is allowed. Real-valued sums are finite mathematical real numbers."
+    },
+    {
+      "source": "PROOF_NOTE.md:7–12",
+      "claim": "Exact non-tautological ΔCE = u_y + log(sum p exp(-u))",
+      "new": [
+        "Project.CeDeletionIdentity.tiltedSum_ratio",
+        "Project.CeDeletionIdentity.ce_deletion_identity"
+      ],
+      "detail": "Reuses accepted NeuralGradients.crossEntropy and softmax definitions. tiltedSum_ratio derives numerator/denominator factorization from exp-add and finite sum algebra. positive_normalizers justifies Real.log_div. crossEntropy subtraction and ring algebra prove the identity; Δ is not defined to equal the proposed result."
+    },
+    {
+      "source": "PROOF_NOTE.md:7;76",
+      "claim": "Class-common logit and contribution translation invariance; actual arithmetic mean centering",
+      "new": [
+        "Project.CeDeletionIdentity.tiltedSum_logit_translation",
+        "Project.CeDeletionIdentity.ce_delta_logit_translation",
+        "Project.CeDeletionIdentity.contribution_translation",
+        "Project.CeDeletionIdentity.classMean",
+        "Project.CeDeletionIdentity.centeredVector",
+        "Project.CeDeletionIdentity.classMean_add_const",
+        "Project.CeDeletionIdentity.centeredVector_add_const"
+      ],
+      "detail": "classMean is sum/cardC; cardinal nonzero uses only Nonempty C. contribution_translation proves the entire CU1 RHS invariant under u+t1. Source mean specialization is exactly sum/6. No DG4 squared-norm identity is re-proved, and CU4 bounds are not closed."
+    },
+    {
+      "source": "PROOF_NOTE.md:7–12",
+      "claim": "Raw deleted contribution a*v and centered a*(v-mean(v)) give same softmax/CE and exact deletion identity",
+      "new": [
+        "Project.CeDeletionIdentity.centered_deletion_observations",
+        "Project.CeDeletionIdentity.centered_deletion_identity"
+      ],
+      "detail": "Arbitrary real activation a; the two logits differ by the explicit common shift -a*classMean(v). Accepted softmax_add/crossEntropy_add discharge observational equivalence, then generic CE identity gives the centered formula."
+    },
+    {
+      "source": "PROOF_NOTE.md:12; SOURCE_INTERFACE.md:8–10",
+      "claim": "Real tanh/affine actual network, no postulated deletion-logit formula",
+      "new": [
+        "Project.CeDeletionIdentity.network_delete_logits",
+        "Project.CeDeletionIdentity.source_deleted_logits",
+        "Project.CeDeletionIdentity.source_activation_formula",
+        "Project.CeDeletionIdentity.source_network_formula"
+      ],
+      "detail": "network_delete_logits derives removal of the actual activation-times-row term from Fin.sum_univ_succAbove in NeuralGradients.logits for generic classes/input type. SourceState specialization uses accepted stateLogits/incomingParameters/outgoingParameters/biasParameters. Explicit source_activation_formula is tanh(sum x_i*W_ij+b_j); source_network_formula is sum hidden_j*V_jk+c_k."
+    },
+    {
+      "source": "SOURCE_INTERFACE.md:7,10; e07_numerics.py:76–129,242–272",
+      "claim": "All p/M/Q/age blocks, output bias, clock, ids/born/next_id preserve actual source slicing; legal stable-ID deletion",
+      "new": [
+        "Project.CeDeletionIdentity.physical_delete_fields",
+        "Project.CeDeletionIdentity.stable_id_legal"
+      ],
+      "detail": "Whole Coordinate equality preserves parameter/first/second/age together for incoming W+b and outgoing V. Bias Coordinate function, optimizer clock and next_id are unchanged; ids and born use the survivor injection. SourceValid S and n>0 guarantee the deleted state is valid/nonempty. StableIdDeletion locateId_spec and removed_absent bind original stable IDs without renumbering; all ID metadata is retained through the accepted physicalDelete implementation."
+    },
+    {
+      "source": "PROOF_NOTE.md:7; SOURCE_INTERFACE.md:8–10",
+      "claim": "Actual six-class centered contribution and probabilities/CE after deletion; invariant under outgoing common translation",
+      "new": [
+        "Project.CeDeletionIdentity.source_centered_contribution",
+        "Project.CeDeletionIdentity.source_centered_translation",
+        "Project.CeDeletionIdentity.source_deleted_observations",
+        "Project.CeDeletionIdentity.source_row_identity"
+      ],
+      "detail": "Reuses accepted RawNormWitness.classCenteredRow and centeredContribution. source_centered_contribution identifies these with generic centeredVector and actual tanh activation, with Fintype.card(Fin6)=6. source_centered_translation proves invariance for every source state, input and row; no CU2-special activations or positive-only restriction."
+    },
+    {
+      "source": "PROOF_NOTE.md:12; SOURCE_INTERFACE.md:9,12; e07_numerics.py:282–333; e07_engine.py:447–502",
+      "claim": "Any fixed nonempty finite evaluation set and arbitrary true labels: exact row and arithmetic mean immediate formula, including stable-ID API",
+      "new": [
+        "Project.CeDeletionIdentity.finite_mean_identity",
+        "Project.CeDeletionIdentity.source_immediate_rows",
+        "Project.CeDeletionIdentity.source_immediate_mean",
+        "Project.CeDeletionIdentity.stable_id_row_identity",
+        "Project.CeDeletionIdentity.stable_id_mean_identity"
+      ],
+      "detail": "Generic finite_mean_identity covers arbitrary Fintype I with Nonempty I and labels I→C. SourceBatch d supplies positive size, arbitrary real inputs and arbitrary Fin6 labels; no label0 or repeated-input restriction. Mean formulas are explicitly sum over Fin E.size divided by E.size. Existing accepted immediateMean_correct_reference and stableImmediateMean_correct_reference identify these source endpoints with meanCE(deleted,E)-meanCE(S,E). The same S and E appear throughout. The persisted executable baseline is not independently certified; this is its specified exact-real common-reference model."
+    },
+    {
+      "source": "PROOF_NOTE.md:5–15 and complete SOURCE_INTERFACE.md",
+      "claim": "Full CU1 generic algebra plus full actual-source bridge",
+      "new": [
+        "Project.CeDeletionIdentity.cu1",
+        "Project.CeDeletionIdentity.source_cu1"
+      ],
+      "detail": "cu1 combines positive normalizers, full generic identity, both common-translation invariances, exact centering, raw/centered probability and CE agreement. source_cu1 combines positive batch size, validity, all-coordinate slicing, actual deletion logits, raw/centered observations, arbitrary-label row/mean identities and stable-ID legality/invariance. Complete declaration group includes supporting literal tanh/W/b/V/c formulas and finite-set mean theorem."
+    }
+  ],
+  "domain_checks": {
+    "generic_C_is_not_fixed_to_Fin6": true,
+    "C1_allowed": true,
+    "empty_C_excluded_by_true_class_and_top_Nonempty_instance": true,
+    "u_signed_arbitrary_real": true,
+    "activation_a_arbitrary_real_in_generic_identity": true,
+    "actual_source_activation_is_tanh_affine": true,
+    "generic_nonempty_finite_I": true,
+    "actual_SourceBatch_size_positive": true,
+    "all_arbitrary_labels_not_label0_only": true,
+    "same_state_and_evaluation_reference_for_all_deletions": true,
+    "full_real_coordinate_and_metadata_slicing": true,
+    "no_CU2_witness_assumption": true
+  },
+  "accepted_dependencies": [
+    {
+      "path": "formal_verification_20261011/lean/Project/NeuralGradients.lean",
+      "sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+      "bytes": 9902
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/GaugeTranslationGradient.lean",
+      "sha256": "c13a09910564e766b53bdb22776c60c5abb50b81cf839b221d685bb0c432babf",
+      "bytes": 10073
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/GaugeTranslationSource.lean",
+      "sha256": "91ad97835be1f58a82553680b7fced6e818cdaba87515a34522686d668c2375a",
+      "bytes": 14521
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/StableIdDeletion.lean",
+      "sha256": "4da2f2eee525f77e5cb973fa6095d94c8937629a3b9f593b6bb55276b2f27df4",
+      "bytes": 8141
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/DeletionEndpoints.lean",
+      "sha256": "f516050a70c2aa36d6743f65926bb74758d06be9680f3e1f65e691a29151bbd8",
+      "bytes": 12980
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/DeletionSource.lean",
+      "sha256": "0de02481473948c4ff04a12190f65fa0305a2f38c28b6717635ec2313f1fa781",
+      "bytes": 8449
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/RawNormWitness.lean",
+      "sha256": "142fa723705e46208cb4366c566bdeeb711db724ffee1f7e594a025458204f6c",
+      "bytes": 12864
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/DuplicationConjugacy.lean",
+      "sha256": "795b880bad6334a838d1d6faf36ccc1eb1bf6808e02121800804d8276676fb23",
+      "bytes": 28022
+    }
+  ],
+  "accepted_bridge_theorems_not_new_credit": [
+    "NeuralGradients.exp_sum_pos",
+    "GaugeTranslationGradient.softmax_add/crossEntropy_add/stable_softmax_eq/stable_crossEntropy_eq",
+    "GaugeTranslationSource.explicit_tanh_logits and SourceValid",
+    "StableIdDeletion.physicalDelete_source_valid/deleteById_source_valid/locateId_spec/deleteById_removed_absent",
+    "DeletionEndpoints.immediateMean_correct_reference/stableImmediateMean_correct_reference"
+  ],
+  "bounded_reuse_scope": "Narrow accepted API/source comparison only; no external novelty or exhaustive local dedup claim. CU1 is a registered supporting nonindependent component. CU3/CU4 remain untouched.",
+  "source_read_ledger": {
+    "research_reads": [
+      {
+        "path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+        "sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+        "bytes": 8389,
+        "ranges": [
+          [
+            1,
+            79
+          ]
+        ],
+        "lines_inspected": 79,
+        "basis": "Already reserved/read by root in the115-line CU group."
+      },
+      {
+        "path": "theory_line_20261011/round4/centered_utility_v1/SOURCE_INTERFACE.md",
+        "sha256": "a4df3ae6b0d2455a56958de298be48e329f7f01925c166902cb884749ae5351c",
+        "bytes": 3992,
+        "ranges": [
+          [
+            1,
+            23
+          ]
+        ],
+        "lines_inspected": 23,
+        "basis": "Already reserved/read by root in the115-line CU group."
+      },
+      {
+        "path": "theory_line_20261011/round4/centered_utility_v1/DEDUP.md",
+        "sha256": "c253bfe9d5245496cdcda5e0ed2bb43e31710d621d161fbf45cd6c78bff7d75d",
+        "bytes": 2968,
+        "ranges": [
+          [
+            1,
+            13
+          ]
+        ],
+        "lines_inspected": 13,
+        "basis": "Already reserved/read by root in the115-line CU group."
+      },
+      {
+        "path": "theory_line_20261011/round4/centered_utility_v1/source/e07_numerics.py",
+        "sha256": "c8096d048862fac69581df9cd793810e40660a1dd5a45c8dd5a4b23fe47cb3eb",
+        "bytes": 25302,
+        "ranges": [
+          [
+            76,
+            129
+          ],
+          [
+            242,
+            272
+          ],
+          [
+            282,
+            333
+          ]
+        ],
+        "lines_inspected": 137,
+        "basis": "New F17 union spans expressly authorized by root; share exact spans with independent reviewer."
+      },
+      {
+        "path": "theory_line_20261011/round4/centered_utility_v1/source/e07_engine.py",
+        "sha256": "c880bce11e3f9b099ffa296d164648990ccaaef524d2c25b54c2b48409724e75",
+        "bytes": 28549,
+        "ranges": [
+          [
+            447,
+            502
+          ],
+          [
+            16,
+            19
+          ]
+        ],
+        "lines_inspected": 60,
+        "basis": "New F17 union spans expressly authorized by root; share exact spans with independent reviewer."
+      }
+    ],
+    "total_author_research_lines_inspected": 312,
+    "CU_docs_already_in_root_reservation": 115,
+    "additional_F17_source_union_lines": 197,
+    "root_authorized_exact_197_spans": true,
+    "communicated_total_task_union_after_shared_spans": 991,
+    "task_union_cap": 1000,
+    "no_additional_scientific_source_reads": true,
+    "accepted_Lean_newly_inspected": [
+      "NeuralGradients1–100 and symbol lookup129–133",
+      "GaugeTranslationBasic complete short file",
+      "DeletionEndpoints150–235",
+      "DeletionSource1–83",
+      "OptimizerCoupledLoss1–75",
+      "Targeted declarations in DuplicationConjugacy and project rg symbol searches; remaining accepted-source context reused from prior F16 author work."
+    ],
+    "Lean_source_read_is_not_new_scientific_inventory_credit": true
+  },
+  "strict_compile": {
+    "successful_tag": "strict01",
+    "flags": [
+      "-DwarningAsError=true",
+      "-DautoImplicit=false"
+    ],
+    "runner": {
+      "path": "formal_verification_20261011/round4/complete_F17/source/author_runner.py",
+      "sha256": "47b7db54df9dcbbebf29297812f8842a54a647f8141363d3ce004311818e9e61",
+      "bytes": 1930
+    },
+    "supervisor": {
+      "path": "formal_verification_20261011/round4/complete_F17/source/supervisor.py",
+      "sha256": "d0d3a9cb4880fdd3b42635889e3355823634f3f01cb156f02c943aa872ae96a8",
+      "bytes": 6174
+    },
+    "unchanged_reviewed_supervisor_sha256": "d0d3a9cb4880fdd3b42635889e3355823634f3f01cb156f02c943aa872ae96a8",
+    "Lean_processes": 1,
+    "Lean_workers": 2,
+    "receipt": {
+      "path": "formal_verification_20261011/round4/complete_F17/source/author_runs/strict01/RECEIPT.json",
+      "sha256": "0501112fdfb1296ef00f19ce67fcbf4c66c4ced4818e3ac5bbab6a12ff6c51b8",
+      "bytes": 18977
+    },
+    "source_binding": {
+      "path": "formal_verification_20261011/round4/complete_F17/source/author_runs/strict01/SOURCE_BINDING.json",
+      "sha256": "af0b30fb8bfc6c4f2a3b5de313a58586ef7d94ae66129e6640ac20c9de56bb47",
+      "bytes": 621
+    },
+    "source_attempt": {
+      "path": "formal_verification_20261011/round4/complete_F17/source/attempt_strict01.lean",
+      "sha256": "dd98c406c5b62df1706b252af63f904b7c4611e917dd13b18f22aa739e21b0f7",
+      "bytes": 16560
+    },
+    "stdout": {
+      "path": "formal_verification_20261011/round4/complete_F17/source/author_runs/strict01/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "stderr": {
+      "path": "formal_verification_20261011/round4/complete_F17/source/author_runs/strict01/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "returncode": 0,
+    "process_reaped": true,
+    "group_absent": true,
+    "cleanup_known": true,
+    "elapsed_seconds_including_cleanup": 18.73257575000025,
+    "cap_seconds": 90,
+    "failed_compile_attempts": 0,
+    "all_attempts_retained": true,
+    "emitted_parts": [
+      {
+        "path": "formal_verification_20261011/round4/complete_F17/source/author_runs/strict01/CeDeletionIdentity.olean",
+        "sha256": "cb947dbc4c55c9b63b04d6fb319b3607013f2f946a7f169d5b918b67ae8e80c8",
+        "bytes": 363696
+      }
+    ],
+    "absent_emitted_parts": [
+      "CeDeletionIdentity.olean.private",
+      "CeDeletionIdentity.olean.server",
+      "CeDeletionIdentity.ir",
+      "CeDeletionIdentity.ir.sig"
+    ],
+    "fresh_runs": 0,
+    "dependency_builds": 0,
+    "existing_Lean_or_object_overwrites_by_author": 0,
+    "actual_export_types_and_axiom_audit": "Root pipeline pending; declaration signatures above are bound source signatures and do not substitute for actual exported types."
+  },
+  "budget": {
+    "new_distinct_author_allocation_seconds": 440,
+    "prior_balance_reused": false,
+    "measured_supervised_compile_seconds": 18.73257575000025,
+    "conservative_all_author_commands_and_finalization_charge_seconds": 60,
+    "included_noncompile_reserve_seconds": 41.26742424999975,
+    "per_attempt_cap_seconds": 90,
+    "runner_compile_subbudget_seconds": 390,
+    "author_Lean_work_stopped": true
+  },
+  "credit_and_limits": {
+    "independent_original_completion_credit": 0,
+    "nonindependent_CU1_component_only": true,
+    "CU3_or_CU4_completion_claimed": false,
+    "IC_claim_proof_credit": 0,
+    "float64_refinement": false,
+    "scientific_source_execution": false,
+    "training_or_reachability_claim": false,
+    "controller_adoption_or_recovery_claim": false,
+    "global_acceptance_claim": false
+  },
+  "command_ledger": [
+    "Read current CONTROL formal F17 assignment, active mode and both STOP forms; read ADMISSION.",
+    "Read full frozen CU proof79/interface23/DEDUP13.",
+    "Inspect narrow accepted Lean APIs and helper source; one rg lookup referenced absent optional Optimizer.lean, followed by successful precise lookup; no proof/compiler failure.",
+    "Copy exact unchanged F16 supervisor into new F17/source and adapt new task-specific author runner.",
+    "Write only new CeDeletionIdentity.lean with generic algebra and actual source bridges.",
+    "Read exactly197 explicitly authorized frozen numerical/engine source lines shared with root/reviewer.",
+    "Add top cu1/source_cu1 conjunctions and literal tanh/affine bridge before first compile.",
+    "Run strict01 under approved escalation: successful18.73257575 seconds with observable cleanup and exact task-local object.",
+    "Read receipt/object metadata and write these notes; no further Lean after root began wrapper/export pipeline."
+  ]
+}

@@ -1,0 +1,90 @@
+✖ [3213/3213] Building Project.SoftmaxCurvature (15s)
+trace: .> LEAN_PATH=/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/lib/lean /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/toolchain/lean-4.34.1-darwin_aarch64/bin/lean /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/SoftmaxCurvature.lean -o /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/lib/lean/Project/SoftmaxCurvature.olean -i /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/lib/lean/Project/SoftmaxCurvature.ilean -c /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/ir/Project/SoftmaxCurvature.c --setup /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/.lake/build/ir/Project/SoftmaxCurvature.setup.json --json
+error: Project/SoftmaxCurvature.lean:75:4: Type mismatch: After simplification, term
+  HasDerivAt.add (hasDerivAt_const t (z l)) (HasDerivAt.mul_const (hasDerivAt_id t) (v l))
+ has type
+  HasDerivAt ((fun x => z l) + fun y => y * v l) (v l) t
+but is expected to have type
+  HasDerivAt (fun x => x * v l) (v l) t
+info: Project/SoftmaxCurvature.lean:82:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: Project/SoftmaxCurvature.lean:73:61: unsolved goals
+C : Type u_1
+inst✝ : Fintype C
+z v : C → ℝ
+y k : C
+t : ℝ
+hz : ∀ (l : C), HasDerivAt (fun s => z l + s * v l) (v l) t
+hden : HasDerivAt (fun y => ∑ i, Real.exp (z i + y * v i)) (∑ i, Real.exp (z i + t * v i) * v i) t
+h :
+  HasDerivAt ((fun x => Real.exp (z k + x * v k)) / fun y => ∑ i, Real.exp (z i + y * v i))
+    ((Real.exp (z k + t * v k) * v k * ∑ i, Real.exp (z i + t * v i) -
+        Real.exp (z k + t * v k) * ∑ i, Real.exp (z i + t * v i) * v i) /
+      (∑ i, Real.exp (z i + t * v i)) ^ 2)
+    t
+⊢ (v k * ∑ x, Real.exp (z x + t * v x)) * (∑ x, Real.exp (t * v x + z x))⁻¹ ^ 2 -
+      (∑ x, v x * Real.exp (t * v x + z x)) * (∑ x, Real.exp (t * v x + z x))⁻¹ ^ 2 =
+    v k * (∑ x, Real.exp (t * v x + z x))⁻¹ -
+      (∑ x, v x * Real.exp (t * v x + z x)) * (∑ x, Real.exp (t * v x + z x))⁻¹ ^ 2
+error: Project/SoftmaxCurvature.lean:114:38: Unknown identifier `k`
+error: Project/SoftmaxCurvature.lean:116:8: Ambiguous term
+  residual
+Possible interpretations:
+  _root_.residual : (X : Type ?u.55) → [TopologicalSpace X] → Filter X
+  
+  NeuralGradients.residual : (?m.87 → ℝ) → ?m.87 → ?m.87 → ℝ
+error: Project/SoftmaxCurvature.lean:111:58: unsolved goals
+C : Type u_1
+inst✝¹ : Fintype C
+inst✝ : DecidableEq C
+z v : C → ℝ
+y : C
+t : ℝ
+h :
+  HasDerivAt (fun s => crossEntropy (fun k => z k + s * v k) y)
+    (∑ k, NeuralGradients.residual (fun l => z l + t * v l) y k * v k) t
+⊢ ∑ k, NeuralGradients.residual (fun l => z l + t * v l) y k * v k = ∑ k, softmax (directionLogits z v t) k * v k - v y
+warning: Project/SoftmaxCurvature.lean:116:24: This simp argument is unused:
+  directionLogits
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [residual, mean, sub_mul, Finset.sum_sub_distrib]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Project/SoftmaxCurvature.lean:116:41: This simp argument is unused:
+  sub_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [residual, mean, directionLogits, Finset.sum_sub_distrib]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Project/SoftmaxCurvature.lean:116:50: This simp argument is unused:
+  Finset.sum_sub_distrib
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [residual, mean, directionLogits, sub_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Project/SoftmaxCurvature.lean:142:2: Type mismatch: After simplification, term
+  ContDiff.div Real.contDiff_sinh Real.contDiff_cosh fun t => LT.lt.ne' (Real.cosh_pos t)
+ has type
+  ContDiff ℝ ?m.20 (Real.sinh / Real.cosh)
+but is expected to have type
+  ContDiff ℝ 2 Real.tanh
+warning: Project/SoftmaxCurvature.lean:148:79: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+error: Project/SoftmaxCurvature.lean:174:32: Unknown identifier `abs_ofNat`
+error: Project/SoftmaxCurvature.lean:174:2: Type mismatch: After simplification, term
+  hbound
+ has type
+  2 * |Real.tanh a| * (1 - Real.tanh a ^ 2) ≤ 4 / (3 * s)
+but is expected to have type
+  |2| * |Real.tanh a| * (1 - Real.tanh a ^ 2) ≤ 4 / (3 * √3)
+Some required targets logged failures:
+- Project.SoftmaxCurvature
+error: build failed

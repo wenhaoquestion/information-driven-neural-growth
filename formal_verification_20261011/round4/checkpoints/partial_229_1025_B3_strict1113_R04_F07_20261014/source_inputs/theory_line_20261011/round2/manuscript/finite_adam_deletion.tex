@@ -1,0 +1,347 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.91in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor,hyperref,pgfplots}
+\pgfplotsset{compat=1.18}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\CE}{\operatorname{CE}}
+\newcommand{\D}{\Delta}
+\newcommand{\R}{\mathbb R}
+\title{Finite-Adam Deletion Decisions:\\A Valid but Uninformative Bound, and an Optimizer-State Obstruction}
+\author{Theory research line, second milestone}
+\date{11 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We ask whether a hidden-unit deletion can be rejected before its two-epoch, all-parameter Adam refit, using the actual tanh classifier and an already-paid continuation branch. A state-conditioned coordinate reachability bound, propagated through nonlinear features to empirical cross-entropy, gives a sufficient rejection condition in real arithmetic. On 111 retrospective development candidates it rejects none; its median loss-interval width is 84.84, against decision thresholds of .001--.002. The substantive alternative, deleting from the trained continuation, is inexpensive but falsely rejects 27 of 48 candidates competitive with continuation. A separate explicit 42-step construction shows that identical present parameters, losses and gradients do not determine deletion eligibility when a deleted unit's Adam first moment is omitted. Its states are feasible for bounded optimizer-input streams, but reachability from actual network training is not proved. The practical outcome is negative for these hard screens; one-epoch ranking remains a heuristic to evaluate with full-refit observers.
+\end{abstract}
+
+\section{The executable question}
+The learner is a single-hidden-layer classifier
+\[
+ H=\tanh(XW+\mathbf1 b^T),\qquad Z=HV+\mathbf1 c^T,
+ \qquad\ell(z,y)=\log\sum_k e^{z_k-z_y}.
+\]
+All coordinates of $W,b,V,c$ are trainable. A state contains parameters, first moments $m$, second moments $\nu$, coordinate ages $a$, and resident-unit identities. Deletion removes a unit's coordinates from every state tensor. Retained moments and ages survive. Adam uses $(\beta_1,\beta_2)=(.9,.999)$, $\epsilon=10^{-8}$, global gradient norm clipping at $G=5$, and learning rate $\eta=.003$. Bias correction uses each coordinate's age, including ages inherited through growth.
+
+For a fixed state $S$, a deletion set $J$ of size $q$, and a common future minibatch stream $B_{1:K}$, let $T_K$ execute the actual Adam updates and $D_J$ physically delete the units. The quantity of interest is
+\begin{equation}
+ \D_K(J)=R_U(T_K(D_JS))-R_U(T_K(S)),\qquad
+ R_U(S)=|U|^{-1}\sum_{(x,y)\in U}\ell(f_S(x),y),          \label{eq:target}
+\end{equation}
+where $U$ is the reused 571-row empirical structure split. Here $K=42$ is two epochs over 2,672 fit rows with batch size 128, including each epoch's final short batch. This is neither output-only reoptimization nor global optimal replacement. The first milestone's fixed-dictionary barrier does not establish a barrier for this operation.
+
+The current controller makes a deletion eligible when $\D_K\le .002$ and scores eligible models by $R_U+.001h$. Continuation is always eligible. A necessary and sufficient condition for a deletion to be competitive with continuation alone, in real arithmetic and including the narrower-width tie rule, is
+\begin{equation}
+ \D_K(J)\le\tau_q,\qquad \tau_q=\min\{.002,.001q\}.       \label{eq:threshold}
+\end{equation}
+It may still lose to another structural candidate. Floating-point score addition can break a mathematical tie differently; all labels reported below are separated from their thresholds by much more than roundoff. We do not infer population risk or statistical confidence from this deterministic comparison.
+
+\section{A state-conditioned finite-step sufficient condition}
+The goal is to bound a candidate without its future backward passes. The continuation is actually executed and evaluated. The following bound needs only the candidate's sliced initial optimizer state, hyperparameters, and structure examples. It is deliberately valid for any future clipped gradients, including gradients created by hidden-feature motion.
+
+\begin{theorem}[Coordinate reachability and rejection condition]\label{thm:bound}
+Fix $K\ge0$, finite initial coordinates, nonnegative integer ages $a_i$, $\nu_{i,0}\ge0$, and $\nu_{i,0}=0\Rightarrow m_{i,0}=0$. Run the above Adam rule at constant $\eta>0$ on any gradient sequence clipped to norm at most $G$. Set
+\[
+ r=\frac{\beta_1^2}{\beta_2},\quad c_* =\frac{(1-\beta_1)^2}{1-\beta_2},\quad
+ Q_{i,0}=\begin{cases}m_{i,0}^2/\nu_{i,0}&\nu_{i,0}>0,\\0&\nu_{i,0}=0,\end{cases}
+ \quad Q_{i,t}=rQ_{i,t-1}+c_*.
+\]
+For $1\le t\le K$ define
+\begin{align*}
+ A_{i,t}&=\eta\frac{\sqrt{(1-\beta_2^{a_i+t})Q_{i,t}}}{1-\beta_1^{a_i+t}},\\
+ B_{i,t}&=\eta\frac{\beta_1^t|m_{i,0}|+G(1-\beta_1^t)}
+ {(1-\beta_1^{a_i+t})\left(\sqrt{\beta_2^t\nu_{i,0}/(1-\beta_2^{a_i+t})}+\epsilon\right)},
+ \qquad \rho_i(K)=\sum_{t=1}^K\min(A_{i,t},B_{i,t}).
+\end{align*}
+Then $|\theta_{i,K}-\theta_{i,0}|\le\rho_i(K)$ for every coordinate. Propagate these boxes through the network as below to obtain per-example loss bounds $L_n\le\ell_n\le U_n$. If $C_K=R_U(T_K(S))$ is the realized continuation loss and
+\begin{equation}
+ |U|^{-1}\sum_n L_n-C_K>\tau_q,                           \label{eq:reject}
+\end{equation}
+then this deletion cannot be selected over continuation by the real-arithmetic rule.
+\end{theorem}
+\begin{proof}
+Weighted Cauchy--Schwarz gives, with zero terms interpreted by continuity,
+\[
+ \frac{(\beta_1m+(1-\beta_1)g)^2}{\beta_2\nu+(1-\beta_2)g^2}
+ \le \frac{\beta_1^2}{\beta_2}\frac{m^2}{\nu}
+       +\frac{(1-\beta_1)^2}{1-\beta_2}.
+\]
+Thus $m_{i,t}^2/\nu_{i,t}\le Q_{i,t}$. Insert the age-dependent bias corrections in the actual update and drop its positive epsilon to obtain $A_{i,t}$. Independently, clipping implies $|g_{i,t}|\le G$, hence
+\[
+ |m_{i,t}|\le\beta_1^t|m_{i,0}|+G(1-\beta_1^t),\qquad
+ \nu_{i,t}\ge\beta_2^t\nu_{i,0},
+\]
+which gives $B_{i,t}$. Sum the smaller bound using the triangle inequality. No smoothness, convergence, local quadratic model, or frozen-feature assumption is used. The loss construction below encloses every parameter point in the resulting box; subtract the measured continuation and apply (\ref{eq:threshold}).
+\end{proof}
+
+For a row $x$, write the radii in tensor form as $\rho_W,\rho_b,\rho_V,\rho_c$. The hidden preactivation is enclosed by
+\[
+ xW+b\ \pm\ \bigl(|x|\rho_W+\rho_b\bigr).
+\]
+Apply monotone tanh to its endpoints, giving $h_j^-,h_j^+$. For each output class, bound every product by
+\[
+ p_{jk}^- =\min\{h_j^-V_{jk}^-,h_j^-V_{jk}^+,h_j^+V_{jk}^-,h_j^+V_{jk}^+\},
+ \qquad p_{jk}^+=\max\{\text{same four products}\}.
+\]
+The logit endpoints are $z_k^\pm=\sum_jp_{jk}^\pm+c_k\pm\rho_{c_k}$. Finally,
+\begin{equation}
+ L=\log\left(1+\sum_{k\ne y}e^{z_k^- -z_y^+}\right),\qquad
+ U=\log\left(1+\sum_{k\ne y}e^{z_k^+ -z_y^-}\right).        \label{eq:lossbox}
+\end{equation}
+The implementation uses stable log-sum-exp. Dependencies between parameters, between examples, and between the two branches are discarded; this is a source of slack, not an assumption of independence.
+
+\paragraph{Implementation boundary.}
+The theorem is in real arithmetic. NumPy endpoints and $2\times10^{-12}$ containment tolerances are numerical checks, not outward-rounded interval certification. A production safe screen would require rigorous rounding or a justified numerical error enclosure before treating (\ref{eq:reject}) as a certificate. At present it never fires, so no candidate was skipped under a numerical guarantee.
+
+\section{What immediate observations cannot determine}
+The next statement isolates an omitted information channel without claiming a general impossibility for fast screening. Its domain is explicitly initialized optimizer states, not demonstrated trained checkpoints.
+
+\begin{proposition}[A 42-step state-pair obstruction]\label{prop:state}
+There exist two initialized states of the same tanh/CE/Adam learner, with one input, five hidden units, two classes, and the same future 42 fit batches, such that their current parameters, coordinate ages, second moments, predictions, every immediate ablation loss, and all current parameter derivatives on fixed data coincide. They differ only in the sign of the first moment of a deletable hidden bias. Deleting that unit leaves width four. For state signs $s\in\{-1,+1\}$,
+\[
+ \D_{42}(-1)>.0115,\qquad \D_{42}(+1)<-.0117.
+\]
+Their initial moments are realizable by norm-bounded input streams to Adam. Reachability of the full states from training this CE network is not established. No predictor using only the common observations can always make the exact non-abstaining sign or $.002$-eligibility decision on this domain.
+\end{proposition}
+\begin{proof}
+All input rows have $x=0$. Four padding units have zero parameters. The fifth unit has bias $b=0$ and outgoing weights $(a,-a)$ with $a=1/2$. Output biases are $(z,-z)$ with $z=0$. Thus the logits are $(d,-d)$, where $d=a\tanh b+z$. Each fit batch has 64 labels of each class; the gate has label zero. Ages are $A=1000$. Let
+\[
+ M=1-.9^{1000},\quad B=1-.999^{1000},\quad
+ u=-\frac{.1(1-(-.9)^{999})}{1.9},\quad
+ V_0=.999(1-.999^{999})+.001(-9u)^2.
+\]
+The deleted bias has $m=sM,\nu=B$. All other coordinates have $m=0,\nu=V_0$. Numerically $B>.6323$ and $V_0>.6315$.
+
+To see bounded-input compatibility, feed the deleted coordinate gradient $s$ for 1000 steps from zero moments. For every other coordinate use gradients $\sigma_i(-1)^t$ for 999 steps, then $-9\sigma_i u$, where $\sigma_i\in\{-1,+1\}$ is fixed and opposite signs are used within each output-class pair. Its final first moment is zero and second moment $V_0$. Every input-vector norm is at most $\sqrt{22}<5$. This verifies the optimizer recurrences only; it does not assert that these vectors arise as past gradients of this network. In particular, additional identities constrain softmax-CE gradients. Parameters are supplied as the specified initial condition.
+
+The deleted branch is stationary because all surviving first moments and balanced-data gradients are zero. In the continuation branch, symmetry preserves the reduced representation above. With $g_z,g_a$ denoting the first coordinate's gradients,
+\[
+ g_z=\tfrac12\tanh d,\qquad g_a=\tanh b\,g_z,\qquad
+ g_b=a\tanh d\,(1-\tanh^2b).
+\]
+We close the induction box $|b_t|<.03$, $|a_t-.5|<.00004$, $|z_t|<.0011$ through $t=42$. Within it, $|d_t|<.0161012$, and
+\[
+ |g_z|<.008051,\quad |g_a|<.000242,\quad |g_b|<.008052=:G_b.
+\]
+The full gradient norm is below $.015$, so clipping is inactive. The bias-corrected second-moment denominator exceeds $.965$ and $1-.9^{1000+t}>.999999$; each displacement is at most $.00311|m_t|$. Consequently
+\begin{align*}
+ |b_t|&<.00311(9+42G_b)<.02905<.03,\\
+ |z_t|&<42(.00311)(.008051)<.001052<.0011,\\
+ |a_t-.5|&<42(.00311)(.000242)<.00003162<.00004.
+\end{align*}
+These strict inequalities close the first-exit induction. Moreover
+$s m_{b,t}\ge .9^tM-G_b(1-.9^t)>0$ for every $t\le42$. The bias denominator is below $1.01$, so $b_t$ moves only in direction $-s$ and
+\[
+ |b_{42}|\ge\frac{.003}{1.01}\left[9M(1-.9^{42})-G_b\{42-9(1-.9^{42})\}\right]>.0256.
+\]
+Using $a_{42}>.49996$ and $|z_{42}|<.001052$ gives $|d_{42}|>.0117$ with sign $-s$. Gate CE is $\log2+\log\cosh d-d$, while deletion CE is $\log2$, hence $\D_s=d_{42}-\log\cosh d_{42}$. Since $\log\cosh d\le d^2/2$ and $|d|<.016102$, the asserted inequalities follow. All current parameter derivatives agree because the present parameters agree; balanced fit gradients are exactly zero.
+\end{proof}
+
+The actual reference implementation gives $+.0126275905$ and $-.0127890881$; resetting the exceptional first moment gives exactly zero. A zero-future-gradient momentum-drift proxy gives $+.0133452171$ and $-.0135257236$, respectively, but is not certified under gradient feedback. The fit/gate label mismatch is deliberate and part of the deterministic construction. It makes no claim about typical class distributions. Safe state-blind methods may abstain or return intervals covering both states; state-aware methods are not ruled out. For a common scalar prediction the worst-case absolute error on this pair exceeds $.0116$.
+
+\section{Frozen development diagnostic and substantive alternative}
+Before new outcomes, \texttt{PROTOCOL.md} fixed four final development states: adaptive-full and fixed-width-32, each at seeds 10111000 and 10111001. Their widths are 20, 23, 32, and 32. We consider every single-unit deletion and one four-unit set chosen by the lowest immediate fit ablation scores, yielding 111 candidates. Unit maturity is deliberately ignored: this is a final-state diagnostic, not replay of actual controller opportunities. Growth candidates are absent. Retained states are inherited exactly, and every branch uses the same original batch generator at epochs 60 and 61. No learning rate or threshold is fitted.
+
+Only \texttt{optdigits.tra}, the saved split IDs and the four development state files are loaded. The official test file, test metrics and pilot states are not used. These checkpoints already reflect earlier training and selection, and $U$ is reused. This is an assumption diagnostic, not fresh benchmark confirmation.
+
+\paragraph{Primary attempt: safe rejection.}
+At $K=0,1,5,21,42$, all 555 candidate and checkpoint combinations and 316,905 per-example enclosures pass, as do all parameter-radius checks. At $K=42$, the bound rejects \textbf{0 of 111} candidates. Loss interval widths range from 59.80 upward, with median 84.84. The largest coordinate radius per candidate is about .732. Combining independent coordinate movement over 64 inputs makes hidden-activation boxes wide; adding independent output-product intervals compounds the looseness. These observations diagnose this bound's failure, not the impossibility of tighter state-aware bounds.
+
+\paragraph{Alternative: reverse the order.}
+The substantive alternative reuses the continuation's final hidden features and logits, then removes the same units:
+\[
+ \widetilde\D_K(J)=R_U(D_JT_K(S))-R_U(T_K(S)).
+\]
+It needs no candidate fitting, but replaces $T_KD_J$ by $D_JT_K$. Its discrepancy includes changes in all surviving parameters, moments, and clipping factors. No commutation or stability assumption is silently imposed. It is tested at the original $\tau_q$ rather than calibrated after seeing outcomes.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Forecast of $\D_{42}$ & Mean absolute error & Max. error & False reject & False retain\\
+\midrule
+Immediate deletion & .004647 & .029375 & 29 & 1\\
+After 1 common update & .004543 & .028564 & 29 & 0\\
+After 5 common updates & .003249 & .017347 & 24 & 2\\
+Train then delete & .004503 & .030737 & 27 & 1\\
+After 21 updates (supplement) & .001564 & .008487 & 17 & 0\\
+\bottomrule
+\end{tabular}
+\caption{Same 111 candidates, including 48 competitive and 63 noncompetitive with continuation at 42 updates. ``False reject'' counts competitive candidates discarded by forecast $>\tau_q$; ``false retain'' counts noncompetitive candidates retained. The 21-update summary was added descriptively after reading the counterpart interface; it does not replace the frozen main endpoint.}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.84\linewidth,height=6cm,xmin=-.012,xmax=.022,ymin=-.011,ymax=.043,
+ xlabel={Realized deletion minus continuation CE, less $\tau_q$},
+ ylabel={Train-then-delete proxy, less $\tau_q$},
+ tick label style={font=\small},label style={font=\small},grid=major,
+ xtick={-.01,-.005,0,.005,.01,.015,.02},ytick={-.01,0,.01,.02,.03,.04},
+ scaled ticks=false, ticklabel style={/pgf/number format/fixed,/pgf/number format/precision=3}]
+\addplot[draw=none,fill=red!7] coordinates {(-.012,0)(0,0)(0,.043)(-.012,.043)} \closedcycle;
+\addplot[black!50,dashed,domain=-.012:.022] {x};
+\addplot[black!55] coordinates {(-.012,0)(.022,0)};
+\addplot[black!55] coordinates {(0,-.011)(0,.043)};
+\addplot[only marks,mark=*,mark size=1.3pt,blue!70!black,opacity=.65] coordinates {
+(-0.0005929708,0.0005289653)
+(0.0051950438,0.0126328624)
+(0.0050314837,0.0165639769)
+(0.0023502250,0.0172243244)
+(-0.0021357720,-0.0010967437)
+(-0.0028003572,0.0072415690)
+(0.0049051994,0.0042956749)
+(0.0116374192,0.0123413048)
+(0.0057960010,0.0049747914)
+(0.0047783406,0.0202476911)
+(0.0018847095,0.0032633618)
+(0.0008782366,0.0095021760)
+(-0.0008291015,0.0112345391)
+(0.0044426444,0.0087917433)
+(0.0043049117,0.0350416540)
+(0.0187758791,0.0241641544)
+(0.0048627116,0.0097941895)
+(0.0029497587,0.0090080405)
+(-0.0054881516,-0.0017132625)
+(0.0004195911,0.0072908070)
+(0.0083833109,0.0383771978)
+(0.0010735866,0.0111115370)
+(0.0011099303,0.0049270932)
+(-0.0013142454,0.0008534095)
+(0.0081575903,0.0107877876)
+(-0.0003975406,0.0006442898)
+(-0.0024777334,0.0064365036)
+(0.0019922048,0.0026562733)
+(-0.0034464468,-0.0014746801)
+(-0.0021006972,0.0003054315)
+(0.0033509366,0.0131269248)
+(0.0003980481,0.0112571388)
+(-0.0029436127,-0.0005547514)
+(-0.0047048099,-0.0032265224)
+(0.0041750644,0.0109165919)
+(0.0005665779,0.0060547598)
+(-0.0022880795,0.0040114112)
+(0.0060396819,0.0237350944)
+(-0.0065547643,0.0067328033)
+(-0.0095187502,-0.0073634779)
+(0.0021539883,0.0089925161)
+(0.0036611676,0.0133381071)
+(0.0044757669,0.0086343808)
+(0.0067321167,0.0105865029)
+(0.0087577118,0.0181703616)
+(-0.0001043648,-0.0009896650)
+(-0.0000831302,-0.0017072170)
+(0.0038763545,0.0088457645)
+(0.0017630596,0.0027932532)
+(0.0017967024,0.0021454733)
+(0.0004083486,0.0058997005)
+(-0.0008267354,-0.0005988075)
+(0.0030712299,0.0029736073)
+(-0.0011041563,0.0016535632)
+(0.0023266593,0.0087083420)
+(-0.0001091425,-0.0009612348)
+(-0.0027842836,-0.0027856403)
+(-0.0030365305,-0.0027879378)
+(-0.0015497187,-0.0012106390)
+(0.0007744228,0.0043245039)
+(-0.0016887393,-0.0006272764)
+(-0.0048277699,-0.0028750076)
+(0.0016825265,0.0008275026)
+(-0.0014579107,0.0003839899)
+(0.0021338556,0.0063419712)
+(0.0019672674,0.0007116914)
+(-0.0012498263,-0.0015215142)
+(0.0012888177,0.0069340007)
+(0.0037000038,0.0056858786)
+(-0.0027240771,-0.0041744310)
+(0.0034034714,0.0089252890)
+(0.0042146338,0.0061607992)
+(-0.0007240819,0.0001762492)
+(0.0003105135,0.0049261599)
+(0.0009719381,0.0037816989)
+(0.0050532876,0.0085686612)
+(0.0046754267,0.0069611487)
+(-0.0012094139,0.0038922918)
+(-0.0017220980,0.0030130891)
+(-0.0003425556,0.0026408338)
+(0.0006607408,0.0022226158)
+(-0.0004275974,-0.0039327779)
+(-0.0020630611,0.0010339502)
+(0.0010264031,0.0019741279)
+(-0.0021410417,-0.0035319264)
+(0.0042787230,0.0054293672)
+(-0.0015311260,0.0054465060)
+(-0.0003711417,0.0022885872)
+(0.0023045130,0.0049220423)
+(0.0014646088,0.0014763674)
+(-0.0009241140,0.0011314188)
+(0.0025920926,0.0033647123)
+(0.0002513610,0.0005828273)
+(0.0024385136,0.0017671696)
+(-0.0015778851,0.0038316626)
+(0.0013117641,0.0063892018)
+(0.0003784171,0.0016014921)
+(0.0039606263,0.0119429699)
+(-0.0003056606,0.0066927114)
+(-0.0029196220,-0.0007386467)
+(0.0008294740,0.0035934854)
+(-0.0028352884,0.0040289262)
+(-0.0008851283,0.0023238918)
+(-0.0028135403,0.0006105914)
+(-0.0015474827,0.0003234094)
+(-0.0024017998,0.0025840183)
+(0.0013751736,-0.0013057169)
+(-0.0003488983,0.0018728555)
+(0.0019462934,0.0022186062)
+(-0.0009985956,-0.0004143528)
+(0.0029855840,0.0119443423)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{The shaded upper-left quadrant contains 27 false rejections. Positive proxy margin would discard a candidate whose realized margin is nonpositive. Correlation (.705) does not control decisions at the threshold.}
+\end{figure}
+
+A compact saved failure is adaptive-full seed 10111000, deleting unit index 0 from width 20: immediate difference $.00283609$, train-then-delete difference $.00152897$, realized difference $.00040703$, against $\tau_1=.001$. The alternative would discard a competitive deletion. Another single deletion changes from proxy $+.00773280$ to realized $-.00555476$. Thus this failure is not confined to roundoff or exact ties.
+
+The one-epoch difference has correlation $.917$ with the two-epoch difference, yet applying the original threshold early falsely rejects 17 competitive candidates. A post-hoc deletion-only ranking by $\D_{21}-.001q$ retains the eventual best eligible deletion at rank one in all four states. This is a four-state descriptive observation, with a much larger deletion menu and no growth branches; it does not validate the experiment line's controller or certify early rank stability. The relevant next check is its full-refit shadow audit, which observes screened-out winners without feeding them back.
+
+\section{Cost and reproducibility}
+The bound costs $O(KP+Ndh+NhC)$ declared arithmetic and reads the initial candidate state plus $N$ gate examples, with no candidate backward pass. Train-then-delete uses one shared continuation forward plus $O(NqC+NC)$ arithmetic per candidate. Both comparisons assume continuation has already been paid for. The zero-gradient drift illustration costs $O(KP)$ plus two gate forwards but is only a synthetic diagnostic.
+
+The saved original kernel ledgers total 7.636 billion declared units for candidate fitting, .276 billion for common continuation fitting, 1.008 billion for all final bounds, and .01467 billion for cached endpoint proxies including their shared forwards. These are operation proxies, not hardware FLOPs. The bound offers no avoided refits, so even a low nominal cost would be pure overhead here. The proxy is cheap and inaccurate at the decision boundary.
+
+A supplementary audit charges ranking, all five checkpoint forwards and bounds, state copies and resizing, assertions and summary arithmetic; total modeled scientific work is 14.625 billion units. Python dispatch, hashing and serialization are represented by elapsed time rather than a scalar-operation conversion. The original entire diagnostic took 2.916 seconds with approximately 82.5 MB peak RSS on the existing M1 Pro/NumPy environment. Its candidate timers include checkpoint copies and evaluations, while screen timers are kernels; they must not be used as end-to-end speedup ratios. Full exhaustive verification is research cost, not demonstrated algorithm savings.
+
+From the project root, use the existing environment:
+\begin{quote}\small\ttfamily
+cd theory\_line\_20261011/round2\\
+../../.venv/bin/python code/finite\_refit\_diagnostic.py\\
+../../.venv/bin/python code/summarize\_diagnostic.py\\
+../../.venv/bin/python research/check\_adam\_state\_obstruction.py
+\end{quote}
+The first two scripts write under \texttt{round2/results}; the third writes its synthetic result beside the proof in \texttt{round2/research}. Raw CSV, JSON, source hashes, the frozen protocol and independent review are retained. Numerical scientific values are reproducible; wall times and whole-file hashes containing them vary. The copied learner is immutable and matches the inspected implementation. First-milestone artifacts and the experiment line are preserved.
+
+\section{Prior art and research decision}
+Finite-step pruning sensitivity is established: ProsPr differentiates masks through several full-network updates and explicitly permits Adam/AdamW \cite{prospr}. BiP uses a retraining-aware bilevel objective with approximate implicit gradients \cite{bip}; TinyFusion optimizes recoverability through shared recovery training \cite{tiny}. These do not supply the present finite-deletion certificate, but rule out presenting optimizer unrolling or recoverability as new principles.
+
+Reachable-parameter sets followed by target-loss enclosures are also established in Abstract Gradient Training and FullCert \cite{agt,fullcert}. Their inspected detailed algorithms use SGD and different perturbation/clipping domains. Discrete Adam Cauchy--Schwarz displacement bounds occur explicitly in Kaiser's public manuscript, whose publication status is unresolved \cite{kaiser}; Gould and Tanaka give a related continuous-time analysis \cite{gould}. The dependence on stored moment history is already explicit in Adam \cite{adam}. Our specialization keeps inherited moments, coordinate ages, actual global clipping, and the exact deletion-versus-continuation threshold. We claim an implementation-faithful reduction, a scoped explicit witness, and documented negative diagnostics; external originality is not established.
+
+\paragraph{Decision.}
+Do not adopt the proposed universal envelope or train-then-delete threshold as a production hard screen. Preserve the theorem as a correctness reference and the state-pair witness as a warning against exact future decisions based only on instantaneous observables. Continue evaluating the experiment line's one-epoch allocation heuristic with matched streams, full-refit shadows, actual final eligibility and total-work accounting. A useful future certificate would need tighter coupled trajectory information and numerical soundness; neither a population guarantee, real-checkpoint reachability of the synthetic witness, nor a useful state-aware safe-screening theorem has been proved here.
+
+\begin{thebibliography}{9}\small
+\bibitem{prospr} Alizadeh et al. \emph{Prospect Pruning: Finding Trainable Weights at Initialization using Meta-Gradients}. ICLR 2022. \url{https://arxiv.org/abs/2202.08132}.
+\bibitem{bip} Zhang et al. \emph{Advancing Model Pruning via Bi-level Optimization}. NeurIPS 2022. \url{https://arxiv.org/abs/2210.04092}.
+\bibitem{tiny} Fang et al. \emph{TinyFusion: Diffusion Transformers Learned Shallow}. CVPR 2025. \url{https://arxiv.org/abs/2412.01199}.
+\bibitem{agt} Sosnin et al. \emph{Abstract Gradient Training}. JMLR 27(128), 2026. \url{https://jmlr.org/papers/v27/25-2206.html}.
+\bibitem{fullcert} Lorenz et al. \emph{FullCert}. GCPR 2024. \url{https://arxiv.org/abs/2406.11522}.
+\bibitem{kaiser} A. Kaiser. \emph{Exploring the Dynamics of Adam}, public manuscript, publication unverified. \url{https://www.alexandrekaiser.com/portfolio/Kaiser-Exploring%20the%20Dynamics%20of%20Adam.pdf}.
+\bibitem{gould} Gould and Tanaka. \emph{Continuous-Time Analysis of Adaptive Optimization and Normalization}. 2024. \url{https://arxiv.org/abs/2411.05746}.
+\bibitem{adam} Kingma and Ba. \emph{Adam: A Method for Stochastic Optimization}. \url{https://arxiv.org/abs/1412.6980}.
+\end{thebibliography}
+\end{document}

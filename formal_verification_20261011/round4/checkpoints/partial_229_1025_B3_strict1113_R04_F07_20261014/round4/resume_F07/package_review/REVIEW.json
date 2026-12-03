@@ -1,0 +1,190 @@
+{
+  "reviewed_utc": "2026-10-14T06:01:43.758315+00:00",
+  "reviewer": "b1_spectral independent packaging read-only review",
+  "scope": "F07 packaging/resource/integration scripts and inherited F06 path-selection policy; no compiler, no canonical edits, no whole-F06 rehash or assurance recheck",
+  "status": "Current observed resource omissions resolved; no missing current proof-path selector found. Remaining definition/dependency binding guards and finalization checks recommended before closure.",
+  "input_bindings": [
+    {
+      "path": "round4/resume_F07/prepare_checkpoint_package.py",
+      "sha256": "3d3204d43431445cdc67c285f82b964ec30a6e237163a0d767f6e758f0c7b701"
+    },
+    {
+      "path": "round4/resume_F07/resource_snapshot.py",
+      "sha256": "cad237d528d783e8a45fe15962f980068486e3cbd8f2372817910df1c4cb1602"
+    },
+    {
+      "path": "round4/resume_F07/integrate_B3.py",
+      "sha256": "7f9fe307e5e97128e5d23bdd6d61bab8ebce4dafc963ba3a40bd51fa312ea35e"
+    },
+    {
+      "path": "round4/resume_F07/verify_checkpoint.py",
+      "sha256": "80a03103b01f3d22492d9ab50c1243c7d2ff1d905613339ac451d29eead2e6e4"
+    },
+    {
+      "path": "round4/recovery_F06/prepare_checkpoint_package.py",
+      "sha256": "12fa81ecdb677f8d1a2f4d8ddab4bd12409bdd0c8fa2da51887d4e4e80a16257"
+    },
+    {
+      "path": "round4/recovery_F06/unified/EXTRA_PATHS.json",
+      "sha256": "85d91462d31d776f7145d90089e2dfd41f0e5e16ff6a328ef8e14ce3560c3f7a"
+    },
+    {
+      "path": "round4/recovery_F06/unified/PACKAGE_POLICY.json",
+      "sha256": "32143810f1e6c93169f9fc3dbf4b507da80d6a2d46feeb06a1fcb57608363d64"
+    },
+    {
+      "path": "scripts/freeze_checkpoint.py",
+      "sha256": "903ae01e4a0ad5ce9e2dbf1f8f8020b0a5ff5c88dcbd6bfe42ce6c55a51cce2d"
+    },
+    {
+      "path": "scripts/build_verify.py",
+      "sha256": "93555c924dbcd789ce488fe5f4dbfab7f45666f53e4ce3d46c0f48e3c4d622c6"
+    },
+    {
+      "path": "scripts/replay_kernel.py",
+      "sha256": "e860d353a8d596b43f9b2fc110b2ff35b8fa1e7bd6556737d7a9484ae8a0b286"
+    },
+    {
+      "path": "scripts/registry_integrate.py",
+      "sha256": "dbceb4b1803b89bb695966dfc9026481ca1c67dd631c763adaf8ecc3bb072376"
+    }
+  ],
+  "worker_receipt_check": {
+    "geometry_receipts": 9,
+    "geometry_seconds": 317.1101272100059,
+    "model_bounds_receipts": 7,
+    "model_bounds_seconds": 223.43969212504453,
+    "unique_worker_receipts": 16,
+    "worker_seconds": 540.5498193350504,
+    "failed_worker_commands": 7,
+    "duplicated_worker_charges": 0,
+    "current_build_commands": 5,
+    "current_build_seconds": 142.4078215849877,
+    "matching_snapshot_seconds": 682.9576409200381,
+    "snapshot_updated_utc": "2026-10-14T05:59:02.402439+00:00",
+    "replay_running_or_future": "Not included in that completed-command snapshot; parent must retain reservation and final receipt."
+  },
+  "findings": [
+    {
+      "id": "F07-PKG-01",
+      "severity": "medium",
+      "status": "resolved_for_observed_current_omission",
+      "file": "round4/resume_F07/resource_snapshot.py",
+      "finding": "Storage selection omits rewritten top-level Lean audit source files. These are new F07 artifacts, although they are correctly selected by freeze_checkpoint.py for the checkpoint.",
+      "observed_omitted_paths": [
+        {
+          "path": "lean/VerifyAll.lean",
+          "logical_bytes": 2266
+        },
+        {
+          "path": "lean/AxiomAudit.lean",
+          "logical_bytes": 133125
+        },
+        {
+          "path": "lean/DependencyAudit.lean",
+          "logical_bytes": 57022
+        }
+      ],
+      "observed_omitted_logical_bytes": 192413,
+      "correction": "Add touched lean/*.lean to the resource set. Also explicitly include any newly created source_inputs/ or provenance/ files: copy2 can preserve a pre-admission mtime, so use baseline path membership or known created-path receipts, not mtime alone. Preserve whole touched-file charging.",
+      "resolution": "Parent added touched top-level lean/*.lean. The observed192413 logical-byte omission is corrected. General future copy2-created source_inputs/provenance guard remains conditional; no additional current missing path was established."
+    },
+    {
+      "id": "F07-PKG-02",
+      "severity": "medium",
+      "status": "resolved",
+      "file": "round4/resume_F07/resource_snapshot.py",
+      "finding": "Geometry receipt stability is named source_unchanged_during_check, but resource aggregation reads only source_unchanged. The initial exit0 baseline source-mutation incident is retained on disk but absent from per-charge metadata.",
+      "correction": "Normalize source_unchanged from either receipt field. Bind geometry/INCIDENT.json by path+hash and annotate attempt_20261014T054556473065Z as source_changed=true, final_assurance_eligible=false; keep exit_code0 and its53.048503834s charge. Unknown initial failure metadata must remain unknown, not inferredtrue. Count exit-code successes distinctly from proof-assurance successes.",
+      "resolution": "Parent normalizes both stability keys and emits a procedural_incident record explicitly excluding the first baseline from final assurance while retaining both costs. Immutable package file hashes will bind INCIDENT.json."
+    },
+    {
+      "id": "F07-PKG-03",
+      "severity": "medium",
+      "status": "integration_guard_gap_before_future_promotion",
+      "file": "round4/resume_F07/integrate_B3.py",
+      "finding": "Theorem types/source hashes/axioms are cross-checked, but definition_bindings are copied into reviews without asserting their current source hash, successful definition-export receipt, exact compiler-print binding or allowed axioms. The subsequent package verifier checks only that each definition source hash and type_log path are present.",
+      "correction": "Before canonical writes, validate every definition binding against the appropriate checked geometry/model definition export and raw log/receipt: declaration+module, current source SHA, exact emitted type/body, receipt exit0 and source-stability/source snapshot, allowed axioms. Bind export file/log/receipt hashes in the recommendation or integration receipt. Keep all definition credit separate from theorem counts. Geometry final/verified_definitions.json and model_bounds/verified_definitions.json deliberately have different schemas; normalize explicitly."
+    },
+    {
+      "id": "F07-PKG-04",
+      "severity": "low",
+      "status": "strengthen_receipt_and_dependency_binding",
+      "file": "round4/resume_F07/integrate_B3.py",
+      "finding": "Dependency auditing is indirectly gated by final build_scope creation and later verified by package membership; integration does not explicitly assert the current direct-dependency domain or hash-bind its compiler command receipt. The canonical proof-source object is also absent from the before/after preserved-field assertion.",
+      "correction": "Before promotion, require direct-dependency declaration names exactly equal verified theorem names, bind technical/lean_direct_dependencies.json, DependencyAudit.lean and the successful dependency-audit command/log hashes. Compare canonical_proof_source alongside canonical_source, statement and statement hash for B3 review and preserved old records."
+    },
+    {
+      "id": "F07-PKG-05",
+      "severity": "low",
+      "status": "future_retry_accounting_guard",
+      "file": "round4/resume_F07/resource_snapshot.py",
+      "finding": "The one current technical/kernel_replay.json is charged once when started after admission. A future failed replay followed by retry would overwrite that receipt and lose the earlier duration unless separately preserved and selected. No such failed replay was observed in this review.",
+      "correction": "For each replay attempt retain an immutable attempt receipt in unified/replay*/; aggregate those receipts once using a stable attempt identity. Keep current technical/kernel_replay.json as the active summary without double charging the same attempt. Worker receipts currently sum correctly."
+    },
+    {
+      "id": "F07-PKG-06",
+      "severity": "low",
+      "status": "finalization_boundary_clarity",
+      "file": "round4/resume_F07/prepare_checkpoint_package.py",
+      "finding": "F07 recursion selects files existing at preparation time. The immutable checkpoint cannot contain a subsequently created CHECKPOINT_VERIFICATION.json or updated post-freeze resource snapshot without a separate closure record. RESOURCE_SNAPSHOT also measures its own previous serialized size before replacement.",
+      "correction": "Run final preparation after reviews/integration/replay receipts exist, assert required current files explicitly, then freeze. Keep post-freeze verification/resource evidence outside the immutable package and bind both final manifest SHA and closure receipt SHA in the final handoff. Label each resource snapshot time/scope; account for its own changed serialized size (or conservatively reserve a stated metadata margin), rather than treating a pre-freeze snapshot as the final physical footprint."
+    }
+  ],
+  "required_final_path_assertions": [
+    "lean/Project/BirthWitnessGeometry.lean",
+    "lean/Project/BirthWitnessSpectral.lean",
+    "lean/Project/BirthWitnessModel.lean",
+    "lean/Project/BirthWitnessBounds.lean",
+    "lean/VerifyAll.lean",
+    "lean/AxiomAudit.lean",
+    "lean/DependencyAudit.lean",
+    "round4/resume_F07/geometry/INCIDENT.json",
+    "round4/resume_F07/geometry/final/verified_definitions.json",
+    "round4/resume_F07/geometry/final/actual_types_and_axioms.log",
+    "round4/resume_F07/geometry/final/actual_definition_types_and_axioms.log",
+    "round4/resume_F07/model_bounds/verified_theorems.json",
+    "round4/resume_F07/model_bounds/verified_definitions.json",
+    "round4/resume_F07/corpus/proof_fidelity/FULL_PARENT_COMPLETION_RECOMMENDATIONS.json",
+    "round4/resume_F07/unified/INTEGRATION_RECEIPT.json",
+    "round4/resume_F07/unified/MODULE_MANIFEST.json",
+    "round4/resume_F07/unified/build/build_commands.json",
+    "round4/resume_F07/unified/build/axiom_audit.log",
+    "round4/resume_F07/unified/build/dependency_audit.log",
+    "round4/resume_F07/unified/replay/kernel_replay.log",
+    "round4/resume_F07/unified/PACKAGE_POLICY.json",
+    "round4/resume_F07/unified/EXTRA_PATHS.json",
+    "round4/resume_F07/RESOURCE_SNAPSHOT.json",
+    "round4/resume_F07/package_review/REVIEW.json",
+    "round4/resume_F07/package_review/REVIEW.md",
+    "round4/recovery_F06/unified/EXTRA_PATHS.json",
+    "round4/recovery_F06/unified/PACKAGE_POLICY.json",
+    "technical/verified_declarations.json",
+    "technical/lean_direct_dependencies.json",
+    "technical/kernel_replay.json"
+  ],
+  "coverage_passes": [
+    "All F07 files including every attempt source/log/receipt, source snapshots, source mapping, definition exports, corpus full-read review and mutation incident are recursively selected.",
+    "Current four Lean proof sources, actual theorem types/axioms, dependency inputs/output and replay are also covered by stock freeze selection after integration.",
+    "Inherited F06 policy intentionally retains its26 private project oleans and registry backups; these are lineage, not new proof evidence or dependency-cache rebuilds. Do not silently reinterpret the historical policy as excluding them.",
+    "The F06 EXTRA_PATHS.json itself is not in its own list, but stock freeze selects its unified directory through accepted B1/B2 independent review evidence. Explicitly asserting it removes this indirect dependency.",
+    "Full claim source/proof inputs are hash-matched under source_inputs; the scripts do not claim whole-project semantic completion or a second independent kernel."
+  ],
+  "storage_assessment": {
+    "logical_vs_allocated_distinguished": true,
+    "physical_total_certified": false,
+    "reason": "st_blocks sums reported file allocation, with APFS sharing/compression/metadata overhead explicitly unknown. Comparing both known measures with512MiB is a useful observed-file guard, not a proof of total physical-volume delta. Add omitted known files and retain that caveat.",
+    "no_whole_F06_rehash_performed": true
+  },
+  "canonical_or_compiler_changes_performed": false,
+  "resolved_followup_utc": "2026-10-14T06:02:48.314322+00:00",
+  "reviewed_resource_revision": {
+    "path": "round4/resume_F07/resource_snapshot.py",
+    "sha256": "cad237d528d783e8a45fe15962f980068486e3cbd8f2372817910df1c4cb1602",
+    "changes_confirmed": [
+      "Touched top-level lean/*.lean included",
+      "Both worker source-stability keys normalized",
+      "Explicit procedural-incident entry excludes first baseline from final assurance and charges both commands"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+--- before/durability.py
++++ durability.py
+@@ -4,6 +4,7 @@
+ owns pre-call reservations, full snapshots, crash evidence, and cohort integrity.
+ No call is automatically retried, including a call with a verified old receipt.
+ """
++import codec_bounds
+ from diagnostics import exception_summary
+ from bounded_events import (BoundExceeded, CheckedCounters, bounded_read,
+                             checked_scalar, CONTROL_BYTES, SOURCE_BYTES, EVENTS)
+@@ -70,6 +71,7 @@
+ 
+ 
+ def _json(value):
++    codec_bounds.take('codec')
+     try:
+         return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode('utf-8')
+     except (ValueError, TypeError, OverflowError) as exc:
+@@ -442,6 +444,7 @@
+             raise Blocked('bounded Journal read failed: ' + str(path)) from exc
+ 
+     def _hash(self, payload):
++        codec_bounds.take('array_hash')
+         self.io['hashed_bytes'] += len(payload)
+         return _digest(payload)
+ 

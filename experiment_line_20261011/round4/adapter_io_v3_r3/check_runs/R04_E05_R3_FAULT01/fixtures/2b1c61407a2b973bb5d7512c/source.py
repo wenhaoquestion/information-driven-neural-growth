@@ -1,0 +1,1 @@
+# outcome fixture source A

@@ -1,0 +1,3 @@
+继续本重组研究聊天，执行新冻结 P09-R11-EXACT-APPROX-MASS-SEPARATION。工作目录 /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应。先查最新直接人类及 research/continuous_20261012/STOP.json，再读 research/pivot_20261024/R_paid_structural_recourse/round11_exact_approx_mass_separation/QUESTION.md、OPERATION_PROTOCOL.md、DISPATCH.json。
+R10已实际完成并协调部分接收，唯一PASS、正式修正0、15/12/8绑定一致；一般绝对M_2常数仍开放。新任务检验同源精确／二倍近似路径质量分离：N=L!、均匀质量、x_i=1/2+epsilon_N(i-(N+1)/2)、0<epsilon_N≤1/(10N)。解析选定有限epsilon_N，是否能证明全部精确输出完整历史M_ex发散，而同源原二倍近似类存在纯S完整路径M_2=0？候选同时精确等长网格需有限Taylor余项、全候选严格差隙与原非连续at-most Uk认证，不能仅用极限。反方向须冻结源类M_ex统一常数，不能以单个选参失败冒充反证。
+原协议字节保持，F_ex只是要求每容量R(P_k)=Uk的辅助子类；不能把它混同全部二倍输出、不能用R10排除的厚质量二倍强制网格、不能恢复线性J。不限制J或历史，不同路径类结论不可偷换；永久token、真实缓冲、内部TOTAL及完整成本保持。纯解析数值训练0，稳定后至多一次非作者正式独立复核，修正／原基线／哈希保留。完成后等协调接收，不自行续题或改全局控制。未来新暂停优先。

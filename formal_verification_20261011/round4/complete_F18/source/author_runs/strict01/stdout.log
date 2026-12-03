@@ -1,0 +1,91 @@
+Project/CenteredUtilityEnvelope.lean:71:12: error: linarith failed to find a contradiction
+C : Type u_1
+inst✝¹ : Fintype C
+inst✝ : Nonempty C
+z u : C → ℝ
+y : C
+h :
+  0 < ∑ k, softmax z k * Real.exp (-u k) ∧
+    -maximum u ≤ Real.log (∑ k, softmax z k * Real.exp (-u k)) ∧
+      Real.log (∑ k, softmax z k * Real.exp (-u k)) ≤ -minimum u
+a✝ : u y + Real.log (tiltedSum z u) < u y - maximum u
+⊢ False
+failed
+Project/CenteredUtilityEnvelope.lean:71:32: error: linarith failed to find a contradiction
+C : Type u_1
+inst✝¹ : Fintype C
+inst✝ : Nonempty C
+z u : C → ℝ
+y : C
+h :
+  0 < ∑ k, softmax z k * Real.exp (-u k) ∧
+    -maximum u ≤ Real.log (∑ k, softmax z k * Real.exp (-u k)) ∧
+      Real.log (∑ k, softmax z k * Real.exp (-u k)) ≤ -minimum u
+a✝ : u y - minimum u < u y + Real.log (tiltedSum z u)
+⊢ False
+failed
+Project/CenteredUtilityEnvelope.lean:136:28: error: Application type mismatch: The argument
+  Nat.cast_nonneg ?m.32
+has type
+  0 ≤ ↑?m.32
+but is expected to have type
+  0 ≤ ∑ i, v i
+in the application
+  abs_of_nonneg (Nat.cast_nonneg ?m.32)
+Project/CenteredUtilityEnvelope.lean:166:4: error: linarith failed to find a contradiction
+case hδ
+C : Type u_1
+I : Type u_2
+inst✝³ : Fintype C
+inst✝² : Nonempty C
+inst✝¹ : Fintype I
+inst✝ : Nonempty I
+z : I → C → ℝ
+v : C → ℝ
+t : I → ℝ
+y : I → C
+i : I
+h :
+  |crossEntropy (fun k => z i k - Real.tanh (t i) * v k) (y i) - crossEntropy (z i) (y i)| ≤
+      √2 * |Real.tanh (t i)| * l2Norm (centeredVector v) ∧
+    √2 * |Real.tanh (t i)| * l2Norm (centeredVector v) = √2 * |Real.tanh (t i)| * l2Norm (centeredVector v)
+a✝ :
+  √2 * ‖WithLp.toLp 2 (centeredVector v)‖ * |Real.tanh (t i)| <
+    |crossEntropy (fun k => z i k - Real.tanh (t i) * v k) (y i) - crossEntropy (z i) (y i)|
+⊢ False
+failed
+Project/CenteredUtilityEnvelope.lean:183:59: error: typeclass instance problem is stuck
+  Nonempty ?m.228
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `Nonempty` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+Project/CenteredUtilityEnvelope.lean:203:2: error: linarith failed to find a contradiction
+d n : ℕ
+S : SourceState d (n + 1)
+x : Fin d → ℝ
+r : Fin (n + 1)
+y : Fin 6
+h :
+  |crossEntropy
+          (fun k =>
+            stateLogits S.core (augment x) k -
+              (fun k => activation (augment x) (incomingParameters S.core r) * classCenteredRow S r k) k)
+          y -
+        crossEntropy (stateLogits S.core (augment x)) y| ≤
+    √2 * (|activation (augment x) (incomingParameters S.core r)| * l2Norm (classCenteredRow S r))
+he : centeredContribution S x r = fun k => activation (augment x) (incomingParameters S.core r) * classCenteredRow S r k
+a✝ :
+  √2 * l2Norm (classCenteredRow S r) * |activation (augment x) (incomingParameters S.core r)| <
+    |crossEntropy (fun k => stateLogits S.core (augment x) k - centeredContribution S x r k) y -
+        crossEntropy (stateLogits S.core (augment x)) y|
+⊢ False
+failed
+Project/CenteredUtilityEnvelope.lean:214:2: error: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`

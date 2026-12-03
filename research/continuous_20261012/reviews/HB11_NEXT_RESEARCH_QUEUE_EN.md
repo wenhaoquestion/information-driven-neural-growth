@@ -1,0 +1,13 @@
+# HB11 next work queue
+
+Continue actual active work; no duplicate assignments. CONTROL/STOP and later human instructions control.
+
+- Theory R04-E05-PAYLOAD-THEORY-01 is running on the immutable E05v1 numerical/payload contract. Await exact source tree/array/metadata/temporary/storage bounds or specific gaps. No real data or target imports. Do not wait cyclically on representation-only changes.
+- Experiment R04-E05-IO-FEASIBILITY-01 source repair is active under HB10 policy. Read accepted cache review (manifest46fd40317fd9536c6531b41cda7fb1cd3f195d316c41b45876a1048dae574a3f); carry E05-CR01negative coverage and CR02callable-hold scope accurately into the new freeze. Existing source permission does not admit tests/training. Review final source and fault-first plan before a newly bound small admission. No current DIAG01 may execute.
+- Formal F07 is packaging a PARTIAL B3 result: strict/source fidelity passed, both full600s and delta430s fresh replay attempts timed out. Preserve32accepted originals, no B3 promotion. Root HB11_B3_INTAKE and HB11_REPLAY_TIMEOUT_DELTA contain binding. New completed package needs manifest/resource/registry delta intake; do not reprove B3 or reassign while owner active.
+- After F07 is actually idle, next formal task should first diagnose the replay cost from checker/import behavior and retained source/build evidence, then choose one bounded reproducible recovery route. Avoid identical timeout extension loops. New4modules have22Project ancestors plus shared external Mathlib imports; this is a static graph, not measured cause. A successful scoped proof/dependency replay composed with unchanged accepted F06 can satisfy HB11_COMPOSED_REPLAY_CRITERIA_EN, but neither failed attempt does.
+- O3 exact next lemma remains in resume_F07/O3_NEXT_LEMMA_PLAN.md; it is genuine independent mathematical work if replay analysis is pending. Full actual two-newborn bridge and finite-step gap must be proved, no helper-count substitution.
+- Accept semantic corpus expansion at HB11_CORPUS_F07_INTAKE snapshots:87sources22682lines, zero new original proofs. Replace stale next_priority_paths that still list completed932line sources. Remaining exact tasks include all-zero dead-neuron edge, Brier split curvature and historical program-work bridges,24event fixed-pair/release assumptions and genuinely unread includes. Do not automatically turn source variants into canonical proved records.
+
+Coordinator heartbeat continues. Both acceptance gates remain unmet; all previously exposed data, adverse results and cumulative costs persist. No global stop is implied by the failed replay substep.
+

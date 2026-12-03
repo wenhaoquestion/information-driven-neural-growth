@@ -1,0 +1,16 @@
+# HB10 follow-up queue
+
+Latest authority is RESUME01, supported by the originating human messages in HB10_HUMAN_AUTHORIZATION_RECHECK.json. All global acceptance gates remain unmet; new STOP always overrides active work.
+
+- Formal F06 integrated229/1025 checkpoint is accepted via HB10_ACCEPTED_INTAKES.json:32 complete original proofs,1 checked refutation,196unfinished. B1/B2 promotions only. Current F07 B3/corpus assignment remains active; do not duplicate it or restart retired parent.
+- Semantic229 ridge registration is accepted as pending, zero proof credit. Recommended next bound full-source passes are neural_experiments.tex233lines, phase3/main.tex472lines and findings.tex227lines,932 total (exact hashes in HB10_SEMANTIC_229_INTAKE). This is optional prioritization within the already assigned corpus batch, not a competing writer/new task.
+- E04 immutable package is an accepted bounded partial engineering checkpoint with50functional checks and5/6traces, not a full-pipeline pass. Two source-derived failure blockers require repair. Combined object-verification counters include both entry and tail work.
+- E05 v1 is an unexecuted source proposal; manifest9259c3d6ecd0c4dcaabece7a635498b3648cee31ddebc4e42cf4a5334d1a20d6 verified33members403303bytes. No diagnostic lease exists. Do not run its held command or assume earlier proposed30s/16MiB authorizes it.
+- Coordinator is adjudicating one local single-use-attempt/publication repair in response to R04-E05-M002. Continue the same E05 source-only task through a disjoint revision after the final decision. Independent failure/source review must precede a newly bound fault-first diagnostic. A minimal future cache diagnostic and complete natural120-epoch three-arm/all-unit pipeline remain distinct milestones. No real-data work follows automatically.
+- The single-root full primitive call envelope is6313 after adding the zero-numerical-charge cohort/fitting_complete call;6312 was the fit/utility subtotal. Natural tiny upper envelope1579 remains conditional. Administrative supervisor certificate writes are not numerical calls. Neither count is a time/storage certificate.
+- Explicitly reevaluate the strict full-history byte-check policy if metadata repair cannot make the bounded pipeline feasible. Its quadratic lower bound remains; don't extend timeouts repeatedly or let storage tooling replace the research question. Any future boundary revision must state detection timing/threat model before execution and preserve final evidence integrity and failed-attempt costs.
+
+Worker-side delivery limitation: theory's R04-E04-THEORY-M001 was rejected by automatic approval review for destination-authorization evidence; it was not delivered or retried, and M002 was not attempted. The root independently read/checked its immutable files and reread the actual original human collaboration authorization and later resume. Do not relay the rejected prompt through a workaround or report it as delivered. Any own future messages require their own authorization/scope check. Shared-file intake is already complete.
+
+Every new update requires exact artifact identities and actual receipts. Complete source-derived claims are distinct from runtime reproductions. Existing negative scientific results and exposure boundaries remain unchanged.
+

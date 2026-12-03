@@ -1,0 +1,118 @@
+Project/DeletionEndpoints.lean:54:77: error: unsolved goals
+d h : ℕ
+S : SourceState d h
+E : SourceBatch d
+⊢ (∑ b,
+        crossEntropy
+          (logits (augment (E.inputs b)) (incomingParameters S.core) (outgoingParameters S.core)
+            (biasParameters S.core))
+          (E.labels b)) /
+      ↑(Fintype.card (Fin E.size)) =
+    (∑ b,
+        crossEntropy
+          (logits (augment (E.inputs b)) (incomingParameters S.core) (outgoingParameters S.core)
+            (biasParameters S.core))
+          (E.labels b)) /
+      ↑E.size
+Project/DeletionEndpoints.lean:55:68: error: This simp argument is unused:
+  Fintype.card_fin
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [meanCE, batchMean, evaluationCE, batchLoss, liftBatch, rowCE, stateLogits]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Project/DeletionEndpoints.lean:176:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  deleteById (rowTranslate ?a ?S) ?id ?hid
+in the target expression
+  sourceTrain B (deleteById (rowTranslate a S) ↑j ⋯) K =
+    rowTranslate (survivorTranslation S ↑j ⋯ a) (sourceTrain B (deleteById S ↑j ⋯) K)
+
+d n : ℕ
+a : Fin (n + 1) → ℝ
+B : ℕ → SourceBatch d
+S : SourceState d (n + 1)
+j : OriginalId S
+K : ℕ
+⊢ sourceTrain B (deleteById (rowTranslate a S) ↑j ⋯) K =
+    rowTranslate (survivorTranslation S ↑j ⋯ a) (sourceTrain B (deleteById S ↑j ⋯) K)
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    j
+  has type
+    OriginalId S
+  but is expected to have type
+    { j // j ∈ Set.range (rowTranslate a S).ids }
+  in the application
+    ↑j
+Project/DeletionEndpoints.lean:210:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  rowCE (deleteById (rowTranslate ?a ?S) ↑?j ⋯) ?x ?y
+in the target expression
+  rowCE (deleteById (rowTranslate a S) ↑j ⋯) (E.inputs i) (E.labels i) -
+      rowCE (rowTranslate a S) (E.inputs i) (E.labels i) =
+    rowCE (deleteById S ↑j ⋯) (E.inputs i) (E.labels i) - rowCE S (E.inputs i) (E.labels i)
+
+d n : ℕ
+a : Fin (n + 1) → ℝ
+S : SourceState d (n + 1)
+E : SourceBatch d
+j : OriginalId (rowTranslate a S)
+i : Fin E.size
+⊢ rowCE (deleteById (rowTranslate a S) ↑j ⋯) (E.inputs i) (E.labels i) -
+      rowCE (rowTranslate a S) (E.inputs i) (E.labels i) =
+    rowCE (deleteById S ↑j ⋯) (E.inputs i) (E.labels i) - rowCE S (E.inputs i) (E.labels i)
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    j
+  has type
+    OriginalId (rowTranslate a S)
+  but is expected to have type
+    { j // j ∈ Set.range S.ids }
+  in the application
+    ↑j
+Project/DeletionEndpoints.lean:217:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  rowCE (recoveredById ?B (rowTranslate ?a ?S) ?j ?K) ?x ?y
+in the target expression
+  rowCE (recoveredById B (rowTranslate a S) j K) (E.inputs i) (E.labels i) -
+      rowCE (fullContinuation B (rowTranslate a S) K) (E.inputs i) (E.labels i) =
+    rowCE (recoveredById B S j K) (E.inputs i) (E.labels i) - rowCE (fullContinuation B S K) (E.inputs i) (E.labels i)
+
+d n : ℕ
+a : Fin (n + 1) → ℝ
+B : ℕ → SourceBatch d
+S : SourceState d (n + 1)
+K : ℕ
+E : SourceBatch d
+j : OriginalId (rowTranslate a S)
+i : Fin E.size
+⊢ rowCE (recoveredById B (rowTranslate a S) j K) (E.inputs i) (E.labels i) -
+      rowCE (fullContinuation B (rowTranslate a S) K) (E.inputs i) (E.labels i) =
+    rowCE (recoveredById B S j K) (E.inputs i) (E.labels i) - rowCE (fullContinuation B S K) (E.inputs i) (E.labels i)
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    j
+  has type
+    OriginalId (rowTranslate a S)
+  but is expected to have type
+    OriginalId S
+  in the application
+    recoveredById B S j
+Project/DeletionEndpoints.lean:221:76: error: unsolved goals
+d n : ℕ
+a : Fin (n + 1) → ℝ
+S : SourceState d (n + 1)
+E : SourceBatch d
+⊢ (fun j => batchMean E (stableImmediateRows S E j)) = fun j => batchMean E (stableImmediateRows S E j)
+Project/DeletionEndpoints.lean:227:84: error: unsolved goals
+d n : ℕ
+a : Fin (n + 1) → ℝ
+B : ℕ → SourceBatch d
+S : SourceState d (n + 1)
+K : ℕ
+E : SourceBatch d
+⊢ (fun j => batchMean E (stableRecoveredRows B S K E j)) = fun j => batchMean E (stableRecoveredRows B S K E j)

@@ -1,0 +1,81 @@
+# Round 2: finite-refit pruning prior art
+
+Date: 2026-10-11. Scope: the round-2 dispatch and the actual `experiment_line_20261011/code/adaptive.py`, both inspected. This is a targeted primary-source comparison, not an exhaustive novelty search. Round-1 bibliography is left intact. A second reader independently inspected the pruning/unrolling papers below. “Not established in the inspected material” does not mean absent from all literature.
+
+## Finding and actual interface
+
+The broad ideas of pruning for recoverability, differentiating through several training steps, and enclosing future training loss through reachable parameter sets are established. Adam coordinate-displacement bounds and coherent pruning of optimizer state also have explicit precedents. A plausible distinct question is whether a **cheap, candidate-specific enclosure for this exact clipped, inherited-state Adam branch** is tight enough to save actual refit work. Neither writing Adam into an unrolled map nor composing elementary parameter and loss bounds is, by itself, a novelty claim.
+
+The inspected learner has trainable tanh hidden weights/biases and a trainable softmax readout. Deleting a neuron slices its coordinates from parameters, first/second moments, and coordinate ages; retained states survive. Each future update clips the **whole gradient's Euclidean norm** at 5, updates Adam moments with beta1=0.9 and beta2=0.999, uses coordinatewise age-dependent bias correction and epsilon=1e-8, and moves all surviving parameters. The comparison is deletion followed by K minibatch updates versus continuation followed by the same K updates, scored by empirical structure-split CE and width. It is not frozen-feature refitting, stationary optimization, or population-risk prediction.
+
+The interface proposes (A) a displacement-to-loss enclosure without candidate backpropagation, and (B) deleting from the already-trained continuation as a cheap proxy for training the deleted model. A is a specialized reachability calculation; B is an order-of-operations approximation unless its discrepancy is controlled.
+
+## Closest pruning and finite-step algorithms
+
+### ProsPr: direct antecedent for optimizer-unrolled structural sensitivity
+
+**Alizadeh et al., “Prospect Pruning: Finding Trainable Weights at Initialization using Meta-Gradients,” ICLR 2022.** Inspected §3.1, Eqs. (3)–(12), Algorithm 1, §3.2 and experimental settings. It masks initial weights, performs M full-network training updates, differentiates the final loss with respect to the initial mask, ranks the resulting saliencies, rewinds, and trains the selected subnetwork. Typical small-image experiments use M=3. The formal updates are SGD, but footnote 1 explicitly permits any differentiable update and footnote 3 names Adam/AdamW. Its first-order variant drops update-Jacobian/Hessian factors. Thus hidden-weight movement, multiple future steps, and differentiable Adam extensions are already within its scope. Exact meta-gradients require retained unroll state and reverse differentiation; its approximation still runs the forward training steps. This is local mask sensitivity at initialization, not a certified finite-neuron-deletion loss interval from inherited moments/ages and global clipping. Official README was inspected; the complete repository was not audited. [Full paper](https://arxiv.org/html/2202.08132), [official implementation](https://github.com/mil-ad/prospr).
+
+### BiP: retraining-aware bilevel pruning, not a finite-horizon certificate
+
+**Zhang et al., “Advancing Model Pruning via Bi-level Optimization” (BiP), NeurIPS 2022.** Inspected §3 and Appendix B, including Theorem 1/Proposition 1. The mask objective is evaluated at retrained weights; a stationarity-based implicit gradient is simplified using an explicit Hessian-free assumption and bilinear masking. Its implementation alternates one lower-level SGD update with mask updates; expanded appendix compares 1/3/5 lower-level steps. All surviving weights may move, and structured masks are covered. The theorem concerns an approximate stationary-response hypergradient, not an enclosure for the realized K-step loss. The Hessian-free simplification cannot silently be transferred to this tanh network. No inherited Adam moments, coordinate ages, or global clipping analysis was located in the inspected sections. Computational cost includes repeated lower-level training and mask optimization. [Full paper](https://arxiv.org/html/2210.04092).
+
+### TinyFusion: recoverability matters, but its optimization is different
+
+**Fang et al., “TinyFusion: Diffusion Transformers Learned Shallow,” CVPR 2025.** Inspected §§3.1–3.2, Eqs. (2)–(7), §6 and supplementary optimizer settings. The objective explicitly includes post-pruning recovery. It jointly learns categorical layer-mask distributions and shared LoRA recovery updates using Gumbel-Softmax/straight-through estimation; full-weight recovery is also ablated. Selected masks are then fine-tuned separately. This is not differentiation through candidate-specific finite-K optimizer trajectories. Hidden representations move. Supplementary settings use AdamW and clipping 1.0, but those settings do not constitute a theorem about inherited moments, ages, or clipped-Adam pruning error. Cost includes joint mask/recovery training and final fine-tuning. [Full paper](https://arxiv.org/html/2412.01199).
+
+### Short retraining and misleading “lookahead” terminology
+
+**Feng, Tao and Wang, “Is Oracle Pruning the True Oracle?,” arXiv:2412.00143, inspected current 2026 revision, Appendix E/Fig. A6.** Candidate evaluation after 10% of full retraining is empirically more predictive of final performance. The learning-rate schedule is compressed to that duration, not simply truncated at its first 10%. This directly precedes short-retraining evaluation, but supplies empirical association rather than deterministic future-loss bounds. [Appendix E](https://arxiv.org/html/2412.00143#A5).
+
+**Park et al., “Lookahead: A Far-sighted Alternative of Magnitude-based Pruning,” ICLR 2020.** Inspected §2/Eq. (4). Its lookahead concerns distortion of a three-layer linear operator while other weights stay fixed. It looks across layers, not forward through optimizer time; subsequent experimental retraining does not change that distinction. [Full paper](https://arxiv.org/pdf/2002.04809).
+
+### NIRVANA: read the exact Adam claim carefully
+
+**Ai et al., NIRVANA, arXiv:2509.14230.** Inspected current Appendix A.8 and Proposition 3.1/E.1. Despite Adam-based NTK terminology, the analysis replaces Adam with continuous-time SignGD. The proposition bounds a pruning-time scalar proxy, the L1 norm of a parameter gradient, under a local Hessian bound and nondegenerate group saliency. It does not bound K-step loss or propagate Adam's moments, ages, and global clipping. The paper itself qualifies this as conditional local stability and acknowledges arbitrarily loose bounds. This is relevant optimizer-oriented pruning, but not the certificate contemplated here. [Full paper and appendices](https://arxiv.org/html/2509.14230).
+
+## Closest theorem-level certification precedents
+
+### Abstract Gradient Training: reachable sets already certify future objectives
+
+**Sosnin, Wicker, Collyer and Tsay, “Abstract Gradient Training,” JMLR 27(128), 2026.** Inspected §§4.1–5.3, Theorem 2, Algorithm 1, §6.4.2/Theorem 8 and §6.5. For a fixed training procedure, it encloses reachable parameters under training-data perturbations and then bounds any target objective over that enclosure. This is the same general proof pattern as displacement followed by a loss enclosure. Its detailed recurrence/algorithm uses SGD with bounded forward/backward passes at each step; a broad first-order/Adam applicability statement is not a developed inherited-state Adam implementation. Its analyzed clipping is **per-sample elementwise truncation**, not the learner's global norm clipping. The perturbation domain is data poisoning/addition/removal, not hidden-unit deletion. Hidden parameters do move. Work scales with the training horizon and repeated bound propagation, so it is not the proposed no-candidate-backprop screen. The paper discusses growing overapproximation, horizon/batch tradeoffs, and multiclass-CE tightness difficulties. Full implementation was not audited. [Published paper](https://jmlr.org/papers/v27/25-2206.html), [full PDF](https://jmlr.org/papers/volume27/25-2206/25-2206.pdf).
+
+### FullCert: compose training and inference abstractions
+
+**Lorenz, Kwiatkowska and Fritz, “FullCert,” GCPR 2024; inspected arXiv v2.** Inspected §§3.1–3.4, Eqs. (6)–(11), §4 and limitations; not every appendix proof. It unrolls training and inference as a computational graph and composes sound abstract operators. SGD updates produce parameter intervals, which are propagated through affine maps, monotone activations and log-softmax/CE calculations. Thus interval affine arithmetic, activation endpoint bounds, and passing a training-reachable parameter box into an output/loss bound are direct precedents. All weights can move. The inspected development uses SGD, not inherited-state Adam or this clipping rule. Computation includes bounded forward/backward passes through training; interval expansion limits long horizons. Its implementation also distinguishes mathematical soundness from floating-point implementation limitations. [Full paper](https://arxiv.org/pdf/2406.11522).
+
+## Adam displacement and state: inherited facts, not new principles
+
+**Kingma and Ba, “Adam,” Algorithm 1 and §§2–2.1.** The update explicitly depends on first/second moment histories and their bias correction. Equal parameters and equal current gradients therefore do not specify equal next updates. An example that discards histories must be framed as a limitation of that chosen statistic; it is not an impossibility for a learner that already retains its state. Approximate step-size intuition must not substitute for a verified bound in this application. [Original paper](https://arxiv.org/pdf/1412.6980).
+
+**Gould and Tanaka, “Continuous-Time Analysis of Adaptive Optimization and Normalization,” 2024.** Inspected §2/Proposition 1, §3.1/Theorem 1 and Appendix D. A weighted Cauchy–Schwarz argument gives a parameter-update bound and stable/unstable hyperparameter regimes in their continuous-time Adam approximation. This directly anticipates loss/architecture-independent Adam displacement control. Their framework explicitly does not model stochastic gradients, although experiments include minibatches. It is not an exact theorem for the present discrete, clipped, inherited-state implementation. [Full paper](https://arxiv.org/pdf/2411.05746).
+
+**Alexandre Kaiser, “Exploring the Dynamics of Adam,” public manuscript.** Inspected original PDF §4, Proposition 1/proof and Proposition 2. Weighted Cauchy–Schwarz applied to exact discrete gradient histories bounds coordinate steps; the stated default-parameter bound is about 7.3 times the learning rate. Proposition 2 bounds residual drift after gradients become identically zero. **Source status:** the PDF uses a JMLR template but says “Published N/A”; no journal publication is asserted here. It is a useful explicit algebraic antecedent, not a verified peer-reviewed result. No structural pruning/loss-screening guarantee is supplied. [Original manuscript](https://www.alexandrekaiser.com/portfolio/Kaiser-Exploring%20the%20Dynamics%20of%20Adam.pdf).
+
+For clarity, the elementary finite-age form of that discrete argument, with zero initial moments and age a, is
+
+\[
+ |\Delta\theta_a|\leq\eta_a
+ \frac{\sqrt{1-\beta_2^a}}{1-\beta_1^a}
+ \frac{1-\beta_1}{\sqrt{1-\beta_2}}
+ \sqrt{\sum_{r=0}^{a-1}(\beta_1^2/\beta_2)^r}.
+\]
+
+Positive epsilon can only reduce the quotient. This is an algebraic restatement, not a proposed new theorem. A state-conditioned radius can additionally exploit the **known** surviving moments and bounded future gradients, but its consistency assumptions must be explicit. Arbitrarily chosen moment pairs need not be reachable Adam histories. Global clipping bounds future coordinate gradients; it does not make each Adam update at most one learning rate.
+
+**Official 3D Gaussian Splatting implementation, current source inspected 2026-10-11.** `training_setup`, `_prune_optimizer`, `prune_points` and `cat_tensors_to_optimizer` use Adam, slice `exp_avg`/`exp_avg_sq` with removed primitives, preserve retained optimizer state, and initialize appended moments to zero. This is engineering precedent for optimizer-state surgery during structural adaptation, outside the hidden-neuron setting. PyTorch's retained step value is not the current learner's coordinate-age convention. No finite-step loss guarantee follows; repository history was not audited to date individual lines. [Official source](https://github.com/graphdeco-inria/gaussian-splatting/blob/main/scene/gaussian_model.py).
+
+## Consequences for round-2 claims and diagnostics
+
+1. **Finite-step unrolling is established.** A gate derivative through Adam may be useful, but ProsPr already explicitly permits it. A local derivative also needs a finite-deletion remainder argument before it becomes a safe deletion certificate.
+2. **Masks and actual deletion must match.** A zeroed gate with live parameter moments is not automatically equivalent to slicing a neuron: momentum may move nominally removed coordinates, and inclusion/exclusion of their gradients can change the global clipping multiplier for all retained coordinates. Specify masked updates/state as well as the forward map.
+3. **The certificate must enclose the actual comparison.** Bound both realized branches, or compare a candidate lower bound to the already evaluated continuation and the exact width/CE eligibility thresholds. A bound on absolute candidate loss alone does not decide the width-penalized rule. The claim is conditional on the fixed future minibatches/hyperparameters and the inspected empirical split.
+4. **Broad reachable sets may be too loose.** A gradient-envelope radius ignores useful coupling between gradient coordinates and between the branches. Mathematically valid intervals that never reject a candidate provide no refit saving. Record bound-evaluation cost, candidate-backprop work avoided, useful rejection fraction and any implementation-rounding qualification.
+5. **Train-then-delete is a heuristic until proven otherwise.** Reusing the paid continuation is computationally attractive, but it changes the order of training and deletion. Neither a good correlation nor a small average error certifies decisions near a threshold. The inspected sources establish recoverability-aware evaluation, not a guarantee for this exact commutation proxy.
+6. **A state-blind counterexample has narrow, useful scope.** If valid inherited states produce opposite decisions while a proposed screen observes identical immediate losses/gradients, that disproves sufficiency of those observations. It does not prove that state-aware cheap prediction is universally impossible. State reachability and the common future update stream matter.
+
+Recommended claim level: an implementation-faithful derivation and diagnostic of a particular cheap screening rule, possibly a counterexample to a precisely stated insufficient statistic. A stronger contribution would require a demonstrably useful certified screen or a materially stronger obstruction. This search does not establish either novelty or absence of equivalent work.
+
+## Inspection boundaries
+
+Primary full-paper sections/proofs above were inspected, not inferred from abstracts. The first reader covered the exact learner, AGT, FullCert, Adam/displacement sources and the official state-slicing code; the second reader covered ProsPr, BiP, TinyFusion, lookahead terminology, oracle retraining and NIRVANA. ProsPr's central algorithm was cross-checked by both. Search-only leads such as learned post-pruning loss predictors and reinforcement-learning channel lookahead were not promoted to factual comparisons. No old bibliography or experiment file was edited. No implementation audit of the complete cited research repositories, comprehensive citation-graph search, or peer-review-quality verification of every theorem is claimed.

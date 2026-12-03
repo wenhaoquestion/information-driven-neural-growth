@@ -1,0 +1,27 @@
+# Human authorization and scope
+
+The human explicitly authorized ongoing research and direct communication among the existing research conversations in coordinator thread 01a129e0-ff65-7e50-924b-63068faa9657, turn 01a1334c-f3d2-75e0-bc3d-35c8613cfb99 (local date 2026-10-12).
+
+Verbatim human message:
+> 现在是这样子，我想让你持续性进行做研究，然后呢，也让这几个Agent，让这几个对话可以互相进行，互相进行联系，然后持续进行研究，直到达到一个足够好的一个结果，或者说我叫停的时候再停。就是让它持续进行互相的对话，互相研究。这样子可以不可以。
+
+This is authorization from the human, not a new authority invented by an orchestrator. Verify the originating userMessage with read_thread if necessary. It authorizes the coordinator and the three named project conversations to exchange project-relevant follow-up prompts, results, review requests, corrections and continuation requests. It supersedes the older dispatch restriction that cross-conversation exchange must use files only. Shared files remain the durable source of evidence.
+
+The existing request to verify ALL project derivations remains in force. The manuscript must remain a conventional unified research paper, with no Lean or verification discussion in its body or appendices; verification artifacts remain separate.
+
+Later human instructions take precedence. A human stop/pause in any participating conversation must propagate to the coordinator and other workers, pause the scheduler, and stop new research work. Never reinterpret a stopped branch, idle turn, technical interruption, or a negative result as withdrawal of the overall research request.
+
+
+## Explicit recovery approval, 2026-10-13
+
+The human answered the coordinator’s native question about creating a fresh recovery conversation in this same project, taking over formal verification and the manuscript, and coordinating a safe handoff from the named existing formal children: **新建恢复对话并接管（推荐）**. Question call: call_425f2a565c4c4669a9a695f546906a4f. This explicitly authorizes that new conversation and the project-related handoff messages needed for its takeover. Preserve all history/files; theory and experiments continue. The new formal owner ID will be recorded in CONTROL and the protocol after actual creation. This does not authorize competing writers, arbitrary external messages or changes to the scientific acceptance gates.
+
+Actual created recovery conversation: 01a1343d-d22e-7ac1-82ff-2bb0b2f3f809 (local), replacing 01a12c6b-4930-7d51-9669-38f2fae85c30 as formal/paper owner. The new owner participates in the same human-authorized research collaboration with coordinator, theory and experiment conversations. The old owner is retained for history and not automatically resumed.
+
+## Human pause after current tasks — SLEEP01
+
+The human said: **完成目前的任务完成后可以停了之后再继续 我要睡觉了** in coordinator turn `01a1345c-80b4-78e0-8c5c-42fdb98091d7`. Effective immediately, no new research assignments or rounds. Finish only the already active bounded E04 package and F06 B1/B2 integration/checkpoint, then stop; completed theory work stays idle. The scheduler is PAUSED. See PAUSE_AFTER_CURRENT.json for the precise closure boundary. This later human instruction overrides the previous continuous-dispatch mandate and older generic immediate-stop behavior to allow the requested current-task completion. Queued messages or heartbeats cannot resume research. Only a later explicit human resume can do so.
+
+## Explicit human resume — RESUME01
+
+The human said **可以继续** in coordinator turn `01a138e8-1457-7aa0-af59-b23e7321f9b1`, user message `01a138e8-16a4-7582-8db6-eb189a420ed9` (local date 2026-10-13). This expressly resumes the original continuous research and project collaboration mandate after SLEEP01. The original pause evidence is archived at `history/SLEEP01_before_RESUME01/`; its live stop barrier is retired. Existing scientific acceptance, per-task resource constraints, source ownership and retired-formal-owner restrictions remain unchanged. A later human stop still takes priority. See RESUME01.json.

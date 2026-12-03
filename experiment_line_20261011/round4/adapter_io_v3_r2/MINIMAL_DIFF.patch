@@ -1,0 +1,644 @@
+--- R1/CACHE_NEGATIVE_PLAN.md
++++ R2/CACHE_NEGATIVE_PLAN.md
+@@ -66,7 +66,7 @@
+    stage names are `test_warmed_on_disk_stage_members_are_freshly_checked.` plus
+    each member filename; their physical path uses the existing trial-name hash.
+ 2. Specify independent external evidence validation for direct pool fixtures.
+-   The current FAULT01 validator expects its12 Journal fixtures and13 mock
++   The current FAULT01 validator expects its12 Journal fixtures and15 mock
+    supervisor assertions. It does not accept this suite's six direct pool
+    fixtures or `ASSERTIONS.json` format, and must not silently treat child
+    assertion success as independent cache-integrity certification.
+--- R1/FAULT_PLAN.json
++++ R2/FAULT_PLAN.json
+@@ -1,6 +1,8 @@
+ {
+   "aggregate_bytes": 16777216,
+   "assertions_path": "outcome_fixture_assertions.json",
++  "bootstrap_cleanup_seconds": 15.0,
++  "byte_schedule": "resource/BYTE_SCHEDULE.json",
+   "cache_traces_included": false,
+   "console_bytes": 1048576,
+   "execution_admitted": false,
+@@ -27,6 +29,7 @@
+   ],
+   "external_finalization_headroom_seconds": 10.0,
+   "fault_suite_source_sha256": "4b7cbb1bbf517fc53d15c4d31ffbd4c355c16522e5f5f314083bde6b7402673f",
++  "final_acceptance": "Engineering-only inner certificate plus exact outside parent exit0, worker reaped receipt, parent final acknowledgment and successful bounded outside closure; unknown/overrun is quarantined.",
+   "fixtures": [
+     {
+       "audit_error_class": "Blocked",
+@@ -367,6 +370,8 @@
+   "held_cache_negative_tests_included": false,
+   "kind": "engineering",
+   "max_attempts": 1,
++  "max_encoded_absolute_path_bytes": 2048,
++  "max_evidence_files": 440,
+   "mock_supervisor_cases": [
+     {
+       "mock_process_fixture": true,
+@@ -478,6 +483,9 @@
+     "test_outcome_policy.OutcomePolicyTests.test_direct_worker_environment_replay_without_pipe_rejected"
+   ],
+   "ordinary_work_latest_seconds": 17.0,
++  "outside_output_relative": "outside_launch",
++  "outside_seconds": 45.0,
++  "outside_wrapper": "launch_envelope.py",
+   "patterns": [
+     "test_outcome_policy.py"
+   ],
+@@ -486,15 +494,16 @@
+   "prepared_source_only": true,
+   "preserved_E03_seconds": 577.320322292071,
+   "preserved_E04_seconds": 82.65840783398016,
++  "protected_bytes": 2097152,
+   "real_data": false,
+   "reap_headroom_seconds": 1.0,
+   "result_kind": "engineering_assertions_only",
+   "result_path": "test_result.json",
+-  "retained_attempt_relative": "check_runs/R04_E05_R1_FAULT01",
+-  "schema": "R04-E05-R1-engineering-plan-v1",
++  "retained_attempt_relative": "check_runs/R04_E05_R2_FAULT01",
++  "schema": "R04-E05-R2-engineering-plan-v1",
+   "scientific_acceptance": false,
+   "seconds": 30.0,
+-  "task": "R04-E05-R1-FAULT01",
++  "task": "R04-E05-R2-FAULT01",
+   "term_grace_seconds": 2.0,
+   "threads": 1
+ }
+--- R1/attempts.py
++++ R2/attempts.py
+@@ -613,6 +613,10 @@
+         for name in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'OMP_NUM_THREADS',
+                      'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS'):
+             child_env[name] = str(self.spec['resource_limits']['threads'])
++        extra_fds = ()
++        if not self._mock:
++            from launch_envelope import worker_launch_options
++            child_env, extra_fds = worker_launch_options(child_env)
+         read_fd, write_fd = os.pipe()
+         try:
+             handoff = _json({'root': str(self.root), 'claim_sha256': self.claim_sha256,
+@@ -622,7 +626,10 @@
+             _close(write_fd); write_fd = None
+             child_env['ADAPTER_ATTEMPT_FD'] = str(read_fd)
+             self._proc = self._process_factory(list(command), env=child_env, stdout=subprocess.PIPE,
+-                stderr=subprocess.STDOUT, start_new_session=True, pass_fds=(read_fd,))
++                stderr=subprocess.STDOUT, start_new_session=True, pass_fds=(read_fd, *extra_fds))
++            if not self._mock:
++                from launch_envelope import register_owned_worker
++                register_owned_worker(self._proc)
+             self._hook('spawn_after_popen', {'child_pid': self._proc.pid})
+             return self._proc
+         finally:
+@@ -652,6 +659,9 @@
+         self._live(environment=False, sources=False)
+         if self._proc is None or self._proc.poll() is None:
+             raise AttemptUnresolved('owned child is unresolved; no exit/reap claim')
++        if not self._mock:
++            from launch_envelope import report_owned_worker_reaped
++            report_owned_worker_reaped(self._proc)
+         if self._exit is not None:
+             return _copy(self._exit)
+         result = {'schema': _SCHEMA, 'claim_sha256': self.claim_sha256,
+@@ -757,6 +767,15 @@
+                        'kind': self.spec['mode'], 'mock_process_fixture': self._mock,
+                        'fresh_reconciliation': reconciliation, 'approval': approval,
+                        'evidence': evidence, 'published_by_pid': os.getpid(), 'published_at_ns': time.time_ns()}
++        if not self._mock:
++            # Enforce the finite source-derived certificate envelope before any
++            # allocation. The one-use failed attempt remains consumed.
++            entries = evidence['evidence_files']
++            if len(entries) > 440 or any(len(_json(name)) > 2048 for name in entries):
++                raise CertificationError('certificate map exceeds finite R2 envelope')
++            without_map = dict(certificate, evidence=dict(evidence, evidence_files={}))
++            if len(_json(without_map)) > 32768 or len(_json(certificate)) > _MAX_JSON:
++                raise CertificationError('certificate payload exceeds finite R2 envelope')
+         path = self.root / ('reconciliation_certificate.json' if reconciliation else 'certificate.json')
+         digest = _write(path, certificate, self._budget, hook=self._fault, certificate=True)
+         # A later failure mints no grant, even though committed bytes may remain.
+--- R1/evidence.py
++++ R2/evidence.py
+@@ -19,9 +19,10 @@
+ 
+ 
+ SCHEMA = 'R04-E05-R1-evidence-v1'
+-PLAN_SCHEMA = 'R04-E05-R1-engineering-plan-v1'
++PLAN_SCHEMA = 'R04-E05-R2-engineering-plan-v1'
+ MAX_JSON_BYTES = 2 * 1024 ** 2
+-MAX_FILES = 16384
++MAX_FILES = 440
++MAX_ENCODED_PATH = 2048
+ 
+ 
+ def _require(condition, message):
+@@ -99,6 +100,9 @@
+                 primary.add_note('secondary evidence close failure: ' + str(exc))
+     digest = hashlib.sha256(raw).hexdigest()
+     name = str(path)
++    _require(len(json.dumps(name, ensure_ascii=False).encode('utf-8')) <= MAX_ENCODED_PATH,
++             'evidence path exceeds finite byte schedule')
++    _require(name in files or len(files) < MAX_FILES, 'evidence map exceeds finite entry cap')
+     _require(name not in files or files[name] == digest, 'evidence changed between fresh reads')
+     files[name] = digest
+     counters['fresh_read_bytes'] += len(raw)
+@@ -190,14 +194,41 @@
+     return root, spec, report, claim_hash
+ 
+ 
++def _protected_remainder(counter):
++    caps = dict(cert=1048576, pre_resource=65536, parent_outcome=65536,
++        deadline_breach=8192, actual_exit=4096, child_report=131072,
++        test_result=65536, assertions=131072, out_claim=16384,
++        out_events=16384, out_console=65536, out_outcome=16384, out_failure=16384)
++    debits = counter.get('protected_debits')
++    _require(counter.get('schema') == 'R04-E05-R2-aggregate-v1' and
++             counter.get('protected_initial_bytes') == 2097152 and
++             isinstance(debits, dict) and set(debits) == set(caps),
++             'persistent closure protection identity mismatch')
++    spent = 0
++    for name, cap in caps.items():
++        amount = _integer(debits[name], 'protected slot debit')
++        _require(amount <= cap, 'protected slot overdraw')
++        spent += amount
++    remaining = _integer(counter['remaining_protection'], 'remaining protection')
++    _require(spent + remaining == 2097152, 'closure protection was reset or overdrawn')
++    return remaining
++
++
+ def _resource_evidence(spec, files, counters, claim_hash, process_hash):
+     limits = spec['resource_limits']
+     seconds = _number(limits['seconds'], 'admitted seconds')
+     ceiling = _integer(limits['aggregate_bytes'], 'aggregate bytes')
+     _require(seconds > 0 and ceiling > 0 and limits['threads'] == 1,
+              'missing bounded one-worker resource admission')
++    outside_claim = Path(spec['aggregate_root']).absolute() / 'outside_launch/claim.json'
++    _fresh(outside_claim, files, counters)
++    _require(files[str(outside_claim)] == spec.get('outside_launch_sha256'),
++             'outside launch identity changed')
++    schedule = Path(spec['aggregate_root']).absolute() / 'resource/BYTE_SCHEDULE.json'
++    _fresh(schedule, files, counters)
++    _require(files[str(schedule)] == spec.get('byte_schedule_sha256'), 'finite schedule changed')
+     receipt = _json(Path(spec['resource_receipt_path']).absolute(), files, counters)
+-    _require(receipt.get('schema') == 'R04-E05-R1-resource-v1' and
++    _require(receipt.get('schema') == 'R04-E05-R2-resource-v1' and
+              receipt.get('attempt_claim_sha256') == claim_hash and
+              receipt.get('process_receipt_sha256') == process_hash and
+              receipt.get('plan_sha256') == spec['plan_sha256'] and
+@@ -211,6 +242,12 @@
+              'failed, incomplete or over-limit resource evidence')
+     _require(receipt.get('aggregate_bytes_limit') == ceiling and
+              receipt.get('counter_publication_unresolved') is False and
++             receipt.get('outside_seconds') == limits.get('outside_seconds') == 45.0 and
++             receipt.get('outside_launch_sha256') == spec.get('outside_launch_sha256') and
++             receipt.get('byte_schedule_sha256') == spec.get('byte_schedule_sha256') and
++             isinstance(receipt.get('finite_preflight'), dict) and
++             receipt['finite_preflight'].get('byte_schedule_sha256') == spec['byte_schedule_sha256'] and
++             limits.get('protected_bytes') == 2097152 and
+              receipt.get('source_freeze_sha256') == spec['source_freeze_sha256'] and
+              receipt.get('prior_E03_seconds') == 577.320322292071 and
+              receipt.get('prior_E04_seconds') == 82.65840783398016,
+@@ -224,7 +261,8 @@
+              reconciliation.get('outstanding_reservations_are_conservative') is True and
+              _integer(reconciliation['physical']['bytes'], 'physical bytes') <= retained + reserved,
+              'physical inventory is not covered by conservative counter')
+-    _require(retained + reserved + allowance <= ceiling, 'aggregate reservation exceeds limit')
++    protected = _protected_remainder(counter)
++    _require(retained + reserved + allowance + protected <= ceiling, 'aggregate reservation exceeds limit')
+     deadline = _number(receipt['deadline_epoch'], 'external publication deadline')
+     _require(time.time() < deadline, 'external evidence audit deadline expired')
+     # The external supervisor still enforces time/space through certificate
+@@ -247,11 +285,12 @@
+     counter_path = _path(root, '.aggregate_counter.json')
+     counter = _json(counter_path, mutable, counters)
+     ceiling = spec['resource_limits']['aggregate_bytes']
+-    _require(counter.get('schema') == 'R04-E04-aggregate-v1' and counter.get('limit') == ceiling,
++    _require(counter.get('schema') == 'R04-E05-R2-aggregate-v1' and counter.get('limit') == ceiling,
+              'fresh aggregate counter identity mismatch')
+     retained = _integer(counter['retained'], 'fresh retained bytes')
+     reserved = _integer(counter['reserved'], 'fresh pending reserved bytes')
+-    _require(retained + reserved + 8192 <= ceiling, 'fresh aggregate reservations exceed quota')
++    protected = _protected_remainder(counter)
++    _require(retained + reserved + 8192 + protected <= ceiling, 'fresh aggregate reservations exceed quota')
+     physical = count = 0
+     pending = [root]
+     while pending:
+--- R1/io_bounds.py
++++ R2/io_bounds.py
+@@ -20,6 +20,28 @@
+ COUNTER_ALLOWANCE = 8192
+ COUNTER_FILENAME = '.aggregate_counter.json'
+ COUNTER_LOCK = '.aggregate_counter.lock'
++COUNTER_SCHEMA = 'R04-E05-R2-aggregate-v1'
++COUNTER_METADATA_MAX = 4096
++ORDINARY_WRITE_MAX = 256 * 1024
++PROTECTED_BYTES = 2 * MIB
++# The namespace and cumulative reservation caps are source-bound. Callers cannot
++# mark an arbitrary write protected, and nested mock certificates never match.
++REAL_ATTEMPT_RELATIVE = 'check_runs/R04_E05_R2_FAULT01'
++PROTECTED_SLOTS = (
++    ('cert', REAL_ATTEMPT_RELATIVE + '/certificate.json', 1048576),
++    ('pre_resource', REAL_ATTEMPT_RELATIVE + '/resource_receipt_before_certification.json', 65536),
++    ('parent_outcome', REAL_ATTEMPT_RELATIVE + '/parent_outcome.json', 65536),
++    ('deadline_breach', REAL_ATTEMPT_RELATIVE + '/deadline_breach.json', 8192),
++    ('actual_exit', REAL_ATTEMPT_RELATIVE + '/exit.json', 4096),
++    ('child_report', REAL_ATTEMPT_RELATIVE + '/child_report.json', 131072),
++    ('test_result', REAL_ATTEMPT_RELATIVE + '/test_result.json', 65536),
++    ('assertions', REAL_ATTEMPT_RELATIVE + '/outcome_fixture_assertions.json', 131072),
++    ('out_claim', 'outside_launch/claim.json', 16384),
++    ('out_events', 'outside_launch/events.jsonl', 16384),
++    ('out_console', 'outside_launch/parent_console.log', 65536),
++    ('out_outcome', 'outside_launch/outcome.json', 16384),
++    ('out_failure', 'outside_launch/failure.slot', 16384),
++)
+ TRACE_LENGTHS = (32,)
+ TRACE_MODES = ('unchanged', 'all_new')
+ 
+@@ -162,25 +184,34 @@
+     within one writer instance; distinct processes synchronize a small counter.
+     Source/receipt/console writes and Journal writes use the same root/counter.
+     All writes must cooperate; size-neutral corruption fixtures need no debit.
++    A persistent two-MiB closure hold is included in every admission check.
++    Exact protected paths transfer their complete peak reservation out of that
++    hold atomically with the ordinary reservation. Slot debits never refund,
++    even after settlement, failure, deletion or a fresh Budget construction.
+     """
+     def __init__(self, root, limit=NEW_BYTES):
+         self.root = Path(root).resolve()
+         self.limit = _integer(limit, 'limit')
+-        if self.limit <= COUNTER_ALLOWANCE:
+-            raise ValueError('limit must include bounded counter overhead')
++        if self.limit != NEW_BYTES:
++            raise ValueError('R2 diagnostic aggregate limit is fixed at 16 MiB')
+         self.path = self.root / COUNTER_FILENAME
+         self.lock = self.root / COUNTER_LOCK
+         self._pending = {}
+         self._uncertain = None
+         durable_makedirs(self.root)
+         with self._locked():
++            self._reject_counter_temporaries()
+             if not self.path.exists():
+                 observed = inventory(self.root)
+-                self._save(dict(schema='R04-E04-aggregate-v1', limit=self.limit,
++                initial = dict(schema=COUNTER_SCHEMA, limit=self.limit,
+                     retained=observed['bytes'], reserved=0,
+                     peak=observed['bytes'] + COUNTER_ALLOWANCE,
+                     reserve_calls=0, commit_calls=0, admitted_write_bytes=0,
+-                    initial_inventory=observed))
++                    initial_inventory=observed, protected_initial_bytes=PROTECTED_BYTES,
++                    remaining_protection=PROTECTED_BYTES,
++                    protected_debits={slot: 0 for slot, _, _ in PROTECTED_SLOTS})
++                self._check(initial)
++                self._save(initial)
+             current = self._load()
+             if current['limit'] != self.limit:
+                 raise AggregateQuotaExceeded('aggregate limit identity mismatch')
+@@ -215,27 +246,71 @@
+                 self._uncertain = type(exc).__name__ + ': ' + str(exc)
+                 raise
+ 
++    def _reject_counter_temporaries(self):
++        # _durable_replace holds the same flock until replace/directory sync
++        # finishes. A visible counter temporary under this lock is therefore
++        # unresolved prior publication, even for a newly constructed Budget.
++        # Its old+one-temp bytes use the sole 8192-byte counter allowance.
++        prefix = '.' + COUNTER_FILENAME + '.'
++        with os.scandir(self.root) as entries:
++            if any(entry.name.startswith(prefix) for entry in entries):
++                raise AggregateQuotaExceeded('retained counter temporary; external audit required')
++
+     def _load(self):
++        self._reject_counter_temporaries()
+         data = self.path.read_bytes()
+-        if len(data) > COUNTER_ALLOWANCE // 2:
++        if len(data) > COUNTER_METADATA_MAX:
+             raise AggregateQuotaExceeded('counter metadata quota')
+         value = json.loads(data)
+-        for key in ('limit', 'retained', 'reserved', 'peak', 'reserve_calls', 'commit_calls', 'admitted_write_bytes'):
++        keys = {'schema', 'limit', 'retained', 'reserved', 'peak', 'reserve_calls',
++                'commit_calls', 'admitted_write_bytes', 'initial_inventory',
++                'protected_initial_bytes', 'remaining_protection', 'protected_debits'}
++        if not isinstance(value, dict) or set(value) != keys:
++            raise AggregateQuotaExceeded('counter field identity')
++        for key in ('limit', 'retained', 'reserved', 'peak', 'reserve_calls',
++                    'commit_calls', 'admitted_write_bytes', 'protected_initial_bytes',
++                    'remaining_protection'):
+             _integer(value[key], key)
+-        if value['schema'] != 'R04-E04-aggregate-v1':
+-            raise AggregateQuotaExceeded('counter schema')
++        if value['schema'] != COUNTER_SCHEMA or value['limit'] != self.limit:
++            raise AggregateQuotaExceeded('counter schema/limit identity')
++        initial = value['initial_inventory']
++        if not isinstance(initial, dict) or set(initial) != {
++                'bytes', 'files', 'symlinks_not_followed', 'directory_scans', 'file_stats'}:
++            raise AggregateQuotaExceeded('counter initial inventory identity')
++        for key, item in initial.items():
++            _integer(item, 'initial_inventory.' + key)
++        debits = value['protected_debits']
++        if not isinstance(debits, dict) or set(debits) != {s for s, _, _ in PROTECTED_SLOTS}:
++            raise AggregateQuotaExceeded('protected slot identity')
++        for slot, _, cap in PROTECTED_SLOTS:
++            if _integer(debits[slot], slot) > cap:
++                raise AggregateQuotaExceeded('protected slot debit exceeds fixed cap')
++        if (value['protected_initial_bytes'] != PROTECTED_BYTES or
++                sum(debits.values()) + value['remaining_protection'] != PROTECTED_BYTES):
++            raise AggregateQuotaExceeded('protected capacity conservation failure')
++        self._check(value)
+         return value
+ 
+     def _save(self, value):
+-        payload = json.dumps(value, sort_keys=True, separators=(',', ':')).encode()
+-        if len(payload) > COUNTER_ALLOWANCE // 2:
++        payload = json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
++        if len(payload) > COUNTER_METADATA_MAX:
+             raise AggregateQuotaExceeded('counter metadata quota')
+         # Old and new metadata together fit the fixed reserved allowance.
+         _durable_replace(self.path, payload)
+ 
+     def _check(self, value):
+-        if value['retained'] + value['reserved'] + COUNTER_ALLOWANCE > self.limit:
+-            raise AggregateQuotaExceeded('aggregate retained + temporary/reserved bytes exceeds ceiling')
++        occupied = (value['retained'] + value['reserved'] + COUNTER_ALLOWANCE +
++                    value['remaining_protection'])
++        if occupied > self.limit:
++            raise AggregateQuotaExceeded(
++                'aggregate retained + reserved + counter + protected capacity exceeds ceiling')
++
++    def _protected_slot(self, key):
++        relative = Path(key).relative_to(self.root).as_posix()
++        for slot, fixed_path, cap in PROTECTED_SLOTS:
++            if relative == fixed_path:
++                return slot, cap
++        return None
+ 
+     def _key(self, path):
+         path = Path(path).absolute()
+@@ -259,6 +334,24 @@
+         self._pending[key] = extra
+         with self._locked():
+             value = self._load()
++            protected = self._protected_slot(key)
++            if protected is not None:
++                slot, cap = protected
++                if slot not in ('out_events', 'out_console'):
++                    if value['protected_debits'][slot] != 0 or extra == 0:
++                        raise AggregateQuotaExceeded('protected publication is single-use')
++                if slot == 'out_failure' and extra != cap:
++                    raise AggregateQuotaExceeded('outside failure slot must be preallocated at exactly 16 KiB')
++                if value['protected_debits'][slot] + extra > cap:
++                    raise AggregateQuotaExceeded('protected slot cumulative reservation cap')
++                if extra > value['remaining_protection']:
++                    raise AggregateQuotaExceeded('protected capacity exhausted')
++                # One persisted transaction transfers protection to reservation.
++                # No release-before-reserve gap and no later refund are allowed.
++                value['protected_debits'][slot] += extra
++                value['remaining_protection'] -= extra
++            elif extra > ORDINARY_WRITE_MAX:
++                raise AggregateQuotaExceeded('ordinary write exceeds finite 256 KiB reservation bound')
+             value['reserved'] += extra
+             value['reserve_calls'] += 1
+             value['admitted_write_bytes'] += extra
+@@ -343,8 +436,10 @@
+                 raise AggregateQuotaExceeded('unaccounted artifact growth')
+             if observed['bytes'] + COUNTER_ALLOWANCE > self.limit:
+                 raise AggregateQuotaExceeded('physical aggregate ceiling exceeded')
++            self._check(value)
+             return dict(counter=value, physical=observed,
+-                        outstanding_reservations_are_conservative=True)
++                        outstanding_reservations_are_conservative=True,
++                        protected_debits_are_cumulative_and_never_refunded=True)
+ 
+ 
+ def full_state_bytes(d=36, h=48, c=6):
+--- R1/run_checks.py
++++ R2/run_checks.py
+@@ -1,4 +1,4 @@
+-"""R1 fault-first engineering proposal. No execution without a new exact lease.
++"""R2 outside-supervised fault-first engineering proposal. No execution without a new exact lease.
+ 
+ One supervised child; expected failed logical fixtures never become scientific
+ results. A successful external certificate attests engineering assertions only.
+@@ -28,7 +28,7 @@
+ ROOT = Path(__file__).resolve().parent
+ PROJECT = ROOT.parents[2]
+ CONTROL = PROJECT / 'research/continuous_20261012'
+-TASK = 'R04-E05-R1-FAULT01'
++TASK = 'R04-E05-R2-FAULT01'
+ PATTERNS = ('test_outcome_policy.py',)
+ TERM_GRACE = 2.0
+ REAP_HEADROOM = 1.0
+@@ -46,7 +46,7 @@
+ def source_files():
+     for directory, names, files in os.walk(ROOT, topdown=True, followlinks=False):
+         names[:] = sorted(n for n in names if n not in (
+-            'check_runs', '__pycache__', '.git', 'messages', 'review_intake', 'diffs'))
++            'check_runs', 'outside_launch', '__pycache__', '.git', 'messages', 'review_intake', 'diffs'))
+         for name in sorted(files):
+             path = Path(directory) / name
+             if path.suffix in ('.py', '.md'):
+@@ -65,14 +65,16 @@
+         raise RuntimeError('admission metadata quota')
+     lease = json.loads(raw)
+     expected = dict(task=TASK, decision='approved', source_only=False,
+-        max_attempts=1, seconds=NEW_SECONDS, aggregate_bytes=NEW_BYTES, threads=1,
++        max_attempts=1, seconds=NEW_SECONDS, outside_seconds=45.0,
++        bootstrap_cleanup_seconds=15.0, protected_bytes=2 * 1024 ** 2,
++        aggregate_bytes=NEW_BYTES, threads=1,
+         patterns=list(PATTERNS), preserved_E03_seconds=PRIOR_E03_SECONDS,
+         preserved_E04_seconds=PRIOR_E04_SECONDS, full_cohort=False, real_data=False,
+         policy_sha256='79200101ac9f35aa826e1978ed2245d3b9266ed5dcc739f4627904471e79cf45')
+     if any(lease.get(k) != v for k, v in expected.items()) or seconds != NEW_SECONDS:
+         raise RuntimeError('new lease scope/resource/policy identity mismatch')
+     expiry = datetime.datetime.fromisoformat(lease['expires_at_utc'])
+-    if expiry.tzinfo is None or expiry <= datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=NEW_SECONDS):
++    if expiry.tzinfo is None or expiry <= datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=45.0):
+         raise RuntimeError('lease does not cover the complete reservation')
+     freeze_raw = (ROOT / 'SOURCE_FREEZE.json').read_bytes()
+     freeze_hash = hashlib.sha256(freeze_raw).hexdigest()
+@@ -84,6 +86,12 @@
+     plan_hash = hashlib.sha256(plan_raw).hexdigest()
+     if lease.get('plan_sha256') != plan_hash or freeze['plan_sha256'] != plan_hash:
+         raise RuntimeError('frozen fault plan mismatch')
++    schedule_hash = hashlib.sha256((ROOT / 'resource/BYTE_SCHEDULE.json').read_bytes()).hexdigest()
++    wrapper_hash = hashlib.sha256((ROOT / 'launch_envelope.py').read_bytes()).hexdigest()
++    if (lease.get('byte_schedule_sha256') != schedule_hash or
++            lease.get('outside_wrapper_sha256') != wrapper_hash or
++            freeze.get('byte_schedule_sha256') != schedule_hash):
++        raise RuntimeError('frozen outside wrapper / finite byte schedule mismatch')
+     reviews = lease.get('reviews')
+     if not isinstance(reviews, dict) or set(reviews) != {'outcome_repair', 'resource'}:
+         raise RuntimeError('affected-source review and new resource decision required')
+@@ -93,6 +101,7 @@
+             raise RuntimeError('review binding mismatch')
+     return dict(path=str(path), sha256=hashlib.sha256(raw).hexdigest(), lease=lease,
+                 source_freeze_sha256=freeze_hash, plan_sha256=plan_hash,
++                byte_schedule_sha256=schedule_hash, outside_wrapper_sha256=wrapper_hash,
+                 plan=json.loads(plan_raw), sources={str(ROOT / p): h for p, h in actual.items()})
+ 
+ 
+@@ -108,6 +117,10 @@
+     # Inherited pipe + retained consumed start claim + actual parent binding;
+     # environment, PID, source hash or copied lease alone cannot issue ownership.
+     budget = AggregateBudget.from_environment()
++    from finite_bytes import finite_preflight
++    preflight = finite_preflight(ROOT, checked['sources'], stage='worker', budget=budget)
++    if preflight['byte_schedule_sha256'] != checked['byte_schedule_sha256']:
++        raise RuntimeError('worker finite schedule differs from lease')
+     session = WorkerSession.from_handoff(budget=budget, check=active)
+     import unittest
+     signal_events = []
+@@ -175,6 +188,10 @@
+     raise RuntimeError('result authority admitted mutation')
+ 
+ 
++def _reason(exc):
++    return (type(exc).__name__ + ': ' + str(exc))[:512]
++
++
+ def main():
+     parser = argparse.ArgumentParser()
+     parser.add_argument('--worker', action='store_true')
+@@ -186,19 +203,22 @@
+     checked = checked_admission(args.admission, args.seconds)
+     if args.worker:
+         return worker(checked)
++    from launch_envelope import parent_bind, worker_command, final_parent_ack, report_owned_worker_reaped
++    from finite_bytes import finite_preflight
++    outside = parent_bind(MODULE_STARTED, checked)
+     runs = ROOT / 'check_runs'
+     durable_makedirs(runs)
+     with (runs / '.batch.lock').open('a') as lock:
+         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+         # A fixed, permanently consumed destination prevents silent retries,
+         # including partial preparation and parent publication ambiguity.
+-        attempt = runs / 'R04_E05_R1_FAULT01'
++        attempt = runs / 'R04_E05_R2_FAULT01'
+         if attempt.exists():
+             raise RuntimeError('single-use attempt exists; audit only, never restart')
+         # Include source/admission checks, imports after the first clock sample,
+         # and directory/lock preparation in the same reservation.
+         start = MODULE_STARTED
+-        deadline = start + args.seconds
++        deadline = min(start + args.seconds, outside['deadline_monotonic'])
+         deadline_epoch = time.time() + max(0., deadline - time.perf_counter())
+         def admitted():
+             active()
+@@ -211,20 +231,26 @@
+         log_bytes = 0
+         resource_error = None
+         readonly_check = None
+-        command = [sys.executable, '-B', str(Path(__file__).resolve()), '--worker',
+-                   '--admission', checked['path'], '--seconds', str(args.seconds)]
++        preflight = None
++        command = worker_command()
+         spec = dict(attempt_id=TASK, mode='engineering', output_root=str(attempt),
+             aggregate_root=str(ROOT), command=command,
+             sources=checked['sources'], config={'task': TASK, 'patterns': list(PATTERNS)},
+             plan_path=str(ROOT / 'FAULT_PLAN.json'), plan_sha256=checked['plan_sha256'],
+             source_freeze_path=str(ROOT / 'SOURCE_FREEZE.json'),
+             source_freeze_sha256=checked['source_freeze_sha256'],
+-            resource_limits={'seconds': args.seconds, 'aggregate_bytes': NEW_BYTES, 'threads': 1},
++            resource_limits={'seconds': args.seconds, 'outside_seconds': 45.0,
++                'protected_bytes': 2 * 1024 ** 2, 'aggregate_bytes': NEW_BYTES, 'threads': 1},
++            outside_launch_sha256=outside['launch_sha256'],
++            byte_schedule_sha256=checked['byte_schedule_sha256'],
+             resource_receipt_path=str(attempt / 'resource_receipt_before_certification.json'),
+             validator={'path': str(ROOT / 'evidence.py'), 'sha256': checked['sources'][str(ROOT / 'evidence.py')],
+                        'entrypoint': 'validate_engineering_evidence'})
+         try:
+             budget.reconcile()
++            preflight = finite_preflight(ROOT, checked['sources'], stage='parent', budget=budget)
++            if preflight['byte_schedule_sha256'] != checked['byte_schedule_sha256']:
++                raise RuntimeError('finite preflight schedule differs from lease')
+             supervisor = Supervisor.reserve(attempt, spec, budget, check=admitted)
+             budget.write_json(attempt / 'coordinator_admission.json', checked['lease'])
+             for path in source_files():
+@@ -251,7 +277,7 @@
+                     try:
+                         admitted()
+                     except BaseException as exc:
+-                        reason = reason or repr(exc)
++                        reason = reason or _reason(exc)
+                     if now >= term_at:
+                         reason = reason or 'reserved finalization headroom reached'
+                     if reason and not term_sent and proc.poll() is None:
+@@ -283,25 +309,35 @@
+             if proc.returncode != 0:
+                 reason = reason or ('child exited with code ' + str(proc.returncode))
+         except BaseException as exc:
+-            reason = reason or repr(exc)
++            reason = reason or _reason(exc)
+             # A post-Popen failure still leaves an owned child to terminate.
+             if proc is None and supervisor is not None:
+                 proc = supervisor.process
+             if proc is not None and proc.poll() is None:
+                 try:
+                     os.killpg(proc.pid, signal.SIGKILL); kill_sent = True
+-                    remaining = max(0., deadline - FINALIZATION_HEADROOM - time.perf_counter())
++                    # Outer cleanup allowance is independent of exhausted inner work.
++                    remaining = max(0., min(outside['outside_deadline_monotonic'] - 6.,
++                                            time.perf_counter() + 1.) - time.perf_counter())
+                     if remaining:
+                         proc.wait(timeout=remaining)
+                 except BaseException:
+                     pass
+         reaped = proc is not None and proc.poll() is not None
++        if reaped:
++            try:
++                report_owned_worker_reaped(proc)
++            except BaseException as exc:
++                reason = reason or _reason(exc)
+         # Charge the whole reservation, including all independent revalidation
+         # and publication. This is conservative, not measured useful work.
+         try:
+             reconciliation = budget.reconcile()
+-            receipt = dict(schema='R04-E05-R1-resource-v1', reserved_seconds=args.seconds,
+-                charged_seconds=args.seconds, measured_seconds_before_certification=time.perf_counter()-start,
++            receipt = dict(schema='R04-E05-R2-resource-v1', reserved_seconds=args.seconds,
++                charged_seconds=args.seconds, outside_seconds=45.0,
++                outside_launch_sha256=outside['launch_sha256'],
++                byte_schedule_sha256=checked['byte_schedule_sha256'],
++                finite_preflight=preflight, measured_seconds_before_certification=time.perf_counter()-start,
+                 attempt_claim_sha256=None if supervisor is None else supervisor.claim_sha256,
+                 process_receipt_sha256=(hashlib.sha256((attempt / 'exit.json').read_bytes()).hexdigest()
+                     if (attempt / 'exit.json').is_file() else None),
+@@ -328,8 +364,8 @@
+                 admitted()
+                 certified = True
+         except BaseException as exc:
+-            reason = reason or repr(exc)
+-            resource_error = repr(exc)
++            reason = reason or _reason(exc)
++            resource_error = _reason(exc)
+             certified = False
+         final = dict(task=TASK, attempt=str(attempt), child_reaped=reaped,
+             exit_code=None if proc is None else proc.returncode,
+@@ -338,7 +374,9 @@
+             prior_E03_seconds=PRIOR_E03_SECONDS, prior_E04_seconds=PRIOR_E04_SECONDS,
+             engineering_certificate_acknowledged=certified, readonly_release_check=readonly_check,
+             reason=reason, resource_error=resource_error, scientific_results_accepted=False,
+-            timing_origin='first module clock sample; interpreter bootstrap before it remains unmeasured',
++            timing_origin='inner module clock; target parent bootstrap and actual exit additionally measured by outside envelope',
++            outside_launch_sha256=outside['launch_sha256'],
++            outside_final_exit_and_ack_required=True,
+             single_use=True, automatic_retry=False,
+             certificate_file_existence_alone_is_not_acknowledgment=True)
+         try:
+@@ -349,7 +387,7 @@
+             # Do not presume this failure can itself be made durable. A surviving
+             # certificate or outcome file cannot supply a lost runtime ack.
+             certified = False
+-            reason = reason or repr(exc)
++            reason = reason or _reason(exc)
+         observed = time.perf_counter() - start
+         if observed > args.seconds:
+             certified = False
+@@ -363,6 +401,7 @@
+             'charged_seconds':max(args.seconds,observed),'reaped':reaped,
+             'engineering_certificate_acknowledged':certified,'reason':reason,
+             'scientific_results_accepted':False}))
++        final_parent_ack(certified and reason is None, reason)
+         return 0 if certified and reason is None else 2
+ 
+ 

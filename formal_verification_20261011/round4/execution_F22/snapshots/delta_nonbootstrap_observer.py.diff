@@ -1,0 +1,35 @@
+--- E15/observer.py
++++ E16/observer.py
+@@ -19,7 +19,7 @@
+     rc=bootstrap_runtime(admission_path,admission_sha256)
+     for name in ('NS','SLOT','Partition','canonical','command','control','digest','inventory',
+                  'load_admission','members','need','parse','process_sample','read','summary',
+-                 'verify_sources','check_report','error_summary'):
++                 'verify_sources','check_report','error_summary','poll_step','poll_snapshot'):
+         globals()[name]=getattr(rc,name)
+     globals()['verify_environment']=sys.modules['startup_env'].verify_environment
+     return rc
+@@ -54,6 +54,7 @@
+ 
+ 
+ def run_supervised(admission_path, admission_sha256, claim_path, group):
++    poll_budgets={}
+     _bind_runtime(admission_path,admission_sha256)
+     claim=parse(read(claim_path));a=load_admission(admission_path,admission_sha256)
+     r=a['resources'];need(os.getpgrp()==group and os.getpid()!=group,'controller group identity')
+@@ -85,6 +86,7 @@
+                 pipe_open=True
+                 next_sample=0;next_inventory=0
+                 while True:
++                    poll_step(poll_budgets,'work',262144)
+                     now=time.monotonic_ns();control()
+                     need(now<claim['work_deadline_ns'],'fit/audit absolute work cutoff')
+                     for key,_ in selector.select(r['sample_interval_seconds']):
+@@ -163,6 +165,7 @@
+     status.update(ended_before_receipt_ns=time.monotonic_ns(),peak_sampled_group_rss_bytes=peak_rss,
+                   sample_count=sample_count,last_sample=last_sample,
+                   sampled_rss_is_not_continuous_peak=True,requires_coordinator_cleanup_observation=True)
++    status['poll_events']=poll_snapshot(poll_budgets)
+     part.write('OBSERVER.json',status,65536)
+     return status['complete']
+ 

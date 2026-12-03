@@ -1,0 +1,18 @@
+@Project.SourceMassCorollaries.logarithmic_factor_dominates : ∀ {γ : ℝ},
+  0 < γ → γ ≤ 1 → Project.SourceMassHierarchy.massFactor γ ≤ 10 * (2 + Real.log (1 / γ))
+'Project.SourceMassCorollaries.logarithmic_factor_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassCorollaries.historical_source_mass_bound : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  ∑ i, p i = 1 →
+    (∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ {γ : ℝ},
+        0 < γ →
+          (∀ (i : Fin 4), γ ≤ p i) →
+            ∃ H,
+              ∀ (j : Fin 4),
+                j = 1 ∨ j = 2 →
+                  Project.SourceMassHierarchy.distortion p P (↑H j) ≤
+                      10 * (2 + Real.log (1 / γ)) * Project.SourceMassHierarchy.flatOptimum p P j ∧
+                    Project.SourceMassHierarchy.totalRisk p P (↑H j) ≤
+                      10 * (2 + Real.log (1 / γ)) * Project.SourceMassHierarchy.flatTotalOptimum p P j
+'Project.SourceMassCorollaries.historical_source_mass_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

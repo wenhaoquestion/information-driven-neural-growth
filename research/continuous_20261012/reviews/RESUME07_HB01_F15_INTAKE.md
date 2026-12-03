@@ -1,0 +1,17 @@
+# F15 independent coordinator intake — pass
+
+Stable evidence passes. The frozen manifest is `2fa833a215a72f6030cd568292529c4d692b1684432e87eee68ddbe70db58898`:194 payload files /18,884,089 bytes. All596 payload, live binding and decompressed-snapshot checks agree; exact file set verified. After closure, all596 bindings were rechecked, along with10 closure/review bindings; no differences. Independent frozen-payload review and final freeze verification pass. Owner turn `01a166a7-827d-7ff1-ac10-2806491d07d0` is completed/idle. Recommend coordinator acceptance of this scoped component and semantic tranche; CONTROL and canonical owner records are unchanged by this intake.
+
+DG4 faithfully closes the arbitrary six-real-coordinate mean/translation identity, its zero centered sum and centered-vector/norm invariance. Five actual exported types and standard Lean axiom logs match the source; the accepted square identity is reused with the missing general-row bridge. This supplies zero independent original credit. The actual scoped fresh took364.6916seconds, exited0, was directly reaped and left the owned group absent. This is compositional validation using the same pinned Lean kernel, not a different kernel implementation or fresh whole-union replay.
+
+The233 records partition into37 complete independent originals,1checked refutation,1closed nonindependent component and194strictly unresolved records. Historical195 is the last two categories together. Only DG4 changes; all other232records and old1373exports are equal to snapshots. The194-ID unfinished list excludes DG4 without deleting its registry record.
+
+Semantic totals were recomputed as105groups /151paths /24,371manuscript lines. Only numerical_table.tex adds one16-line manuscript group. Its direct provenance intake456lines plus conservative213source-context lines is669/1000. The saved-table rendering checks do not certify exhaustive scientific execution or60-digit accuracy; only185/4142raw JSON lines were inspected.35frozen groups and809unfrozen files remain unresolved. Both global gates remain not_met.
+
+All25canonical before/after bindings and prior80Lean source files including VerifyAll agree; manuscript TeX and167-page PDF are byte unchanged. F13 unknown outcome, failed strict01 observation history and all historical charges remain explicit.
+
+Next useful formal work is CU source registration/dependency and model-bridge review, with CU2 as a possible complete-original target; CU1–CU4 are related claims, not four automatic credits. Continue the explicit phase9 computational_checks.tex semantic boundary from accepted parent context within a new bounded tranche. Do not prove unrelated auxiliary identities for count growth.
+
+Review used only text/JSON/gzip/hash operations and existing receipts, no Lean, model or scientific-program execution. The300-command-second allocation is conservatively reserved in full. One read-only schema display failed on a missing legacy line_count and was corrected using the normalized inventory.
+
+Final closure SHA: `32fb8302296076b3b5989cfd87e9806dfd88bbc2e6999e1ebd19cfdbf538a05d`. Final freeze verification SHA: `2730b7f17aa0b834012134bc2f6f12fa43892d4f181a0ccf4b4d2108abdfd9b5`. The owner independent payload review also rehashed23,509runtime identities and16absences; this intake binds and reads that report, with no fresh/replay rerun. F15 conservatively charges1,800command-seconds and163,524,608storage bytes against268,435,456cap; APFS physical-volume delta is not certified.

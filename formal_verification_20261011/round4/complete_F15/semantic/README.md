@@ -1,0 +1,29 @@
+# F15 semantic tranche: finite-law numerical table
+
+Prepared by `/root/semantic_intake` under `R04-F15-DG4-AND-CORPUS01` / RESUME07. No canonical files changed. This package proposes one completed frozen manuscript group: `phase4/publication/finite/manuscript/numerical_table.tex`, all16 lines, five rows and30 numeric cells. It adds nine source segments and zero independent original records or proofs. Proposed totals are105 groups /151 paths /24,371 manuscript lines; pending frozen groups become35, and all809 indexed unfrozen files remain unresolved. The whole semantic denominator remains incomplete.
+
+## Numeric provenance
+
+The exact renderer is `plot_results.py:23–34`: read `quartet_scaling.csv`, select L=16,64,256,1024,2048, convert saved fields to binary64, print log10(w) with one decimal and four risk/ratio columns with five decimals. The complete239 lines of the two directly relevant source files were read statically. `quartet_experiment.py` defines the known finite law, enumerates15 partitions/18 chains, computes total and excess quantities separately, computes the mixture minimax value and a feasible theta=1/2 stochastic encoder, and serializes both float summaries and higher-precision decimal fields. No scientific source was imported or run.
+
+The16-line CSV was fully read. Only five37-line header sections of the4,142-line JSON were inspected; the partition/chain arrays and other raw sections remain uninspected. Their exact selected bytes and source hash are retained in `SELECTED_RAW_EVIDENCE.json`. All30 table cells exactly match CSV formatting. The selected saved decimal fields also round to the same table cells. Decimal arithmetic on the recorded baseline/optima/construction risks reproduces the upper-bound quotient to relative discrepancy below1e-58. These checks pass53 assertions; they verify saved-value/rendering consistency, not correctness of exhaustive scientific computation or all60 stored digits.
+
+The stochastic lower column is the randomized-deterministic-hierarchy minimax value that supplies a converse lower bound for stochastic refinements. The upper column is the risk ratio of one feasible encoder. Neither is asserted to equal the finite-L stochastic optimum. The deterministic column uses total risk; `B0/D3*` divides the Bayes baseline by the fine optimum's excess distortion. The source law becomes extremely rare at large L, absolute losses may vanish, and there is no neural-learning or practical sampling conclusion.
+
+The caption's60-digit provenance refers to `mp.nstr(...,60)` records, whereas the CSV/table route uses float conversion. Saved parameters such as c can round to0.5; the decimal strings are not exact reconstruction inputs for every tiny source-mass difference. The source's higher-precision rerun assertions were read, but no rerun or historical execution receipt was independently verified here.
+
+## Line and resource accounting
+
+New inspected source/output spans total456 lines: table16 + plotting source79 + finite-law numerical source160 + CSV16 + selected raw JSON185. Root's table16 is the same span and must not be charged twice in the whole-F15 union. This leaves244 lines in this reviewer's700-line allocation. The accepted parent's already inventoried passages are reused by exact source/segment hash and receive no new reading credit. F10–F14 line-accounting ledgers did not establish an earlier accepted full pass for these direct provenance files; all456 lines are conservatively charged regardless of possible older overlap. Metadata-only pathname/hash/line-count scans receive no semantic coverage credit.
+
+The delegated100 aggregate local-command seconds are conservatively charged in full, including failed metadata display, reads, checker, finalization and any requested final review. Parent accounting must not charge that allocation twice. One failed display attempted to obtain `original_passage` from historical manual segments that intentionally omit it; it did not change files or run research. The normalized accepted inventory supplied the passages in the next read. No training, Lean, dependency install, model, dataset, held-out output or scientific evaluator execution occurred.
+
+## Integration and pending boundaries
+
+`STAGED_MANUAL_SOURCES.json` follows the existing append schema. Before integration verify `BASELINE_BINDINGS.json` and preserve the previous104 manual/inventory source objects. Append the single table and its nine segments; enrich segments with source locations, empty Lean/paper mappings and source-only dispositions; append its dependency edges and recompute classification totals. Mark only the table's existing frozen group complete. Update live counts to105/151/24371 and pending35, while preserving all historic tranches, extraction counters, unfrozen entries and global gates.
+
+The `orientation_intake_queue` in the staged object is the existing canonical reference and must remain that reference; this tranche creates no replacement OP1–OP4 queue. The existing uniform-objective candidate is retained unchanged. No global semantic dedup is claimed.
+
+The proposed next frozen scientific include is `phase9/research_20261007/manuscript/computational_checks.tex:1–40` (or its entire file if shorter), bound exactly in the staged next-boundary record. Its content was not read. Start from its accepted parent context before intake. Direct provenance beyond this tranche also remains open: all uninspected JSON partition/chain arrays, other raw cases, `verification.json`, reproduction receipts, sensitivity outputs and figure pixels. Bibliographic/author and all other35 pending frozen groups remain pending. A future review may choose a different explicit unresolved boundary without silently dropping these obligations.
+
+This is a prepared semantic intake, awaiting the independent reviewer and owner's canonical-delta review. DG4 component closure is separate and cannot add an independently completed original.

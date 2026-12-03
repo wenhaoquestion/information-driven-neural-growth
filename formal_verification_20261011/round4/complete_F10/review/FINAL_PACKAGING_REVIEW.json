@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "task": "R04-F10-O3-AND-CORPUS01",
+  "review": "Final packaging and closure static accounting review",
+  "reviewer": "/root/b1_spectral",
+  "reviewed_at_utc": "2026-10-15T08:54:35.718244+00:00",
+  "passed": true,
+  "script_bindings": [
+    {
+      "path": "formal_verification_20261011/round4/complete_F10/package.py",
+      "sha256": "f5c86bdb7eaaeede2e00d332035fef4c9f33b16ba64c3d47bfe9cc50c9967400",
+      "bytes": 5067
+    },
+    {
+      "path": "formal_verification_20261011/round4/complete_F10/close.py",
+      "sha256": "d2c9d056c8805f94412932119ebf8c9a2d41a16989c86cbd2c80fdaabccf070e",
+      "bytes": 8702
+    }
+  ],
+  "scope": "Static review only; no Lean, checker, package or closure execution. This report does not assert fresh success, actual final census, canonical correctness or final closure. Runtime gates and the separate canonical review must establish those facts.",
+  "findings": [
+    {
+      "id": "P1",
+      "severity": "blocking_before_fix",
+      "status": "resolved",
+      "issue": "An already-created empty DELTA directory previously made packaging fail.",
+      "resolution": "Current package accepts absent or strictly empty DELTA and rejects any nonempty immutable package."
+    },
+    {
+      "id": "P2",
+      "severity": "blocking_before_fix",
+      "status": "resolved",
+      "issue": "New object snapshots previously lacked comparison with the accepted runtime identities.",
+      "resolution": "Every new source and olean is checked against RUNTIME_BINDINGS by size, mtime_ns and SHA-256 before copying. The frozen copy is subsequently rehashed by close."
+    },
+    {
+      "id": "P3",
+      "severity": "blocking_before_fix",
+      "status": "resolved",
+      "issue": "The finalization time assertion previously followed success/status writes only.",
+      "resolution": "Current close checks package plus close elapsed below 115 seconds before FINAL_CLOSURE/status, reserves five seconds for final writes, and retains the final below-120 assertion."
+    }
+  ],
+  "checks": {
+    "active_control_and_no_stop_checked": true,
+    "requires_fresh_success_and_after_identity_and_both_independent_reviews": true,
+    "requires_all_run_receipts_reaped_and_group_absent": true,
+    "exactly_one_fresh_directory_checked_by_close": true,
+    "retains_all_W_files_including_failed_helpers_and_recovery_records": true,
+    "canonical_snapshots_use_full_current_bytes_and_before_hashes": true,
+    "new_source_and_object_snapshots_bind_to_strict_and_accepted_runtime": true,
+    "wrapper_source_and_object_included_through_STRICT_AUDIT_sources": true,
+    "prior_immutable_manifests_referenced_without_recursive_copy": true,
+    "original_Lean_sources_and_paper_unchanged_assertions_present": true,
+    "payload_hashes_sizes_and_decompressed_snapshot_hashes_rechecked": true,
+    "full_union_fresh_claim_explicitly_false": true,
+    "semantic_denominator_and_global_gates_remain_unmet": true,
+    "failed_root_runtime_helpers_and_successful_recoveries_in_receipt_sum": true,
+    "worker_allocations_charged_in_full_and_worker_receipts_excluded_from_root_sum": true,
+    "guards_and_uncovered_driver_overhead_separately_added": true,
+    "full_120_second_finalization_reserve_charged": true,
+    "conservative_runtime_total_checked_below_1800": true,
+    "storage_set_counts_all_retained_W_full_canonicals_new_Lean_and_formal_status_once": true,
+    "storage_uses_max_logical_and_allocated_file_bytes_plus_1MiB": true,
+    "storage_checked_below_256MiB": true,
+    "APFS_volume_delta_not_claimed": true
+  },
+  "accounting_interpretation": {
+    "worker_and_misc_base_seconds": 770,
+    "finalization_reserve_seconds": 120,
+    "root_receipts": "Every runs/*/RECEIPT.json outside owners geometry/model/semantic/review; this includes failed metadata helpers, successful recovery helpers, sole fresh and root integration/render commands.",
+    "prior_totals_preserved": true,
+    "finalization_boundary": "PACKAGE_RECEIPT and final closure/verification/status/latest/handoff records necessarily follow immutable task snapshots; close validates the frozen package and binds its manifest. These small new outputs are charged through the finalization and 1 MiB reserves.",
+    "storage_limitation": "Logical and filesystem allocated file bytes are explicitly distinguished. No physical APFS volume delta certification is asserted.",
+    "process_limitation": "Cleanup is primarily established by retained terminal receipts; killpg is used only where a receipt provides pgid."
+  },
+  "execution_conditions": [
+    "Run only after all root integration/render commands are terminal and canonical review passes.",
+    "Do not mutate frozen task/canonical inputs between package and close.",
+    "A runtime or storage assertion failure is not a completed closure and must be preserved."
+  ],
+  "remaining_blockers": [],
+  "local_review_accounting": {
+    "limit_seconds": 15,
+    "prior_read_command_receipts": [
+      {
+        "ordinal": 1,
+        "exit_code": 0,
+        "reported_command_wall_seconds": 8.041e-06,
+        "reported_internal_seconds": null
+      },
+      {
+        "ordinal": 2,
+        "exit_code": 0,
+        "reported_command_wall_seconds": 1.45e-05,
+        "reported_internal_seconds": null
+      },
+      {
+        "ordinal": 3,
+        "exit_code": 0,
+        "reported_command_wall_seconds": 7.625e-06,
+        "reported_internal_seconds": null
+      },
+      {
+        "ordinal": 4,
+        "exit_code": 0,
+        "reported_command_wall_seconds": 8.541e-06,
+        "reported_internal_seconds": 0.00019474996952340007
+      }
+    ],
+    "prior_reported_command_wall_seconds": 3.8707e-05,
+    "writer_elapsed_before_final_serialization_seconds": 0.0007167089497670531,
+    "conservative_total_charge_seconds": 5,
+    "included_in_parent_full_geometry_330_second_allocation": true,
+    "builds": 0,
+    "checkers": 0,
+    "canonical_mutations": 0
+  }
+}

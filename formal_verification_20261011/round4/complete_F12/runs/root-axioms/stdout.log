@@ -1,0 +1,774 @@
+@Project.StableIdDeletion.physicalDelete : {d n : ℕ} →
+  Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+    Fin (HAdd.hAdd.{0, 0, 0} n 1) → Project.GaugeTranslationSource.SourceState d n
+'Project.StableIdDeletion.physicalDelete' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.StableIdDeletion.physicalDelete : {d n : ℕ} →
+  Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+    Fin (HAdd.hAdd.{0, 0, 0} n 1) → Project.GaugeTranslationSource.SourceState d n :=
+fun {d n} S r =>
+  {
+    core :=
+      Project.DuplicationConjugacy.State.mk.{0, 0, 0}
+        (fun j i => Project.DuplicationConjugacy.State.incoming.{0, 0, 0} S.core (r.succAbove j) i)
+        (fun j k => Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core (r.succAbove j) k)
+        (Project.DuplicationConjugacy.State.bias.{0, 0, 0} S.core)
+        (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core),
+    ids := fun j => S.ids (r.succAbove j), born := fun j => S.born (r.succAbove j), nextId := S.nextId }
+@Project.StableIdDeletion.physicalDelete_incoming : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1))
+  (j : Fin n) (i : Sum.{0, 0} (Fin d) Unit),
+  Eq.{1} (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core j i)
+    (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} S.core (r.succAbove j) i)
+'Project.StableIdDeletion.physicalDelete_incoming' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.physicalDelete_outgoing : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1))
+  (j : Fin n) (k : Fin 6),
+  Eq.{1} (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core j k)
+    (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core (r.succAbove j) k)
+'Project.StableIdDeletion.physicalDelete_outgoing' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.physicalDelete_bias : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Eq.{1} (Project.DuplicationConjugacy.State.bias.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core)
+    (Project.DuplicationConjugacy.State.bias.{0, 0, 0} S.core)
+'Project.StableIdDeletion.physicalDelete_bias' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.physicalDelete_clock : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Eq.{1} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core)
+    (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core)
+'Project.StableIdDeletion.physicalDelete_clock' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.physicalDelete_metadata : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Eq.{1} (Project.StableIdDeletion.physicalDelete S r).ids (Function.comp.{1, 1, 1} S.ids r.succAbove) ∧
+    Eq.{1} (Project.StableIdDeletion.physicalDelete S r).born (Function.comp.{1, 1, 1} S.born r.succAbove) ∧
+      Eq.{1} (Project.StableIdDeletion.physicalDelete S r).nextId S.nextId
+'Project.StableIdDeletion.physicalDelete_metadata' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.survivor_strict_order : ∀ {n : ℕ} (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  StrictMono.{0, 0} r.succAbove
+'Project.StableIdDeletion.survivor_strict_order' depends on axioms: [propext]
+@Project.StableIdDeletion.survivor_ne_removed : ∀ {n : ℕ} (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)) (j : Fin n),
+  Ne.{1} (r.succAbove j) r
+'Project.StableIdDeletion.survivor_ne_removed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.every_other_position_survives : ∀ {n : ℕ} (r q : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Ne.{1} q r → ∃ j, Eq.{1} (r.succAbove j) q
+'Project.StableIdDeletion.every_other_position_survives' depends on axioms: [propext]
+@Project.StableIdDeletion.survivor_ids_injective : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Function.Injective.{1, 1} S.ids → Function.Injective.{1, 1} (Project.StableIdDeletion.physicalDelete S r).ids
+'Project.StableIdDeletion.survivor_ids_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.removed_id_absent : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Function.Injective.{1, 1} S.ids → S.ids r ∉ Set.range.{0, 1} (Project.StableIdDeletion.physicalDelete S r).ids
+'Project.StableIdDeletion.removed_id_absent' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.survivor_ids_exact : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Function.Injective.{1, 1} S.ids →
+    ∀ (id : ℕ),
+      Membership.mem.{0, 0} (Set.range.{0, 1} (Project.StableIdDeletion.physicalDelete S r).ids) id ↔
+        Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id ∧ Ne.{1} id (S.ids r)
+'Project.StableIdDeletion.survivor_ids_exact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.physicalDelete_variance : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Project.DuplicationConjugacy.NonnegativeVariance.{0, 0, 0} S.core →
+    Project.DuplicationConjugacy.NonnegativeVariance.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core
+'Project.StableIdDeletion.physicalDelete_variance' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.physicalDelete_ages : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Project.GaugeTranslationAdam.ValidAges.{0, 0, 0} S.core →
+    Project.GaugeTranslationAdam.ValidAges.{0, 0, 0} (Project.StableIdDeletion.physicalDelete S r).core
+'Project.StableIdDeletion.physicalDelete_ages' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.physicalDelete_natural_valid : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  LT.lt.{0} 0 n →
+    Project.GaugeTranslationSource.NaturalValid S →
+      Project.GaugeTranslationSource.NaturalValid (Project.StableIdDeletion.physicalDelete S r)
+'Project.StableIdDeletion.physicalDelete_natural_valid' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.StableIdDeletion.physicalDelete_source_valid : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  LT.lt.{0} 0 n →
+    Project.GaugeTranslationSource.SourceValid S →
+      Project.GaugeTranslationSource.SourceValid (Project.StableIdDeletion.physicalDelete S r)
+'Project.StableIdDeletion.physicalDelete_source_valid' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.StableIdDeletion.physicalDelete_rowTranslate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+  Eq.{1} (Project.StableIdDeletion.physicalDelete (Project.GaugeTranslationSource.rowTranslate a S) r)
+    (Project.GaugeTranslationSource.rowTranslate (fun j => a (r.succAbove j))
+      (Project.StableIdDeletion.physicalDelete S r))
+'Project.StableIdDeletion.physicalDelete_rowTranslate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.StableIdDeletion.locateId : {d h : ℕ} →
+  (S : Project.GaugeTranslationSource.SourceState d h) →
+    (id : ℕ) → Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id → Fin h
+'Project.StableIdDeletion.locateId' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.StableIdDeletion.locateId : {d h : ℕ} →
+  (S : Project.GaugeTranslationSource.SourceState d h) →
+    (id : ℕ) → Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id → Fin h :=
+fun {d h} S id hid => Classical.choose.{1} hid
+@Project.StableIdDeletion.locateId_spec : ∀ {d h : ℕ} (S : Project.GaugeTranslationSource.SourceState d h) (id : ℕ)
+  (hid : Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id),
+  Eq.{1} (S.ids (Project.StableIdDeletion.locateId S id hid)) id
+'Project.StableIdDeletion.locateId_spec' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.locateId_unique : ∀ {d h : ℕ} (S : Project.GaugeTranslationSource.SourceState d h) (id : ℕ)
+  (hid : Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id),
+  Project.GaugeTranslationSource.NaturalValid S →
+    ∀ (r : Fin h), Eq.{1} (S.ids r) id → Eq.{1} (Project.StableIdDeletion.locateId S id hid) r
+'Project.StableIdDeletion.locateId_unique' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.locateId_of_position : ∀ {d h : ℕ} (S : Project.GaugeTranslationSource.SourceState d h),
+  Project.GaugeTranslationSource.NaturalValid S →
+    ∀ (r : Fin h), Eq.{1} (Project.StableIdDeletion.locateId S (S.ids r) ⋯) r
+'Project.StableIdDeletion.locateId_of_position' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.locateId_rowTranslate : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d h) (id : ℕ)
+  (hid : Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id),
+  Eq.{1} (Project.StableIdDeletion.locateId (Project.GaugeTranslationSource.rowTranslate a S) id hid)
+    (Project.StableIdDeletion.locateId S id hid)
+'Project.StableIdDeletion.locateId_rowTranslate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.deleteById : {d n : ℕ} →
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+    (id : ℕ) → Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id → Project.GaugeTranslationSource.SourceState d n
+'Project.StableIdDeletion.deleteById' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.StableIdDeletion.deleteById : {d n : ℕ} →
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+    (id : ℕ) → Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id → Project.GaugeTranslationSource.SourceState d n :=
+fun {d n} S id hid => Project.StableIdDeletion.physicalDelete S (Project.StableIdDeletion.locateId S id hid)
+@Project.StableIdDeletion.survivorTranslation : {d n : ℕ} →
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+    (id : ℕ) → Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id → (Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ) → Fin n → ℝ
+'Project.StableIdDeletion.survivorTranslation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.StableIdDeletion.survivorTranslation : {d n : ℕ} →
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+    (id : ℕ) → Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id → (Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ) → Fin n → ℝ :=
+fun {d n} S id hid a j => a ((Project.StableIdDeletion.locateId S id hid).succAbove j)
+@Project.StableIdDeletion.deleteById_of_position : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)),
+  Project.GaugeTranslationSource.NaturalValid S →
+    ∀ (r : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+      Eq.{1} (Project.StableIdDeletion.deleteById S (S.ids r) ⋯) (Project.StableIdDeletion.physicalDelete S r)
+'Project.StableIdDeletion.deleteById_of_position' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.deleteById_natural_valid : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (id : ℕ)
+  (hid : Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id),
+  LT.lt.{0} 0 n →
+    Project.GaugeTranslationSource.NaturalValid S →
+      Project.GaugeTranslationSource.NaturalValid (Project.StableIdDeletion.deleteById S id hid)
+'Project.StableIdDeletion.deleteById_natural_valid' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.deleteById_source_valid : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (id : ℕ)
+  (hid : Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id),
+  LT.lt.{0} 0 n →
+    Project.GaugeTranslationSource.SourceValid S →
+      Project.GaugeTranslationSource.SourceValid (Project.StableIdDeletion.deleteById S id hid)
+'Project.StableIdDeletion.deleteById_source_valid' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.deleteById_removed_absent : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (id : ℕ)
+  (hid : Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id),
+  Project.GaugeTranslationSource.NaturalValid S →
+    id ∉ Set.range.{0, 1} (Project.StableIdDeletion.deleteById S id hid).ids
+'Project.StableIdDeletion.deleteById_removed_absent' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.deleteById_rowTranslate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (id : ℕ)
+  (hid : Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id),
+  Eq.{1} (Project.StableIdDeletion.deleteById (Project.GaugeTranslationSource.rowTranslate a S) id hid)
+    (Project.GaugeTranslationSource.rowTranslate (Project.StableIdDeletion.survivorTranslation S id hid a)
+      (Project.StableIdDeletion.deleteById S id hid))
+'Project.StableIdDeletion.deleteById_rowTranslate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.StableIdDeletion.deleteById_survivor_alignment : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (id : ℕ)
+  (hid : Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) id),
+  Eq.{1} (Project.StableIdDeletion.deleteById (Project.GaugeTranslationSource.rowTranslate a S) id hid).ids
+      (Project.StableIdDeletion.deleteById S id hid).ids ∧
+    Eq.{1} (Project.StableIdDeletion.deleteById (Project.GaugeTranslationSource.rowTranslate a S) id hid).born
+        (Project.StableIdDeletion.deleteById S id hid).born ∧
+      StrictMono.{0, 0} (Project.StableIdDeletion.locateId S id hid).succAbove
+'Project.StableIdDeletion.deleteById_survivor_alignment' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.DeletionEndpoints.rowCE : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → (Fin d → ℝ) → Fin 6 → ℝ
+'Project.DeletionEndpoints.rowCE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.rowCE : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → (Fin d → ℝ) → Fin 6 → ℝ :=
+fun {d h} S x y =>
+  Project.NeuralGradients.crossEntropy.{0}
+    (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} S.core (Project.NeuralGradients.augment.{0} x)) y
+@Project.DeletionEndpoints.meanCE : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Project.GaugeTranslationSource.SourceBatch d → ℝ
+'Project.DeletionEndpoints.meanCE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.meanCE : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Project.GaugeTranslationSource.SourceBatch d → ℝ :=
+fun {d h} S E => Project.DuplicationConjugacy.evaluationCE.{0, 0, 0} S.core (Project.GaugeTranslationSource.liftBatch E)
+@Project.DeletionEndpoints.batchMean : {d : ℕ} →
+  (E : Project.GaugeTranslationSource.SourceBatch d) → (Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E) → ℝ) → ℝ
+'Project.DeletionEndpoints.batchMean' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.batchMean : {d : ℕ} →
+  (E : Project.GaugeTranslationSource.SourceBatch d) →
+    (Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E) → ℝ) → ℝ :=
+fun {d} E v => HDiv.hDiv.{0, 0, 0} (∑ i, v i) ↑(Project.DuplicationConjugacy.Batch.size.{0, 0} E)
+@Project.DeletionEndpoints.fullContinuation : {d h : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    Project.GaugeTranslationSource.SourceState d h → ℕ → Project.GaugeTranslationSource.SourceState d h
+'Project.DeletionEndpoints.fullContinuation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.fullContinuation : {d h : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    Project.GaugeTranslationSource.SourceState d h → ℕ → Project.GaugeTranslationSource.SourceState d h :=
+fun {d h} B S K => Project.GaugeTranslationSource.sourceTrain B S K
+@Project.DeletionEndpoints.recoveredBranch : {d n : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+      Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℕ → Project.GaugeTranslationSource.SourceState d n
+'Project.DeletionEndpoints.recoveredBranch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.recoveredBranch : {d n : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+      Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℕ → Project.GaugeTranslationSource.SourceState d n :=
+fun {d n} B S r K => Project.GaugeTranslationSource.sourceTrain B (Project.StableIdDeletion.physicalDelete S r) K
+@Project.DeletionEndpoints.immediateRows : {d n : ℕ} →
+  Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+    (E : Project.GaugeTranslationSource.SourceBatch d) →
+      Fin (HAdd.hAdd.{0, 0, 0} n 1) → Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E) → ℝ
+'Project.DeletionEndpoints.immediateRows' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.immediateRows : {d n : ℕ} →
+  Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+    (E : Project.GaugeTranslationSource.SourceBatch d) →
+      Fin (HAdd.hAdd.{0, 0, 0} n 1) → Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E) → ℝ :=
+fun {d n} S E r i =>
+  HSub.hSub.{0, 0, 0}
+    (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete S r)
+      (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+    (Project.DeletionEndpoints.rowCE S (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)
+      (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+@Project.DeletionEndpoints.recoveredRows : {d n : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+      ℕ →
+        (E : Project.GaugeTranslationSource.SourceBatch d) →
+          Fin (HAdd.hAdd.{0, 0, 0} n 1) → Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E) → ℝ
+'Project.DeletionEndpoints.recoveredRows' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.recoveredRows : {d n : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+      ℕ →
+        (E : Project.GaugeTranslationSource.SourceBatch d) →
+          Fin (HAdd.hAdd.{0, 0, 0} n 1) → Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E) → ℝ :=
+fun {d n} B S K E r i =>
+  HSub.hSub.{0, 0, 0}
+    (Project.DeletionEndpoints.rowCE (Project.DeletionEndpoints.recoveredBranch B S r K)
+      (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+    (Project.DeletionEndpoints.rowCE (Project.DeletionEndpoints.fullContinuation B S K)
+      (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+@Project.DeletionEndpoints.immediateMeans : {d n : ℕ} →
+  Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+    Project.GaugeTranslationSource.SourceBatch d → Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ
+'Project.DeletionEndpoints.immediateMeans' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.immediateMeans : {d n : ℕ} →
+  Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+    Project.GaugeTranslationSource.SourceBatch d → Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ :=
+fun {d n} S E r => Project.DeletionEndpoints.batchMean E (Project.DeletionEndpoints.immediateRows S E r)
+@Project.DeletionEndpoints.recoveredMeans : {d n : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+      ℕ → Project.GaugeTranslationSource.SourceBatch d → Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ
+'Project.DeletionEndpoints.recoveredMeans' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.recoveredMeans : {d n : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+      ℕ → Project.GaugeTranslationSource.SourceBatch d → Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ :=
+fun {d n} B S K E r => Project.DeletionEndpoints.batchMean E (Project.DeletionEndpoints.recoveredRows B S K E r)
+@Project.DeletionEndpoints.evaluation_size_positive : ∀ {d : ℕ} (E : Project.GaugeTranslationSource.SourceBatch d),
+  LT.lt.{0} 0 ↑(Project.DuplicationConjugacy.Batch.size.{0, 0} E)
+'Project.DeletionEndpoints.evaluation_size_positive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.rowCE_translate : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d h) (x : Fin d → ℝ) (y : Fin 6),
+  Eq.{1} (Project.DeletionEndpoints.rowCE (Project.GaugeTranslationSource.rowTranslate a S) x y)
+    (Project.DeletionEndpoints.rowCE S x y)
+'Project.DeletionEndpoints.rowCE_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.meanCE_eq_rowMean : ∀ {d h : ℕ} (S : Project.GaugeTranslationSource.SourceState d h)
+  (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.meanCE S E)
+    (Project.DeletionEndpoints.batchMean E fun i =>
+      Project.DeletionEndpoints.rowCE S (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)
+        (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+'Project.DeletionEndpoints.meanCE_eq_rowMean' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.meanCE_translate : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d h) (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.meanCE (Project.GaugeTranslationSource.rowTranslate a S) E)
+    (Project.DeletionEndpoints.meanCE S E)
+'Project.DeletionEndpoints.meanCE_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.fullContinuation_translate : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d) (S : Project.GaugeTranslationSource.SourceState d h) (K : ℕ),
+  Eq.{1} (Project.DeletionEndpoints.fullContinuation B (Project.GaugeTranslationSource.rowTranslate a S) K)
+    (Project.GaugeTranslationSource.rowTranslate a (Project.DeletionEndpoints.fullContinuation B S K))
+'Project.DeletionEndpoints.fullContinuation_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.DeletionEndpoints.recoveredBranch_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1))
+  (K : ℕ),
+  Eq.{1} (Project.DeletionEndpoints.recoveredBranch B (Project.GaugeTranslationSource.rowTranslate a S) r K)
+    (Project.GaugeTranslationSource.rowTranslate (fun k => a (r.succAbove k))
+      (Project.DeletionEndpoints.recoveredBranch B S r K))
+'Project.DeletionEndpoints.recoveredBranch_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.deleted_rowCE_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1))
+  (x : Fin d → ℝ) (y : Fin 6),
+  Eq.{1}
+    (Project.DeletionEndpoints.rowCE
+      (Project.StableIdDeletion.physicalDelete (Project.GaugeTranslationSource.rowTranslate a S) r) x y)
+    (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete S r) x y)
+'Project.DeletionEndpoints.deleted_rowCE_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.continued_rowCE_translate : ∀ {d h : ℕ} (a : Fin h → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d) (S : Project.GaugeTranslationSource.SourceState d h) (K : ℕ)
+  (x : Fin d → ℝ) (y : Fin 6),
+  Eq.{1}
+    (Project.DeletionEndpoints.rowCE
+      (Project.DeletionEndpoints.fullContinuation B (Project.GaugeTranslationSource.rowTranslate a S) K) x y)
+    (Project.DeletionEndpoints.rowCE (Project.DeletionEndpoints.fullContinuation B S K) x y)
+'Project.DeletionEndpoints.continued_rowCE_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.recovered_rowCE_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1))
+  (K : ℕ) (x : Fin d → ℝ) (y : Fin 6),
+  Eq.{1}
+    (Project.DeletionEndpoints.rowCE
+      (Project.DeletionEndpoints.recoveredBranch B (Project.GaugeTranslationSource.rowTranslate a S) r K) x y)
+    (Project.DeletionEndpoints.rowCE (Project.DeletionEndpoints.recoveredBranch B S r K) x y)
+'Project.DeletionEndpoints.recovered_rowCE_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.four_row_endpoints : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1))
+  (K : ℕ) (x : Fin d → ℝ) (y : Fin 6),
+  Eq.{1} (Project.DeletionEndpoints.rowCE (Project.GaugeTranslationSource.rowTranslate a S) x y)
+      (Project.DeletionEndpoints.rowCE S x y) ∧
+    Eq.{1}
+        (Project.DeletionEndpoints.rowCE
+          (Project.StableIdDeletion.physicalDelete (Project.GaugeTranslationSource.rowTranslate a S) r) x y)
+        (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete S r) x y) ∧
+      Eq.{1}
+          (Project.DeletionEndpoints.rowCE
+            (Project.DeletionEndpoints.fullContinuation B (Project.GaugeTranslationSource.rowTranslate a S) K) x y)
+          (Project.DeletionEndpoints.rowCE (Project.DeletionEndpoints.fullContinuation B S K) x y) ∧
+        Eq.{1}
+          (Project.DeletionEndpoints.rowCE
+            (Project.DeletionEndpoints.recoveredBranch B (Project.GaugeTranslationSource.rowTranslate a S) r K) x y)
+          (Project.DeletionEndpoints.rowCE (Project.DeletionEndpoints.recoveredBranch B S r K) x y)
+'Project.DeletionEndpoints.four_row_endpoints' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.immediateRows_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.immediateRows (Project.GaugeTranslationSource.rowTranslate a S) E)
+    (Project.DeletionEndpoints.immediateRows S E)
+'Project.DeletionEndpoints.immediateRows_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.recoveredRows_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (K : ℕ)
+  (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.recoveredRows B (Project.GaugeTranslationSource.rowTranslate a S) K E)
+    (Project.DeletionEndpoints.recoveredRows B S K E)
+'Project.DeletionEndpoints.recoveredRows_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.immediateMeans_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.immediateMeans (Project.GaugeTranslationSource.rowTranslate a S) E)
+    (Project.DeletionEndpoints.immediateMeans S E)
+'Project.DeletionEndpoints.immediateMeans_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.recoveredMeans_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (K : ℕ)
+  (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.recoveredMeans B (Project.GaugeTranslationSource.rowTranslate a S) K E)
+    (Project.DeletionEndpoints.recoveredMeans B S K E)
+'Project.DeletionEndpoints.recoveredMeans_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.immediateMean_correct_reference : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1))
+  (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.immediateMeans S E r)
+    (HSub.hSub.{0, 0, 0} (Project.DeletionEndpoints.meanCE (Project.StableIdDeletion.physicalDelete S r) E)
+      (Project.DeletionEndpoints.meanCE S E))
+'Project.DeletionEndpoints.immediateMean_correct_reference' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.DeletionEndpoints.recoveredMean_correct_reference : ∀ {d n : ℕ}
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (r : Fin (HAdd.hAdd.{0, 0, 0} n 1))
+  (K : ℕ) (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.recoveredMeans B S K E r)
+    (HSub.hSub.{0, 0, 0} (Project.DeletionEndpoints.meanCE (Project.DeletionEndpoints.recoveredBranch B S r K) E)
+      (Project.DeletionEndpoints.meanCE (Project.DeletionEndpoints.fullContinuation B S K) E))
+'Project.DeletionEndpoints.recoveredMean_correct_reference' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.DeletionEndpoints.OriginalId : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → Type
+'Project.DeletionEndpoints.OriginalId' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@[reducible] def Project.DeletionEndpoints.OriginalId : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Type :=
+fun {d h} S => Subtype.{1} fun j => Membership.mem.{0, 0} (Set.range.{0, 1} S.ids) j
+@Project.DeletionEndpoints.recoveredById : {d n : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+      Project.DeletionEndpoints.OriginalId S → ℕ → Project.GaugeTranslationSource.SourceState d n
+'Project.DeletionEndpoints.recoveredById' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.recoveredById : {d n : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+      Project.DeletionEndpoints.OriginalId S → ℕ → Project.GaugeTranslationSource.SourceState d n :=
+fun {d n} B S j K => Project.GaugeTranslationSource.sourceTrain B (Project.StableIdDeletion.deleteById S ↑j ⋯) K
+@Project.DeletionEndpoints.stableImmediateRows : {d n : ℕ} →
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+    (E : Project.GaugeTranslationSource.SourceBatch d) →
+      Project.DeletionEndpoints.OriginalId S → Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E) → ℝ
+'Project.DeletionEndpoints.stableImmediateRows' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.stableImmediateRows : {d n : ℕ} →
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+    (E : Project.GaugeTranslationSource.SourceBatch d) →
+      Project.DeletionEndpoints.OriginalId S → Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E) → ℝ :=
+fun {d n} S E j i =>
+  HSub.hSub.{0, 0, 0}
+    (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.deleteById S ↑j ⋯)
+      (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+    (Project.DeletionEndpoints.rowCE S (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i)
+      (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+@Project.DeletionEndpoints.stableRecoveredRows : {d n : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+      ℕ →
+        (E : Project.GaugeTranslationSource.SourceBatch d) →
+          Project.DeletionEndpoints.OriginalId S → Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E) → ℝ
+'Project.DeletionEndpoints.stableRecoveredRows' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.stableRecoveredRows : {d n : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+      ℕ →
+        (E : Project.GaugeTranslationSource.SourceBatch d) →
+          Project.DeletionEndpoints.OriginalId S → Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E) → ℝ :=
+fun {d n} B S K E j i =>
+  HSub.hSub.{0, 0, 0}
+    (Project.DeletionEndpoints.rowCE (Project.DeletionEndpoints.recoveredById B S j K)
+      (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+    (Project.DeletionEndpoints.rowCE (Project.DeletionEndpoints.fullContinuation B S K)
+      (Project.DuplicationConjugacy.Batch.inputs.{0, 0} E i) (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i))
+@Project.DeletionEndpoints.stableImmediateMeans : {d n : ℕ} →
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+    Project.GaugeTranslationSource.SourceBatch d → Project.DeletionEndpoints.OriginalId S → ℝ
+'Project.DeletionEndpoints.stableImmediateMeans' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.stableImmediateMeans : {d n : ℕ} →
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+    Project.GaugeTranslationSource.SourceBatch d → Project.DeletionEndpoints.OriginalId S → ℝ :=
+fun {d n} S E j => Project.DeletionEndpoints.batchMean E (Project.DeletionEndpoints.stableImmediateRows S E j)
+@Project.DeletionEndpoints.stableRecoveredMeans : {d n : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+      ℕ → Project.GaugeTranslationSource.SourceBatch d → Project.DeletionEndpoints.OriginalId S → ℝ
+'Project.DeletionEndpoints.stableRecoveredMeans' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionEndpoints.stableRecoveredMeans : {d n : ℕ} →
+  (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+    (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) →
+      ℕ → Project.GaugeTranslationSource.SourceBatch d → Project.DeletionEndpoints.OriginalId S → ℝ :=
+fun {d n} B S K E j => Project.DeletionEndpoints.batchMean E (Project.DeletionEndpoints.stableRecoveredRows B S K E j)
+@Project.DeletionEndpoints.recoveredById_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (j : Project.DeletionEndpoints.OriginalId S) (K : ℕ),
+  Eq.{1} (Project.DeletionEndpoints.recoveredById B (Project.GaugeTranslationSource.rowTranslate a S) j K)
+    (Project.GaugeTranslationSource.rowTranslate (Project.StableIdDeletion.survivorTranslation S ↑j ⋯ a)
+      (Project.DeletionEndpoints.recoveredById B S j K))
+'Project.DeletionEndpoints.recoveredById_translate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionEndpoints.deletedById_rowCE_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (j : Project.DeletionEndpoints.OriginalId S) (x : Fin d → ℝ) (y : Fin 6),
+  Eq.{1}
+    (Project.DeletionEndpoints.rowCE
+      (Project.StableIdDeletion.deleteById (Project.GaugeTranslationSource.rowTranslate a S) ↑j ⋯) x y)
+    (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.deleteById S ↑j ⋯) x y)
+'Project.DeletionEndpoints.deletedById_rowCE_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.DeletionEndpoints.recoveredById_rowCE_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (j : Project.DeletionEndpoints.OriginalId S) (K : ℕ) (x : Fin d → ℝ) (y : Fin 6),
+  Eq.{1}
+    (Project.DeletionEndpoints.rowCE
+      (Project.DeletionEndpoints.recoveredById B (Project.GaugeTranslationSource.rowTranslate a S) j K) x y)
+    (Project.DeletionEndpoints.rowCE (Project.DeletionEndpoints.recoveredById B S j K) x y)
+'Project.DeletionEndpoints.recoveredById_rowCE_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.DeletionEndpoints.four_stableId_row_endpoints : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (j : Project.DeletionEndpoints.OriginalId S) (K : ℕ) (x : Fin d → ℝ) (y : Fin 6),
+  Eq.{1} (Project.DeletionEndpoints.rowCE (Project.GaugeTranslationSource.rowTranslate a S) x y)
+      (Project.DeletionEndpoints.rowCE S x y) ∧
+    Eq.{1}
+        (Project.DeletionEndpoints.rowCE
+          (Project.StableIdDeletion.deleteById (Project.GaugeTranslationSource.rowTranslate a S) ↑j ⋯) x y)
+        (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.deleteById S ↑j ⋯) x y) ∧
+      Eq.{1}
+          (Project.DeletionEndpoints.rowCE
+            (Project.DeletionEndpoints.fullContinuation B (Project.GaugeTranslationSource.rowTranslate a S) K) x y)
+          (Project.DeletionEndpoints.rowCE (Project.DeletionEndpoints.fullContinuation B S K) x y) ∧
+        Eq.{1}
+          (Project.DeletionEndpoints.rowCE
+            (Project.DeletionEndpoints.recoveredById B (Project.GaugeTranslationSource.rowTranslate a S) j K) x y)
+          (Project.DeletionEndpoints.rowCE (Project.DeletionEndpoints.recoveredById B S j K) x y)
+'Project.DeletionEndpoints.four_stableId_row_endpoints' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.DeletionEndpoints.stableImmediateRows_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.stableImmediateRows (Project.GaugeTranslationSource.rowTranslate a S) E)
+    (Project.DeletionEndpoints.stableImmediateRows S E)
+'Project.DeletionEndpoints.stableImmediateRows_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.DeletionEndpoints.stableRecoveredRows_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (K : ℕ)
+  (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.stableRecoveredRows B (Project.GaugeTranslationSource.rowTranslate a S) K E)
+    (Project.DeletionEndpoints.stableRecoveredRows B S K E)
+'Project.DeletionEndpoints.stableRecoveredRows_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.DeletionEndpoints.stableImmediateMeans_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.stableImmediateMeans (Project.GaugeTranslationSource.rowTranslate a S) E)
+    (Project.DeletionEndpoints.stableImmediateMeans S E)
+'Project.DeletionEndpoints.stableImmediateMeans_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.DeletionEndpoints.stableRecoveredMeans_translate : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (K : ℕ)
+  (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.stableRecoveredMeans B (Project.GaugeTranslationSource.rowTranslate a S) K E)
+    (Project.DeletionEndpoints.stableRecoveredMeans B S K E)
+'Project.DeletionEndpoints.stableRecoveredMeans_translate' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.DeletionEndpoints.stableImmediateMean_correct_reference : ∀ {d n : ℕ}
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (j : Project.DeletionEndpoints.OriginalId S) (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.stableImmediateMeans S E j)
+    (HSub.hSub.{0, 0, 0} (Project.DeletionEndpoints.meanCE (Project.StableIdDeletion.deleteById S ↑j ⋯) E)
+      (Project.DeletionEndpoints.meanCE S E))
+'Project.DeletionEndpoints.stableImmediateMean_correct_reference' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Project.DeletionEndpoints.stableRecoveredMean_correct_reference : ∀ {d n : ℕ}
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (j : Project.DeletionEndpoints.OriginalId S) (K : ℕ) (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.stableRecoveredMeans B S K E j)
+    (HSub.hSub.{0, 0, 0} (Project.DeletionEndpoints.meanCE (Project.DeletionEndpoints.recoveredById B S j K) E)
+      (Project.DeletionEndpoints.meanCE (Project.DeletionEndpoints.fullContinuation B S K) E))
+'Project.DeletionEndpoints.stableRecoveredMean_correct_reference' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.DeletionSource.epochBatchCount : ℕ → ℕ
+'Project.DeletionSource.epochBatchCount' does not depend on any axioms
+def Project.DeletionSource.epochBatchCount : ℕ → ℕ :=
+fun rows => HDiv.hDiv.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} rows 127) 128
+Project.DeletionSource.recoverySteps : ℕ → ℕ
+'Project.DeletionSource.recoverySteps' does not depend on any axioms
+def Project.DeletionSource.recoverySteps : ℕ → ℕ :=
+fun rows => HMul.hMul.{0, 0, 0} 2 (Project.DeletionSource.epochBatchCount rows)
+Project.DeletionSource.development_batch_count : Eq.{1} (Project.DeletionSource.epochBatchCount 3102) 25
+'Project.DeletionSource.development_batch_count' does not depend on any axioms
+Project.DeletionSource.development_recovery_steps : Eq.{1} (Project.DeletionSource.recoverySteps 3102) 50
+'Project.DeletionSource.development_recovery_steps' does not depend on any axioms
+Project.DeletionSource.fixture_recovery_steps : Eq.{1} (Project.DeletionSource.recoverySteps 2) 2
+'Project.DeletionSource.fixture_recovery_steps' does not depend on any axioms
+Project.DeletionSource.development_batch_starts : ∀ (i : ℕ), LT.lt.{0} (HMul.hMul.{0, 0, 0} 128 i) 3102 ↔ LT.lt.{0} i 25
+'Project.DeletionSource.development_batch_starts' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.DeletionSource.fixture_batch_starts : ∀ (i : ℕ), LT.lt.{0} (HMul.hMul.{0, 0, 0} 128 i) 2 ↔ LT.lt.{0} i 1
+'Project.DeletionSource.fixture_batch_starts' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.DeletionSource.developmentBatchSize : Fin 25 → ℕ
+'Project.DeletionSource.developmentBatchSize' does not depend on any axioms
+def Project.DeletionSource.developmentBatchSize : Fin 25 → ℕ :=
+fun i => min.{0} 128 (HSub.hSub.{0, 0, 0} 3102 (HMul.hMul.{0, 0, 0} 128 ↑i))
+Project.DeletionSource.development_batches_nonempty : ∀ (i : Fin 25),
+  LT.lt.{0} 0 (Project.DeletionSource.developmentBatchSize i)
+'Project.DeletionSource.development_batches_nonempty' depends on axioms: [propext, Quot.sound.{u}]
+Project.DeletionSource.development_batches_bounded : ∀ (i : Fin 25),
+  LE.le.{0} (Project.DeletionSource.developmentBatchSize i) 128
+'Project.DeletionSource.development_batches_bounded' depends on axioms: [propext]
+Project.DeletionSource.development_last_batch : Eq.{1} (Project.DeletionSource.developmentBatchSize ⟨24, ⋯⟩) 30
+'Project.DeletionSource.development_last_batch' does not depend on any axioms
+@Project.DeletionSource.branch_natural_valid : ∀ {d n : ℕ} (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)),
+  LT.lt.{0} 0 n →
+    Project.GaugeTranslationSource.NaturalValid S →
+      ∀ (j : Project.DeletionEndpoints.OriginalId S) (K : ℕ),
+        Project.GaugeTranslationSource.NaturalValid (Project.StableIdDeletion.deleteById S ↑j ⋯) ∧
+          Project.GaugeTranslationSource.NaturalValid (Project.DeletionEndpoints.fullContinuation B S K) ∧
+            Project.GaugeTranslationSource.NaturalValid (Project.DeletionEndpoints.recoveredById B S j K)
+'Project.DeletionSource.branch_natural_valid' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionSource.branch_step_domain : ∀ {d n : ℕ} (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)),
+  LT.lt.{0} 0 n →
+    Project.GaugeTranslationSource.NaturalValid S →
+      ∀ (j : Project.DeletionEndpoints.OriginalId S) (K : ℕ),
+        Project.GaugeTranslationSource.StepDomain (B K) (Project.DeletionEndpoints.fullContinuation B S K) ∧
+          Project.GaugeTranslationSource.StepDomain (B K) (Project.DeletionEndpoints.recoveredById B S j K)
+'Project.DeletionSource.branch_step_domain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionSource.branch_source_valid : ∀ {d n : ℕ} (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)),
+  LT.lt.{0} 0 n →
+    Project.GaugeTranslationSource.SourceValid S →
+      ∀ (K : ℕ),
+        LE.le.{0} (HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) K)
+            Project.GaugeTranslationSource.int64Max →
+          ∀ (j : Project.DeletionEndpoints.OriginalId S) (t : ℕ),
+            LE.le.{0} t K →
+              Project.GaugeTranslationSource.SourceValid (Project.StableIdDeletion.deleteById S ↑j ⋯) ∧
+                Project.GaugeTranslationSource.SourceValid (Project.DeletionEndpoints.fullContinuation B S t) ∧
+                  Project.GaugeTranslationSource.SourceValid (Project.DeletionEndpoints.recoveredById B S j t)
+'Project.DeletionSource.branch_source_valid' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionSource.branch_next_steps_admitted : ∀ {d n : ℕ} (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (K : ℕ),
+  LE.le.{0} (HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) K)
+      Project.GaugeTranslationSource.int64Max →
+    ∀ (j : Project.DeletionEndpoints.OriginalId S) (t : ℕ),
+      LT.lt.{0} t K →
+        LT.lt.{0}
+            (Project.DuplicationConjugacy.State.clock.{0, 0, 0} (Project.DeletionEndpoints.fullContinuation B S t).core)
+            Project.GaugeTranslationSource.int64Max ∧
+          LT.lt.{0}
+            (Project.DuplicationConjugacy.State.clock.{0, 0, 0} (Project.DeletionEndpoints.recoveredById B S j t).core)
+            Project.GaugeTranslationSource.int64Max
+'Project.DeletionSource.branch_next_steps_admitted' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionSource.branch_metadata : ∀ {d n : ℕ} (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (j : Project.DeletionEndpoints.OriginalId S) (K : ℕ),
+  Eq.{1} (Project.DeletionEndpoints.fullContinuation B S K).ids S.ids ∧
+    Eq.{1} (Project.DeletionEndpoints.recoveredById B S j K).ids (Project.StableIdDeletion.deleteById S ↑j ⋯).ids ∧
+      Eq.{1} (Project.DeletionEndpoints.recoveredById B S j K).born (Project.StableIdDeletion.deleteById S ↑j ⋯).born ∧
+        Eq.{1} (Project.DeletionEndpoints.recoveredById B S j K).nextId S.nextId ∧
+          Eq.{1}
+              (Project.DuplicationConjugacy.State.clock.{0, 0, 0}
+                (Project.DeletionEndpoints.fullContinuation B S K).core)
+              (HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) K) ∧
+            Eq.{1}
+              (Project.DuplicationConjugacy.State.clock.{0, 0, 0}
+                (Project.DeletionEndpoints.recoveredById B S j K).core)
+              (HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) K)
+'Project.DeletionSource.branch_metadata' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionSource.four_endpoint_means : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1))
+  (j : Project.DeletionEndpoints.OriginalId S) (K : ℕ) (E : Project.GaugeTranslationSource.SourceBatch d),
+  Eq.{1} (Project.DeletionEndpoints.meanCE (Project.GaugeTranslationSource.rowTranslate a S) E)
+      (Project.DeletionEndpoints.meanCE S E) ∧
+    Eq.{1}
+        (Project.DeletionEndpoints.meanCE
+          (Project.StableIdDeletion.deleteById (Project.GaugeTranslationSource.rowTranslate a S) ↑j ⋯) E)
+        (Project.DeletionEndpoints.meanCE (Project.StableIdDeletion.deleteById S ↑j ⋯) E) ∧
+      Eq.{1}
+          (Project.DeletionEndpoints.meanCE
+            (Project.DeletionEndpoints.fullContinuation B (Project.GaugeTranslationSource.rowTranslate a S) K) E)
+          (Project.DeletionEndpoints.meanCE (Project.DeletionEndpoints.fullContinuation B S K) E) ∧
+        Eq.{1}
+          (Project.DeletionEndpoints.meanCE
+            (Project.DeletionEndpoints.recoveredById B (Project.GaugeTranslationSource.rowTranslate a S) j K) E)
+          (Project.DeletionEndpoints.meanCE (Project.DeletionEndpoints.recoveredById B S j K) E)
+'Project.DeletionSource.four_endpoint_means' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionSource.EndpointInvariance : {d n : ℕ} →
+  (Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ) →
+    (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+      Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+        ℕ → Project.GaugeTranslationSource.SourceBatch d → Prop
+'Project.DeletionSource.EndpointInvariance' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.DeletionSource.EndpointInvariance : {d n : ℕ} →
+  (Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ) →
+    (ℕ → Project.GaugeTranslationSource.SourceBatch d) →
+      Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1) →
+        ℕ → Project.GaugeTranslationSource.SourceBatch d → Prop :=
+fun {d n} a B S K E =>
+  Eq.{1} (Project.DeletionEndpoints.stableImmediateRows (Project.GaugeTranslationSource.rowTranslate a S) E)
+      (Project.DeletionEndpoints.stableImmediateRows S E) ∧
+    Eq.{1} (Project.DeletionEndpoints.stableRecoveredRows B (Project.GaugeTranslationSource.rowTranslate a S) K E)
+        (Project.DeletionEndpoints.stableRecoveredRows B S K E) ∧
+      Eq.{1} (Project.DeletionEndpoints.stableImmediateMeans (Project.GaugeTranslationSource.rowTranslate a S) E)
+          (Project.DeletionEndpoints.stableImmediateMeans S E) ∧
+        Eq.{1} (Project.DeletionEndpoints.stableRecoveredMeans B (Project.GaugeTranslationSource.rowTranslate a S) K E)
+          (Project.DeletionEndpoints.stableRecoveredMeans B S K E)
+@Project.DeletionSource.all_id_effects : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)) (K : ℕ)
+  (E : Project.GaugeTranslationSource.SourceBatch d), Project.DeletionSource.EndpointInvariance a B S K E
+'Project.DeletionSource.all_id_effects' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionSource.dg2_finite_natural : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)),
+  LT.lt.{0} 0 n →
+    Project.GaugeTranslationSource.NaturalValid S →
+      ∀ (K : ℕ) (E : Project.GaugeTranslationSource.SourceBatch d),
+        Project.DeletionSource.EndpointInvariance a B S K E ∧
+          (∀ (j : Project.DeletionEndpoints.OriginalId S),
+              Project.GaugeTranslationSource.NaturalValid (Project.StableIdDeletion.deleteById S ↑j ⋯) ∧
+                Project.GaugeTranslationSource.NaturalValid (Project.DeletionEndpoints.fullContinuation B S K) ∧
+                  Project.GaugeTranslationSource.NaturalValid (Project.DeletionEndpoints.recoveredById B S j K)) ∧
+            (∀ (j : Project.DeletionEndpoints.OriginalId S),
+                Project.GaugeTranslationSource.NaturalValid
+                    (Project.StableIdDeletion.deleteById (Project.GaugeTranslationSource.rowTranslate a S) ↑j ⋯) ∧
+                  Project.GaugeTranslationSource.NaturalValid
+                      (Project.DeletionEndpoints.fullContinuation B (Project.GaugeTranslationSource.rowTranslate a S)
+                        K) ∧
+                    Project.GaugeTranslationSource.NaturalValid
+                      (Project.DeletionEndpoints.recoveredById B (Project.GaugeTranslationSource.rowTranslate a S) j
+                        K)) ∧
+              (∀ (j : Project.DeletionEndpoints.OriginalId S),
+                  Project.GaugeTranslationSource.StepDomain (B K) (Project.DeletionEndpoints.fullContinuation B S K) ∧
+                    Project.GaugeTranslationSource.StepDomain (B K) (Project.DeletionEndpoints.recoveredById B S j K)) ∧
+                ∀ (j : Project.DeletionEndpoints.OriginalId S),
+                  Project.GaugeTranslationSource.StepDomain (B K)
+                      (Project.DeletionEndpoints.fullContinuation B (Project.GaugeTranslationSource.rowTranslate a S)
+                        K) ∧
+                    Project.GaugeTranslationSource.StepDomain (B K)
+                      (Project.DeletionEndpoints.recoveredById B (Project.GaugeTranslationSource.rowTranslate a S) j K)
+'Project.DeletionSource.dg2_finite_natural' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionSource.dg2_finite_source : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)),
+  LT.lt.{0} 0 n →
+    Project.GaugeTranslationSource.SourceValid S →
+      ∀ (K : ℕ),
+        LE.le.{0} (HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) K)
+            Project.GaugeTranslationSource.int64Max →
+          ∀ (E : Project.GaugeTranslationSource.SourceBatch d) (t : ℕ),
+            LE.le.{0} t K →
+              Project.DeletionSource.EndpointInvariance a B S t E ∧
+                (∀ (j : Project.DeletionEndpoints.OriginalId S),
+                    Project.GaugeTranslationSource.SourceValid (Project.StableIdDeletion.deleteById S ↑j ⋯) ∧
+                      Project.GaugeTranslationSource.SourceValid (Project.DeletionEndpoints.fullContinuation B S t) ∧
+                        Project.GaugeTranslationSource.SourceValid (Project.DeletionEndpoints.recoveredById B S j t)) ∧
+                  ∀ (j : Project.DeletionEndpoints.OriginalId S),
+                    Project.GaugeTranslationSource.SourceValid
+                        (Project.StableIdDeletion.deleteById (Project.GaugeTranslationSource.rowTranslate a S) ↑j ⋯) ∧
+                      Project.GaugeTranslationSource.SourceValid
+                          (Project.DeletionEndpoints.fullContinuation B
+                            (Project.GaugeTranslationSource.rowTranslate a S) t) ∧
+                        Project.GaugeTranslationSource.SourceValid
+                          (Project.DeletionEndpoints.recoveredById B (Project.GaugeTranslationSource.rowTranslate a S) j
+                            t)
+'Project.DeletionSource.dg2_finite_source' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.DeletionSource.dg2_two_epoch_endpoint : ∀ {d n : ℕ} (a : Fin (HAdd.hAdd.{0, 0, 0} n 1) → ℝ)
+  (B : ℕ → Project.GaugeTranslationSource.SourceBatch d)
+  (S : Project.GaugeTranslationSource.SourceState d (HAdd.hAdd.{0, 0, 0} n 1)),
+  LT.lt.{0} 0 n →
+    Project.GaugeTranslationSource.SourceValid S →
+      LE.le.{0} (HAdd.hAdd.{0, 0, 0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} S.core) 50)
+          Project.GaugeTranslationSource.int64Max →
+        ∀ (E : Project.GaugeTranslationSource.SourceBatch d),
+          Project.DeletionSource.EndpointInvariance a B S (Project.DeletionSource.recoverySteps 3102) E ∧
+            ∀ (j : Project.DeletionEndpoints.OriginalId S),
+              Project.GaugeTranslationSource.SourceValid (Project.DeletionEndpoints.fullContinuation B S 50) ∧
+                Project.GaugeTranslationSource.SourceValid (Project.DeletionEndpoints.recoveredById B S j 50)
+'Project.DeletionSource.dg2_two_epoch_endpoint' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

@@ -1,0 +1,72 @@
+{
+  "task_id": "R04-E04-THEORY-FINAL-01",
+  "at_utc": "2026-10-14T05:56:29.229086+00:00",
+  "disposition": "fix_first",
+  "E04_manifest_sha256": "231cd5b45deacd89d4638d28817a5dc566dd2a9106c282c869598731d4b4bd36",
+  "findings": [
+    {
+      "id": "E04-TF-01",
+      "severity": "blocker",
+      "title": "Failed begin_stage retains same-instance live-stage privilege",
+      "source": "source/durability.py",
+      "lines": [
+        679,
+        715
+      ],
+      "supporting_locations": [
+        "source/durability.py:639-646",
+        "source/engine.py:303-306"
+      ],
+      "evidence_type": "manual source path, independently reviewed; not executed",
+      "trigger": "STOP after intent publication and _live_stage assignment, before successful begin_stage exit validation.",
+      "effect": "After fixture STOP retirement, same instance can accept the incomplete owned stage; restart rejects it.",
+      "required_change": "Revoke newly acquired live ownership on every unsuccessful begin_stage exit; retain open intent.",
+      "regression_scope": "Fresh isolated fixture; inject STOP at this window, retire only fixture STOP, require same-instance guard/admission and restart to block.",
+      "execution_authorized_by_review": false
+    },
+    {
+      "id": "E04-TF-02",
+      "severity": "blocker_for_stated_failure_contract",
+      "title": "Post-close publication error plus failed preservation can appear complete",
+      "source": "source/durability.py",
+      "lines": [
+        937,
+        954
+      ],
+      "supporting_locations": [
+        "source/durability.py:341-386",
+        "source/durability.py:717-753",
+        "source/durability.py:816-840"
+      ],
+      "evidence_type": "manual source path, independently reviewed; not executed",
+      "trigger": "Closed-intent replacement succeeds, then directory sync/close or final validation fails; failure preservation fails before writing a marker.",
+      "effect": "Exact apparently successful durable records can remain without unresolved witness; same-instance load/admission and restart can accept despite returned error.",
+      "required_change": "Specify and enforce commit/ambiguous-publication policy. In-memory latch alone cannot cover restart; durable witness or external reconciliation assumptions must be explicit. Do not promise emergency writes always succeed. Contract changes require coordinator adjudication.",
+      "regression_scope": "Fresh call and stage fixtures; post-replacement failure plus pre-marker failure; inspect same-instance admission, load and restart under declared commit policy.",
+      "execution_authorized_by_review": false
+    },
+    {
+      "id": "E04-TF-03",
+      "severity": "nonblocking_diagnostic",
+      "title": "Pool close failure can mask primary write/fsync error",
+      "source": "source/object_pool.py",
+      "lines": [
+        424,
+        465
+      ],
+      "evidence_type": "manual source path; not executed",
+      "effect": "Unconditional close at line 460 may replace the original exception and skip the accounting callback; encode still fails, view invalidates and reservation remains conservative.",
+      "recommended_change": "Preserve primary and secondary error provenance and settle known bytes when possible; cover low-level syscall faults.",
+      "not_claimed": "No demonstrated successful-admission bypass from this issue alone."
+    }
+  ],
+  "conditional_source_acceptance": [
+    "typed full-state identity and detached reconstruction",
+    "fresh full entry and same-lock new-tail exit validation under no artifact mutation premise",
+    "unchanged successful numerical and checked-cost call map"
+  ],
+  "new_test_runs": 0,
+  "prior_frozen_reviews_modified": false,
+  "research_gate": "not_met",
+  "full_formal_gate": "not_met"
+}

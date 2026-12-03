@@ -1,0 +1,460 @@
+--- immutable_v3/durability.py
++++ source_only_R1/durability.py
+@@ -5,6 +5,7 @@
+ No call is automatically retried, including a call with a verified old receipt.
+ """
+ from contextlib import contextmanager
++from functools import wraps
+ from pathlib import Path
+ import copy
+ import fcntl
+@@ -17,7 +18,8 @@
+ import stat
+ 
+ from object_pool import ObjectPool, PoolError, collect_references
+-from io_bounds import AggregateBudget, AggregateQuotaExceeded
++from io_bounds import AggregateBudget, AggregateQuotaExceeded, durable_makedirs
++from attempts import TrialCapability, AuditGrant, CertifiedGrant
+ 
+ import numpy as np
+ 
+@@ -107,6 +109,36 @@
+     return result
+ 
+ 
++def _operation(*, mutating=False, audit=False):
++    """The exception boundary includes argument checks and context-manager exit."""
++    def decorate(method):
++        @wraps(method)
++        def owned(self, *args, **kwargs):
++            try:
++                self._access(mutating=mutating, audit=audit)
++                result = method(self, *args, **kwargs)
++                if self._access_mode == 'live' and method.__name__ != 'fail_stage':
++                    self._access(mutating=False)
++                return result
++            except BaseException as exc:
++                self._poison(exc)
++                raise
++        return owned
++    return decorate
++
++
++def _close_preserving(close, primary):
++    try:
++        close()
++    except BaseException as secondary:
++        if primary is None:
++            raise
++        try:
++            primary.add_note('secondary descriptor close failure: ' + type(secondary).__name__)
++        except BaseException:
++            pass
++
++
+ class Journal:
+     """One root is one cohort, including fits, stages, and subsequent utilities.
+ 
+@@ -116,7 +148,71 @@
+     Deadline is persisted cohort lifetime and cooperative, not signal preemption.
+     """
+ 
+-    def __init__(self, root, sources, config, *, control_dir=DEFAULT_CONTROL,
++    def __init__(self, root, sources, config, *, execution=None, authority=None, **kwargs):
++        self._poisoned = False
++        self._poison_reason = None
++        self._live_stage = None
++        self._execution = execution
++        self._authority = authority
++        self._access_mode = ('live' if type(execution) is TrialCapability and authority is None else
++                             'audit' if execution is None and type(authority) is AuditGrant else
++                             'results' if execution is None and type(authority) is CertifiedGrant else None)
++        try:
++            if self._access_mode is None:
++                raise Blocked('a new single-use owner or explicit external audit/result authority is required')
++            self._initialize(root, sources, config, **kwargs)
++        except BaseException as exc:
++            self._poison(exc)
++            raise
++
++    def _poison(self, exc):
++        if type(self._execution) is not TrialCapability:
++            return
++        self._poisoned = True
++        self._live_stage = None
++        if self._poison_reason is None:
++            self._poison_reason = type(exc).__name__
++        # This is deliberately memory-only; no successful failure write is
++        # assumed. The outside single-use attempt permanently denies restart.
++        try:
++            self._execution.poison(exc)
++        except BaseException as secondary:
++            try:
++                exc.add_note('secondary capability poison failure: ' + type(secondary).__name__)
++            except BaseException:
++                pass
++
++    def _access(self, *, mutating=False, audit=False):
++        if self._poisoned:
++            raise Blocked('this live Journal is poisoned; audit only through outside authority')
++        if self._access_mode == 'live':
++            if audit:
++                raise Blocked('live execution is not the external evidence-audit path')
++            self._execution.check_access(self, mutating=mutating)
++        elif self._access_mode == 'audit':
++            if mutating or not audit:
++                raise Blocked('audit authority never authorizes execution or normal scientific loads')
++            self._authority.check_access(self, mutating=False)
++        elif self._access_mode == 'results':
++            if mutating or audit:
++                raise Blocked('certified results are detached and read-only')
++            self._authority.check_access(self, mutating=False)
++        else:
++            raise Blocked('missing outcome authority')
++
++    @classmethod
++    def open_audit(cls, root, sources, config, *, authority, **kwargs):
++        if type(authority) is not AuditGrant:
++            raise Blocked('explicit external audit grant required')
++        return cls(root, sources, config, authority=authority, **kwargs)
++
++    @classmethod
++    def open_results(cls, root, sources, config, *, authority, **kwargs):
++        if type(authority) is not CertifiedGrant:
++            raise Blocked('freshly acknowledged external certification required')
++        return cls(root, sources, config, authority=authority, **kwargs)
++
++    def _initialize(self, root, sources, config, *, control_dir=DEFAULT_CONTROL,
+                  cap, storage_limit=256 * 1024**2, deadline_seconds=300, fault_hook=None, snapshot_limits=None,
+                  metadata_limit=512 * 1024, max_calls=6400, max_stages=32):
+         self.root = Path(root).absolute()
+@@ -161,7 +257,7 @@
+         self._pool_emergency = False
+         self._validated_refs = []
+         self._pending_refs = 0
+-        self.aggregate = AggregateBudget.from_environment()
++        self.aggregate = AggregateBudget.from_environment() if self._access_mode == 'live' else None
+         snapshot_limits = dict(snapshot_limits or {})
+         snapshot_limits['max_metadata_bytes'] = min(snapshot_limits.get('max_metadata_bytes', self.metadata_limit), self.metadata_limit)
+         self.pool = ObjectPool(self.root / 'objects', check=self._pool_check,
+@@ -184,15 +280,24 @@
+                           'snapshot_limits': self.pool.limits}
+         self._sources_hash = _digest(_json(self.sources))
+         self._config_hash = _digest(_json(self.config))
++        if self._access_mode == 'live':
++            self._execution.claim_journal(self, self.root, self.sources, self.config, self._identity)
++        else:
++            self._authority.check_access(self, mutating=False)
+         self._environment()
+         self._check_sources()
+         for parent in self.root.parents:
+             if (parent / 'cohort.json').exists():
+                 raise Blocked('nested cohort would bypass a parent journal')
+-        self.root.mkdir(parents=True, exist_ok=True)
++        if self._access_mode == 'live':
++            durable_makedirs(self.root)
++        elif not self.root.is_dir():
++            raise Blocked('audit/results cannot create a missing cohort')
+         with self._locked():
+             path = self.root / 'cohort.json'
+             if not path.exists():
++                if self._access_mode != 'live':
++                    raise Blocked('audit/results cannot initialize an incomplete cohort')
+                 if set(p.name for p in self._children(self.root)) != {'.journal.lock'}:
+                     raise Blocked('nonempty unenrolled root; preserve orphan evidence')
+                 now = time.time()
+@@ -200,9 +305,10 @@
+                                          'deadline_epoch': now + self.deadline_seconds}))
+                 self._atomic(self.root / 'registry.json', _json({'schema': SCHEMA, 'entries': []}))
+                 self._atomic(self.root / 'stage_registry.json', _json({'schema': SCHEMA, 'entries': []}))
+-                (self.root / 'calls').mkdir()
+-                (self.root / 'stages').mkdir()
++                durable_makedirs(self.root / 'calls')
++                durable_makedirs(self.root / 'stages')
+                 self.pool.initialize()
++                self._sync_dir(self.root / 'objects')
+                 self._sync_dir(self.root)
+             cohort, cohort_bytes = self._read(path)
+             if not isinstance(cohort, dict) or cohort.get('identity') != self._identity:
+@@ -215,9 +321,12 @@
+                     self._deadline_at != created + self.deadline_seconds):
+                 raise Blocked('invalid persisted deadline')
+             self._expires_monotonic = time.monotonic() + max(0, self._deadline_at - time.time())
+-            self._validate()
++            if self._access_mode != 'audit':
++                self._validate()
+ 
+     def _environment(self):
++        if self._access_mode != 'live':
++            return  # Read-only evidence inspection does not admit scientific work.
+         self.io['stats'] += 1
+         if (self.control_dir / 'STOP.json').exists():
+             raise Stop('STOP.json is present')
+@@ -243,7 +352,9 @@
+         path = self.root / '.journal.lock'
+         if path.is_symlink():
+             raise Blocked('symlink journal lock')
+-        fd = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0), 0o600)
++        flags = os.O_CREAT | os.O_RDWR if self._access_mode == 'live' else os.O_RDONLY
++        fd = os.open(path, flags | getattr(os, 'O_NOFOLLOW', 0), 0o600)
++        primary = None
+         try:
+             try:
+                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+@@ -255,6 +366,10 @@
+             # writes below keep exact temporary/replacement byte accounting.
+             self._refresh_size()
+             yield
++        except BaseException as exc:
++            primary = exc
++            self._poison(exc)
++            raise
+         finally:
+             self._active = False
+             self._known_file_bytes = None
+@@ -262,17 +377,33 @@
+             self._pool_view = None
+             self._validated_refs = []
+             self._pending_refs = 0
+-            os.close(fd)
++            try:
++                os.close(fd)
++            except BaseException as secondary:
++                if primary is None:
++                    raise
++                try:
++                    primary.add_note('secondary journal lock-close failure: ' + type(secondary).__name__)
++                except BaseException:
++                    pass
+ 
+     def _bytes(self, path):
+         try:
+             fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
+             self.io['opens'] += 1
+-            with os.fdopen(fd, 'rb') as handle:
++            handle = None
++            primary = None
++            try:
++                handle = os.fdopen(fd, 'rb')
+                 self.io['stats'] += 1
+                 if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                     raise Blocked('nonregular artifact')
+                 payload = handle.read()
++            except BaseException as exc:
++                primary = exc
++                raise
++            finally:
++                _close_preserving(handle.close if handle is not None else lambda: os.close(fd), primary)
+             self.io['read_bytes'] += len(payload)
+             return payload
+         except OSError as exc:
+@@ -332,11 +463,15 @@
+     def _sync_dir(self, path):
+         fd = os.open(path, os.O_RDONLY)
+         self.io['opens'] += 1
++        primary = None
+         try:
+             os.fsync(fd)
+             self.io['fsync_calls'] += 1
++        except BaseException as exc:
++            primary = exc
++            raise
+         finally:
+-            os.close(fd)
++            _close_preserving(lambda: os.close(fd), primary)
+ 
+     def _atomic(self, path, payload, *, emergency=False):
+         # Always inspect STOP/control/deadline before a save. Emergency writes may
+@@ -356,7 +491,9 @@
+         destination = str(path)
+         old_bytes = self._known_file_bytes.get(destination, 0)
+         try:
+-            with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.' + path.name + '.', suffix='.tmp', delete=False) as handle:
++            handle = tempfile.NamedTemporaryFile(dir=path.parent, prefix='.' + path.name + '.', suffix='.tmp', delete=False)
++            primary = None
++            try:
+                 self.io['opens'] += 1
+                 temporary = handle.name
+                 written = handle.write(payload)
+@@ -366,6 +503,11 @@
+                 os.fsync(handle.fileno())
+                 self.io['fsync_calls'] += 1
+                 self.io['written_bytes'] += len(payload)
++            except BaseException as exc:
++                primary = exc
++                raise
++            finally:
++                _close_preserving(handle.close, primary)
+             self._known_file_bytes[temporary] = len(payload)
+             self._known_size_bytes += len(payload)
+             # Both old target and complete temporary coexist at this point.
+@@ -675,10 +817,12 @@
+         return self._hash(raw_registry)
+ 
+     @property
++    @_operation()
+     def completed_stages(self):
+         self.guard()
+         return copy.deepcopy(self._validated_stages)
+ 
++    @_operation(mutating=True)
+     def begin_stage(self, name, request):
+         """Durably open one fit/utility stage before any initialization operation."""
+         if not isinstance(name, str) or not name or len(name.encode('utf-8')) > 512:
+@@ -712,11 +856,13 @@
+             directory = self.root / 'stages' / f'{seq:08d}_{_digest(name.encode())[:16]}'
+             self._environment()
+             directory.mkdir()
++            self._sync_dir(directory)
+             self._sync_dir(directory.parent)
+             self._atomic(directory / 'intent.json', _json(intent))
+             self._live_stage = (directory.name, intent['core_sha256'], name)
+             self._validate(prefix=records)
+ 
++    @_operation(mutating=True)
+     def finish_stage(self, name, terminal_call):
+         """Close only after the final, durable, same-prefix terminal call receipt."""
+         with self._locked():
+@@ -745,7 +891,7 @@
+                 self._validate(prefix=records)
+                 return copy.deepcopy(receipt)
+             except BaseException as exc:
+-                self._live_stage = None
++                self._poison(exc)
+                 try:
+                     self._atomic(directory / 'failure.json', _json({
+                         'name': name, 'core_sha256': intent['core_sha256'],
+@@ -755,6 +901,7 @@
+                     pass
+                 raise
+ 
++    @_operation(mutating=True)
+     def fail_stage(self, exc, state_provider=lambda: {}):
+         """Latch an engine exception between calls; keep its original open intent.
+ 
+@@ -765,8 +912,10 @@
+         with self._locked():
+             if self._live_stage is None:
+                 raise Blocked('no live stage to fail')
+-            directory = self.root / 'stages' / self._live_stage[0]
+-            marker = {'schema': SCHEMA, 'name': self._live_stage[2], 'core_sha256': self._live_stage[1],
++            live = self._live_stage
++            self._poison(exc)
++            directory = self.root / 'stages' / live[0]
++            marker = {'schema': SCHEMA, 'name': live[2], 'core_sha256': live[1],
+                       'failure_class': type(exc).__name__, 'error': str(exc),
+                       'work_status': 'consult all numerical call intents/receipts; no exact failure total inferred'}
+             try:
+@@ -781,8 +930,9 @@
+             finally:
+                 # Even a completely failed failure dump loses live continuation
+                 # privilege, so this same process cannot continue the open stage.
+-                self._live_stage = None
+-
++                self._poison(exc)
++
++    @_operation()
+     def guard(self):
+         with self._locked():
+             total, _, records, _ = self._validate()
+@@ -794,6 +944,7 @@
+         """Verified committed numerical charge. Raises on every global blocker."""
+         return self.guard()['total']
+ 
++    @_operation(mutating=True)
+     def enroll(self, plan):
+         """Optionally freeze high-level plan metadata before the first call.
+ 
+@@ -842,6 +993,7 @@
+             # original intent (and possibly stronger failure/orphan evidence).
+             pass
+ 
++    @_operation(mutating=True)
+     def call(self, name, reserved, request, fn, state_provider=lambda: {}):
+         if not isinstance(name, str) or not name or len(name.encode('utf-8')) > 512:
+             raise Blocked('call name must be a nonempty string of at most 512 characters')
+@@ -899,6 +1051,7 @@
+                 # entire last call directory. A crash in this gap blocks restart.
+                 self._atomic(self.root / 'registry.json', _json(registry))
+                 directory.mkdir()
++                self._sync_dir(directory)
+                 self._sync_dir(directory.parent)
+                 self._atomic(directory / 'intent.json', _json(intent))
+                 self._atomic(directory / 'before.json', metadata)
+@@ -908,6 +1061,7 @@
+                 self._check_sources()
+ 
+                 def progress(completed):
++                    self._access(mutating=True)
+                     completed = _integer(completed, 'progress')
+                     if not intent['completed_lower_bound'] <= completed <= reserved:
+                         raise Blocked('progress must be monotone and within reservation')
+@@ -917,7 +1071,9 @@
+                     self._environment()
+                     self._check_sources()
+ 
++                self._access(mutating=True)
+                 value, charge = fn(progress)
++                self._access(mutating=True)  # A caught nested failure cannot resume execution.
+                 returned_charge = _integer(charge, 'actual_charge')
+                 if not intent['completed_lower_bound'] <= returned_charge <= reserved:
+                     raise Blocked('actual charge is below progress or above reservation')
+@@ -948,6 +1104,7 @@
+                 self._validate(prefix=records)
+                 return value
+             except BaseException as exc:
++                self._poison(exc)
+                 try:
+                     self._failure(directory, intent, exc, state_provider, returned_charge)
+                 except BaseException:
+@@ -956,6 +1113,7 @@
+                     raise
+                 raise CallFailed(f'{name} failed: {type(exc).__name__}: {exc}') from exc
+ 
++    @_operation()
+     def load(self, name):
+         """Read a complete value/state only after the global cohort guard."""
+         with self._locked():
+@@ -967,6 +1125,7 @@
+                     return self._bundle(row['directory'], 'output', row['receipt']['output'])
+             raise Blocked('no complete call named ' + str(name))
+ 
++    @_operation(mutating=True)
+     def complete(self, required_calls=()):
+         """Close enrollment after caller-owned scientific completeness checks."""
+         required = list(required_calls)
+@@ -994,3 +1153,34 @@
+             self._atomic(path, _json(completion))
+             self._validate(prefix=records)
+             return copy.deepcopy(completion)
++
++    @_operation(audit=True)
++    def audit_snapshot(self):
++        """Fresh evidence for a bound validator, never a normal scientific load."""
++        with self._locked():
++            total, _, records, _ = self._validate(environment=False)
++            path = self.root / 'completion.json'
++            completion = self._read(path)[0] if path.exists() else None
++            return {'complete': completion is not None, 'total': total,
++                    'records': copy.deepcopy(records), 'stages': copy.deepcopy(self._validated_stages),
++                    'completion': copy.deepcopy(completion), 'identity': copy.deepcopy(self._identity)}
++
++    @_operation(audit=True)
++    def audit_load(self, name):
++        with self._locked():
++            _, _, records, _ = self._validate(environment=False)
++            for row in records:
++                if row['name'] == name:
++                    return self._bundle(row['directory'], 'output', row['receipt']['output'])
++            raise Blocked('no complete evidence call named ' + str(name))
++
++    @_operation(audit=True)
++    def audit_status(self):
++        """An error is inspectable evidence, never an acceptance verdict."""
++        try:
++            snapshot = self.audit_snapshot()
++            return {'validation_ok': True, 'complete': snapshot['complete'],
++                    'total': snapshot['total'], 'scientific_use_authorized': False}
++        except Exception as exc:
++            return {'validation_ok': False, 'error_class': type(exc).__name__,
++                    'error': str(exc), 'scientific_use_authorized': False}

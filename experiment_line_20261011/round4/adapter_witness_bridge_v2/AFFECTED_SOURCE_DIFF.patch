@@ -1,0 +1,331 @@
+--- experiment_line_20261011/round4/adapter_witness_bridge_v1/journal_bridge.py
++++ experiment_line_20261011/round4/adapter_witness_bridge_v2/journal_bridge.py
+@@ -11,6 +11,7 @@
+ import struct
+ import numpy as np
+ from frozen_costs import Costs
++from config_guard import checked_algorithm
+ from journal_reader import Rejected, need, keys, integer, canonical, equal, sha, DOMAIN
+ 
+ 
+@@ -141,7 +142,10 @@
+ 
+ 
+ class Bridge:
+-    def __init__(self,journal,shape,row_order_sha256):
++    def __init__(self,journal,shape,row_order_sha256,*,mode='full'):
++        need(mode in ('full','engineering_fragment'),'explicit bridge mode')
++        self.mode=mode
++        self.algorithm=checked_algorithm(journal) if mode=='full' else None
+         keys(shape,('d','c','n','g','v'))
+         for v in shape.values(): integer(v,1)
+         need(shape['c']==6 and shape['g']>=2,'frozen classifier geometry')
+@@ -159,6 +163,8 @@
+         self.witness_bindings.append(dict(call=row['name'],receipt_sha256=row['receipt_sha256'],state_sha256=sha(canonical(state)),partition=partition,row_order_sha256=self.rows[partition],members=refs))
+ 
+     def fit(self,stage,arm,seed):
++        need(self.mode=='full','fragment mode cannot validate fit')
++        checked_algorithm(self.j)
+         c=self.cost;rw=self.raw;ctx={'current':None,'best':None,'alternatives':[]};cur=Cursor(stage,ctx)
+         need(stage['name']==f'fit/{arm}/{seed}','fit stage name')
+         request=stage['request'];keys(request,('arm','seed','initial_width','extra_cap','fixture'))
+@@ -391,6 +397,8 @@
+         return dict(arm=arm,seed=seed,selected_state=selected,streams=streams,continuation=cont,units=units,calls=[])
+ 
+     def reconstruct(self):
++        need(self.mode=='full','fragment mode cannot reconstruct full fit')
++        self.algorithm=checked_algorithm(self.j)
+         config=self.j['identity']['config'];need(type(config.get('seeds')) is list and config['seeds'],'seeds')
+         seeds=config['seeds'];need(len(set(seeds))==len(seeds),'duplicate seed')
+         for seed in seeds:integer(seed)
+@@ -446,12 +454,13 @@
+     """
+     try:
+         import scientific_validator as sv
++        algorithm=checked_algorithm(journal)
+         need(shape==sv.SHAPE,'v2 full-schema draft requires frozen main shape')
+         need(type(prior_attempts)is list and type(external_observation)is dict,'external boundary containers')
+         bridge=Bridge(journal,shape,row_order_sha256);draft=bridge.reconstruct()
+         identity=journal['identity'];config=identity['config'];root=identity['root']
+         need(external_observation.get('root_id')==root,'external observation root')
+-        bundle=dict(schema=sv.SCHEMA,kind='engineering',root_id=root,source_sha256=sv.digest(identity['sources']),data_sha256=config['fixture']['sha256'],protocol_sha256=sv.PROTOCOL,costs_sha256=sv.COSTS_SHA256,config_sha256=sv.digest(sv.CONFIG),shape=shape,seeds=config['seeds'],execution=copy.deepcopy(external_observation),fits=draft['fits'],utilities=draft['utilities'],cohort_receipt=dict(category='cohort_complete',cost=0,fit_count=len(draft['fits']),utility_count=len(draft['utilities'])),prior_attempts=copy.deepcopy(prior_attempts),partition_row_order_sha256=row_order_sha256,metric_bindings=[])
++        bundle=dict(schema=sv.SCHEMA,kind='engineering',root_id=root,source_sha256=sv.digest(identity['sources']),data_sha256=config['fixture']['sha256'],protocol_sha256=sv.PROTOCOL,costs_sha256=sv.COSTS_SHA256,config_sha256=sv.digest(algorithm),shape=shape,seeds=config['seeds'],execution=copy.deepcopy(external_observation),fits=draft['fits'],utilities=draft['utilities'],cohort_receipt=dict(category='cohort_complete',cost=0,fit_count=len(draft['fits']),utility_count=len(draft['utilities'])),prior_attempts=copy.deepcopy(prior_attempts),partition_row_order_sha256=row_order_sha256,metric_bindings=[])
+         bundle['metric_bindings']=sv.derive_metric_bindings(bundle)
+         draft['normalized_kind']='engineering';draft['scientific_promotion_permitted']=False
+         return bundle,draft,bridge.raw.read
+--- experiment_line_20261011/round4/adapter_witness_bridge_v1/fake_durable.py
++++ experiment_line_20261011/round4/adapter_witness_bridge_v2/fake_durable.py
+@@ -8,6 +8,33 @@
+ import hashlib
+ import json
+ import struct
++
++_BUDGET=None
++GENERATED={"calls":0,"snapshots":0}
++def configure_budget(tree):
++    global _BUDGET
++    if _BUDGET is not None: raise RuntimeError("budget already bound")
++    _BUDGET=tree
++
++def mkdir(path,*,parents=False,exist_ok=False):
++    if _BUDGET is None: raise RuntimeError("pre-write budget absent")
++    path=Path(path).absolute();rel=path.relative_to(_BUDGET.root)
++    current=_BUDGET.root
++    parts=rel.parts
++    for index,part in enumerate(parts):
++        current=current/part
++        if current.exists():
++            if index==len(parts)-1 and not exist_ok:raise FileExistsError(str(current))
++            if not current.is_dir() or current.is_symlink():raise RuntimeError("directory path invalid")
++        elif parents or index==len(parts)-1:_BUDGET.mkdir(str(current.relative_to(_BUDGET.root)))
++        else:raise FileNotFoundError(str(current))
++    return path
++
++def write_bytes(path,payload,*,closure=False):
++    if _BUDGET is None: raise RuntimeError("pre-write budget absent")
++    mkdir(Path(path).parent,parents=True,exist_ok=True)
++    return _BUDGET.write_bytes(str(Path(path).absolute().relative_to(_BUDGET.root)),payload,closure=closure)
++
+ 
+ 
+ def j(x):return json.dumps(x,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
+@@ -65,7 +92,8 @@
+ 
+ class Writer:
+     def __init__(self,root,sources,config):
+-        self.root=Path(root).absolute();self.root.mkdir(parents=True,exist_ok=False)
++        self.root=Path(root).absolute();mkdir(self.root,parents=True,exist_ok=False)
++        self.other_written=0
+         self.objects={};self.pack=b'';self.log=b'';self.calls=[];self.stages=[];self.total=0
+         self.identity=dict(schema=2,root=str(self.root),sources=sources,config=config,cap=10**15,storage_limit=16*1024**2,deadline_seconds=60.0,control_dir=str(self.root.parent),metadata_limit=512*1024,index_limit=8*1024**2,max_calls=6400,max_stages=32,snapshot_limits=LIMITS)
+         self.write('cohort.json',dict(identity=self.identity,created_epoch=0.,deadline_epoch=60.));self.cohort=h((self.root/'cohort.json').read_bytes())
+@@ -73,7 +101,16 @@
+         self.fmt=p(dict(version=2,directory=str(self.root/'objects'),limits=LIMITS,domain='R04-E04-TYPED-ARRAY-v2-NUL'));self.chain=h(self.fmt)
+         self.previous=self.cohort;self.previous_stage=self.cohort
+     def write(self,path,value,raw=False):
+-        pth=self.root/path;pth.parent.mkdir(parents=True,exist_ok=True);pth.write_bytes(value if raw else j(value))
++        payload=value if raw else j(value)
++        if path.startswith('calls/'):
++            cap=24576 if path.endswith(('before.json','output.json')) else 8192
++            if len(payload)>cap:raise RuntimeError('fixed fake call burst exceeds bound')
++        elif path.startswith('objects/'):
++            if len(self.pack)+len(self.log)+len(self.fmt)>131072:raise RuntimeError('fake pool bound exceeded')
++        else:
++            self.other_written+=len(payload)
++            if self.other_written>131072:raise RuntimeError('fake root metadata bound exceeded')
++        pth=self.root/path;write_bytes(pth,payload)
+     def encode(self,x):
+         if isinstance(x,Array):
+             raw=x.raw();header=dict(dtype=x.dtype,shape=x.shape,order='C',nbytes=len(raw));hb=p(header);identifier=h(DOMAIN+struct.pack('>Q',len(hb))+hb+raw)
+@@ -96,6 +133,7 @@
+         receipt=dict(schema=2,core_sha256=h(j(core)),name=nm,sequence=seq,actual_charge=cost,completed_before=self.total,completed_after=self.total+cost,output={'json':h((self.root/(stem+'output.json')).read_bytes())},io_call_delta_through_before_receipt={'validation_seconds':0.0},io_observed_through_before_receipt={'validation_seconds':0.0},io_scope='cumulative this process; excludes this receipt and subsequent close/fsync/validation; not numerical proxy work')
+         self.write(stem+'receipt.json',receipt);rh=h((self.root/(stem+'receipt.json')).read_bytes());intent=dict(core=core,core_sha256=h(j(core)),phase='closed',completed_lower_bound=cost,receipt_sha256=rh);self.write(stem+'intent.json',intent)
+         self.previous=h((self.root/(stem+'intent.json')).read_bytes());self.calls.append(dict(sequence=seq,name=nm,core_sha256=h(j(core)),receipt_sha256=rh));self.total+=cost
++        GENERATED['calls']+=1;GENERATED['snapshots']+=2
+     def end(self):
+         seq=len(self.stages)+1;nm=self.stage;core=self.stage_core;group=self.calls[self.stage_begin:];stem='stages/'+name(seq,nm)+'/'
+         receipt=dict(schema=2,name=nm,core_sha256=h(j(core)),terminal_call=group[-1]['name'],terminal_receipt_sha256=group[-1]['receipt_sha256'],call_names=[r['name'] for r in group],actual_charge=self.total-self.stage_total,completed_before=self.stage_total,completed_after=self.total)
+--- experiment_line_20261011/round4/adapter_witness_bridge_v1/fixture_batch.py
++++ experiment_line_20261011/round4/adapter_witness_bridge_v2/fixture_batch.py
+@@ -8,9 +8,8 @@
+ import argparse
+ import copy
+ import json
+-import shutil
+ import numpy as np
+-from fake_durable import Writer,Array,state,grow,delete,train,h,j
++from fake_durable import Writer,Array,state,grow,delete,train,h,j,configure_budget,write_bytes,GENERATED
+ from frozen_costs import Costs
+ from journal_reader import parse_journal,Rejected,need,equal
+ from journal_bridge import Bridge
+@@ -72,7 +71,7 @@
+ 
+ 
+ def check(journal):
+-    bridge=Bridge(journal,SHAPE,ROWS);rw=bridge.raw
++    bridge=Bridge(journal,SHAPE,ROWS,mode="engineering_fragment");rw=bridge.raw
+     v=journal['stages'][0]['calls'][0]['output']['value']
+     need(journal['stages'][0]['name']=='fixture/fragments','fragment stage')
+     rw.edit(v['before'],v['grown'],'grow',4);rw.edit(v['grown'],v['deleted'],'delete',8,[0])
+@@ -103,14 +102,20 @@
+ 
+ 
+ def main(output):
+-    root=Path(output).absolute();root.mkdir(parents=True,exist_ok=False)
++    from bounded_io import worker_tree
++    root=Path(output).absolute()
++    budget=worker_tree()
++    need(root==budget.root, "bound worker output root")
++    configure_budget(budget)
+     results=[]
+     inv,identity=make(root/'positive');journal=parse_journal(root/'positive',inv,identity,max_bytes=16*1024**2);check(journal)
+     results.append(dict(case='positive_full_utility',passed=True,bytes=sum((root/'positive'/p).stat().st_size for p in inv)))
+     for case in ('contradict_ce','contradict_accuracy','wrong_slice','next_id_reset','legacy_missing','null_container','probation_boundary','wrong_survivor'):
+         inv,identity=make(root/case,case,False)
+         try:check(parse_journal(root/case,inv,identity));raise RuntimeError('adversary accepted: '+case)
+-        except Rejected:results.append(dict(case=case,rejected=True))
++        except Rejected as exc:
++            if case=='next_id_reset':need(str(exc)=='physical IDs','wrong next_id_reset guard')
++            results.append(dict(case=case,rejected=True,rejection=str(exc),reachability='shared state physical IDs' if case=='next_id_reset' else 'engineering fragment; not Bridge.fit'))
+     # Actual parser rejection under a newly sealed census; original positive
+     # fixture remains intact. Keep each failed root and raw bytes for audit.
+     for case in ('interrupted_utility','orphan','tampered_receipt','reordered_registry','contradict_delta'):
+@@ -121,21 +126,23 @@
+             cut=next(i for i,r in enumerate(registry['entries']) if r['name'].endswith('/unit/3/recovery/epoch/120'))
+             directories=sorted((dst/'calls').iterdir());target=directories[cut]
+             intent=json.loads((target/'intent.json').read_text());intent['phase']='open';intent['completed_lower_bound']=0;intent.pop('receipt_sha256')
+-            (target/'intent.json').write_bytes(j(intent));(target/'receipt.json').unlink();(target/'output.json').rename(target/'partial.json')
+-            for directory in directories[cut+1:]:shutil.rmtree(directory)
+-            registry['entries']=registry['entries'][:cut+1];(dst/'registry.json').write_bytes(j(registry))
+-            stage_dir=sorted((dst/'stages').iterdir())[-1];intent=json.loads((stage_dir/'intent.json').read_text());intent['phase']='open';intent.pop('receipt_sha256');(stage_dir/'intent.json').write_bytes(j(intent));(stage_dir/'receipt.json').unlink()
+-            (dst/'completion.json').unlink()
+-        elif case=='orphan':(dst/'orphan.json').write_text('{}')
+-        elif case=='tampered_receipt':next((dst/'calls').glob('*/receipt.json')).write_text('{}')
++            write_bytes(target/'intent.json',j(intent));budget.unlink(str((target/'receipt.json').relative_to(root)));budget.rename(str((target/'output.json').relative_to(root)),str((target/'partial.json').relative_to(root)))
++            for directory in directories[cut+1:]:budget.rmtree(str(directory.relative_to(root)))
++            registry['entries']=registry['entries'][:cut+1];write_bytes(dst/'registry.json',j(registry))
++            stage_dir=sorted((dst/'stages').iterdir())[-1];intent=json.loads((stage_dir/'intent.json').read_text());intent['phase']='open';intent.pop('receipt_sha256');write_bytes(stage_dir/'intent.json',j(intent));budget.unlink(str((stage_dir/'receipt.json').relative_to(root)))
++            budget.unlink(str((dst/'completion.json').relative_to(root)))
++        elif case=='orphan':write_bytes(dst/'orphan.json',b'{}')
++        elif case=='tampered_receipt':write_bytes(next((dst/'calls').glob('*/receipt.json')),b'{}')
+         elif case=='reordered_registry':
+-            registry=json.loads((dst/'registry.json').read_text());registry['entries'][0],registry['entries'][1]=registry['entries'][1],registry['entries'][0];(dst/'registry.json').write_bytes(j(registry))
++            registry=json.loads((dst/'registry.json').read_text());registry['entries'][0],registry['entries'][1]=registry['entries'][1],registry['entries'][0];write_bytes(dst/'registry.json',j(registry))
+         inv={str(p.relative_to(dst)):h(p.read_bytes()) for p in dst.rglob('*') if p.is_file()}
+         try:
+             parsed=parse_journal(dst,inv,identity)
+             if case=='contradict_delta':check(parsed)
+             raise RuntimeError('corrupt Journal accepted')
+-        except Rejected:results.append(dict(case=case,rejected=True,isolated_fault=True))
++        except Rejected as exc:
++            if case=='interrupted_utility':need(str(exc)=='unexpected fields/container','wrong interrupted intent guard')
++            results.append(dict(case=case,rejected=True,isolated_fault=True,rejection=str(exc),reachability='exact intent keys' if case=='interrupted_utility' else 'actual parser/utility guard'))
+         if case=='interrupted_utility':
+             q=quarantine(dst,inv);need(q['scientific_acceptance'] is False and q['accounting_complete'] is False and any(r['status']=='unknown' and r['reserved_proxy']>r['completed_proxy'] for r in q['receipts']),'partial utility quarantine')
+     from interface_fixtures import schema_cases,lifecycle_cases
+@@ -150,8 +157,16 @@
+     # Engineering draft exclusion is an explicit API result, never changed into
+     # scientific kind by this test. Full lifecycle parser cases are separate.
+     need(journal['authority'] is False and journal['accepted_scientific_roots']==[],'engineering exclusion')
+-    report=dict(kind='fake-durable-software',cases=results,schema_cases=schema_results,lifecycle_cases=lifecycle_results,independent_edit_proxy=13709,scientific_acceptance=False,validated_trial_roots=[],not_tested=['full Bridge.fit 120-epoch grammar','actual emitter callback execution','external lifecycle process ownership','full four-seed normalized scientific cohort'])
+-    (root/'REPORT.json').write_text(json.dumps(report,indent=2)+'\n')
++    from config_fixtures import run_config_cases
++    config_results=run_config_cases()
++    need(len(results)==14 and len(schema_results)==6 and len(config_results)==5,'exact executed outcome count')
++    need(lifecycle_results['engineering_exclusion'] is True,'lifecycle exclusion outcome')
++    roots=[root/'positive']+[root/x['case'] for x in results[1:]]
++    retained=sum(len(json.loads((x/'registry.json').read_text())['entries']) for x in roots)
++    need(GENERATED=={'calls':422,'snapshots':844} and retained==378,'actual generated/retained counters')
++    actual_counts=dict(durable_outcomes=len(results),schema_negatives=len(schema_results),schema_valid_controls=1,engineering_exclusions=1,config_cases=len(config_results),config_negative_entry_assertions=sum(len(x.get('paths',[])) for x in config_results),generated_calls=GENERATED['calls'],generated_snapshots=GENERATED['snapshots'],retained_calls=retained)
++    report=dict(actual_counts=actual_counts,config_cases=config_results,expected_counts=dict(durable_outcomes=14,schema_negatives=6,schema_valid_controls=1,engineering_exclusions=1,config_cases=5,config_negative_entry_assertions=16,generated_calls=422,generated_snapshots=844,retained_calls=378),kind='fake-durable-software',cases=results,schema_cases=schema_results,lifecycle_cases=lifecycle_results,independent_edit_proxy=13709,scientific_acceptance=False,validated_trial_roots=[],not_tested=['full Bridge.fit 120-epoch grammar','actual emitter callback execution','external lifecycle process ownership','full four-seed normalized scientific cohort'])
++    write_bytes(root/'REPORT.json',(json.dumps(report,indent=2)+'\n').encode(),closure=True)
+ 
+ if __name__=='__main__':
+     parser=argparse.ArgumentParser();parser.add_argument('--output',required=True);args=parser.parse_args();main(args.output)
+--- experiment_line_20261011/round4/adapter_witness_bridge_v1/interface_fixtures.py
++++ experiment_line_20261011/round4/adapter_witness_bridge_v2/interface_fixtures.py
+@@ -4,7 +4,7 @@
+ from pathlib import Path
+ import copy
+ import json
+-from fake_durable import p,h
++from fake_durable import p,h,write_bytes,mkdir
+ from journal_reader import need,Rejected
+ from attempt_reader import parse_attempt
+ 
+@@ -21,19 +21,22 @@
+     admission=dict(**bindings,purpose='NOT_AN_ADMISSION',trusted_external_audit=False,source_bound_operation_trace_audit=False,bundle_sha256='0'*64,numpy_version='2.3.5',partition_row_order_sha256=rows,postexit_observation=obs,receipt_inventory_sha256='0'*64,prior_attempt_inventory_sha256='0'*64,metric_inventory_sha256='0'*64,member_inventory={},max_raw_bytes=1,software_fixture_only=True,external_authority=False)
+     validate_normalized_schema(bundle,admission)
+     mutations=[('null_fit','bundle.fits[0]',lambda b,a:b['fits'].__setitem__(0,None)),('scalar_fit','bundle.fits[0]',lambda b,a:b['fits'].__setitem__(0,7)),('retained_ce','development',lambda b,a:b['fits'][0]['development'].__setitem__('ce',0.)),('retained_work','bundle.fits[0]',lambda b,a:b['fits'][0].__setitem__('work',0)),('inventory_null','member_inventory',lambda b,a:a.__setitem__('member_inventory',None)),('member_null','admitted member',lambda b,a:a['member_inventory'].__setitem__('fake',None))]
++    results=[]
+     for name,label,mutate in mutations:
+         b,a=copy.deepcopy(bundle),copy.deepcopy(admission);mutate(b,a)
+         try:validate_normalized_schema(b,a);raise RuntimeError('schema adversary accepted: '+name)
+-        except SR as exc:need(label in str(exc),'wrong rejection path for '+name)
+-    return [x[0] for x in mutations]
++        except SR as exc:
++            need(label in str(exc),'wrong rejection path for '+name)
++            results.append(dict(case=name,rejection=str(exc),expected_guard=label))
++    return results
+ 
+ 
+ def lifecycle_cases(root):
+-    root=Path(root).absolute();root.mkdir(parents=True,exist_ok=False);(root/'trials').mkdir()
++    root=Path(root).absolute();mkdir(root,parents=True,exist_ok=False);mkdir(root/'trials')
+     source=str(Path(__file__).resolve());zeros='0'*64
+     spec=dict(attempt_id='FAKE_NOT_RESERVED',mode='engineering',sources={source:h(Path(__file__).read_bytes())},config={},plan_path=str(root/'external-plan'),plan_sha256=zeros,resource_limits={'threads':1,'aggregate_bytes':32*1024**2},resource_receipt_path=str(root/'external-resource'),output_root=str(root/'outputs'),command=['FAKE_NOT_EXECUTED'],validator={'path':source,'entrypoint':'fake','sha256':h(Path(__file__).read_bytes())},source_freeze_path=str(root/'external-freeze'),source_freeze_sha256=zeros,aggregate_root=str(root/'FAKE-aggregate'),mock_process_fixture=True)
+     schema='R04-E05-R1-attempt-v1'
+-    def write(name,v):(root/name).write_bytes(p(v));return h(p(v))
++    def write(name,v):write_bytes(root/name,p(v));return h(p(v))
+     claim=dict(schema=schema,reserved_by_pid=1,reserved_at_ns=1,spec=spec,spec_sha256=h(p(spec)));ch=write('claim.json',claim)
+     start=dict(schema=schema,claim_sha256=ch,spec_sha256=claim['spec_sha256'],parent_pid=1,nonce_sha256=zeros,mock_process_fixture=True);st=write('start.json',start)
+     child=dict(schema=schema,claim_sha256=ch,start_sha256=st,child_pid=2,parent_pid=1,mock_process_fixture=True);cs=write('child_started.json',child)
+--- experiment_line_20261011/round4/adapter_trace_v1/attempts.py
++++ experiment_line_20261011/round4/adapter_witness_bridge_v2/attempts.py
+@@ -615,8 +615,8 @@
+             child_env[name] = str(self.spec['resource_limits']['threads'])
+         extra_fds = ()
+         if not self._mock:
+-            from launch_envelope import worker_launch_options
+-            child_env, extra_fds = worker_launch_options(child_env)
++            if os.environ.get('E08_OWNED_PGID') != str(os.getpgrp()):
++                raise AttemptBlocked('E08 owned group binding absent')
+         read_fd, write_fd = os.pipe()
+         try:
+             handoff = _json({'root': str(self.root), 'claim_sha256': self.claim_sha256,
+@@ -626,10 +626,10 @@
+             _close(write_fd); write_fd = None
+             child_env['ADAPTER_ATTEMPT_FD'] = str(read_fd)
+             self._proc = self._process_factory(list(command), env=child_env, stdout=subprocess.PIPE,
+-                stderr=subprocess.STDOUT, start_new_session=True, pass_fds=(read_fd, *extra_fds))
+-            if not self._mock:
+-                from launch_envelope import register_owned_worker
+-                register_owned_worker(self._proc)
++                stderr=subprocess.STDOUT, start_new_session=False, pass_fds=(read_fd, *extra_fds))
++            # E08 outside anchor owns this inherited group; retain actual Popen.
++            if os.getpgid(self._proc.pid) != os.getpgrp():
++                raise AttemptUnresolved('numeric child escaped owned group')
+             self._hook('spawn_after_popen', {'child_pid': self._proc.pid})
+             return self._proc
+         finally:
+@@ -659,9 +659,7 @@
+         self._live(environment=False, sources=False)
+         if self._proc is None or self._proc.poll() is None:
+             raise AttemptUnresolved('owned child is unresolved; no exit/reap claim')
+-        if not self._mock:
+-            from launch_envelope import report_owned_worker_reaped
+-            report_owned_worker_reaped(self._proc)
++        # E08 parent directly owns/reaps this same-group numerical child.
+         if self._exit is not None:
+             return _copy(self._exit)
+         result = {'schema': _SCHEMA, 'claim_sha256': self.claim_sha256,
+--- experiment_line_20261011/round4/adapter_trace_v1/synthetic.py
++++ experiment_line_20261011/round4/adapter_witness_bridge_v2/tiny_synthetic.py
+@@ -1,4 +1,6 @@
+-"""Generated, tiny fixtures only. No filesystem data or real rollout API."""
++"""E08 explicit new d2 engineering fixture, exact shape/seed only.
++No real data API; reserved development seeds and private provenance retained.
++"""
+ from dataclasses import dataclass
+ import hashlib
+ import numpy as np
+@@ -45,8 +47,8 @@
+     return h.hexdigest()
+ 
+ 
+-def make_synthetic(seed=91, n=8, g=4, v=4, d=6):
+-    if seed in RESERVED_DEVELOPMENT_SEEDS or not (2 <= n <= 16 and 2 <= g <= 8 and 2 <= v <= 8 and 5 <= d <= 8):
++def make_synthetic(seed=91, n=4, g=2, v=2, d=2):
++    if any(type(x) is not int for x in (seed,n,g,v,d)) or seed in RESERVED_DEVELOPMENT_SEEDS or (seed,n,g,v,d)!=(91,4,2,2,2):
+         raise RolloutNotAuthorized('Synthetic fixture shape/seed boundary exceeded')
+     rng = np.random.default_rng(np.random.SeedSequence([int(seed), 9903]))
+     arrays = []
+@@ -59,7 +61,7 @@
+ 
+ 
+ def require_synthetic(data, model_seed):
+-    if not isinstance(data, SyntheticData) or model_seed in RESERVED_DEVELOPMENT_SEEDS:
++    if not isinstance(data, SyntheticData) or type(model_seed) is not int or model_seed != 17 or model_seed in RESERVED_DEVELOPMENT_SEEDS:
+         raise RolloutNotAuthorized('Separate, unfurnished rollout clearance is required')
+     return data.validate()
+ 

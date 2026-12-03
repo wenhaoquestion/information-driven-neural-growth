@@ -1,0 +1,49 @@
+Project.FourStatePartitions.pairPartition_parts : ∀ (i j : Fin 4) (hij : i ≠ j),
+  (Project.FourStatePartitions.pairPartition i j hij).parts =
+    insert {i, j} (Finset.image (fun k => {k}) (Finset.univ \ {i, j}))
+'Project.FourStatePartitions.pairPartition_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.pairPartition_card : ∀ (i j : Fin 4) (hij : i ≠ j),
+  (Project.FourStatePartitions.pairPartition i j hij).parts.card = 3
+'Project.FourStatePartitions.pairPartition_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.pair_refines_iff : ∀ (Q : Project.FourStatePartitions.Partition) (i j : Fin 4)
+  (hij : i ≠ j), Project.FourStatePartitions.pairPartition i j hij ≤ Q ↔ Finpartition.part Q i = Finpartition.part Q j
+'Project.FourStatePartitions.pair_refines_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.eq_of_refines_card : ∀ (P Q : Project.FourStatePartitions.Partition),
+  P ≤ Q → P.parts.card = Q.parts.card → P = Q
+'Project.FourStatePartitions.eq_of_refines_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.exists_same_part : ∀ (Q : Project.FourStatePartitions.Partition),
+  Q.parts.card < 4 → ∃ i j, i ≠ j ∧ Finpartition.part Q i = Finpartition.part Q j
+'Project.FourStatePartitions.exists_same_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.three_cells_are_pair : ∀ (Q : Project.FourStatePartitions.Partition),
+  Q.parts.card = 3 → ∃ i j, ∃ (hij : i ≠ j), Q = Project.FourStatePartitions.pairPartition i j hij
+'Project.FourStatePartitions.three_cells_are_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.two_has_three_refinement : ∀ (Q : Project.FourStatePartitions.Partition),
+  Q.parts.card = 2 → ∃ R, R.parts.card = 3 ∧ R ≤ Q
+'Project.FourStatePartitions.two_has_three_refinement' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.top_card : ⊤.parts.card = 1
+'Project.FourStatePartitions.top_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.complete_from_middle : ∀ (Q R : Project.FourStatePartitions.Partition),
+  Q.parts.card = 2 → R.parts.card = 3 → R ≤ Q → ∃ H, ↑H 1 = Q ∧ ↑H 2 = R
+'Project.FourStatePartitions.complete_from_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.two_parts_eq : ∀ (Q : Project.FourStatePartitions.Partition),
+  Q.parts.card = 2 →
+    ∀ (i j : Fin 4),
+      Finpartition.part Q i ≠ Finpartition.part Q j → Q.parts = {Finpartition.part Q i, Finpartition.part Q j}
+'Project.FourStatePartitions.two_parts_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.cutPartition_parts : ∀ (S : Finset (Fin 4)) (hS : S.Nonempty)
+  (hSc : (Finset.univ \ S).Nonempty), (Project.FourStatePartitions.cutPartition S hS hSc).parts = {S, Finset.univ \ S}
+'Project.FourStatePartitions.cutPartition_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.cutPartition_card : ∀ (S : Finset (Fin 4)) (hS : S.Nonempty)
+  (hSc : (Finset.univ \ S).Nonempty), (Project.FourStatePartitions.cutPartition S hS hSc).parts.card = 2
+'Project.FourStatePartitions.cutPartition_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.regroup_exists : ∀ (Q : Project.FourStatePartitions.Partition),
+  Q.parts.card = 2 →
+    ∀ (i j : Fin 4) (hij : i ≠ j),
+      Finpartition.part Q i ≠ Finpartition.part Q j →
+        have S := Finpartition.part Q i;
+        have T := Finpartition.part Q j;
+        ∃ R,
+          R.parts.card = 2 ∧
+            Project.FourStatePartitions.pairPartition i j hij ≤ R ∧
+              ((S.erase i).Nonempty ∧ R.parts = {S.erase i, insert i T} ∨ S.erase i = ∅ ∧ insert i T = Finset.univ)
+'Project.FourStatePartitions.regroup_exists' depends on axioms: [propext, Classical.choice, Quot.sound]

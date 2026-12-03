@@ -1,0 +1,218 @@
+{
+  "id": "F09-round4-CU2",
+  "source_stable_id": "CU2",
+  "family": "F09",
+  "title": "CU2. Eight active units, same predictions and norms, opposite ordering",
+  "kind": "unnumbered_mathematical_claim",
+  "original_statement": "## CU2. Eight active units, same predictions and norms, opposite ordering\n\nUse d=5 inputs, h=8 hidden units, and C=6 classes, indexed from zero. Put q=(1,−1,0,0,0,0), incoming matrix W=0, and output bias c=0. For both states set outgoing rows\n\n    V_0=q, V_1=2q, V_j=3q for j=2,…,7.\n\nEvery row has class mean zero. Set each hidden bias b_j=atanh(a_j), using the following positive activations:\n\n| Stable ID | State A activation | State B activation | Outgoing row | Squared centered row norm |\n|---|---:|---:|---|---:|\n| 0 | 1/2 | 1/4 | q | 2 |\n| 1 | 1/8 | 1/4 | 2q | 8 |\n| 2,…,7, each | 1/24 | 1/24 | 3q | 18 |\n\nAll a_j lie strictly between 0 and 1; therefore every bias is finite and tanh(b_j)=a_j exactly. Since W=0, these activations hold for **every finite input**, not only a selected evaluation row. Every unit has a nonzero class-centered logit contribution: these are (q/2,q/4,q/8,…,q/8) in A and (q/4,q/2,q/8,…,q/8) in B. The six additional units each contribute q/8 and jointly q·3/4; none is dead padding.\n\nComplete the full supplied states as follows. The parameter group has shapes W:(5,8), b:(8,), V:(8,6), c:(6,). For **each** of these four arrays, first moments M, second moments Q, and coordinate ages are zero arrays of its shape. Q denotes the source state group named `v`, distinct from the parameter outgoing matrix `p/v`. Set global step=0, stable ids=(0,…,7), born=(0,…,0), next_id=8. Interpret floating arrays as real arrays for the theorem and metadata as the source's integer values. All entries are finite, Q≥0, ages≤step, IDs distinct, and next_id>max(ids). At supplied event clock 8, every unit has event−born=8≥2 and is probation eligible. Deleting one unit leaves width 7, above minimum 4 and below maximum 48. No admitted controller event, budget feasibility, initialized-seed output, or trained checkpoint at epoch 40 is asserted: step=0 and event=8 are a supplied mathematical interface, not a claimed training history.\n\nThe complete logits of either state at every finite input are\n\n    z_A=z_B=(1/2+1/4+6/8)q=(3/2)q.\n\nThus the full predictive distributions, predicted labels (uniquely class 0), and evaluation CE coincide on any common labeled evaluation set. The per-ID centered norms, full V, IDs, eligibility and all optimizer fields also coincide across states. “Same norms” means the entire per-ID vector is identical between states; ID0 and ID1 themselves have different norms. ID0 is the unique minimum centered-norm unit in both states.\n\nTo obtain a strict immediate CE-order reversal, choose a nonempty finite mathematical evaluation set with all labels y=0 (for example two copies of x=0,y=0; this is not a loaded dataset). Define\n\n    f(s)=CE(sq,0)=log(1+exp(−2s)+4exp(−s)).\n    f′(s)=(−2exp(−2s)−4exp(−s))/(1+exp(−2s)+4exp(−s))<0.\n\nThe per-example and mean immediate effects are consequently\n\n| State | I_0 = CE after deleting ID0 − full CE | I_1 = CE after deleting ID1 − full CE | Strict order |\n|---|---|---|---|\n| A | f(1)−f(3/2) | f(5/4)−f(3/2) | I_0>I_1>0 |\n| B | f(5/4)−f(3/2) | f(1)−f(3/2) | I_1>I_0>0 |\n\nStrictness follows from 1<5/4<3/2 and f′<0. All six other deletion effects equal f(11/8)−f(3/2)>0; each is smaller than either of the displayed effects. This is a reversal of the pairwise order of IDs 0 and 1, not a reversal of the globally least harmful unit. This completes the counterexample, including active padding avoidance and complete metadata. The proof uses no decimal approximation and no executed network.\n\n",
+  "statement_sha256": "ab4dba07ba4240695fe3c9b0c12e73ea6124c9f383c5059c7809c1cde81b44c7",
+  "canonical_source": {
+    "path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+    "sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+    "line_start": 16,
+    "line_end": 53,
+    "anchor": "CU2"
+  },
+  "canonical_proof_source": {
+    "path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+    "sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+    "line_start": 16,
+    "line_end": 53,
+    "anchor": "CU2"
+  },
+  "source_occurrences": [
+    {
+      "path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+      "sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+      "line_start": 16,
+      "line_end": 53,
+      "anchor": "CU2",
+      "mapping": "exact_full_source_section"
+    }
+  ],
+  "definitions": {
+    "status": "actual_state_activation_norm_deletion_and_batch_endpoint_definitions_reviewed",
+    "items": [
+      "# Exact-real source interface\n\nTask R04-T-CENTERED-UTILITY01. All source is read as text; none is imported or executed. SOURCE_PINS.json binds original paths and immutable local snapshots. `dg_*` files are the accepted deletion-gauge source and `e07_*` files are the later adapter_witness_bridge_v1 source. This is an interface theorem over real counterparts of the source arrays, not a validated executable float64 checkpoint.\n\n| Obligation | Source snapshot and lines | Binding and limit |\n|---|---|---|\n| Complete state geometry, values, clocks, identities | dg_numerics.py and e07_numerics.py 76–110 | All four p/M/Q/age blocks have the required shapes; Q nonnegative, finite values, ages≤step, unique nonnegative IDs, next_id exceeds them. Real counterparts replace float64 dtype, not metadata values. |\n| tanh hidden activation and affine logits | both numerics 282–287 | W=0 and b=atanh(a) give a for every finite real x. No fixed-seed initialization claim. |\n| CE and probabilities | both numerics 290–320 | Softmax, stable CE, and mean CE have the real formulas in CU1. Stable float64 operations may round differently. |\n| Physical unit removal | both numerics 242–272 | Slice W,b,V in every p/M/Q/age group and slice ids/born. Preserve output biases and their optimizer arrays, step and next_id. Width 8→7. |\n| Eligibility and selector | dg_engine.py 189–224; e07_engine.py 199–234 | At event 8, born0 is older than probation2; h8>4. Norm selection is conditional on full admission. Frozen selector still uses raw squared row norms. This task does not modify it. |\n| Instantaneous endpoint and sign | dg_engine.py 470–488; e07_engine.py 484–502 | Evaluate deleted selected state before refit; immediate_delta=deleted CE−selected CE. Recovery uses deleted refit minus full continuation, a different endpoint. |\n| Frozen geometry and thresholds | e07_engine.py 16–19 | initial width8, min4, max48, probation2, deletion tolerance .002; no changes. |\n\n`checks/SOURCE_FUNCTION_COMPARISON.json` records a stdlib AST comparison. validate_state, physical remove, _hidden_logits, _forward, _stable_ce, gate, norms, and candidate_event are AST-identical between the two snapshots (line offsets excluded). shared_metrics differs by explicitly returning the per-row correctness mask; the underlying CE expression is unchanged. E07 _utility_model adds journal request metadata for partition/row order; direct inspection confirms the same immediate and recovered subtraction semantics. The comparison makes no assertion about unexamined code, latest future repairs, the entire engine's equivalence, journal execution, or cached-CE floating tolerance.\n\nCU2 supplies M=Q=age=0 for each of W,b,V,c, step0, IDs0…7, born0 and next_id8. These satisfy the listed state invariants. Event8 is the supplied eligibility clock, not evidence of a completed training schedule. In particular, an initialized-seed state has its own W/b/V convention; no atanh bias is asserted to arise there or be exactly representable in binary64.\n\nAll units have nonzero class-centered contributions, despite constant input dependence from W=0. This is the intended active-unit condition: it excludes zero-contribution padding, not constant features. Mathematical labels all0 define the counterexample; no experimental evaluation payload is opened. The conclusion applies to immediate physical deletion with surviving parameters fixed. No optimizer trajectory, recovered ranking, controller adoption, useful-unit count, numerical witness equivalence, or formal coverage credit follows.\n\n## Claim handoff\n\nCU1 is an exact CE identity; CU2 is a complete explicit two-state counterexample; CU3 is its deterministic-observation corollary; CU4 is an elementary deterministic envelope. These are related source claims, not four independent originality or canonical formal-coverage credits. Formalization is pending and outside this task. The coordinator owns any later source register or acceptance update.\n",
+      "## Scope and handoff\n\nAll claims are elementary exact-real arguments on explicitly supplied states. Source float64 validation, atanh representation, bitwise equality, strict rounding-aware order, seed reachability, empirical frequency, generalization, recovery ordering, and controller superiority remain unproved. A scalar stdlib sanity check may illustrate the identities but cannot establish those excluded claims. No training, model, NumPy, official data, heldout access, Lean proof, or numerical adapter execution is authorized by this package. Existing experimental arms, thresholds and acceptance gates remain unchanged. See SOURCE_INTERFACE.md, DEDUP.md, and NEXT_DIAGNOSTIC.md for source assumptions, bounded local comparison, and a proposal requiring separate adoption.\n"
+    ],
+    "source_path": "theory_line_20261011/round4/centered_utility_v1/SOURCE_INTERFACE.md",
+    "source_sha256": "a4df3ae6b0d2455a56958de298be48e329f7f01925c166902cb884749ae5351c",
+    "source_package_manifest_sha256": "e70beacf5f5e3dd0599b2272fc4b16cbb6b3d023632b23b4f871017e7fe3c3bd",
+    "source_model_bridge": "round4/complete_F16/review/SOURCE_MODEL_BRIDGE.json",
+    "implementation_correspondence_claimed": false,
+    "actual_definition_exports": "round4/complete_F16/AUDITED_DEFINITIONS.json"
+  },
+  "hypotheses": {
+    "status": "exact_complete_source_section_and_common_scope",
+    "items": [
+      "## CU2. Eight active units, same predictions and norms, opposite ordering\n\nUse d=5 inputs, h=8 hidden units, and C=6 classes, indexed from zero. Put q=(1,−1,0,0,0,0), incoming matrix W=0, and output bias c=0. For both states set outgoing rows\n\n    V_0=q, V_1=2q, V_j=3q for j=2,…,7.\n\nEvery row has class mean zero. Set each hidden bias b_j=atanh(a_j), using the following positive activations:\n\n| Stable ID | State A activation | State B activation | Outgoing row | Squared centered row norm |\n|---|---:|---:|---|---:|\n| 0 | 1/2 | 1/4 | q | 2 |\n| 1 | 1/8 | 1/4 | 2q | 8 |\n| 2,…,7, each | 1/24 | 1/24 | 3q | 18 |\n\nAll a_j lie strictly between 0 and 1; therefore every bias is finite and tanh(b_j)=a_j exactly. Since W=0, these activations hold for **every finite input**, not only a selected evaluation row. Every unit has a nonzero class-centered logit contribution: these are (q/2,q/4,q/8,…,q/8) in A and (q/4,q/2,q/8,…,q/8) in B. The six additional units each contribute q/8 and jointly q·3/4; none is dead padding.\n\nComplete the full supplied states as follows. The parameter group has shapes W:(5,8), b:(8,), V:(8,6), c:(6,). For **each** of these four arrays, first moments M, second moments Q, and coordinate ages are zero arrays of its shape. Q denotes the source state group named `v`, distinct from the parameter outgoing matrix `p/v`. Set global step=0, stable ids=(0,…,7), born=(0,…,0), next_id=8. Interpret floating arrays as real arrays for the theorem and metadata as the source's integer values. All entries are finite, Q≥0, ages≤step, IDs distinct, and next_id>max(ids). At supplied event clock 8, every unit has event−born=8≥2 and is probation eligible. Deleting one unit leaves width 7, above minimum 4 and below maximum 48. No admitted controller event, budget feasibility, initialized-seed output, or trained checkpoint at epoch 40 is asserted: step=0 and event=8 are a supplied mathematical interface, not a claimed training history.\n\nThe complete logits of either state at every finite input are\n\n    z_A=z_B=(1/2+1/4+6/8)q=(3/2)q.\n\nThus the full predictive distributions, predicted labels (uniquely class 0), and evaluation CE coincide on any common labeled evaluation set. The per-ID centered norms, full V, IDs, eligibility and all optimizer fields also coincide across states. “Same norms” means the entire per-ID vector is identical between states; ID0 and ID1 themselves have different norms. ID0 is the unique minimum centered-norm unit in both states.\n\nTo obtain a strict immediate CE-order reversal, choose a nonempty finite mathematical evaluation set with all labels y=0 (for example two copies of x=0,y=0; this is not a loaded dataset). Define\n\n    f(s)=CE(sq,0)=log(1+exp(−2s)+4exp(−s)).\n    f′(s)=(−2exp(−2s)−4exp(−s))/(1+exp(−2s)+4exp(−s))<0.\n\nThe per-example and mean immediate effects are consequently\n\n| State | I_0 = CE after deleting ID0 − full CE | I_1 = CE after deleting ID1 − full CE | Strict order |\n|---|---|---|---|\n| A | f(1)−f(3/2) | f(5/4)−f(3/2) | I_0>I_1>0 |\n| B | f(5/4)−f(3/2) | f(1)−f(3/2) | I_1>I_0>0 |\n\nStrictness follows from 1<5/4<3/2 and f′<0. All six other deletion effects equal f(11/8)−f(3/2)>0; each is smaller than either of the displayed effects. This is a reversal of the pairwise order of IDs 0 and 1, not a reversal of the globally least harmful unit. This completes the counterexample, including active padding avoidance and complete metadata. The proof uses no decimal approximation and no executed network.\n\n",
+      "# Exact-real source interface\n\nTask R04-T-CENTERED-UTILITY01. All source is read as text; none is imported or executed. SOURCE_PINS.json binds original paths and immutable local snapshots. `dg_*` files are the accepted deletion-gauge source and `e07_*` files are the later adapter_witness_bridge_v1 source. This is an interface theorem over real counterparts of the source arrays, not a validated executable float64 checkpoint.\n\n| Obligation | Source snapshot and lines | Binding and limit |\n|---|---|---|\n| Complete state geometry, values, clocks, identities | dg_numerics.py and e07_numerics.py 76–110 | All four p/M/Q/age blocks have the required shapes; Q nonnegative, finite values, ages≤step, unique nonnegative IDs, next_id exceeds them. Real counterparts replace float64 dtype, not metadata values. |\n| tanh hidden activation and affine logits | both numerics 282–287 | W=0 and b=atanh(a) give a for every finite real x. No fixed-seed initialization claim. |\n| CE and probabilities | both numerics 290–320 | Softmax, stable CE, and mean CE have the real formulas in CU1. Stable float64 operations may round differently. |\n| Physical unit removal | both numerics 242–272 | Slice W,b,V in every p/M/Q/age group and slice ids/born. Preserve output biases and their optimizer arrays, step and next_id. Width 8→7. |\n| Eligibility and selector | dg_engine.py 189–224; e07_engine.py 199–234 | At event 8, born0 is older than probation2; h8>4. Norm selection is conditional on full admission. Frozen selector still uses raw squared row norms. This task does not modify it. |\n| Instantaneous endpoint and sign | dg_engine.py 470–488; e07_engine.py 484–502 | Evaluate deleted selected state before refit; immediate_delta=deleted CE−selected CE. Recovery uses deleted refit minus full continuation, a different endpoint. |\n| Frozen geometry and thresholds | e07_engine.py 16–19 | initial width8, min4, max48, probation2, deletion tolerance .002; no changes. |\n\n`checks/SOURCE_FUNCTION_COMPARISON.json` records a stdlib AST comparison. validate_state, physical remove, _hidden_logits, _forward, _stable_ce, gate, norms, and candidate_event are AST-identical between the two snapshots (line offsets excluded). shared_metrics differs by explicitly returning the per-row correctness mask; the underlying CE expression is unchanged. E07 _utility_model adds journal request metadata for partition/row order; direct inspection confirms the same immediate and recovered subtraction semantics. The comparison makes no assertion about unexamined code, latest future repairs, the entire engine's equivalence, journal execution, or cached-CE floating tolerance.\n\nCU2 supplies M=Q=age=0 for each of W,b,V,c, step0, IDs0…7, born0 and next_id8. These satisfy the listed state invariants. Event8 is the supplied eligibility clock, not evidence of a completed training schedule. In particular, an initialized-seed state has its own W/b/V convention; no atanh bias is asserted to arise there or be exactly representable in binary64.\n\nAll units have nonzero class-centered contributions, despite constant input dependence from W=0. This is the intended active-unit condition: it excludes zero-contribution padding, not constant features. Mathematical labels all0 define the counterexample; no experimental evaluation payload is opened. The conclusion applies to immediate physical deletion with surviving parameters fixed. No optimizer trajectory, recovered ranking, controller adoption, useful-unit count, numerical witness equivalence, or formal coverage credit follows.\n\n## Claim handoff\n\nCU1 is an exact CE identity; CU2 is a complete explicit two-state counterexample; CU3 is its deterministic-observation corollary; CU4 is an elementary deterministic envelope. These are related source claims, not four independent originality or canonical formal-coverage credits. Formalization is pending and outside this task. The coordinator owns any later source register or acceptance update.\n",
+      "## Scope and handoff\n\nAll claims are elementary exact-real arguments on explicitly supplied states. Source float64 validation, atanh representation, bitwise equality, strict rounding-aware order, seed reachability, empirical frequency, generalization, recovery ordering, and controller superiority remain unproved. A scalar stdlib sanity check may illustrate the identities but cannot establish those excluded claims. No training, model, NumPy, official data, heldout access, Lean proof, or numerical adapter execution is authorized by this package. Existing experimental arms, thresholds and acceptance gates remain unchanged. See SOURCE_INTERFACE.md, DEDUP.md, and NEXT_DIAGNOSTIC.md for source assumptions, bounded local comparison, and a proposal requiring separate adoption.\n"
+    ],
+    "additional_preceding_hypotheses_possible": false
+  },
+  "conclusion": {
+    "status": "exact_full_source_section",
+    "text": "## CU2. Eight active units, same predictions and norms, opposite ordering\n\nUse d=5 inputs, h=8 hidden units, and C=6 classes, indexed from zero. Put q=(1,−1,0,0,0,0), incoming matrix W=0, and output bias c=0. For both states set outgoing rows\n\n    V_0=q, V_1=2q, V_j=3q for j=2,…,7.\n\nEvery row has class mean zero. Set each hidden bias b_j=atanh(a_j), using the following positive activations:\n\n| Stable ID | State A activation | State B activation | Outgoing row | Squared centered row norm |\n|---|---:|---:|---|---:|\n| 0 | 1/2 | 1/4 | q | 2 |\n| 1 | 1/8 | 1/4 | 2q | 8 |\n| 2,…,7, each | 1/24 | 1/24 | 3q | 18 |\n\nAll a_j lie strictly between 0 and 1; therefore every bias is finite and tanh(b_j)=a_j exactly. Since W=0, these activations hold for **every finite input**, not only a selected evaluation row. Every unit has a nonzero class-centered logit contribution: these are (q/2,q/4,q/8,…,q/8) in A and (q/4,q/2,q/8,…,q/8) in B. The six additional units each contribute q/8 and jointly q·3/4; none is dead padding.\n\nComplete the full supplied states as follows. The parameter group has shapes W:(5,8), b:(8,), V:(8,6), c:(6,). For **each** of these four arrays, first moments M, second moments Q, and coordinate ages are zero arrays of its shape. Q denotes the source state group named `v`, distinct from the parameter outgoing matrix `p/v`. Set global step=0, stable ids=(0,…,7), born=(0,…,0), next_id=8. Interpret floating arrays as real arrays for the theorem and metadata as the source's integer values. All entries are finite, Q≥0, ages≤step, IDs distinct, and next_id>max(ids). At supplied event clock 8, every unit has event−born=8≥2 and is probation eligible. Deleting one unit leaves width 7, above minimum 4 and below maximum 48. No admitted controller event, budget feasibility, initialized-seed output, or trained checkpoint at epoch 40 is asserted: step=0 and event=8 are a supplied mathematical interface, not a claimed training history.\n\nThe complete logits of either state at every finite input are\n\n    z_A=z_B=(1/2+1/4+6/8)q=(3/2)q.\n\nThus the full predictive distributions, predicted labels (uniquely class 0), and evaluation CE coincide on any common labeled evaluation set. The per-ID centered norms, full V, IDs, eligibility and all optimizer fields also coincide across states. “Same norms” means the entire per-ID vector is identical between states; ID0 and ID1 themselves have different norms. ID0 is the unique minimum centered-norm unit in both states.\n\nTo obtain a strict immediate CE-order reversal, choose a nonempty finite mathematical evaluation set with all labels y=0 (for example two copies of x=0,y=0; this is not a loaded dataset). Define\n\n    f(s)=CE(sq,0)=log(1+exp(−2s)+4exp(−s)).\n    f′(s)=(−2exp(−2s)−4exp(−s))/(1+exp(−2s)+4exp(−s))<0.\n\nThe per-example and mean immediate effects are consequently\n\n| State | I_0 = CE after deleting ID0 − full CE | I_1 = CE after deleting ID1 − full CE | Strict order |\n|---|---|---|---|\n| A | f(1)−f(3/2) | f(5/4)−f(3/2) | I_0>I_1>0 |\n| B | f(5/4)−f(3/2) | f(1)−f(3/2) | I_1>I_0>0 |\n\nStrictness follows from 1<5/4<3/2 and f′<0. All six other deletion effects equal f(11/8)−f(3/2)>0; each is smaller than either of the displayed effects. This is a reversal of the pairwise order of IDs 0 and 1, not a reversal of the globally least harmful unit. This completes the counterexample, including active padding avoidance and complete metadata. The proof uses no decimal approximation and no executed network.\n\n"
+  },
+  "quantifier_order": {
+    "status": "reviewed_against_compiled_type",
+    "text": "## CU2. Eight active units, same predictions and norms, opposite ordering\n\nUse d=5 inputs, h=8 hidden units, and C=6 classes, indexed from zero. Put q=(1,−1,0,0,0,0), incoming matrix W=0, and output bias c=0. For both states set outgoing rows\n\n    V_0=q, V_1=2q, V_j=3q for j=2,…,7.\n\nEvery row has class mean zero. Set each hidden bias b_j=atanh(a_j), using the following positive activations:\n\n| Stable ID | State A activation | State B activation | Outgoing row | Squared centered row norm |\n|---|---:|---:|---|---:|\n| 0 | 1/2 | 1/4 | q | 2 |\n| 1 | 1/8 | 1/4 | 2q | 8 |\n| 2,…,7, each | 1/24 | 1/24 | 3q | 18 |\n\nAll a_j lie strictly between 0 and 1; therefore every bias is finite and tanh(b_j)=a_j exactly. Since W=0, these activations hold for **every finite input**, not only a selected evaluation row. Every unit has a nonzero class-centered logit contribution: these are (q/2,q/4,q/8,…,q/8) in A and (q/4,q/2,q/8,…,q/8) in B. The six additional units each contribute q/8 and jointly q·3/4; none is dead padding.\n\nComplete the full supplied states as follows. The parameter group has shapes W:(5,8), b:(8,), V:(8,6), c:(6,). For **each** of these four arrays, first moments M, second moments Q, and coordinate ages are zero arrays of its shape. Q denotes the source state group named `v`, distinct from the parameter outgoing matrix `p/v`. Set global step=0, stable ids=(0,…,7), born=(0,…,0), next_id=8. Interpret floating arrays as real arrays for the theorem and metadata as the source's integer values. All entries are finite, Q≥0, ages≤step, IDs distinct, and next_id>max(ids). At supplied event clock 8, every unit has event−born=8≥2 and is probation eligible. Deleting one unit leaves width 7, above minimum 4 and below maximum 48. No admitted controller event, budget feasibility, initialized-seed output, or trained checkpoint at epoch 40 is asserted: step=0 and event=8 are a supplied mathematical interface, not a claimed training history.\n\nThe complete logits of either state at every finite input are\n\n    z_A=z_B=(1/2+1/4+6/8)q=(3/2)q.\n\nThus the full predictive distributions, predicted labels (uniquely class 0), and evaluation CE coincide on any common labeled evaluation set. The per-ID centered norms, full V, IDs, eligibility and all optimizer fields also coincide across states. “Same norms” means the entire per-ID vector is identical between states; ID0 and ID1 themselves have different norms. ID0 is the unique minimum centered-norm unit in both states.\n\nTo obtain a strict immediate CE-order reversal, choose a nonempty finite mathematical evaluation set with all labels y=0 (for example two copies of x=0,y=0; this is not a loaded dataset). Define\n\n    f(s)=CE(sq,0)=log(1+exp(−2s)+4exp(−s)).\n    f′(s)=(−2exp(−2s)−4exp(−s))/(1+exp(−2s)+4exp(−s))<0.\n\nThe per-example and mean immediate effects are consequently\n\n| State | I_0 = CE after deleting ID0 − full CE | I_1 = CE after deleting ID1 − full CE | Strict order |\n|---|---|---|---|\n| A | f(1)−f(3/2) | f(5/4)−f(3/2) | I_0>I_1>0 |\n| B | f(5/4)−f(3/2) | f(1)−f(3/2) | I_1>I_0>0 |\n\nStrictness follows from 1<5/4<3/2 and f′<0. All six other deletion effects equal f(11/8)−f(3/2)>0; each is smaller than either of the displayed effects. This is a reversal of the pairwise order of IDs 0 and 1, not a reversal of the globally least harmful unit. This completes the counterexample, including active padding avoidance and complete metadata. The proof uses no decimal approximation and no executed network.\n\n"
+  },
+  "dependencies": {
+    "status": "accepted_dependencies_and_full_CU2_bridges_discharged",
+    "claim_ids": [
+      "F09-round4-DG3",
+      "F09-round4-DG4"
+    ],
+    "source_labels": [
+      "CU2"
+    ],
+    "unresolved_labels": [],
+    "required_model_bridges_status": "all_CU2_supplied_state_clauses_discharged"
+  },
+  "source_proof": {
+    "path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+    "sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+    "line_start": 16,
+    "line_end": 53,
+    "anchor": "CU2",
+    "verbatim_section": "## CU2. Eight active units, same predictions and norms, opposite ordering\n\nUse d=5 inputs, h=8 hidden units, and C=6 classes, indexed from zero. Put q=(1,−1,0,0,0,0), incoming matrix W=0, and output bias c=0. For both states set outgoing rows\n\n    V_0=q, V_1=2q, V_j=3q for j=2,…,7.\n\nEvery row has class mean zero. Set each hidden bias b_j=atanh(a_j), using the following positive activations:\n\n| Stable ID | State A activation | State B activation | Outgoing row | Squared centered row norm |\n|---|---:|---:|---|---:|\n| 0 | 1/2 | 1/4 | q | 2 |\n| 1 | 1/8 | 1/4 | 2q | 8 |\n| 2,…,7, each | 1/24 | 1/24 | 3q | 18 |\n\nAll a_j lie strictly between 0 and 1; therefore every bias is finite and tanh(b_j)=a_j exactly. Since W=0, these activations hold for **every finite input**, not only a selected evaluation row. Every unit has a nonzero class-centered logit contribution: these are (q/2,q/4,q/8,…,q/8) in A and (q/4,q/2,q/8,…,q/8) in B. The six additional units each contribute q/8 and jointly q·3/4; none is dead padding.\n\nComplete the full supplied states as follows. The parameter group has shapes W:(5,8), b:(8,), V:(8,6), c:(6,). For **each** of these four arrays, first moments M, second moments Q, and coordinate ages are zero arrays of its shape. Q denotes the source state group named `v`, distinct from the parameter outgoing matrix `p/v`. Set global step=0, stable ids=(0,…,7), born=(0,…,0), next_id=8. Interpret floating arrays as real arrays for the theorem and metadata as the source's integer values. All entries are finite, Q≥0, ages≤step, IDs distinct, and next_id>max(ids). At supplied event clock 8, every unit has event−born=8≥2 and is probation eligible. Deleting one unit leaves width 7, above minimum 4 and below maximum 48. No admitted controller event, budget feasibility, initialized-seed output, or trained checkpoint at epoch 40 is asserted: step=0 and event=8 are a supplied mathematical interface, not a claimed training history.\n\nThe complete logits of either state at every finite input are\n\n    z_A=z_B=(1/2+1/4+6/8)q=(3/2)q.\n\nThus the full predictive distributions, predicted labels (uniquely class 0), and evaluation CE coincide on any common labeled evaluation set. The per-ID centered norms, full V, IDs, eligibility and all optimizer fields also coincide across states. “Same norms” means the entire per-ID vector is identical between states; ID0 and ID1 themselves have different norms. ID0 is the unique minimum centered-norm unit in both states.\n\nTo obtain a strict immediate CE-order reversal, choose a nonempty finite mathematical evaluation set with all labels y=0 (for example two copies of x=0,y=0; this is not a loaded dataset). Define\n\n    f(s)=CE(sq,0)=log(1+exp(−2s)+4exp(−s)).\n    f′(s)=(−2exp(−2s)−4exp(−s))/(1+exp(−2s)+4exp(−s))<0.\n\nThe per-example and mean immediate effects are consequently\n\n| State | I_0 = CE after deleting ID0 − full CE | I_1 = CE after deleting ID1 − full CE | Strict order |\n|---|---|---|---|\n| A | f(1)−f(3/2) | f(5/4)−f(3/2) | I_0>I_1>0 |\n| B | f(5/4)−f(3/2) | f(1)−f(3/2) | I_1>I_0>0 |\n\nStrictness follows from 1<5/4<3/2 and f′<0. All six other deletion effects equal f(11/8)−f(3/2)>0; each is smaller than either of the displayed effects. This is a reversal of the pairwise order of IDs 0 and 1, not a reversal of the globally least harmful unit. This completes the counterexample, including active padding avoidance and complete metadata. The proof uses no decimal approximation and no executed network.\n\n",
+    "passage_sha256": "ab4dba07ba4240695fe3c9b0c12e73ea6124c9f383c5059c7809c1cde81b44c7",
+    "mathematical_status": "frozen_source_proof_and_coordinator_scope_accepted",
+    "kernel_status": "complete_original_by_F16_composition",
+    "historical_kernel_status": "pending"
+  },
+  "provenance_status": "R04_F16_frozen_CU_full_source_intake",
+  "status": "kernel_checked_faithful",
+  "lean": {
+    "module": [
+      "Project.CenteredUtility"
+    ],
+    "declaration": [
+      "Project.CenteredUtility.activation_bounds",
+      "Project.CenteredUtility.bias_literal",
+      "Project.CenteredUtility.source_blocks",
+      "Project.CenteredUtility.metadata",
+      "Project.CenteredUtility.source_valid",
+      "Project.CenteredUtility.metadata_int64",
+      "Project.CenteredUtility.activation_exact",
+      "Project.CenteredUtility.centered_row",
+      "Project.CenteredUtility.contribution_exact",
+      "Project.CenteredUtility.all_units_active",
+      "Project.CenteredUtility.norms_exact",
+      "Project.CenteredUtility.unique_norm_minimum",
+      "Project.CenteredUtility.weighted_sum",
+      "Project.CenteredUtility.full_logits",
+      "Project.CenteredUtility.same_observations",
+      "Project.CenteredUtility.unique_maximum_zero",
+      "Project.CenteredUtility.same_meanCE",
+      "Project.CenteredUtility.all_eligible",
+      "Project.CenteredUtility.deletion_geometry",
+      "Project.CenteredUtility.stable_id_deletion",
+      "Project.CenteredUtility.deleted_logits",
+      "Project.CenteredUtility.full_rowCE",
+      "Project.CenteredUtility.deleted_rowCE",
+      "Project.CenteredUtility.batchMean_constant",
+      "Project.CenteredUtility.immediate_rows",
+      "Project.CenteredUtility.immediate_means",
+      "Project.CenteredUtility.pair_formulas",
+      "Project.CenteredUtility.strict_pair_reversal",
+      "Project.CenteredUtility.other_effects",
+      "Project.CenteredUtility.predicted_zero",
+      "Project.CenteredUtility.euclidean_norms_exact",
+      "Project.CenteredUtility.activation_table",
+      "Project.CenteredUtility.cu2"
+    ],
+    "compilation_status": "passed",
+    "axiom_status": "passed",
+    "transitive_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "evidence": "technical/verified_declarations.json",
+    "compositional_replay": "technical/kernel_replay.json"
+  },
+  "fidelity": {
+    "status": "independently_reviewed_complete_original",
+    "reviewer": "F16 independent full CU2 source fidelity review",
+    "findings": [
+      "Complete frozen CU2 supplied-state source bridge: d5/h8/C6, exact artanh biases, all8 active, complete zero optimizer fields and stable-ID metadata, real-state validity.",
+      "Every finite real input has the same full logits3q/2 and full predictive distribution across A/B, with unique label0 prediction and same CE on every common labelled batch.",
+      "Identical full V and centered squared norm vector2/8/18x6 with unique norm minimumID0, event8 eligibility, and source-valid physical/stable-ID deletion.",
+      "Every common nonempty all-label0 evaluation batch has exact mean immediate formulas and strict ID0/ID1 pair reversal; all other IDs have smaller positive effects. No global argmin reversal.",
+      "No float64 refinement, source execution, training reachability, controller admission, recovery ordering or new estimator claim. CU1/CU3/CU4 are separately pending.",
+      "One scoped fresh VerifyCenteredUtility uses the same pinned Lean kernel and accepted dependencies, without a full-union replay."
+    ],
+    "evidence": "round4/complete_F16/review/FINAL_FIDELITY.json"
+  },
+  "paper": {
+    "status": "not_integrated",
+    "warning": "Existing167-page paper unchanged; registration does not imply manuscript or kernel completion."
+  },
+  "notes": [
+    "Exact full section is preserved with the complete shared scope/interface.",
+    "No external novelty or exhaustive corpus dedup assertion.",
+    "CU2 is pairwise reversal only; all six other IDs have smaller positive damage, so no global argmin reversal."
+  ],
+  "blocker": null,
+  "original_component_relationship": {
+    "role": "bounded_independent_counterexample",
+    "independent_original_completion_eligible": true,
+    "independent_original_completion_credit": 0,
+    "pending": true,
+    "basis": "Frozen DEDUP attributes the bounded project contribution to the explicit same-output counterexample and missing-information interpretation. CU1 and CU4 remain separate supporting assertions; CU3 is a direct CU2 corollary. Zero separate credit does not mean CU4 follows from CU2 or that elementary statements automatically duplicate earlier proofs.",
+    "source_dedup_sha256": "c253bfe9d5245496cdcda5e0ed2bb43e31710d621d161fbf45cd6c78bff7d75d",
+    "full_statement_must_be_proved_separately": true
+  },
+  "lean_subclaims": [
+    "LEAN-Project.CenteredUtility.activation_bounds",
+    "LEAN-Project.CenteredUtility.bias_literal",
+    "LEAN-Project.CenteredUtility.source_blocks",
+    "LEAN-Project.CenteredUtility.metadata",
+    "LEAN-Project.CenteredUtility.source_valid",
+    "LEAN-Project.CenteredUtility.metadata_int64",
+    "LEAN-Project.CenteredUtility.activation_exact",
+    "LEAN-Project.CenteredUtility.centered_row",
+    "LEAN-Project.CenteredUtility.contribution_exact",
+    "LEAN-Project.CenteredUtility.all_units_active",
+    "LEAN-Project.CenteredUtility.norms_exact",
+    "LEAN-Project.CenteredUtility.unique_norm_minimum",
+    "LEAN-Project.CenteredUtility.weighted_sum",
+    "LEAN-Project.CenteredUtility.full_logits",
+    "LEAN-Project.CenteredUtility.same_observations",
+    "LEAN-Project.CenteredUtility.unique_maximum_zero",
+    "LEAN-Project.CenteredUtility.same_meanCE",
+    "LEAN-Project.CenteredUtility.all_eligible",
+    "LEAN-Project.CenteredUtility.deletion_geometry",
+    "LEAN-Project.CenteredUtility.stable_id_deletion",
+    "LEAN-Project.CenteredUtility.deleted_logits",
+    "LEAN-Project.CenteredUtility.full_rowCE",
+    "LEAN-Project.CenteredUtility.deleted_rowCE",
+    "LEAN-Project.CenteredUtility.batchMean_constant",
+    "LEAN-Project.CenteredUtility.immediate_rows",
+    "LEAN-Project.CenteredUtility.immediate_means",
+    "LEAN-Project.CenteredUtility.pair_formulas",
+    "LEAN-Project.CenteredUtility.strict_pair_reversal",
+    "LEAN-Project.CenteredUtility.other_effects",
+    "LEAN-Project.CenteredUtility.predicted_zero",
+    "LEAN-Project.CenteredUtility.euclidean_norms_exact",
+    "LEAN-Project.CenteredUtility.activation_table",
+    "LEAN-Project.CenteredUtility.cu2"
+  ],
+  "completion_scope": {
+    "source_path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+    "source_sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+    "statement_sha256": "ab4dba07ba4240695fe3c9b0c12e73ea6124c9f383c5059c7809c1cde81b44c7",
+    "scope": "Complete CU2 exact source-state counterexample; pairwise only.",
+    "full_clause_map": "round4/complete_F16/review/FINAL_FIDELITY.json",
+    "independent_original_completion_credit": 1
+  },
+  "completion_accounting": {
+    "independent_original_completion_credit": 1,
+    "historical_registration_relationship_preserved": true,
+    "other_CU_components_closed": false
+  }
+}

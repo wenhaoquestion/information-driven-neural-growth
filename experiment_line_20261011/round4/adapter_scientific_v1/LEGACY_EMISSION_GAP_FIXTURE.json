@@ -1,0 +1,30 @@
+{
+  "schema": "R04-E06-minimal-source-ambiguity-witness-v1",
+  "scope": "Illustrative fake metadata, not a valid numerical state or scientific cohort",
+  "current_engine_shape": {
+    "checkpoint_output": {
+      "record": {"epoch": 0, "ce": 0.4, "accuracy": 0.5, "width": 8, "step": 0, "state_sha256": "FAKE_STATE_0", "new_best": true},
+      "checkpoint": "FULL_STATE_MEMBER_PLACEHOLDER"
+    },
+    "next_checkpoint_output": {
+      "record": {"epoch": 5, "ce": 0.3, "accuracy": 0.5, "width": 8, "step": 125, "state_sha256": "FAKE_STATE_5", "new_best": true},
+      "checkpoint": "FULL_STATE_MEMBER_PLACEHOLDER"
+    },
+    "shared_development_metrics": {
+      "losses": [0.3, 0.3],
+      "ce": 0.3,
+      "accuracy": 0.5
+    }
+  },
+  "missing_raw_witnesses": [
+    "The source computes gate losses but drops them from each checkpoint output.",
+    "The source computes accuracy but emits no raw predictions or correctness vector."
+  ],
+  "non_identifiability": {
+    "checkpoint_gate_mean": "No retained raw gate vector exists to independently reconstruct either claimed mean or confirm the earliest minimum.",
+    "accuracy": "A loss vector alone does not determine per-row classification correctness."
+  },
+  "required_behavior": "Reject this legacy-shaped transport for raw scientific validation. Do not infer missing arrays, trust the aggregate scalars, or run an unadmitted model/data computation to fill the gap.",
+  "executed_counterpart": "test_legacy_missing_raw_checkpoint_or_accuracy_witness deletes each required field from the complete fake record graph; the first frozen batch transcript records this method as passing rejection checks.",
+  "scientific_acceptance": false
+}

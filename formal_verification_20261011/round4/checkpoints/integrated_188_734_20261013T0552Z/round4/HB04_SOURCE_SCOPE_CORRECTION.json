@@ -1,0 +1,29 @@
+{
+  "at_utc": "2026-10-13T05:49:04.652126+00:00",
+  "cause": "Independent re-read prompted by HB04_B1_FIDELITY_FINDING.json, extended to B2 exact registered text.",
+  "records": [
+    {
+      "id": "F09-round4-B1",
+      "statement_sha256": "3f8f1ac0716f10e8c766d335ee8acd22b585e6d82578253e892405e325d20f64",
+      "original_statement": "### R04-B1 — Exact newborn first update and CE derivative\n\n**Source anchor:** `BIRTH_STEP_GEOMETRY.md`, section R04-B1, line 13.\n\n**Definitions/hypotheses:** fixed old logits Z_0 on N>0 examples; augmented input \\(\\bar X=[X,\\mathbf1]\\); residual R=softmax(Z_0)−Y; \\(M=\\bar X^\\top R/N\\). Add one tanh unit with u=0, fixed outgoing v, and zero newborn m,nu,A. Thus\n\n\\[\n Z_i(u)=Z_{0,i}+\\tanh(\\bar x_i^\\top u)v,\n \\quad g=Mv,\n \\quad g_{V,\\mathrm{new}}=0.\n\\]\n\nUse epsilon>0 and a positive initial clipping multiplier alpha(v). The generic loss path **freezes old parameters and v**. Alpha is fixed when varying eta because it is computed from the initial state. It can be the incoming-only multiplier, or the actual complete-gradient multiplier\n\n\\[\n \\alpha(v)=\\min\\{1,G_{\\rm clip}/\\sqrt{\\|g_{\\rm old}\\|^2+\\|Mv\\|^2}\\},\n\\]\n\nwith zero-norm convention, or its source norm-floor equivalent. State which convention is used. The diagnostic uses the full initial gradient for both interventions. Initial old raw gradients are independent of v; clipped old gradients and inherited old updates need not be.\n\n**Exact conclusions:** after the newborn first Adam step,\n\n\\[\n u(\\eta)=-\\eta\\psi_v,\\quad\n (\\psi_v)_a=\\frac{(Mv)_a}{|(Mv)_a|+\\epsilon/\\alpha(v)},\n\\]\n\\[\n \\left.\\frac{d}{d\\eta}L_v(-\\eta\\psi_v)\\right|_{\\eta=0}\n =-F_\\epsilon(v),\\quad\n F_\\epsilon(v)=\\sum_a\\frac{(Mv)_a^2}{|(Mv)_a|+\\epsilon/\\alpha(v)}.\n\\]\n\nThe outgoing first update is zero. For s(v) nonzero entries of Mv,\n\n\\[\n \\|Mv\\|_1-s(v)\\epsilon/\\alpha(v)\n \\le F_\\epsilon(v)\\le\\|Mv\\|_1.\n\\]\n\nHence the coefficient converges to ||Mv||_1 as epsilon decreases to zero, for fixed v and alpha(v)>0. At zero entries the positive-epsilon update is zero. The limiting sign(0)=0 convention is **not** a claim that an actual epsilon=0 Adam update with a zero denominator is defined. At finite epsilon the coefficient is F_epsilon, not exactly the L1 norm. Candidate-dependent clipping remains inside it.\n\nThe already written block corollary uses \\(Q=MV_{\\rm new}^\\top\\) and sums \\(Q_{aj}^2/(|Q_{aj}|+\\epsilon/\\alpha)\\) over all incoming coordinates and new units. This coordinatewise identity does not solve a joint constrained direction-selection problem. The source's unclipped SGD comparison yields ||Mv||²_2, whose fixed-outgoing-norm maximizer is a top right singular direction; that is a different criterion.\n\n**Dependencies:** (G), tanh(0)=0 and tanh'(0)=1; actual append initialization; fresh local age 0→1; first-step bias corrections; chain rule and a scalar fraction identity. Inherited beta values cancel in the fresh-coordinate formula. Do not substitute an inherited global age, a zero-outgoing birth, or a different batch's residual.\n\n",
+      "former_status": "kernel_checked_faithful",
+      "reason": "The exact registered original statement includes the unclipped SGD squared-norm comparison and its fixed-outgoing-norm top-right singular maximizer. The Adam update, CE directional coefficient, block formula and epsilon limit are proved, but the spectral maximizer is not. Splitting or separately staging that sentence cannot close the unchanged parent record."
+    },
+    {
+      "id": "F09-round4-B2",
+      "statement_sha256": "91ffa1fbd6d1a36dd76e9fa237605c709a331bafe3ef1262234b5a37be0126bd",
+      "original_statement": "### R04-B2 — Explicit tanh/CE finite-step remainder\n\n**Source anchor:** `BIRTH_STEP_GEOMETRY.md`, section R04-B2, line 77.\n\n**Hypotheses:** exactly B1's frozen-old-logit, fixed-v path and same nonempty batch; finite real inputs; epsilon>0; eta≥0. Define\n\n\\[\n D(v)=\\max_kv_k-\\min_kv_k,\\quad\n A_X=N^{-1}\\sum_i\\|\\bar x_i\\|_2^2,\n \\quad H(v)=A_X\\left[D(v)^2/4+4D(v)/(3\\sqrt3)\\right].\n\\]\n\n**Conclusion, for every eta≥0:**\n\n\\[\n |L_v(-\\eta\\psi_v)-L_v(0)+\\eta F_\\epsilon(v)|\n \\le\\tfrac12H(v)\\eta^2\\|\\psi_v\\|_2^2.\n\\]\n\n**Dependencies:** B1's path/derivative; the logit-direction softmax Hessian is Var_p(v)≤D(v)²/4; |(p−e_y)^T v|≤D(v); |tanh'|≤1 and sup|tanh''|=4/(3sqrt(3)); rank-one matrix operator norm; finite average and integral Taylor remainder. These concrete bounds are proved in the source, not assumed as a desired network smoothness constant. H=0 for class-constant v is allowed.\n\nThis is not a remainder for arbitrary simultaneous old-parameter motion, later Adam steps, a new gate batch, or a whole-refit loss. No generic hard-screen or small-remainder premise is asserted.\n\n",
+      "former_status": "kernel_checked_faithful",
+      "reason": "The exact registered original statement explicitly includes sup|tanh''|=4/(3sqrt(3)) and rank-one matrix operator norm among its concrete proved dependencies. The main finite-step remainder and sufficient tanh/variance upper bounds are proved by a valid scalar path argument; sharp supremum attainment and the stated full Hessian/operator-norm assertions remain unproved. Thus the unchanged complete source record stays partial."
+    }
+  ],
+  "expected_canonical_counts_after_root_integration": {
+    "source_records": 188,
+    "fully_proved_originals": 23,
+    "refuted": 1,
+    "unfinished": 164,
+    "auxiliary_declarations": 734
+  },
+  "kernel_status": "All734 compiled components and successful same-kernel replay remain valid; this is a source-fidelity scope correction.",
+  "registry_mutated_by_this_script": false
+}

@@ -1,0 +1,36 @@
+Project.RareSourceMixtures.supporting_line : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      ∀ (H : Project.RareSourcePareto.Hierarchy),
+        Project.RareSourcePareto.alpha L + Project.RareSourcePareto.beta L - 2 +
+            (Project.RareSourcePareto.alpha L - 1) * (Project.RareSourcePareto.beta L - 1) ≤
+          (Project.RareSourcePareto.alpha L - 1) * Project.RareSourcePareto.levelRatio L H 1 +
+            (Project.RareSourcePareto.beta L - 1) * Project.RareSourcePareto.levelRatio L H 2
+'Project.RareSourceMixtures.supporting_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceMixtures.every_mixture_lower_bound : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      ∀ (μ : Project.RareSourcePareto.Hierarchy → ℝ),
+        Project.RareSourceMixtures.IsHierarchyDistribution μ →
+          Project.RareSourceMixtures.mixtureValue L ≤ Project.RareSourceMixtures.mixedObjective L μ
+'Project.RareSourceMixtures.every_mixture_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceMixtures.mixture_attained : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      ∃ μ,
+        Project.RareSourceMixtures.IsHierarchyDistribution μ ∧
+          Project.RareSourceMixtures.mixedObjective L μ = Project.RareSourceMixtures.mixtureValue L
+'Project.RareSourceMixtures.mixture_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceMixtures.mixed_price_eq : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      Project.RareSourceMixtures.mixedPrice L = Project.RareSourceMixtures.mixtureValue L
+'Project.RareSourceMixtures.mixed_price_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceMixtures.mixture_value_normalized_tendsto : Filter.Tendsto
+  (fun L => Project.RareSourceMixtures.mixtureValue L / √L) Filter.atTop
+  (nhds (Project.RareSourcePriceLimits.deterministicCoefficient / 2))
+'Project.RareSourceMixtures.mixture_value_normalized_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceMixtures.randomized_hierarchy_value : (∀ᶠ (L : ℝ) in Filter.atTop,
+    Project.RareSourceMixtures.mixedPrice L = Project.RareSourceMixtures.mixtureValue L) ∧
+  Asymptotics.IsEquivalent Filter.atTop Project.RareSourceMixtures.mixedPrice fun L => √L / (4 * √(Real.log 2))
+'Project.RareSourceMixtures.randomized_hierarchy_value' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,15 @@
+# E13 independent coordinator intake
+
+Decision: **accept engineering admitted-growth-contest evidence only**.
+
+The delivered manifest `a9a6edc0eb395c48e53e1e1d99a919a5976cf5ceaec4c3e2f5284fdcd2fa21e0` matches all 1,375 listed files. The intake also rehashed 172 frozen sources, 176 admission sources, 185 evidence bindings, runtime, closure and all 1,273 historical E12 entries. Source freeze, independent source review and exact admission review precede the sole observed launch. No old attempt was reused.
+
+The single d6/C6, n4/g2/v2 fixture produced **322 calls, 644 snapshots, 132 executed branch epochs**, 120 unique streams and 25 checkpoints. The three growth challengers were correctly initialized and trained; all lost their actual comparisons. One deletion at epoch 40 removed stable ID 7, reducing the terminal trajectory to width 7. The actual returned full checkpoint is **epoch 5, width 8**, including parameters, Adam moments, coordinate ages, IDs and clocks. It must be the final size used in any later comparison.
+
+Read-only retained-equation verification passed all 132 updates (40,830 p/m/v relations), 38 gate/development forward checks, 3 residual forward/factor inspections and 1,141 factor scalar relations. Maximum scalar error was 4.44e-16 and factor error 1.11e-15 within the frozen tolerances. Survivor copying, new-unit initialization and ages, common streams, paired eligibility/selection, discarded alternatives, all operation charges and full restoration agree with the raw journal. This intake read and re-evaluated the existing independent standard-library audit after removing only its final write calls; it did not create a second independently implemented numeric audit.
+
+The observed target lasted 72.86643825 s (inner 72.615399417 s, external overhead 0.251038833 s). Operation proxy is 2,366,801 and parameter-update items are 13,610. All direct owners were reaped and owned group/session cleanup is recorded. The owner retains 841/1,800 s conservative charge and 10,415,409 new artifact bytes; this intake adds a separate conservative 30/300 s charge.
+
+The initial random arrays, QR draws and stream permutations are source-bound observations, not independently reproduced from seeds. No project/NumPy imports, model/learner run, RNG replay, SVD/QR recomputation or retained-evidence mutation occurred. Growth adoption/survival, clipping, exact ties, clamping and budget-refusal cases were not observed. Both internal cohort/shape guards rejected; the public scientific validator was not called and has no verdict.
+
+This exposed tiny run demonstrates engineering behavior. It does not show held-out quality, final-size advantage, savings, reliable recovery contribution or benchmark superiority. For the next fixed-network comparison, freeze the protocol before held-out access, use selected network size and matched information/selection budgets, and charge all executed candidates plus discovery/training costs. Preserve negative results. Both project-wide gates remain unmet.

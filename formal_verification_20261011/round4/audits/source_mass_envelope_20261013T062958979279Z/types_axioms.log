@@ -1,0 +1,193 @@
+Project.HierarchyChannels.partitionLabel_eq_iff : ∀ (Q : Project.SourceMassHierarchy.Partition) {k : ℕ}
+  (hQ : Q.parts.card = k) (i j : Fin 4),
+  Project.HierarchyChannels.partitionLabel Q hQ i = Project.HierarchyChannels.partitionLabel Q hQ j ↔
+    Finpartition.part Q i = Finpartition.part Q j
+'Project.HierarchyChannels.partitionLabel_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.HierarchyChannels.partitionLabel_surjective : ∀ (Q : Project.SourceMassHierarchy.Partition) {k : ℕ}
+  (hQ : Q.parts.card = k), Function.Surjective (Project.HierarchyChannels.partitionLabel Q hQ)
+'Project.HierarchyChannels.partitionLabel_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.HierarchyChannels.label_partition_part : ∀ (Q : Project.SourceMassHierarchy.Partition) {k : ℕ}
+  (hQ : Q.parts.card = k) (i : Fin 4),
+  Finpartition.part (Project.FiniteNestedExtension.functionPartition (Project.HierarchyChannels.partitionLabel Q hQ))
+      i =
+    Finpartition.part Q i
+'Project.HierarchyChannels.label_partition_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.HierarchyChannels.label_partition_eq : ∀ (Q : Project.SourceMassHierarchy.Partition) {k : ℕ}
+  (hQ : Q.parts.card = k),
+  Project.FiniteNestedExtension.functionPartition (Project.HierarchyChannels.partitionLabel Q hQ) = Q
+'Project.HierarchyChannels.label_partition_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.HierarchyChannels.coarse_part_constant : ∀ (P Q : Project.SourceMassHierarchy.Partition),
+  Q ≤ P → ∀ {i j : Fin 4}, Finpartition.part Q i = Finpartition.part Q j → Finpartition.part P i = Finpartition.part P j
+'Project.HierarchyChannels.coarse_part_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.HierarchyChannels.nested_partition_channels : ∀ (P Q : Project.SourceMassHierarchy.Partition),
+  Q ≤ P →
+    ∀ {k l : ℕ},
+      P.parts.card = k →
+        Q.parts.card = l →
+          ∃ f g,
+            Project.FiniteNestedExtension.functionPartition f = Q ∧
+              Project.FiniteNestedExtension.functionPartition (g ∘ f) = P
+'Project.HierarchyChannels.nested_partition_channels' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.HierarchyChannels.compose_deterministic : ∀ {k l : ℕ} (f : Fin 4 → Fin l) (g : Fin l → Fin k),
+  Project.FiniteChannels.compose (Project.FiniteChannels.deterministic f) (Project.FiniteChannels.deterministic g) =
+    Project.FiniteChannels.deterministic (g ∘ f)
+'Project.HierarchyChannels.compose_deterministic' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.HierarchyChannels.hierarchy_realized_by_channels : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), ∑ y, P i y = 1) →
+    ∀ (H : Project.SourceMassHierarchy.Hierarchy),
+      ∃ K G,
+        Project.FiniteChannels.channelRisk p P (Project.FiniteChannels.compose ↑K ↑G) =
+            Project.SourceMassHierarchy.totalRisk p P (↑H 1) ∧
+          Project.FiniteChannels.channelRisk p P ↑K = Project.SourceMassHierarchy.totalRisk p P (↑H 2)
+'Project.HierarchyChannels.hierarchy_realized_by_channels' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.HierarchyChannels.entropyMass_nonnegative : ∀ {Y : Type u_1} [inst : Fintype Y] (v : Y → ℝ),
+  (∀ (y : Y), 0 ≤ v y) → 0 ≤ Project.FiniteChannels.entropyMass v
+'Project.HierarchyChannels.entropyMass_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.HierarchyChannels.channelRisk_nonnegative : ∀ {Y : Type u_1} {Z : Type u_2} [inst : Fintype Y]
+  [inst_1 : Fintype Z] (p : Fin 4 → ℝ) (P : Fin 4 → Y → ℝ) (K : Fin 4 → Z → ℝ),
+  (∀ (i : Fin 4), 0 ≤ p i) →
+    (∀ (i : Fin 4) (y : Y), 0 ≤ P i y) →
+      (∀ (i : Fin 4) (z : Z), 0 ≤ K i z) → 0 ≤ Project.FiniteChannels.channelRisk p P K
+'Project.HierarchyChannels.channelRisk_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteTargetRelabeling.entropy_relabel : ∀ {Y : Type u_1} {Z : Type u_2} [inst : Fintype Y]
+  [inst_1 : Fintype Z] (e : Z ≃ Y) (v : Y → ℝ),
+  (Project.SourceMassHierarchy.entropy fun z => v (e z)) = Project.SourceMassHierarchy.entropy v
+'Project.FiniteTargetRelabeling.entropy_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteTargetRelabeling.totalRisk_relabel : ∀ {Y : Type u_1} {Z : Type u_2} [inst : Fintype Y]
+  [inst_1 : Fintype Z] (e : Z ≃ Y) (p : Fin 4 → ℝ) (P : Fin 4 → Y → ℝ) (Q : Project.SourceMassHierarchy.Partition),
+  Project.SourceMassHierarchy.totalRisk p (fun i z => P i (e z)) Q = Project.SourceMassHierarchy.totalRisk p P Q
+'Project.FiniteTargetRelabeling.totalRisk_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteTargetRelabeling.flatTotalOptimum_relabel : ∀ {Y : Type u_1} {Z : Type u_2} [inst : Fintype Y]
+  [inst_1 : Fintype Z] (e : Z ≃ Y) (p : Fin 4 → ℝ) (P : Fin 4 → Y → ℝ) (j : Fin 4),
+  Project.SourceMassHierarchy.flatTotalOptimum p (fun i z => P i (e z)) j =
+    Project.SourceMassHierarchy.flatTotalOptimum p P j
+'Project.FiniteTargetRelabeling.flatTotalOptimum_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteTargetRelabeling.entropyMass_relabel : ∀ {Y : Type u_1} {Z : Type u_2} [inst : Fintype Y]
+  [inst_1 : Fintype Z] (e : Z ≃ Y) (v : Y → ℝ),
+  (Project.FiniteChannels.entropyMass fun z => v (e z)) = Project.FiniteChannels.entropyMass v
+'Project.FiniteTargetRelabeling.entropyMass_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteTargetRelabeling.channelRisk_relabel : ∀ {Y : Type u_1} {Z : Type u_2} [inst : Fintype Y]
+  [inst_1 : Fintype Z] {W : Type u_3} [inst_2 : Fintype W] (e : Z ≃ Y) (p : Fin 4 → ℝ) (P : Fin 4 → Y → ℝ)
+  (K : Fin 4 → W → ℝ),
+  Project.FiniteChannels.channelRisk p (fun i z => P i (e z)) K = Project.FiniteChannels.channelRisk p P K
+'Project.FiniteTargetRelabeling.channelRisk_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassEnvelope.canonicalSource_preserves_risks : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ) (hp : ∀ (i : Fin 4), 0 < p i) (hsum : ∑ i, p i = 1)
+  (hP : ∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i))
+  (hbench : ∀ (j : Fin 4), j = 1 ∨ j = 2 → 0 < Project.SourceMassHierarchy.flatTotalOptimum p P j),
+  have S := Project.SourceMassEnvelope.canonicalSource p P hp hsum hP hbench;
+  (∀ (Q : Project.SourceMassHierarchy.Partition),
+      Project.SourceMassHierarchy.totalRisk S.p S.P Q = Project.SourceMassHierarchy.totalRisk p P Q) ∧
+    (∀ (j : Fin 4),
+        Project.SourceMassHierarchy.flatTotalOptimum S.p S.P j = Project.SourceMassHierarchy.flatTotalOptimum p P j) ∧
+      ∀ (k : ℕ) (K : Fin 4 → Fin k → ℝ),
+        Project.FiniteChannels.channelRisk S.p S.P K = Project.FiniteChannels.channelRisk p P K
+'Project.SourceMassEnvelope.canonicalSource_preserves_risks' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassEnvelope.admissible_nonempty : ∀ {γ : ℝ}, γ ≤ 1 / 4 → ∃ S, Project.SourceMassEnvelope.admissible γ S
+'Project.SourceMassEnvelope.admissible_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.deterministicPrice_le : ∀ (S : Project.SourceMassEnvelope.Source)
+  (H : Project.SourceMassHierarchy.Hierarchy),
+  Project.SourceMassEnvelope.deterministicPrice S ≤ Project.SourceMassEnvelope.deterministicObjective S H
+'Project.SourceMassEnvelope.deterministicPrice_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.deterministicPrice_attained : ∀ (S : Project.SourceMassEnvelope.Source),
+  ∃ H, Project.SourceMassEnvelope.deterministicObjective S H = Project.SourceMassEnvelope.deterministicPrice S
+'Project.SourceMassEnvelope.deterministicPrice_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.stochasticObjective_nonnegative : ∀ (S : Project.SourceMassEnvelope.Source)
+  (K : Project.FiniteChannels.Channel (Fin 4) (Fin 3)) (G : Project.FiniteChannels.Channel (Fin 3) (Fin 2)),
+  0 ≤ Project.SourceMassEnvelope.stochasticObjective S K G
+'Project.SourceMassEnvelope.stochasticObjective_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.stochastic_values_bddBelow : ∀ (S : Project.SourceMassEnvelope.Source),
+  BddBelow {v | ∃ K G, Project.SourceMassEnvelope.stochasticObjective S K G = v}
+'Project.SourceMassEnvelope.stochastic_values_bddBelow' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.stochasticPrice_le : ∀ (S : Project.SourceMassEnvelope.Source)
+  (K : Project.FiniteChannels.Channel (Fin 4) (Fin 3)) (G : Project.FiniteChannels.Channel (Fin 3) (Fin 2)),
+  Project.SourceMassEnvelope.stochasticPrice S ≤ Project.SourceMassEnvelope.stochasticObjective S K G
+'Project.SourceMassEnvelope.stochasticPrice_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.stochastic_le_deterministic : ∀ (S : Project.SourceMassEnvelope.Source),
+  Project.SourceMassEnvelope.stochasticPrice S ≤ Project.SourceMassEnvelope.deterministicPrice S
+'Project.SourceMassEnvelope.stochastic_le_deterministic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.deterministicPrice_mass_bound : ∀ (γ : ℝ),
+  0 < γ →
+    ∀ (S : Project.SourceMassEnvelope.Source),
+      Project.SourceMassEnvelope.admissible γ S →
+        Project.SourceMassEnvelope.deterministicPrice S ≤ Project.SourceMassHierarchy.massFactor γ
+'Project.SourceMassEnvelope.deterministicPrice_mass_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.stochasticPrice_mass_bound : ∀ (γ : ℝ),
+  0 < γ →
+    ∀ (S : Project.SourceMassEnvelope.Source),
+      Project.SourceMassEnvelope.admissible γ S →
+        Project.SourceMassEnvelope.stochasticPrice S ≤ Project.SourceMassHierarchy.massFactor γ
+'Project.SourceMassEnvelope.stochasticPrice_mass_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.deterministic_values_bddAbove : ∀ (γ : ℝ),
+  0 < γ →
+    BddAbove {v | ∃ S, Project.SourceMassEnvelope.admissible γ S ∧ Project.SourceMassEnvelope.deterministicPrice S = v}
+'Project.SourceMassEnvelope.deterministic_values_bddAbove' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.stochastic_values_bddAbove : ∀ (γ : ℝ),
+  0 < γ →
+    BddAbove {v | ∃ S, Project.SourceMassEnvelope.admissible γ S ∧ Project.SourceMassEnvelope.stochasticPrice S = v}
+'Project.SourceMassEnvelope.stochastic_values_bddAbove' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.deterministicPrice_le_envelope : ∀ (γ : ℝ),
+  0 < γ →
+    ∀ (S : Project.SourceMassEnvelope.Source),
+      Project.SourceMassEnvelope.admissible γ S →
+        Project.SourceMassEnvelope.deterministicPrice S ≤ Project.SourceMassEnvelope.deterministicEnvelope γ
+'Project.SourceMassEnvelope.deterministicPrice_le_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.stochasticPrice_le_envelope : ∀ (γ : ℝ),
+  0 < γ →
+    ∀ (S : Project.SourceMassEnvelope.Source),
+      Project.SourceMassEnvelope.admissible γ S →
+        Project.SourceMassEnvelope.stochasticPrice S ≤ Project.SourceMassEnvelope.stochasticEnvelope γ
+'Project.SourceMassEnvelope.stochasticPrice_le_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.deterministicEnvelope_mass_bound : ∀ (γ : ℝ),
+  0 < γ →
+    (∃ S, Project.SourceMassEnvelope.admissible γ S) →
+      Project.SourceMassEnvelope.deterministicEnvelope γ ≤ Project.SourceMassHierarchy.massFactor γ
+'Project.SourceMassEnvelope.deterministicEnvelope_mass_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.stochasticEnvelope_mass_bound : ∀ (γ : ℝ),
+  0 < γ →
+    (∃ S, Project.SourceMassEnvelope.admissible γ S) →
+      Project.SourceMassEnvelope.stochasticEnvelope γ ≤ Project.SourceMassHierarchy.massFactor γ
+'Project.SourceMassEnvelope.stochasticEnvelope_mass_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.rareSource_admissible : ∀ (L : ℝ) (hL : 16 ≤ L),
+  Project.SourceMassEnvelope.admissible (Project.RareSourceFamily.rareWeight L)
+    (Project.SourceMassEnvelope.rareSource L hL)
+'Project.SourceMassEnvelope.rareSource_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.rareSource_deterministicPrice : ∀ (L : ℝ) (hL : 16 ≤ L),
+  Project.SourceMassEnvelope.deterministicPrice (Project.SourceMassEnvelope.rareSource L hL) =
+    Project.RareSourcePareto.deterministicPrice L
+'Project.SourceMassEnvelope.rareSource_deterministicPrice' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassEnvelope.rareSource_stochasticPrice : ∀ (L : ℝ) (hL : 16 ≤ L),
+  Project.SourceMassEnvelope.stochasticPrice (Project.SourceMassEnvelope.rareSource L hL) =
+    Project.RareSourceStochasticConverse.stochasticPrice L
+'Project.SourceMassEnvelope.rareSource_stochasticPrice' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassSharpOrder.massFactor_sqrt_log_bound : ∀ {γ : ℝ},
+  1 ≤ Real.log (1 / γ) → Project.SourceMassHierarchy.massFactor γ ≤ 6 * √(Real.log (1 / γ))
+'Project.SourceMassSharpOrder.massFactor_sqrt_log_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassSharpOrder.family_lower_bounds : ∃ A,
+  ∀ (L : ℝ),
+    A ≤ L →
+      Project.RareSourcePriceLimits.deterministicCoefficient / 4 * √L ≤ Project.RareSourcePareto.deterministicPrice L ∧
+        Project.RareSourcePriceLimits.deterministicCoefficient / 4 * √L ≤
+          Project.RareSourceStochasticConverse.stochasticPrice L
+'Project.SourceMassSharpOrder.family_lower_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassSharpOrder.rare_mass_log_inverse : ∀ {γ : ℝ},
+  0 < γ → Project.RareSourceFamily.rareWeight (Real.log (1 / γ)) = γ
+'Project.SourceMassSharpOrder.rare_mass_log_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassSharpOrder.log_inverse_ge_of_le_exp : ∀ {γ A : ℝ}, 0 < γ → γ ≤ Real.exp (-A) → A ≤ Real.log (1 / γ)
+'Project.SourceMassSharpOrder.log_inverse_ge_of_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassSharpOrder.sharp_source_mass_order : ∃ c,
+  0 < c ∧
+    ∃ C,
+      0 < C ∧
+        ∃ γ₀,
+          0 < γ₀ ∧
+            γ₀ ≤ 1 / 4 ∧
+              ∀ (γ : ℝ),
+                0 < γ →
+                  γ ≤ γ₀ →
+                    (c * √(Real.log (1 / γ)) ≤ Project.SourceMassEnvelope.deterministicEnvelope γ ∧
+                        Project.SourceMassEnvelope.deterministicEnvelope γ ≤ C * √(Real.log (1 / γ))) ∧
+                      c * √(Real.log (1 / γ)) ≤ Project.SourceMassEnvelope.stochasticEnvelope γ ∧
+                        Project.SourceMassEnvelope.stochasticEnvelope γ ≤ C * √(Real.log (1 / γ))
+'Project.SourceMassSharpOrder.sharp_source_mass_order' depends on axioms: [propext, Classical.choice, Quot.sound]

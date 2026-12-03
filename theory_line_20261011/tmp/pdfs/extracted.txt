@@ -1,0 +1,668 @@
+Local Indispensability Does Not Certify Compactness:
+Sharp Replacement and Temporary-Width Barriers
+Theory-line research note
+October 11, 2026
+Abstract
+A model can have zero prediction error and a substantial loss upon removing any one unit, yet
+admit a much smaller exact representation. We quantify this obstacle for fixed-feature squaredloss models with exact coefficient refitting. An explicit dictionary consists of two orthonormal
+families of sizes m > n sharing one target direction. We compute the risk on every mixed support,
+the sharp price threshold below which adding at most b < n units and deleting arbitrarily many
+old units cannot improve penalized risk, and the exact minimum transient risk of any sequence
+of single-unit edits under a peak allocated-width constraint. All designs tested by the bounded
+replacement rule can remain uniformly well conditioned. The result isolates a limitation of
+structural actions even with a population oracle and unlimited coefficient-fitting accuracy. It
+does not prove that a learner with the complete dictionary enters the bad state from a small
+initialization, or that freely trained neural features obey the same barrier. Sparse-selection traps
+and the underlying representation geometry have prior art; the contribution under investigation
+is this precise replacement and resource frontier, not a general discovery of local minima. Exact
+rational enumeration and independent least-squares checks accompany the proofs.
+
+1
+
+Question, scope, and relation to existing results
+
+An autonomous capacity controller must decide both whether more capacity would help and whether
+its current capacity can be replaced by a smaller collection. A residual test addresses the first
+question. A leave-one-unit-out test, even after refitting, addresses only one form of the second. The
+question studied here is:
+Can positive individual deletion costs and the absence of profitable bounded joint
+additions/deletions certify a compact representation? If not, what temporary width or
+prediction loss is needed to revise it?
+We deliberately allow exact population information and exact output-coefficient refitting. A negative
+answer under this strong interface is not attributable to observation noise, an inaccurate gradient,
+or incomplete coefficient optimization. It remains specific to the candidate dictionary and allowed
+structural edits.
+Several tempting alternative starting points were rejected as central contributions. Spectral
+residual growth with corrective fitting is already present in GECO and the squared-activation
+construction of Livni et al. [1, 2]. GECO also discusses objective-improving rank-preserving
+replacement in Section 2.1.2. Splitting steepest descent analyzes a local splitting curvature term [3];
+GradMax selects new parameters using a gradient SVD [4]; TINY projects away already-reachable
+updates and optimizes a residual low-rank surrogate [5]. Forward/backward sparse selection and
+compensated deletion are established techniques [6, 7]. We therefore do not claim a new principle
+from residualization, an inverse-Gram deletion formula, or growth plus pruning alone.
+1
+
+Closest obstruction results. Foster, Karloff, and Thaler [8, Appendix B] exhibit a forwardselection example in which many orthogonal old vectors are chosen although two strongly canceling
+vectors suffice. Their example already establishes the broad failure of greedy compactness, and has
+a stronger from-empty reachability property than ours. Sparse-regression support barriers with
+optimized coefficients also occur in the overlap-gap analysis of Gamarnik and Zadik [9]. SWAP
+gives assumptions under which exact least-squares exchanges improve an incorrect support [10];
+Fujii derives support-search guarantees from curvature assumptions on broader unions [11]. Axiotis
+and Sviridenko [12, Section 5.2, Lemma 28] give a different, algorithm-specific failure example for
+an OMPR selection rule. None of these is contradicted here.
+The distinct object we calculate is a deterministic family with two internally orthonormal
+representations of unequal sizes, a sharp bound on the number of simultaneous additions despite
+arbitrary deletions, and an exact peak-width versus transient-risk frontier. Its geometry is related to
+the classical coherence/support-product argument for pairs of orthonormal systems [13]. Targeted
+source comparison has not established whether these specific formulas are publishably original.
+Existence of a sparse-selection trap is not treated as new.
+Relation to the motivating neural objective. The dictionary is a bank of fixed scalar features
+and only its readout coefficients are trained. A retained feature may be called a unit, but no
+transfer to arbitrary hidden-weight updates, tanh/ReLU training, or Adam follows. This is a
+bounded test of a structural controller, not a convergence theory for deep networks. Biological
+growth/deletion is motivation only. The older project’s finite-partition hierarchy prices and trained
+quadratic experiments concern different models and are not evidence for the present theorem.
+
+2
+
+Model and a two-family construction
+
+Let H be a real Hilbert space with target y and a finite dictionary D of unit vectors. For a resident
+set S ⊆ D, define
+2
+
+Ry (S) = min y −
+c
+
+X
+
+cu u
+
+= ∥(I − PS )y∥2 ,
+
+Fλ (S) = Ry (S) + λ|S|,
+
+λ > 0,
+
+(1)
+
+u∈S
+
+where PS is the orthogonal projection onto span S. Coefficients are signed real numbers. The risk is
+squared norm without a factor 1/2. The target norm is specified below. Adding/removing a feature
+is followed by the best possible coefficient refit. The learner may observe the whole dictionary Gram
+matrix and target correlations, or ask for exact refitted risks; there is no sampling limitation in the
+central results.
+Width counts resident features even if their fitted coefficient is zero. Such features must still
+be instantiated or available as intermediate structural state. This is different from counting only
+nonzero coefficients, or from permitting a joint swap as one atomic operation. Proposal evaluation,
+dictionary storage, fitting arithmetic, and transient training memory are separate resources, not
+free runtime guarantees inferred from |S|.
+P
+Fix integers m > n ≥ 2. Choose orthonormal vectors e1 , . . . , em and put v = m−1/2 i ei . In an
+orthogonal (n − 1)-dimensional space choose vectors z1 , . . . , zn with
+⟨zj , zk ⟩ = δjk − 1/n,
+
+X
+j
+
+2
+
+zj = 0.
+
+For instance, subtract the mean from the n standard coordinate vectors in an auxiliary Rn . Define
+√
+gj = v/ n + zj ,
+
+O = {e1 , . . . , em },
+
+G = {g1 , . . . , gn },
+
+D = O ∪ G,
+
+y=
+
+m
+X
+
+ei .
+
+(2)
+
+i=1
+
+√
+Both families are orthonormal, ⟨ei , gj ⟩ = 1/ mn, and
+y=
+
+q
+
+m/n
+
+n
+X
+
+gj ,
+
+∥y∥2 = m.
+
+(3)
+
+j=1
+
+Their union spans dimension m + n − 1. The dependence is intentional; two different exact
+representations require a dependence. The families are not two full bases of the same ambient space.
+This Hilbert model is also literal population regression. Let X be isotropic in the dictionary
+P
+span, define ϕu (X) = ⟨u, X⟩ and Y = ⟨y, X⟩. Then E[(Y − cu ϕu (X))2 ] equals
+√ (1). One bounded
+realization uses X uniformly on the signed coordinate vectors multiplied by m + n − 1. Thus the
+obstruction is neither a finite-sample artifact nor dependent on a special constructed prediction loss.
+It uses ordinary squared loss and a restricted feature library.
+Lemma 1 (Risk and conditioning of every mixed set). For a resident set containing a old and p
+new features, the refitted risk is
+L(a, p) =
+
+m(m − a)(n − p)
+,
+mn − ap
+
+(4)
+
+except at (a, p) = (m, n), where it is zero by definition. Equivalently, after deleting q = m − a old
+features,
+mq(n − p)
+ℓ(q, p) =
+(p < n),
+ℓ(q, n) = 0.
+(5)
+m(n − p) + pq
+p
+
+For a, p > 0 the mixed Gram matrix has eigenvalues 1 ± ap/(mn), and its other eigenvalues, if
+any, equal one. Pure-family Gram matrices are identity matrices.
+Proof. Project away the span of the a retained old vectors. If yD is the sum of the q deleted old
+vectors, then ∥yD ∥2 = q and each residualized new vector is
+√
+hj = yD / mn + zj .
+For p selected new vectors, their Gram matrix and correlations with yD are
+
+
+Hp = Ip +
+
+q
+1
+−
+11⊤ ,
+mn n
+
+
+d= √
+
+q
+1.
+mn
+
+When p < n, the all-ones eigenvalue is (n − p)/n + pq/(mn) > 0. The explained squared norm is
+therefore
+pq 2
+d⊤ Hp−1 d =
+.
+m(n − p) + pq
+Subtracting it from q proves (5); p = 0 is immediate. If p = n, the whole family G represents y by
+(3). Substitution q = m − a gives (4). Finally the original Gram matrix is
+Ia
+(mn)−1/2 1p 1⊤
+a
+
+!
+
+(mn)−1/2 1a 1⊤
+p
+.
+Ip
+p
+
+The off-diagonal block has its only nonzero singular value ap/(mn). On the two constant-vector
+directions this gives the asserted eigenvalues; all orthogonal directions have eigenvalue one.
+3
+
+3
+
+The exact bounded-replacement threshold
+
+An admissible move from O deletes any q ∈ {0, . . . , m} old features and adds p ∈ {0, . . . , b} new
+features, where b < n. It may choose any subsets and refit all retained coefficients. This neighborhood
+is stronger than one-for-one swaps and permits exhaustive search, not merely a particular proposal
+heuristic.
+Theorem 2 (Sharp local trap and the smaller global optimum). For 0 ≤ b < n set
+θb =
+
+m(n − b)
+.
+n(m − b)
+
+(6)
+
+For 0 < λ < θb , every nonempty admissible move strictly increases Fλ from O. At λ = θb , the move
+deleting all m old features and adding b new features ties; for λ > θb it improves. For b = 0 all pure
+deletions tie when λ = 1.
+For every 0 < λ < m/n, the unique globally optimal resident set in D is G. In particular,
+throughout the strict-trap regime,
+|O|
+Fλ (O)
+m
+=
+= .
+|G|
+Fλ (G)
+n
+Every one-old-feature deletion has refitted risk cost one, whereas every pure addition to O has
+task-risk improvement zero.
+Proof. The exact objective increment is
+∆(q, p) = ℓ(q, p) + λ(p − q).
+
+(7)
+
+If q ≤ p, this is positive for a nonempty move: for q = p > 0 the risk is positive because p < n,
+and for q < p the penalty increases. For q > p, improvement is equivalent to λ > ℓ(q, p)/(q − p). If
+p = 0 the ratio is one. For p > 0, put A = m(n − p) > 0. Regarding q > p temporarily as real, the
+logarithmic derivative of
+Aq
+(A + pq)(q − p)
+is −p/[q(q −p)]−p/(A+pq) < 0. Thus the smallest ratio is at q = m, where it is m(n−p)/[n(m−p)].
+Its derivative in p is m(n − m)/[n(m − p)2 ] < 0. Minimizing over p ≤ b yields (6), proving strictness
+and the sharp endpoint.
+For global optimality let s = a + p. If s ≥ n, then Fλ (S) ≥ λn, with equality only if s = n and
+L(a, p) = 0. Lemma 1 says a zero-risk set contains all of O or all of G; as m > n, equality here
+forces S = G. If s < n, direct subtraction gives
+L(a, p) −
+
+ma{n(m − n) + p(2n − s)}
+m(n − s)
+=
+≥ 0.
+n
+n(mn − ap)
+
+(8)
+
+Consequently Fλ (S) − λn ≥ (m/n − λ)(n − s) > 0. This proves uniqueness. The two last assertions
+follow from ℓ(1, 0) = 1 and ℓ(0, p) = 0.
+Corollary 3 (Well-conditioned local tests can miss unbounded width ratios). All nonempty sets
+with at most b < n new features, including every old-plus-proposal union, obey
+λmin (Gram) ≥ 1 −
+
+q
+
+p
+
+1 + b/n
+p
+cond2 (Gram) ≤
+.
+1 − b/n
+
+b/n,
+
+(9)
+
+Take b ≥ 1, n = 2b and fixed 0 < λ < 1/2. The strict trap holds for every m > n, its width
+√ ratio is
+unbounded as m grows, and all admissible matrices have condition number at most 3 + 2 2.
+4
+
+Proof. Lemma 1 and a ≤ m give the bounds. Here θb = m/[2(m − b)] > 1/2, so Theorem 2
+applies.
+This is local conditioning. The whole union is singular and the premise of a uniform competitorunion restricted-curvature theorem is not met. In particular, the result does not refute FoBa or
+√
+local-search guarantees [6, 11]. The coherence 1/ mn alone also does not measure the ability to
+revise an already oversized support.
+Proposition 4 (Uniform gap and stability). For 1 ≤ b < n and 0 < λ < θb , the minimum nonempty
+admissible objective increment is exactly
+δ = min {λ, 1 − λ, m(1 − b/n) − λ(m − b)} > 0.
+
+(10)
+
+For b = 0 and 0 < λ < 1 it is 1 − λ. If the target changes to y + e with ∥e∥ ≤ η, every admissible
+move remains strictly unfavorable whenever
+√
+2η m + η 2 < δ.
+(11)
+The narrower set still beats the old set if η 2 < λ(m − n).
+Proof. For fixed p > 0, ℓ(q, p) = Aq/(A + pq) is concave in q, so (7) attains its minimum over
+0 ≤ q ≤ m at q = 0 or q = m. At the first endpoint the smallest value over 1 ≤ p ≤ b is λ. At the
+second it is m − λm + p(λ − m/n), minimized at p = b because λ < θb ≤ 1 < m/n. For p = 0, q ≥ 1,
+the smallest value is 1 − λ. All these endpoints are feasible.
+Let QS = I − PS . As QO y = 0, expansion gives
+[Ry+e (S) − Ry+e (O)] − Ry (S) = 2⟨QS y, e⟩ + ∥QS e∥2 − ∥QO e∥2 .
+q
+√
+Its absolute value is at most 2η Ry (S) + η 2 ≤ 2η m + η 2 . The strict margin (10) proves
+the first assertion. Both O and G exactly fit y, so their perturbed risks lie in [0, η 2 ]; hence
+Fλ,y+e (O) − Fλ,y+e (G) ≥ λ(m − n) − η 2 .
+
+The perturbation result is deterministic, not a finite-sample coverage theorem. Similarly, if
+every queried support risk has absolute error at most ϵ, the rejection pattern survives whenever
+2ϵ < δ. A sampling model is needed to establish such a uniform event. Starting at the exact old
+fit, finite coefficient fitting cannot rescue an unfavorable move: its risk is bounded below by the
+already-unfavorable exact-refit risk. This statement would be invalid if an unoptimized current
+model were used as the baseline.
+√
+Scaling is substantive. Here ∥y∥2 = m. Replacing y by y/ m divides every risk by m, and the
+corresponding price must also be divided by m. Thus an unbounded width ratio at fixed λ above
+uses growing target energy. At fixed unit target energy, the strict-trap price is λ < θb /m. We do
+not claim unbounded local width with both bounded target energy and a fixed positive price.
+Reachability and evolving candidate libraries. With the complete dictionary available from
+the start, the initial squared correlations are 1 for old features and m/n > 1 for new features. In
+fact, after selecting p < n new features, each remaining new feature still has gain m/n, whereas an
+old feature’s residualized gain is (1 − p/n)2 /[1 − p/(mn)] ≤ 1. Thus exact greedy addition can stay
+within G and avoids the trap. The theorem is a state-conditioned limitation.
+
+5
+
+A transparent small-start corollary uses a changing library. Suppose only O is available initially
+and a controller accepts improving old-feature additions until none remain. Each reduces Fλ by
+1 − λ > 0, so it reaches O. Reveal G only afterwards. Theorem 2 then blocks all allowed monotone
+revisions. This corollary explicitly assumes late candidate availability; it does not assert that a
+static-dictionary learner must make the wrong choices.
+
+4
+
+The sharp temporary-width versus risk frontier
+
+We next discard monotonicity of penalized risk and permit arbitrary intermediate risk increases. An
+atomic path is a finite sequence of resident sets from O to G, each obtained by adding one feature
+or deleting one feature, with exact refitting at every set. Revisiting supports and undoing moves is
+allowed. Fix an integer peak width w ≥ m and define
+Bw =
+
+max Ry (St ).
+
+min
+
+(12)
+
+S0 =O, ST =G 0≤t≤T
+|St |≤w for all t
+
+The minimum is well defined on the finite support graph; repeated vertices can be removed without
+raising the maximum.
+Theorem 5 (Exact atomic-path barrier). For m ≤ w < m + n,
+Bw =
+=
+
+max
+
+a=w−n,...,m−1
+
+min
+
+q∈{1,...,d}
+
+L(a, w − 1 − a)
+
+m
+,
+{m/q + n/(d + 1 − q) − 1}
+
+(13)
+d = m + n − w.
+
+(14)
+
+For w ≥ m + n, Bw = 0. In particular Bm+n−1 = m/(m + n − 1) > 0, and the smallest peak width
+of any zero-risk atomic path is exactly m + n.
+Proof. Write a path state as (a, p), its counts in the two families. Fix any a ∈ {w − n, . . . , m − 1}.
+A path starting with m old features and ending with zero must at some step cross from a + 1
+old features to a. Such a step deletes one old feature, leaving the new count p unchanged. Its
+predecessor obeys a + 1 + p ≤ w, so p ≤ w − 1 − a < n. For fixed a < m, adding new features can
+only reduce the refitted risk, hence the successor has risk at least L(a, w − 1 − a). This applies to
+each stated a on every path, regardless of backtracking, and proves the lower bound.
+For attainability, first add w − m new features while retaining all m old ones; risk stays zero.
+Delete one old feature and then add one new feature, repeating until all n new features are present.
+The deletion states are exactly (a, w − 1 − a) for a = m − 1, m − 2, . . . , w − n. The intervening
+addition states have no larger risk. Finally remove all remaining old features at zero risk. Width
+never exceeds w, proving (13). This also constructs a path for every admissible w.
+Put q = m − a. Then q ∈ {1, . . . , d} and n − p = d + 1 − q. Equation (5) becomes
+L(a, p) =
+
+m
+,
+m/q + n/(d + 1 − q) − 1
+
+which proves (14). At w = m + n − 1 the only value is q = 1. For w ≥ m + n, add the entire new
+family before removing any old feature. Conversely, a zero-risk state must contain all of O or all of
+G by Lemma 1. Before the first old deletion, all n new features must already be resident, requiring
+width m + n.
+
+6
+
+Minimum transient risk Bw
+
+2
+1
+0
+
+12
+
+13
+
+14
+15
+Peak resident width w
+
+16
+
+Figure 1: Computed and proved frontier for m = 12, n = 4. Values are 12/5, 12/7, 4/3, 4/5, 0.
+The line only connects integer budgets. Exact Dijkstra search over all count states, including
+backtracking, independently reproduced these bottlenecks. The target energy is 12; this figure is
+not a trained-network learning curve.
+The finite minimum in (14) has an O(1) evaluation: the continuous function is strictly convex
+on (0, d + 1), and its minimizer is
+√
+m
+√ .
+q∗ = (d + 1) √
+m+ n
+Clamp q∗ to [1, d] and check its floor and ceiling. This is a way to evaluate this explicit example,
+not an efficient algorithm for arbitrary dictionary compression.
+The barrier counts the state immediately after a deletion and before a later addition. If a joint
+swap is a single atomic action, that intermediate state is absent and the formula does not apply.
+Likewise, counting nonzero coefficients rather than resident features would change the zero-risk path
+accounting. A global replacement directly from O to G bypasses the atomic path entirely.
+
+5
+
+Executed computations and a reproducible diagnostic
+
+The deterministic script code/verify_barriers.py constructs rational normal equations using a
+harmless rescaling of the new features. It solves every named support for (m, n) = (3, 2), (5, 2), (6, 3),
+compares all bounded-exchange increments with the sharp threshold on a larger integer grid, and
+searches the entire legal count graph by a bottleneck version of Dijkstra’s algorithm. The graph
+search does not assume monotone paths. A separate floating-point construction solves random
+named-subset least-squares problems directly. No historical experiment was rerun or modified.
+Executed check
+
+Cases
+
+Exact named-subset normal-equation comparisons
+Exact action/threshold comparisons
+Exact global-optimum comparisons
+Exact complete count-graph path comparisons
+Independent floating least-squares comparisons
+Floating nonempty local-conditioning comparisons
+
+672
+93,639
+24,297
+1,275
+800
+569
+
+7
+
+All passed. The largest floating least-squares discrepancy was 7.11 × 10−15 . The same mechanism
+was independently implemented by a mathematical reviewer: 942 additional least-squares/Gram
+cases, 12 rational threshold checks and 36 rational minimum-gap checks passed. These computations
+check formulas at finite instances; the proofs establish the unbounded parameter statements.
+For m = 12, n = 4, b = 2, λ = 1/4, the old and compact objectives are 3 and 1, the exact stability
+threshold is θ2 = 3/5, and the minimum adverse move increment is 1/4. Every old unit has deletion
+cost one after exact refitting. The controller cannot leave this state through any immediately
+improving move adding at most two new units, even if it deletes all old units at once. The three
+remedies isolated by the model are a larger joint replacement, a temporary increase of penalized
+risk, or a different feature-changing operation. No one remedy is claimed computationally optimal.
+Execution used the existing Python 3.12.14 environment with NumPy 2.3.5 on an Apple M1
+Pro (8 CPU cores, 16 GB memory). Core exact checks use Python fractions, not a stochastic
+simulation. The fixed seed 20261011 controls only the auxiliary floating subset checks. Saved output
+includes exact fractions, example paths and scope metadata. The manuscript embeds Figure 1’s
+saved coordinates and is self-contained.
+
+6
+
+Consequences and limits for autonomous capacity control
+
+Contribution must specify the replacement class. The number R(S \ {u}) − R(S) measures
+the unit’s necessity relative to the current other features. It says nothing about substitutability by
+a coordinated different group. Here every old unit matters in that local sense, and the collection
+is still globally wasteful. Thus “every neuron matters” can be an operational local diagnostic but
+cannot alone certify compactness.
+Information cannot repair a prohibited action. The theorem gives exact risks for every
+allowed action. Better uncertainty estimates, longer coefficient fitting, or more accurate residual
+summaries cannot turn an action with positive optimal objective increment into a beneficial one.
+They can change a controller’s knowledge, but not its admissible neighborhood. The result is not
+an information-theoretic lower bound on bytes, samples, or universal neural learning.
+Residual stopping and revision are different. At O, residual-driven births have no prediction
+benefit, yet coordinated compression is available. A controller that stops searching when fitting
+error vanishes may therefore require a separate compression or replacement phase. GNAP [14]
+is a close growth/pruning predecessor: its gate-based timing is partially adaptive, while growth
+locations/counts are prescribed and pruning targets weights or 2D convolution kernels rather than
+necessarily entire units. MorphNet [15] already combines resource-driven channel sparsification with
+expansion. Our obstruction is not a direct theorem about either implementation.
+No deep optimizer claim. Free changes of hidden features can circumvent the dictionary barrier.
+The full dictionary also reveals an easy compact solution from the outset. Neither the width ratio
+nor the exact refit is a statement about finite training FLOPs, held-out accuracy, or the behavior
+of the separate experiment line’s tanh/Adam model. The latter should measure deletion after a
+stated refit budget, joint replacement gains at different block sizes, temporary width, and realized
+post-refit risk, without treating this construction as its validation.
+Research decision. The central bounded result is established here as a mathematical statement,
+with independent criticism and numerical cross-checks. The general idea of bad sparse-selection
+8
+
+states is inherited. Establishing the external novelty and importance of the exact frontier, extending
+it to freely trained features or realistic proposal generators, and demonstrating a favorable taskperformance/size/training-cost tradeoff remain separate work. This note is an inspectable research
+milestone, not a claim that the broader autonomous-learning objective has been solved.
+
+A
+
+A classical fresh-audit interface for actual fitted candidates
+
+This appendix answers a practical interface question from the experiment line; it is not claimed as
+new statistical theory. It applies to actual finite-step candidates, regardless of their architecture or
+how poorly they optimize a population objective.
+At decision round t, condition on the past, all proposal generation and all fitting. Freeze a
+continuation predictor ft,0 and Mt ≥ 1 candidate predictors ft,j , together with their widths kt,j .
+Draw Nt fresh i.i.d. examples from the same population defining R, independent of the entire
+pre-audit history. Suppose the chosen loss satisfies 0 ≤ ℓ(ft,j (X), Y ) ≤ Ht almost surely for every
+frozen predictor, with known Ht > 0. Fix 0 < δ < 1 and set
+s
+
+N
+
+t
+X
+b t,j = 1
+D
+[ℓ(ft,j (Xi ), Yi ) − ℓ(ft,0 (Xi ), Yi )],
+
+Nt i=1
+
+ht = Ht
+
+2 log(2Mt /δt )
+.
+Nt
+
+Here Mt , Nt , Ht , δt > 0 are measurable with respect to the pre-audit history and fixed before drawing
+P
+any fresh audit inputs or labels; Mt , Nt are integers and t δt ≤ δ holds almost surely. Rounds and
+candidates may depend arbitrarily on past audit outcomes.
+Proposition 6 (Conditional paired Hoeffding audit). With probability at least 1 − δ, simultaneously
+for every round and candidate,
+b t,j − [R(ft,j ) − R(ft,0 )]| ≤ ht .
+|D
+
+On this event, accepting only candidates satisfying
+b t,j + ht + λ(kt,j − kt,0 ) ≤ −τ
+D
+
+(15)
+
+certifies at least τ > 0 improvement in the risk-plus-width objective relative to that round’s continuab t,j + ht ≤ ρt certifies a risk increase at most ρt relative
+tion candidate. Accepting a deletion when D
+to the same baseline.
+Proof. Conditionally on the frozen predictors, the paired differences are independent and lie in
+[−Ht , Ht ]. Hoeffding’s inequality gives a two-sided tail at radius ht of at most 2 exp[−Nt h2t /(2Ht2 )] =
+δt /Mt for each candidate. A union bound gives conditional failure at most δt . Taking expectations
+and applying the countable union bound over t gives the event claimed, even when the history is
+adaptive. Substituting the upper endpoint in (15) or the deletion gate proves the deterministic
+conclusions.
+Three boundaries matter. First, these inequalities concern the frozen realized predictors after the
+specified fitting budget, not oracle refits or an optimal growth direction. Second, a reused structure
+split is not a fresh audit batch; a paired empirical standard error is not this bound. Third, raw
+cross-entropy is unbounded. With K classes and all logits in [−A, A], it is at most log K + 2A;
+clipping the loss instead would certify a different, clipped-risk objective and must be reported as
+such.
+
+9
+
+A candidate/continuation evaluation requires (Mt +1)Nt forward predictions in a straightforward
+implementation, in addition to every proposal and fitting computation, including rejected work.
+New audit samples are a resource. If radius ht ≤ ϵ is desired, the displayed sufficient budget is
+Nt ≥ 2Ht2 log(2Mt /δt )/ϵ2 . This conservative formula is not a practical sample-efficiency claim. No
+global compactness follows even from perfectly valid local certificates, as Theorem 2 shows.
+A finite accepted-move bound F (f0 )/τ requires each certificate to compare against the actual
+previous retained state, or requires the continuation step itself not to increase F . Comparing
+every candidate only with a potentially worsening continuation does not give that telescope. This
+distinction is relevant when ordinary stochastic fitting runs between decisions. Confidence-sequence,
+reusable-holdout, or stability-based alternatives require their own assumptions; none is implied by
+this elementary fresh-batch argument.
+
+References
+[1] S. Shalev-Shwartz, A. Gonen, and O. Shamir. Large-Scale Convex Minimization with a LowRank Constraint. ICML, 2011. arXiv:1106.1622.
+[2] R. Livni, S. Shalev-Shwartz, and O. Shamir. On the Computational Efficiency of Training
+Neural Networks. NeurIPS, 2014, Section 4.3. arXiv:1410.1141.
+[3] Q. Liu, L. Wu, and D. Wang. Splitting Steepest Descent for Growing Neural Architectures.
+NeurIPS, 2019. arXiv:1910.02366.
+[4] U. Evci, B. van Merriënboer, T. Unterthiner, M. Vladymyrov, and F. Pedregosa. GradMax:
+Growing Neural Networks using Gradient Information. ICLR, 2022. arXiv:2201.05125.
+[5] M. Verbockhaven, S. Chevallier, and G. Charpiat. Growing Tiny Networks: Spotting Expressivity Bottlenecks and Fixing Them Optimally. 2024. arXiv:2405.19816v1; the later v2 has an
+additional author.
+[6] T. Zhang. Adaptive Forward-Backward Greedy Algorithm for Learning Sparse Representations.
+IEEE Transactions on Information Theory, 57(7), 2011; preliminary version NeurIPS 2008.
+Author manuscript.
+[7] B. Hassibi and D. G. Stork. Second Order Derivatives for Network Pruning: Optimal Brain
+Surgeon. NeurIPS, 1992. Proceedings.
+[8] D. Foster, H. Karloff, and J. Thaler. Variable Selection is Hard. 2014 preprint, Appendix B.
+arXiv:1412.4832.
+[9] D. Gamarnik and I. Zadik. Sparse High-Dimensional Linear Regression: Algorithmic Barriers
+and a Local Search Algorithm. arXiv:1711.04952, 2017.
+[10] D. Vats and R. G. Baraniuk. When in Doubt, SWAP: High-Dimensional Sparse Recovery from
+Correlated Measurements. NeurIPS, 2013. Proceedings.
+[11] K. Fujii. Approximation Guarantees of Local Search Algorithms via Localizability of Set
+Functions. ICML, PMLR 119, 2020. Proceedings.
+[12] K. Axiotis and M. Sviridenko. Sparse Convex Optimization via Adaptively Regularized Hard
+Thresholding. JMLR 22, 2021. Journal paper.
+10
+
+[13] M. Elad and A. M. Bruckstein. A Generalized Uncertainty Principle and Sparse Representation
+in Pairs of Bases. IEEE Transactions on Information Theory, 48(9), 2002. Author copy.
+[14] C. De Lambilly and S. Duffner. Growing Networks with Autonomous Pruning. 2026 preprint.
+arXiv:2603.19759v1.
+[15] A. Gordon, E. Eban, O. Nachum, B. Chen, H. Wu, T.-J. Yang, and E. Choi. MorphNet:
+Fast & Simple Resource-Constrained Structure Learning of Deep Networks. CVPR, 2018.
+arXiv:1711.06798.
+
+11
+
+

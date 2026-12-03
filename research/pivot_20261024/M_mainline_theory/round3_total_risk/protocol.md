@@ -1,0 +1,13 @@
+# M3 protocol: one fixed total-risk candidate
+
+P09-M3-TOTAL-RISK, 2026-10-25. User resumption is conveyed by the coordinating chat; current plan CONTINUE10_BOUNDARIES_ZH.md was read and the three STOP paths were absent. The first THREADS read listed N2 but had not yet listed M3; the direct M3 dispatch authorizes this analytical batch. No numerical work will run without a fresh matching control check. Only round3_total_risk is writable; M1/M2 and historical material remain read-only.
+
+Fix L→infinity, w=gamma=exp(−L), epsilon=w², eta=exp(−sqrt(L)), v=w exp(sqrt(L))/sqrt(L), and a=(1−v−2w)/2. The ordered states A,E,F,C,D,B have masses (a,v/2,v/2,w,w,a) and posteriors (epsilon,eta,eta+epsilon,L^(−1/4),1−L^(−3/4),1−epsilon). These parameters came from the coordinator's unproved analytic reconnaissance. Do not optimize, vary, or replace the family in this batch.
+
+The target is its total-risk price at at-most capacities 3 and 4, minimizing over all compatible deterministic partitions, including noncontiguous cells. With B=H(Y|X), D(P)=H(Y|P(X))−B and F_k=min_{|P|≤k}D(P), every ratio is (B+D)/(B+F_k). No change of alphabet, loss, capacities, source count, or denominator.
+
+Primary proof attempt: derive all relevant cell entropy asymptotics directly from h(x)=x log(1/x)+x+O(x²), using exact cell masses and label masses. In particular, the EF mass tends to zero, and the centroid after a rare point is added may move by more than eta; do not import the M2 small-displacement bound. Establish the Bayes baseline, flat minima, every noncanonical fine partition, all six coarsenings of a canonical fine partition, and an attaining hierarchy.
+
+Success means a complete divergent or bounded asymptotic result for this single family, with realizable six-state probabilities and all competitors controlled. Failure means an explicit escaping hierarchy or a demonstrably incorrect predicted scale. On failure, preserve the result and end the batch without trying another parameter family. Success does not close the general T_6(gamma) worst-case order: the inherited O(sqrt(log(1/gamma))) upper bound remains a separate statement.
+
+Pure analysis and independent proof review are planned; no numerical experiment is presently scheduled. If one fixed-family diagnostic becomes necessary, freeze its finite L values and precision before execution, without a parameter search. Existing environment only, one process/thread, import-time thread limits, nonblocking shared TRAINING.lock and fresh STOP/task check. First numerical batch ≤30 s, total ≤300 s, files ≤128 MiB, retain all failures and costs. No training, installation, external publication, new user chats, or other-line intervention.

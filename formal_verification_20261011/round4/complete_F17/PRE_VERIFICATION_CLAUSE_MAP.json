@@ -1,0 +1,162 @@
+{
+  "task_id": "R04-F17-CU1-AND-REGISTRY01",
+  "claim_id": "F09-round4-CU1",
+  "canonical_source": {
+    "path": "theory_line_20261011/round4/centered_utility_v1/PROOF_NOTE.md",
+    "sha256": "5c614e5623ada9bcfbd9ec899f9c1b8cef12fed03f294bea12e76b82e7fe8ca1",
+    "line_start": 5,
+    "line_end": 15,
+    "anchor": "CU1"
+  },
+  "statement_sha256": "d5ee25b7a15e0a495ad3c32662bfb316732cb9ac2e0f33e09c54c2cf4cac6565",
+  "author_proposal": {
+    "path": "source/proof_notes.json",
+    "sha256": "64b409742bfdf363f691f1ccfac504629478afc2ab9b4e74c0293bc034e0e4b6"
+  },
+  "clause_map": [
+    {
+      "source": "PROOF_NOTE.md:5–15",
+      "claim": "Finite generic class domain, arbitrary real logits, true class and signed contribution; actual CE and softmax, positive log normalizers",
+      "new": [
+        "Project.CeDeletionIdentity.tiltedSum",
+        "Project.CeDeletionIdentity.positive_normalizers"
+      ],
+      "detail": "C is arbitrary Fintype; y:C supplies an actual class. Top cu1 additionally states Nonempty C for class-mean translation. No cardinality≥2, positivity/sign or boundedness assumption on u. C=1 is allowed. Real-valued sums are finite mathematical real numbers."
+    },
+    {
+      "source": "PROOF_NOTE.md:7–12",
+      "claim": "Exact non-tautological ΔCE = u_y + log(sum p exp(-u))",
+      "new": [
+        "Project.CeDeletionIdentity.tiltedSum_ratio",
+        "Project.CeDeletionIdentity.ce_deletion_identity"
+      ],
+      "detail": "Reuses accepted NeuralGradients.crossEntropy and softmax definitions. tiltedSum_ratio derives numerator/denominator factorization from exp-add and finite sum algebra. positive_normalizers justifies Real.log_div. crossEntropy subtraction and ring algebra prove the identity; Δ is not defined to equal the proposed result."
+    },
+    {
+      "source": "PROOF_NOTE.md:7;76",
+      "claim": "Class-common logit and contribution translation invariance; actual arithmetic mean centering",
+      "new": [
+        "Project.CeDeletionIdentity.tiltedSum_logit_translation",
+        "Project.CeDeletionIdentity.ce_delta_logit_translation",
+        "Project.CeDeletionIdentity.contribution_translation",
+        "Project.CeDeletionIdentity.classMean",
+        "Project.CeDeletionIdentity.centeredVector",
+        "Project.CeDeletionIdentity.classMean_add_const",
+        "Project.CeDeletionIdentity.centeredVector_add_const"
+      ],
+      "detail": "classMean is sum/cardC; cardinal nonzero uses only Nonempty C. contribution_translation proves the entire CU1 RHS invariant under u+t1. Source mean specialization is exactly sum/6. No DG4 squared-norm identity is re-proved, and CU4 bounds are not closed."
+    },
+    {
+      "source": "PROOF_NOTE.md:7–12",
+      "claim": "Raw deleted contribution a*v and centered a*(v-mean(v)) give same softmax/CE and exact deletion identity",
+      "new": [
+        "Project.CeDeletionIdentity.centered_deletion_observations",
+        "Project.CeDeletionIdentity.centered_deletion_identity"
+      ],
+      "detail": "Arbitrary real activation a; the two logits differ by the explicit common shift -a*classMean(v). Accepted softmax_add/crossEntropy_add discharge observational equivalence, then generic CE identity gives the centered formula."
+    },
+    {
+      "source": "PROOF_NOTE.md:12; SOURCE_INTERFACE.md:8–10",
+      "claim": "Real tanh/affine actual network, no postulated deletion-logit formula",
+      "new": [
+        "Project.CeDeletionIdentity.network_delete_logits",
+        "Project.CeDeletionIdentity.source_deleted_logits",
+        "Project.CeDeletionIdentity.source_activation_formula",
+        "Project.CeDeletionIdentity.source_network_formula"
+      ],
+      "detail": "network_delete_logits derives removal of the actual activation-times-row term from Fin.sum_univ_succAbove in NeuralGradients.logits for generic classes/input type. SourceState specialization uses accepted stateLogits/incomingParameters/outgoingParameters/biasParameters. Explicit source_activation_formula is tanh(sum x_i*W_ij+b_j); source_network_formula is sum hidden_j*V_jk+c_k."
+    },
+    {
+      "source": "SOURCE_INTERFACE.md:7,10; e07_numerics.py:76–129,242–272",
+      "claim": "All p/M/Q/age blocks, output bias, clock, ids/born/next_id preserve actual source slicing; legal stable-ID deletion",
+      "new": [
+        "Project.CeDeletionIdentity.physical_delete_fields",
+        "Project.CeDeletionIdentity.stable_id_legal"
+      ],
+      "detail": "Whole Coordinate equality preserves parameter/first/second/age together for incoming W+b and outgoing V. Bias Coordinate function, optimizer clock and next_id are unchanged; ids and born use the survivor injection. SourceValid S and n>0 guarantee the deleted state is valid/nonempty. StableIdDeletion locateId_spec and removed_absent bind original stable IDs without renumbering; all ID metadata is retained through the accepted physicalDelete implementation."
+    },
+    {
+      "source": "PROOF_NOTE.md:7; SOURCE_INTERFACE.md:8–10",
+      "claim": "Actual six-class centered contribution and probabilities/CE after deletion; invariant under outgoing common translation",
+      "new": [
+        "Project.CeDeletionIdentity.source_centered_contribution",
+        "Project.CeDeletionIdentity.source_centered_translation",
+        "Project.CeDeletionIdentity.source_deleted_observations",
+        "Project.CeDeletionIdentity.source_row_identity"
+      ],
+      "detail": "Reuses accepted RawNormWitness.classCenteredRow and centeredContribution. source_centered_contribution identifies these with generic centeredVector and actual tanh activation, with Fintype.card(Fin6)=6. source_centered_translation proves invariance for every source state, input and row; no CU2-special activations or positive-only restriction."
+    },
+    {
+      "source": "PROOF_NOTE.md:12; SOURCE_INTERFACE.md:9,12; e07_numerics.py:282–333; e07_engine.py:447–502",
+      "claim": "Any fixed nonempty finite evaluation set and arbitrary true labels: exact row and arithmetic mean immediate formula, including stable-ID API",
+      "new": [
+        "Project.CeDeletionIdentity.finite_mean_identity",
+        "Project.CeDeletionIdentity.source_immediate_rows",
+        "Project.CeDeletionIdentity.source_immediate_mean",
+        "Project.CeDeletionIdentity.stable_id_row_identity",
+        "Project.CeDeletionIdentity.stable_id_mean_identity"
+      ],
+      "detail": "Generic finite_mean_identity covers arbitrary Fintype I with Nonempty I and labels I→C. SourceBatch d supplies positive size, arbitrary real inputs and arbitrary Fin6 labels; no label0 or repeated-input restriction. Mean formulas are explicitly sum over Fin E.size divided by E.size. Existing accepted immediateMean_correct_reference and stableImmediateMean_correct_reference identify these source endpoints with meanCE(deleted,E)-meanCE(S,E). The same S and E appear throughout. The persisted executable baseline is not independently certified; this is its specified exact-real common-reference model."
+    },
+    {
+      "source": "PROOF_NOTE.md:5–15 and complete SOURCE_INTERFACE.md",
+      "claim": "Full CU1 generic algebra plus full actual-source bridge",
+      "new": [
+        "Project.CeDeletionIdentity.cu1",
+        "Project.CeDeletionIdentity.source_cu1"
+      ],
+      "detail": "cu1 combines positive normalizers, full generic identity, both common-translation invariances, exact centering, raw/centered probability and CE agreement. source_cu1 combines positive batch size, validity, all-coordinate slicing, actual deletion logits, raw/centered observations, arbitrary-label row/mean identities and stable-ID legality/invariance. Complete declaration group includes supporting literal tanh/W/b/V/c formulas and finite-set mean theorem."
+    }
+  ],
+  "accepted_reuse": [
+    {
+      "path": "formal_verification_20261011/lean/Project/NeuralGradients.lean",
+      "sha256": "31a0cf1583b001be2a69b2f2a84f251f8c1e30604159bf1f5e55346d17a33662",
+      "bytes": 9902
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/GaugeTranslationGradient.lean",
+      "sha256": "c13a09910564e766b53bdb22776c60c5abb50b81cf839b221d685bb0c432babf",
+      "bytes": 10073
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/GaugeTranslationSource.lean",
+      "sha256": "91ad97835be1f58a82553680b7fced6e818cdaba87515a34522686d668c2375a",
+      "bytes": 14521
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/StableIdDeletion.lean",
+      "sha256": "4da2f2eee525f77e5cb973fa6095d94c8937629a3b9f593b6bb55276b2f27df4",
+      "bytes": 8141
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/DeletionEndpoints.lean",
+      "sha256": "f516050a70c2aa36d6743f65926bb74758d06be9680f3e1f65e691a29151bbd8",
+      "bytes": 12980
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/DeletionSource.lean",
+      "sha256": "0de02481473948c4ff04a12190f65fa0305a2f38c28b6717635ec2313f1fa781",
+      "bytes": 8449
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/RawNormWitness.lean",
+      "sha256": "142fa723705e46208cb4366c566bdeeb711db724ffee1f7e594a025458204f6c",
+      "bytes": 12864
+    },
+    {
+      "path": "formal_verification_20261011/lean/Project/DuplicationConjugacy.lean",
+      "sha256": "795b880bad6334a838d1d6faf36ccc1eb1bf6808e02121800804d8276676fb23",
+      "bytes": 28022
+    }
+  ],
+  "actual_exports": {
+    "path": "ACTUAL_DECLARATIONS.json",
+    "sha256": "a9c5e8a24df93c66ae2ad44794014ec5270c35ce6ed0815018bedff0cc8b107d"
+  },
+  "independent_review_pending": true,
+  "full_statement_required": true,
+  "independent_original_credit_eligible": 0,
+  "component_only": true,
+  "CU3_CU4_pending": true
+}

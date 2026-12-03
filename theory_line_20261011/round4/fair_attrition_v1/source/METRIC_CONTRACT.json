@@ -1,0 +1,57 @@
+{
+  "schema": "fair01-metric-contract-v1",
+  "n": 4,
+  "df": 3,
+  "paired_mean": "sum(d_s)/4",
+  "sample_variance": "sum((d_s-mean)^2)/3",
+  "interval": "mean +/- t_quantile(df=3, p=(1+level)/2)*sample_sd/2",
+  "R1_level": 0.95,
+  "fixed_level": 0.975,
+  "fixed_quantile_probability": 0.9875,
+  "fixed_family": "two CE comparisons, Bonferroni nominal >=.95 conditional on individual coverage; independence between contrasts not needed",
+  "seed_model_assumptions": [
+    "independent seed differences",
+    "normal difference distribution or explicitly approximate small-sample interpretation",
+    "fixed data/configuration",
+    "finite variance"
+  ],
+  "data_replications": 1,
+  "accuracy_secondary_descriptive": true,
+  "size_formula": "43*h+6",
+  "aggregation": "ratio of cohort means, not mean of ratios",
+  "thresholds": {
+    "ce_gain_candidate_minus_control_lte": -0.005,
+    "ce_tolerated_worsening_lte": 0.005,
+    "selected_parameter_ratio_lte": 0.8,
+    "complete_cost_ratio_lte": 0.85,
+    "rescue_R1_failure": false
+  },
+  "R1_feasibility_conjunction": [
+    "no scientific numerical failure",
+    "upper95(candidate-screened)<=.005",
+    "mean(candidate fitting)/mean(scratch fitting)<=1.15",
+    "mean(selected candidate parameters)<=mean(selected screened parameters)",
+    "at least2/4 candidates accept both birth and deletion",
+    "mean(candidate fitting)<mean(screened fitting)"
+  ],
+  "useful_dynamic": "lower95(scratch-candidate)>.005 AND candidate/scratch fitting<=1.15",
+  "useful_scratch": "upper95(scratch-candidate)<=.005 AND scratch/candidate fitting<=.85",
+  "point_Pareto": "quality tolerance PASS AND selected parameter ratio<=1 AND complete comparable total-cost ratio<=1 AND at least one of CE<=-.005, parameter ratio<=.80, complete cost ratio<=.85",
+  "unknown_cost": "UNKNOWN; proxy, wall and storage never exchanged or added",
+  "reuse": {
+    "M": [
+      1,
+      10,
+      100
+    ],
+    "formulas": [
+      "M*D",
+      "D+M*S",
+      "H_F+M*F"
+    ],
+    "per_seed_only": true,
+    "reusable_common_width_empirically_validated": false
+  },
+  "complete_cohort_only": true,
+  "rescue_R1_failure": false
+}

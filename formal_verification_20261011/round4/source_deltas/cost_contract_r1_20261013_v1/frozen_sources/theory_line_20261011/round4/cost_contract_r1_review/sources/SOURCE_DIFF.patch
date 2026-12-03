@@ -1,0 +1,58 @@
+--- cost_contract/contract.py (frozen v1)
++++ cost_contract/revisions/r1/contract.py
+@@ -1,4 +1,4 @@
+-"""R04-E02 single-challenger COST contract, never a learner.
++"""R04-E02-R1 single-challenger COST contract, never a learner.
+ 
+ Only standard-library integers, scalar metadata and hypothetical decision flags.
+ This module must not import numerical learner code, load data/model arrays, or
+@@ -146,9 +146,10 @@
+ def choose_challenger(slot, event, units):
+     """Executable pre-contest rule over current scalar metadata only.
+ 
+-    norm2 is the current squared outgoing norm, charged when deletion is
+-    considered. No winner flag, future loss, test value or fitted candidate
+-    enters this decision. A future adapter computes norm2 from current V.
++    After metadata legality and budget admission, the future caller computes
++    every current pre-refit outgoing-row norm2 in float64 as (V * V).sum(axis=1)
++    in stored row order. Validate every computed row before eligibility filtering;
++    ties use stable IDs. No future loss or winner information enters this rule.
+     """
+     h = len(units)
+     if slot % 2 == 0:
+@@ -156,21 +157,28 @@
+         return ('grow', k, None) if k > 0 else None
+     if h <= MIN_H:
+         return None
++    if not all(math.isfinite(u['norm2']) and u['norm2'] >= 0 for u in units):
++        raise FloatingPointError('Nonfinite/negative outgoing squared norm')
+     eligible = [u for u in units if event - u['born'] >= 2]
+     if not eligible:
+         return None
+-    if not all(math.isfinite(u['norm2']) and u['norm2'] >= 0 for u in eligible):
+-        raise FloatingPointError('Nonfinite/negative outgoing squared norm')
+     unit = min(eligible, key=lambda u: (u['norm2'], u['id']))
+     return 'delete', 1, unit['id']
+ 
+ 
+-def accept_challenger(kind, h, hp, continuation_ce, challenger_ce, empirical_se):
+-    """Post-fit scalar selection sketch, using inherited margins/tie rules."""
+-    if not all(math.isfinite(x) for x in (continuation_ce, challenger_ce, empirical_se)) or empirical_se < 0:
++def accept_challenger(kind, h, hp, continuation_ce, challenger_ce,
++                      paired_mean_gain, paired_se):
++    """Post-fit selection over caller-supplied paired float64 loss statistics.
++
++    On identically ordered gate rows, the future caller uses gain = base - loss,
++    float(gain.mean()), float(gain.std(ddof=1) / sqrt(len(gain))) in the inherited
++    NumPy subtraction/reduction order. Independent CE means are for score only.
++    This scalar interface neither computes gate losses nor reconstructs gain.
++    """
++    if not all(math.isfinite(x) for x in (continuation_ce, challenger_ce,
++                                        paired_mean_gain, paired_se)) or paired_se < 0:
+         raise FloatingPointError('Invalid gate selection statistic')
+-    gain = continuation_ce - challenger_ce
+-    eligible = gain > .002 + .5 * empirical_se if kind == 'grow' else -gain <= .002
++    eligible = paired_mean_gain > .002 + .5 * paired_se if kind == 'grow' else -paired_mean_gain <= .002
+     if not eligible:
+         return False
+     return (challenger_ce + .001 * hp, hp, 1) < (continuation_ce + .001 * h, h, 0)

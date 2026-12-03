@@ -1,0 +1,36 @@
+import Project.RareSourceMainRemainder
+set_option format.width 140
+#check @Project.RareSourceMainRemainder.two_excess_minimizer_iff
+#print axioms Project.RareSourceMainRemainder.two_excess_minimizer_iff
+#check @Project.RareSourceMainRemainder.three_excess_minimizer_iff
+#print axioms Project.RareSourceMainRemainder.three_excess_minimizer_iff
+#check @Project.RareSourceMainRemainder.two_total_minimizer_iff
+#print axioms Project.RareSourceMainRemainder.two_total_minimizer_iff
+#check @Project.RareSourceMainRemainder.three_total_minimizer_iff
+#print axioms Project.RareSourceMainRemainder.three_total_minimizer_iff
+#check @Project.RareSourceMainRemainder.eventual_unique_flat_minimizers
+#print axioms Project.RareSourceMainRemainder.eventual_unique_flat_minimizers
+#check @Project.RareSourceMainRemainder.excess_middle_positive
+#print axioms Project.RareSourceMainRemainder.excess_middle_positive
+#check @Project.RareSourceMainRemainder.excess_ratio_ge_one
+#print axioms Project.RareSourceMainRemainder.excess_ratio_ge_one
+#check @Project.RareSourceMainRemainder.excess_alpha_gt_one
+#print axioms Project.RareSourceMainRemainder.excess_alpha_gt_one
+#check @Project.RareSourceMainRemainder.excess_beta_gt_one
+#print axioms Project.RareSourceMainRemainder.excess_beta_gt_one
+#check @Project.RareSourceMainRemainder.excess_pareto_dominance
+#print axioms Project.RareSourceMainRemainder.excess_pareto_dominance
+#check @Project.RareSourceMainRemainder.excess_vectors_attained
+#print axioms Project.RareSourceMainRemainder.excess_vectors_attained
+#check @Project.RareSourceMainRemainder.excess_price_eq
+#print axioms Project.RareSourceMainRemainder.excess_price_eq
+#check @Project.RareSourceMainRemainder.excess_alpha_normalized_tendsto
+#print axioms Project.RareSourceMainRemainder.excess_alpha_normalized_tendsto
+#check @Project.RareSourceMainRemainder.excess_beta_normalized_tendsto
+#print axioms Project.RareSourceMainRemainder.excess_beta_normalized_tendsto
+#check @Project.RareSourceMainRemainder.excess_price_normalized_tendsto
+#print axioms Project.RareSourceMainRemainder.excess_price_normalized_tendsto
+#check @Project.RareSourceMainRemainder.excess_price_equivalent
+#print axioms Project.RareSourceMainRemainder.excess_price_equivalent
+#check @Project.RareSourceMainRemainder.rare_source_main_full
+#print axioms Project.RareSourceMainRemainder.rare_source_main_full

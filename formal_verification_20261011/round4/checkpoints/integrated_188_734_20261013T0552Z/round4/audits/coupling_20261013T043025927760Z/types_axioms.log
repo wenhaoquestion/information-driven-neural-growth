@@ -1,0 +1,214 @@
+Project.Optimizer.firstMoment_history : ∀ (β m₀ : ℝ) (g : ℕ → ℝ) (t : ℕ),
+  Project.Optimizer.firstMoment β m₀ g t = β ^ t * m₀ + (1 - β) * ∑ s ∈ Finset.range t, β ^ (t - 1 - s) * g s
+'Project.Optimizer.firstMoment_history' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Optimizer.secondMoment_history : ∀ (β v₀ : ℝ) (g : ℕ → ℝ) (t : ℕ),
+  Project.Optimizer.secondMoment β v₀ g t = β ^ t * v₀ + (1 - β) * ∑ s ∈ Finset.range t, β ^ (t - 1 - s) * g s ^ 2
+'Project.Optimizer.secondMoment_history' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.firstMoment_residual : ∀ {β m₀ : ℝ},
+  0 ≤ β →
+    β ≤ 1 →
+      ∀ (g gt ρ : ℕ → ℝ) (t : ℕ),
+        (∀ s < t, |g s - gt s| ≤ ρ s) →
+          |Project.Optimizer.firstMoment β m₀ g t - Project.Optimizer.firstMoment β m₀ gt t| ≤
+            Project.Optimizer.coupledM β ρ t
+'Project.Optimizer.firstMoment_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.gradientNorm_add : ∀ {ι : Type u_1} [inst : Fintype ι] (f g : ι → ℝ),
+  (Project.Optimizer.gradientNorm fun i => f i + g i) ≤
+    Project.Optimizer.gradientNorm f + Project.Optimizer.gradientNorm g
+'Project.Optimizer.gradientNorm_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.gradientNorm_reverse : ∀ {ι : Type u_1} [inst : Fintype ι] (f g : ι → ℝ),
+  |Project.Optimizer.gradientNorm f - Project.Optimizer.gradientNorm g| ≤
+    Project.Optimizer.gradientNorm fun i => f i - g i
+'Project.Optimizer.gradientNorm_reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.varianceHistory_norm : ∀ {β v₀ : ℝ},
+  0 ≤ β →
+    β ≤ 1 →
+      0 ≤ v₀ →
+        ∀ (g : ℕ → ℝ) (t : ℕ),
+          Project.Optimizer.gradientNorm (Project.Optimizer.varianceHistory β v₀ g t) =
+            √(Project.Optimizer.secondMoment β v₀ g t)
+'Project.Optimizer.varianceHistory_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.varianceHistory_residual : ∀ {β v₀ : ℝ},
+  0 ≤ β →
+    β ≤ 1 →
+      ∀ (g gt ρ : ℕ → ℝ) (t : ℕ),
+        (∀ s < t, |g s - gt s| ≤ ρ s) →
+          (Project.Optimizer.gradientNorm fun i =>
+              Project.Optimizer.varianceHistory β v₀ g t i - Project.Optimizer.varianceHistory β v₀ gt t i) ≤
+            Project.Optimizer.coupledB β ρ t
+'Project.Optimizer.varianceHistory_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.secondMoment_residual : ∀ {β v₀ : ℝ},
+  0 ≤ β →
+    β ≤ 1 →
+      0 ≤ v₀ →
+        ∀ (g gt ρ : ℕ → ℝ) (t : ℕ),
+          (∀ s < t, |g s - gt s| ≤ ρ s) →
+            |√(Project.Optimizer.secondMoment β v₀ g t) - √(Project.Optimizer.secondMoment β v₀ gt t)| ≤
+              Project.Optimizer.coupledB β ρ t
+'Project.Optimizer.secondMoment_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.coupled_denominator_bounds : ∀ {β ε v₀ : ℝ},
+  0 < β →
+    β < 1 →
+      0 < ε →
+        0 ≤ v₀ →
+          ∀ (age : ℕ) (g gt ρ : ℕ → ℝ) (t : ℕ),
+            (∀ s < t + 1, |g s - gt s| ≤ ρ s) →
+              0 < Project.Optimizer.adamDenominator β ε v₀ age gt t ∧
+                0 < Project.Optimizer.coupledd β ε v₀ age gt ρ t ∧
+                  |Project.Optimizer.adamDenominator β ε v₀ age g t -
+                          Project.Optimizer.adamDenominator β ε v₀ age gt t| ≤
+                      Project.Optimizer.coupledb β age ρ t ∧
+                    Project.Optimizer.coupledd β ε v₀ age gt ρ t ≤ Project.Optimizer.adamDenominator β ε v₀ age g t
+'Project.Optimizer.coupled_denominator_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.coupled_quotient_bound : ∀ {m mt D Dt M b d : ℝ},
+  0 < d → 0 < Dt → d ≤ D → |m - mt| ≤ M → |D - Dt| ≤ b → |m / D - mt / Dt| ≤ M / d + |mt| * b / (d * Dt)
+'Project.Optimizer.coupled_quotient_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.variableAdam_step_coupling : ∀ {β₁ β₂ ε θ₀ m₀ v₀ : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          0 < ε →
+            0 ≤ v₀ →
+              ∀ (age : ℕ) (η g gt ρ : ℕ → ℝ) (t : ℕ),
+                0 < η t →
+                  (∀ s < t + 1, |g s - gt s| ≤ ρ s) →
+                    |Project.Optimizer.variableAdam η β₁ β₂ ε θ₀ m₀ v₀ age g (t + 1) -
+                            Project.Optimizer.variableAdam η β₁ β₂ ε θ₀ m₀ v₀ age gt (t + 1) -
+                          (Project.Optimizer.variableAdam η β₁ β₂ ε θ₀ m₀ v₀ age g t -
+                            Project.Optimizer.variableAdam η β₁ β₂ ε θ₀ m₀ v₀ age gt t)| ≤
+                      Project.Optimizer.coupledStepRadius η β₁ β₂ ε m₀ v₀ age gt ρ t
+'Project.Optimizer.variableAdam_step_coupling' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.finite_displacement_upto : ∀ {θ radius : ℕ → ℝ} (K : ℕ),
+  (∀ t < K, |θ (t + 1) - θ t| ≤ radius t) → |θ K - θ 0| ≤ ∑ t ∈ Finset.range K, radius t
+'Project.Optimizer.finite_displacement_upto' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.coupled_adam_full : ∀ {β₁ β₂ ε θ₀ m₀ v₀ : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          0 < ε →
+            0 ≤ v₀ →
+              ∀ (age K : ℕ) (η g gt ρ : ℕ → ℝ),
+                (∀ t < K, 0 < η t) →
+                  (∀ t < K, |g t - gt t| ≤ ρ t) →
+                    (∀ t ≤ K,
+                        |Project.Optimizer.firstMoment β₁ m₀ g t - Project.Optimizer.firstMoment β₁ m₀ gt t| ≤
+                            Project.Optimizer.coupledM β₁ ρ t ∧
+                          |√(Project.Optimizer.secondMoment β₂ v₀ g t) - √(Project.Optimizer.secondMoment β₂ v₀ gt t)| ≤
+                            Project.Optimizer.coupledB β₂ ρ t) ∧
+                      (∀ t < K,
+                          0 < Project.Optimizer.coupledd β₂ ε v₀ age gt ρ t ∧
+                            |Project.Optimizer.adamDenominator β₂ ε v₀ age g t -
+                                    Project.Optimizer.adamDenominator β₂ ε v₀ age gt t| ≤
+                                Project.Optimizer.coupledb β₂ age ρ t ∧
+                              Project.Optimizer.coupledd β₂ ε v₀ age gt ρ t ≤
+                                Project.Optimizer.adamDenominator β₂ ε v₀ age g t) ∧
+                        |Project.Optimizer.variableAdam η β₁ β₂ ε θ₀ m₀ v₀ age g K -
+                              Project.Optimizer.variableAdam η β₁ β₂ ε θ₀ m₀ v₀ age gt K| ≤
+                          ∑ t ∈ Finset.range K, Project.Optimizer.coupledStepRadius η β₁ β₂ ε m₀ v₀ age gt ρ t
+'Project.Optimizer.coupled_adam_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.gradientNorm_scale : ∀ {ι : Type u_1} [inst : Fintype ι] (a : ℝ) (g : ι → ℝ),
+  (Project.Optimizer.gradientNorm fun i => a * g i) = |a| * Project.Optimizer.gradientNorm g
+'Project.Optimizer.gradientNorm_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.standardClip_eq_self : ∀ {ι : Type u_1} [inst : Fintype ι] (G : ℝ) (g : ι → ℝ),
+  Project.Optimizer.gradientNorm g ≤ G → Project.Optimizer.standardClip G g = g
+'Project.Optimizer.standardClip_eq_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.standardClip_norm : ∀ {ι : Type u_1} [inst : Fintype ι] (G : ℝ),
+  0 < G → ∀ (g : ι → ℝ), Project.Optimizer.gradientNorm (Project.Optimizer.standardClip G g) ≤ G
+'Project.Optimizer.standardClip_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.standardClip_coordinate : ∀ {ι : Type u_1} [inst : Fintype ι] (G : ℝ),
+  0 < G → ∀ (g : ι → ℝ) (i : ι), |Project.Optimizer.standardClip G g i| ≤ G
+'Project.Optimizer.standardClip_coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.sharedCoordinateMap_contracts : ∀ {S : Type u_1} {D : Type u_2} {N : Type u_3} [inst : Fintype S]
+  [inst_1 : Fintype D] [inst_2 : Fintype N] (g : S ⊕ D → ℝ),
+  Project.Optimizer.gradientNorm (Project.Optimizer.sharedCoordinateMap g) ≤ Project.Optimizer.gradientNorm g
+'Project.Optimizer.sharedCoordinateMap_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.anchoredReplay_first : ∀ {ι : Type u_1} [inst : Fintype ι] (G : ℝ) (h : ℕ → ι → ℝ) (first : ι → ℝ),
+  Project.Optimizer.gradientNorm first ≤ G → Project.Optimizer.anchoredReplay G h first 0 = first
+'Project.Optimizer.anchoredReplay_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.anchoredReplay_universal_residual : ∀ {ι : Type u_1} [inst : Fintype ι] (G : ℝ) (h g : ℕ → ι → ℝ)
+  (K : ℕ),
+  (∀ t < K, Project.Optimizer.gradientNorm (g t) ≤ G) →
+    ∀ t < K,
+      ∀ (i : ι),
+        |g t i - Project.Optimizer.anchoredReplay G h (g 0) t i| ≤ Project.Optimizer.universalResidual G h (g 0) t i
+'Project.Optimizer.anchoredReplay_universal_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.anchoredReplay_first_update : ∀ {ι : Type u_1} [inst : Fintype ι] (G : ℝ) (h g : ℕ → ι → ℝ),
+  Project.Optimizer.gradientNorm (g 0) ≤ G →
+    ∀ (η : ℕ → ℝ) (β₁ β₂ ε θ₀ m₀ v₀ : ℝ) (age : ℕ) (i : ι),
+      Project.Optimizer.variableAdam η β₁ β₂ ε θ₀ m₀ v₀ age (fun t => g t i) 1 =
+        Project.Optimizer.variableAdam η β₁ β₂ ε θ₀ m₀ v₀ age (fun t => Project.Optimizer.anchoredReplay G h (g 0) t i)
+          1
+'Project.Optimizer.anchoredReplay_first_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.anchoredReplay_endpoint_bound : ∀ {ι : Type u_1} [inst : Fintype ι] {β₁ β₂ ε : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          0 < ε →
+            ∀ (G : ℝ),
+              0 < G →
+                ∀ (h g : ℕ → ι → ℝ) (K : ℕ),
+                  (∀ t < K, Project.Optimizer.gradientNorm (g t) ≤ G) →
+                    ∀ (η : ℕ → ℝ),
+                      (∀ t < K, 0 < η t) →
+                        ∀ (θ₀ m₀ v₀ : ι → ℝ) (age : ι → ℕ),
+                          (∀ (i : ι), 0 ≤ v₀ i) →
+                            ∀ (i : ι),
+                              |Project.Optimizer.variableAdam η β₁ β₂ ε (θ₀ i) (m₀ i) (v₀ i) (age i) (fun t => g t i)
+                                      K -
+                                    Project.Optimizer.variableAdam η β₁ β₂ ε (θ₀ i) (m₀ i) (v₀ i) (age i)
+                                      (fun t => Project.Optimizer.anchoredReplay G h (g 0) t i) K| ≤
+                                ∑ t ∈ Finset.range K,
+                                  Project.Optimizer.coupledStepRadius η β₁ β₂ ε (m₀ i) (v₀ i) (age i)
+                                    (fun s => Project.Optimizer.anchoredReplay G h (g 0) s i)
+                                    (fun s => Project.Optimizer.universalResidual G h (g 0) s i) t
+'Project.Optimizer.anchoredReplay_endpoint_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.standardClip_source_formula : ∀ {ι : Type u_1} [inst : Fintype ι] (G : ℝ),
+  0 < G →
+    ∀ (g : ι → ℝ) (i : ι),
+      Project.Optimizer.standardClip G g i =
+        if Project.Optimizer.gradientNorm g = 0 then 0 else g i * min 1 (G / Project.Optimizer.gradientNorm g)
+'Project.Optimizer.standardClip_source_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Optimizer.coupledStepRadius_zero : ∀ (η : ℕ → ℝ) (β₁ β₂ ε m₀ v₀ : ℝ) (age : ℕ) (gt : ℕ → ℝ) (t : ℕ),
+  Project.Optimizer.coupledStepRadius η β₁ β₂ ε m₀ v₀ age gt (fun x => 0) t = 0
+'Project.Optimizer.coupledStepRadius_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Optimizer.mapped_clipped_replay_full : ∀ {S : Type u_1} {D : Type u_2} {N : Type u_3} [inst : Fintype S]
+  [inst_1 : Fintype D] [inst_2 : Fintype N] {β₁ β₂ ε : ℝ},
+  0 < β₁ →
+    β₁ < 1 →
+      0 < β₂ →
+        β₂ < 1 →
+          0 < ε →
+            ∀ (G : ℝ),
+              0 < G →
+                ∀ (continuation : ℕ → S ⊕ D → ℝ) (candidate : ℕ → S ⊕ N → ℝ) (K : ℕ) (η : ℕ → ℝ),
+                  (∀ t < K, 0 < η t) →
+                    ∀ (θ₀ m₀ v₀ : S ⊕ N → ℝ) (age : S ⊕ N → ℕ),
+                      (∀ (i : S ⊕ N), 0 ≤ v₀ i) →
+                        have g := fun t => Project.Optimizer.standardClip G (candidate t);
+                        have h := fun t =>
+                          Project.Optimizer.sharedCoordinateMap (Project.Optimizer.standardClip G (continuation t));
+                        (∀ (t : ℕ), Project.Optimizer.gradientNorm (h t) ≤ G) ∧
+                          Project.Optimizer.anchoredReplay G h (g 0) 0 = g 0 ∧
+                            (∀ (i : S ⊕ N), Project.Optimizer.universalResidual G h (g 0) 0 i = 0) ∧
+                              (∀ (i : S ⊕ N),
+                                  Project.Optimizer.variableAdam η β₁ β₂ ε (θ₀ i) (m₀ i) (v₀ i) (age i) (fun t => g t i)
+                                      1 =
+                                    Project.Optimizer.variableAdam η β₁ β₂ ε (θ₀ i) (m₀ i) (v₀ i) (age i)
+                                      (fun t => Project.Optimizer.anchoredReplay G h (g 0) t i) 1) ∧
+                                (∀ t < K,
+                                    ∀ (i : S ⊕ N),
+                                      |g t i - Project.Optimizer.anchoredReplay G h (g 0) t i| ≤
+                                        Project.Optimizer.universalResidual G h (g 0) t i) ∧
+                                  ∀ (i : S ⊕ N),
+                                    |Project.Optimizer.variableAdam η β₁ β₂ ε (θ₀ i) (m₀ i) (v₀ i) (age i)
+                                            (fun t => g t i) K -
+                                          Project.Optimizer.variableAdam η β₁ β₂ ε (θ₀ i) (m₀ i) (v₀ i) (age i)
+                                            (fun t => Project.Optimizer.anchoredReplay G h (g 0) t i) K| ≤
+                                      ∑ t ∈ Finset.range K,
+                                        Project.Optimizer.coupledStepRadius η β₁ β₂ ε (m₀ i) (v₀ i) (age i)
+                                          (fun s => Project.Optimizer.anchoredReplay G h (g 0) s i)
+                                          (fun s => Project.Optimizer.universalResidual G h (g 0) s i) t
+'Project.Optimizer.mapped_clipped_replay_full' depends on axioms: [propext, Classical.choice, Quot.sound]

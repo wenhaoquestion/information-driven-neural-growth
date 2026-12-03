@@ -1,0 +1,1 @@
+请开始 R37，仅写 research/pivot_20261024/R_paid_structural_recourse/round37_hidden_masses_and_paid_paths。这次回到 R32 的后验内箱，保留已知真实次序，隐藏所有原子质量。仅从总体 (I,Y) 样本一次承诺整条历史，检验能否保留与 N 无关的 ε⁻²ln(2/δ) 标签阶，同时每份返回历史都按真质量满足搬运与动作预算。请区分逐条硬费用和高概率保证，保留所有未采到的原子。先读 QUESTION.md、DISPATCH.json 与继承协议。纯解析，保留真实首稿、稳定原件、唯一非作者复核与全部修正。更新的人类暂停与 live STOP 优先。

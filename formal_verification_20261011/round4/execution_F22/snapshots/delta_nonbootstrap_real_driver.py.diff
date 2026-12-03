@@ -1,0 +1,29 @@
+--- E15/real_driver.py
++++ E16/real_driver.py
+@@ -10,7 +10,8 @@
+ SLOT = 'FAIR01/main/20114300/screened/attempt01'
+ 
+ def main(output_root, admission_path, admission_sha256):
+-    from runtime_contract import load_admission, control, read, parse, need, canonical, command as resolved_command
++    poll_budgets={}
++    from runtime_contract import load_admission, control, read, parse, need, canonical, command as resolved_command, poll_step, poll_snapshot
+     from startup_env import base_environment, verify_environment
+     from verified_imports import install
+     a = load_admission(admission_path, admission_sha256)
+@@ -59,6 +60,7 @@
+         os.set_blocking(process.stdout.fileno(),False)
+         selector.register(process.stdout,selectors.EVENT_READ)
+         while selector.get_map():
++            poll_step(poll_budgets,'work',262144)
+             check()
+             for key,_ in selector.select(.05):
+                 try: raw = os.read(key.fileobj.fileno(),4096)
+@@ -89,7 +91,7 @@
+     need(result['kind']=='E15-real-screened-fit-worker' and result['seed']==20114300 and
+          Path(result['trial_root']).is_relative_to(aggregate) and
+          report['trials'][0]['root']==result['journal_root'], 'real worker root/result differs')
+-    result.update(numeric_exit=observed, numeric_exit_sha256=context['process_receipt_sha256'],
++    result.update(poll_events=poll_snapshot(poll_budgets),numeric_exit=observed, numeric_exit_sha256=context['process_receipt_sha256'],
+         child_report_sha256=context['child_report_sha256'],startup_environment=startup,
+         numeric_supervision_seconds=(time.monotonic_ns()-began)/1e9,
+         attempt_spec_sha256=hashlib.sha256(canonical(spec)).hexdigest())

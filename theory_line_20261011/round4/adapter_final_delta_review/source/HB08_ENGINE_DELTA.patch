@@ -1,0 +1,91 @@
+--- theory_line_20261011/round4/adapter_cost_review/delta_01/engine.py
++++ experiment_line_20261011/round4/adapter/engine.py
+@@ -86,8 +86,14 @@
+         if not 4 <= initial_width <= 48 or (arm != 'scratch' and initial_width != 8):
+             raise ValueError('Frozen starting width violated')
+         journal.guard()
++        if data.specification() != journal.config['fixture']:
++            raise ValueError('Fitting data differs from enrolled fixture')
+         if int(seed) not in journal.config['seeds'] or 'cohort' in journal.completed_stages:
+             raise ValueError('Unenrolled seed or fitting already certified')
++        if arm == 'scratch':
++            candidate = journal.load(f'fit/candidate/{int(seed)}/complete')['value']
++            if candidate.get('status') != 'complete_failure_free' or width(candidate['selected_state']) != initial_width:
++                raise ValueError('Scratch requires the completed candidate selected width before fitting')
+         self.data, self.journal, self.arm, self.seed = data, journal, arm, int(seed)
+         self.cost = cost_model(data)
+         self.h0 = initial_width
+@@ -295,13 +301,14 @@
+ 
+     def run(self):
+         self.journal.begin_stage(self.name, {'arm': self.arm, 'seed': self.seed,
+-                                 'initial_width': self.h0, 'fixture': self.data.specification()})
++                                 'initial_width': self.h0, 'extra_cap': self.extra_cap,
++                                 'fixture': self.data.specification()})
+         try:
+             result = self._run()
+             self.journal.finish_stage(self.name, self.name + '/complete')
+             return result
+         except BaseException as exc:
+-            self.journal.fail_stage(exc, lambda: self.ctx)
++            _fail_stage_preserving(self.journal, exc, lambda: self.ctx)
+             raise
+ 
+     def _run(self):
+@@ -332,6 +339,8 @@
+             metrics = num.shared_metrics(selected, self.data.dev_x, self.data.dev_y)
+             return {'selected_state': selected, 'development': metrics}
+         result = self.simple('restore_and_development', self.cost.output(h), output, selected_epoch=self.best_epoch)
++        if self.journal.total - self.prefix != self.spent:
++            raise RuntimeError('Local fit accounting does not reconcile to durable call receipts')
+         payload = dict(status='complete_failure_free', arm=self.arm, seed=self.seed,
+                        selected_state=result['selected_state'], selected_epoch=self.best_epoch,
+                        terminal_epoch=120, terminal_step=terminal_step, history=self.history,
+@@ -342,6 +351,14 @@
+                           lambda progress: (payload, 0), state_provider=lambda: {})
+         return FitResult(self.name, self.arm, self.seed, result['selected_state'], self.best_epoch,
+                          terminal_step, self.history, self.events, self.spent, result['development'])
++
++
++def _fail_stage_preserving(journal, exc, state_provider=lambda: {}):
++    """A secondary dump failure must never replace the original exception."""
++    try:
++        journal.fail_stage(exc, state_provider)
++    except BaseException:
++        pass  # Original open call/stage evidence remains the global blocker.
+ 
+ 
+ def run_fit(data, journal, arm, seed=17, initial_width=8, *, test_extra_cap=None):
+@@ -381,13 +398,15 @@
+         journal.finish_stage('cohort', 'cohort/fitting_complete')
+         return result
+     except BaseException as exc:
+-        journal.fail_stage(exc)
++        _fail_stage_preserving(journal, exc)
+         raise
+ 
+ 
+ def run_utilities(data, journal):
+     """All units of every candidate/scratch, including failed feasibility gates."""
+     journal.guard(); data.validate()
++    if data.specification() != journal.config['fixture']:
++        raise ValueError('Utility data differs from enrolled fixture')
+     cohort = journal.load('cohort/fitting_complete')['value']
+     if cohort['status'] != 'complete_failure_free':
+         raise ValueError('No complete cohort')
+@@ -403,7 +422,7 @@
+         # A durable rejected utility stage makes later subset execution impossible.
+         journal.begin_stage('utility/reservation', {'full_cohort_reservation': total_budget})
+         exc = RuntimeError('Complete utility reservation unavailable; no subset/replacement')
+-        journal.fail_stage(exc)
++        _fail_stage_preserving(journal, exc)
+         raise exc
+     records = [_utility_model(data, journal, costs, fit, cohort['feasibility_passed']) for fit in fits]
+     required = [name + '/complete' for name in cohort['fit_names']]
+@@ -478,5 +497,5 @@
+         journal.finish_stage(prefix, prefix + '/complete')
+         return record
+     except BaseException as exc:
+-        journal.fail_stage(exc, lambda: context)
++        _fail_stage_preserving(journal, exc, lambda: context)
+         raise

@@ -1,0 +1,31 @@
+# F21 lifecycle preparatory checklist
+
+Preparation only; final E15 source approval and execution admission remain **pending**.
+
+**LC01 — Current authority and exact approvals.** CONTROL active and no STOP/STOP.json; current E15 task/owner must match at entry and throughout. Bind original design/F19 approval plus exact pre-outcome operational addendum and independent F21 scientific-interface and separate executable/resource/runtime approvals. Design approval or a command lease alone is never admission. Reject E14-only task/schema/acceptance literals and placeholders.
+
+**LC02 — Original physical attempt and durable one-use consumption.** Only FAIR01/main/20114300/screened/attempt01 may be allocated. Consume durable original ID/root before any target start, including failed startup/preflight; reject reuse via changed root/attempt number. No prior attempt may silently become a900second retry. Other19 logical fits and candidate/scratch slots remain unissued. Verify inherited pipe/capability, nonce, parent PID, exact claim/start/source map and O_EXCL child marker, with no mock or fixture authority.
+
+**LC03 — Exact concrete entry and module origins.** Review actual outer/launcher/observer/driver/worker bytes, module origins/import closure, isolated runtime path/hash/flags, complete argv, cwd, output roots, source-freeze digest and reviewed environment. Distinguish executable bytes from historical evidence. All required module origins and runtime images must resolve to the bound files; no unreviewed shadow imports or stale E13 startup templates.
+
+**LC04 — Data entry stays after authority.** Real loader capability must bind current E15 arm/seed and exact raw-read allowlist before any load; no raw reads, numerical imports, initialized surrogate states or scratch/candidate dependency fabrication during unadmitted preparation. Official test remains inaccessible. Current screened-only path must not inherit permission to run three E14 arms.
+
+**LC05 — One absolute lifecycle deadline.** Use a single prospective <=900second outer ceiling covering startup, real loader, learner/branches, independent reader/audit, export, receipts, cleanup and fsync/readback. Earlier work cutoffs reserve actual cleanup/failure closure within that same interval. No reset per-process, new cleanup clock, detached audit outside timer or selective screened-only policy amendment; common ceiling does not allocate future runs.
+
+**LC06 — STOP, timeout and owned-process cleanup.** Poll both STOP forms/current authority and deadlines through every active phase. Preserve anchor ownership while signalling; TERM then bounded KILL under the same remaining deadline; never signal a reused PID/PGID after anchor reap. Exact child exit/reap and bounded group/session census must fail closed on uncertain/overflow/permission outcomes. Parent death/signal, pipe EOF and startup-handshake failure require concrete cleanup paths.
+
+**LC07 — Cooperative lease release follows actual cleanup.** Canonical fcntl phase gate and both target slots must enclose learner/audit/export/cleanup. Wrapper direct-child wait is insufficient for descendant clearance: concrete E15 chain must establish full owned-group cleanup before target return/release, or record unresolved state and block acceptance. No bypass on busy lease. Per-role thread/env ceilings do not prove global project two-thread compliance; actual participating phase/child/thread evidence is separate.
+
+**LC08 — External observation and exact terminal evidence.** Observer binds actual child identity, interval, return code, bounded console and group members, not worker self-report. Receipt and postwrite summary must bind admission/source hashes, identities and post-fsync/readback duration. A reaped direct child, a cleared group and a successful scientific result are distinct predicates; unknown remains unknown.
+
+**LC09 — Returned metrics and selected state truth.** Worker/driver return values, selected full state, selected versus terminal width/epoch, real data identity, CE/accuracy and operation counts must equal accepted actual journal/audit/export evidence. Complete120 main epochs,25 checkpoints and all actual branch/minibatch witnesses are required; a hash-valid typed partial export alone is not numerical/process acceptance. Preserve previous/failed work and unknown residual bounds.
+
+**LC10 — Sequential audit and immutable final seal.** If learner and reader are sequential, release writer lifetime before final fresh all-byte census while retaining one attempt identity and outer deadline. Explicit new live-prefix/source-cadence semantics must be approved; delayed detection of out-of-band historical mutation cannot be described as old fresh-every-call integrity. No acceptance after open/torn/unknown journal outcome or missing numerical relations.
+
+**LC11 — Finite lifecycle storage and failure partition.** Bind actual source-derived writer/reader/export/temporary/console/receipt/RSS lifetimes to the jointly reviewed1GiB combined envelope and>=64MiB protected failure closure. Verify reservation before writes, matching reader object/geometry limits, retained failed artifacts and final census. This reviewer will check lifecycle interfaces; quantitative resource proof belongs to the separate exact resource review.
+
+**LC12 — No stronger acceptance or dependency shortcut.** No cohort/advantage or full scientific-validator claim from one screened fit. Later scratch requires independently accepted genuine candidate selected-state export plus process/group/numerical truth and matching algorithm/data/source pins; its original slot stays pending. Preserve immutable E14/F19 design/history and no proof/component credit.
+
+Current concrete caution: the shared lease waits its direct child; it does not itself certify descendant clearance. The real E15 chain must complete cleanup before lease release. Old E13/E14 task IDs,300second timers and three-arm approval literals must be explicitly rebound.
+
+Selected source ranges and hashes are in PREPARATORY_CHECKLIST.json. No models, numerical/RNG work, raw data, tests, Lean or scientific validator were executed. No slots or admissions were issued. This preparatory turn is complete; the remaining review is reserved for actual new E15 stable hashes.

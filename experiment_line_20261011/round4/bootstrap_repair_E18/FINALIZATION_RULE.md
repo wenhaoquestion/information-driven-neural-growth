@@ -1,0 +1,7 @@
+# Immutable package and final canonical receipt
+
+Every gate receipt closed before publication is copied byte-for-byte into receipts/ and pinned by MANIFEST.json. RESOURCE_LEDGER.json records their actual charges plus the initial conservative8seconds. The publication command cannot truthfully include its own not-yet-written closed receipt hash. HANDOFF.json and the ledger therefore identify that final lease by exact ID/path and exclude it from payload members. Its entire command cap plus one second is reserved at publication, not represented as actual elapsed cost.
+
+After the publisher exits, the already-reviewed gate writes the external canonical receipt. Final total = ledger.closed_charge_seconds_including_bootstrap + final_receipt.conservative_command_charge_seconds. Final retired =600 minus that total; remaining for any new work is0. The gate receipt must be closed/reaped with no cleanup_unknown; otherwise intake remains blocked and the actual failure is retained. Reading that one external record resolves the tail; no new source, fixture or relaunch is authorized.
+
+MANIFEST excludes itself and HANDOFF to avoid cycles. HANDOFF pins MANIFEST and ledger; own status/message pointers pin HANDOFF. The final status/message files and final canonical receipt are external delivery records, not circular members. No projected duration or receipt hash is described as an observed closed receipt.

@@ -1,0 +1,644 @@
+Project.GaugeWitnessBasic.q : Fin 6 → ℝ
+'Project.GaugeWitnessBasic.q' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeWitnessBasic.q : Fin 6 → ℝ :=
+fun k => ite.{1} (Eq.{1} k 0) 1 (ite.{1} (Eq.{1} k 1) (-1) 0)
+Project.GaugeWitnessBasic.coefficient : Fin 8 → ℝ
+'Project.GaugeWitnessBasic.coefficient' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeWitnessBasic.coefficient : Fin 8 → ℝ :=
+fun j => ite.{1} (Eq.{1} j 0) 1 (ite.{1} (Eq.{1} j 1) 2 3)
+Project.GaugeWitnessBasic.shift : Fin 8 → ℝ
+'Project.GaugeWitnessBasic.shift' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeWitnessBasic.shift : Fin 8 → ℝ :=
+fun j => ite.{1} (Eq.{1} j 0) 2 0
+Project.GaugeWitnessBasic.initialCoordinate : ℝ → Project.DuplicationConjugacy.Coordinate
+'Project.GaugeWitnessBasic.initialCoordinate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeWitnessBasic.initialCoordinate : ℝ → Project.DuplicationConjugacy.Coordinate :=
+fun p => { parameter := p, first := 0, second := 0, age := 0 }
+Project.GaugeWitnessBasic.initial : Project.GaugeTranslationSource.SourceState 5 8
+'Project.GaugeWitnessBasic.initial' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeWitnessBasic.initial : Project.GaugeTranslationSource.SourceState 5 8 :=
+{
+  core :=
+    Project.DuplicationConjugacy.State.mk.{0, 0, 0}
+      (fun x a => Project.GaugeWitnessBasic.initialCoordinate (Sum.elim.{0, 0, 1} (fun x => 0) (fun x => 1) a))
+      (fun j k =>
+        Project.GaugeWitnessBasic.initialCoordinate
+          (HMul.hMul.{0, 0, 0} (Project.GaugeWitnessBasic.coefficient j) (Project.GaugeWitnessBasic.q k)))
+      (fun x => Project.GaugeWitnessBasic.initialCoordinate 0) 0,
+  ids := fun j => ↑j, born := fun x => 0, nextId := 8 }
+Project.GaugeWitnessBasic.shifted : Project.GaugeTranslationSource.SourceState 5 8
+'Project.GaugeWitnessBasic.shifted' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeWitnessBasic.shifted : Project.GaugeTranslationSource.SourceState 5 8 :=
+Project.GaugeTranslationSource.rowTranslate Project.GaugeWitnessBasic.shift Project.GaugeWitnessBasic.initial
+Project.GaugeWitnessBasic.tau : ℝ
+'Project.GaugeWitnessBasic.tau' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeWitnessBasic.tau : ℝ :=
+Real.tanh 1
+Project.GaugeWitnessBasic.tau_positive : LT.lt.{0} 0 Project.GaugeWitnessBasic.tau
+'Project.GaugeWitnessBasic.tau_positive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.GaugeWitnessBasic.zeroInput : Fin 5 → ℝ
+'Project.GaugeWitnessBasic.zeroInput' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeWitnessBasic.zeroInput : Fin 5 → ℝ :=
+fun x => 0
+Project.GaugeWitnessBasic.repeatedEvaluation : (n : ℕ) → LT.lt.{0} 0 n → Project.GaugeTranslationSource.SourceBatch 5
+'Project.GaugeWitnessBasic.repeatedEvaluation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeWitnessBasic.repeatedEvaluation : (n : ℕ) →
+  LT.lt.{0} 0 n → Project.GaugeTranslationSource.SourceBatch 5 :=
+fun n hn => Project.DuplicationConjugacy.Batch.mk.{0, 0} n hn (fun x => Project.GaugeWitnessBasic.zeroInput) fun x => 0
+Project.GaugeWitnessBasic.evaluation : Project.GaugeTranslationSource.SourceBatch 5
+'Project.GaugeWitnessBasic.evaluation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.GaugeWitnessBasic.evaluation : Project.GaugeTranslationSource.SourceBatch 5 :=
+Project.GaugeWitnessBasic.repeatedEvaluation 2 Project.GaugeWitnessBasic.evaluation._proof_1
+Project.RawNormWitness.initial_blocks : ∀ (i : Fin 5) (j : Fin 8) (k : Fin 6),
+  Eq.{1}
+      (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} Project.GaugeWitnessBasic.initial.core j
+        (Sum.inl.{0, 0} i))
+      { parameter := 0, first := 0, second := 0, age := 0 } ∧
+    Eq.{1}
+        (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} Project.GaugeWitnessBasic.initial.core j
+          (Sum.inr.{0, 0} ()))
+        { parameter := 1, first := 0, second := 0, age := 0 } ∧
+      Eq.{1} (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} Project.GaugeWitnessBasic.initial.core j k)
+          { parameter := HMul.hMul.{0, 0, 0} (Project.GaugeWitnessBasic.coefficient j) (Project.GaugeWitnessBasic.q k),
+            first := 0, second := 0, age := 0 } ∧
+        Eq.{1} (Project.DuplicationConjugacy.State.bias.{0, 0, 0} Project.GaugeWitnessBasic.initial.core k)
+          { parameter := 0, first := 0, second := 0, age := 0 }
+'Project.RawNormWitness.initial_blocks' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.shifted_blocks : ∀ (i : Fin 5) (j : Fin 8) (k : Fin 6),
+  Eq.{1}
+      (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} Project.GaugeWitnessBasic.shifted.core j
+        (Sum.inl.{0, 0} i))
+      { parameter := 0, first := 0, second := 0, age := 0 } ∧
+    Eq.{1}
+        (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} Project.GaugeWitnessBasic.shifted.core j
+          (Sum.inr.{0, 0} ()))
+        { parameter := 1, first := 0, second := 0, age := 0 } ∧
+      Eq.{1} (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} Project.GaugeWitnessBasic.shifted.core j k)
+          {
+            parameter :=
+              HAdd.hAdd.{0, 0, 0}
+                (HMul.hMul.{0, 0, 0} (Project.GaugeWitnessBasic.coefficient j) (Project.GaugeWitnessBasic.q k))
+                (Project.GaugeWitnessBasic.shift j),
+            first := 0, second := 0, age := 0 } ∧
+        Eq.{1} (Project.DuplicationConjugacy.State.bias.{0, 0, 0} Project.GaugeWitnessBasic.shifted.core k)
+          { parameter := 0, first := 0, second := 0, age := 0 }
+'Project.RawNormWitness.shifted_blocks' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.initial_metadata : Eq.{1}
+    (Project.DuplicationConjugacy.State.clock.{0, 0, 0} Project.GaugeWitnessBasic.initial.core) 0 ∧
+  Eq.{1} Project.GaugeWitnessBasic.initial.ids Fin.val ∧
+    (Eq.{1} Project.GaugeWitnessBasic.initial.born fun x => 0) ∧ Eq.{1} Project.GaugeWitnessBasic.initial.nextId 8
+'Project.RawNormWitness.initial_metadata' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.shifted_metadata : Eq.{1}
+    (Project.DuplicationConjugacy.State.clock.{0, 0, 0} Project.GaugeWitnessBasic.shifted.core) 0 ∧
+  Eq.{1} Project.GaugeWitnessBasic.shifted.ids Project.GaugeWitnessBasic.initial.ids ∧
+    Eq.{1} Project.GaugeWitnessBasic.shifted.born Project.GaugeWitnessBasic.initial.born ∧
+      Eq.{1} Project.GaugeWitnessBasic.shifted.nextId Project.GaugeWitnessBasic.initial.nextId
+'Project.RawNormWitness.shifted_metadata' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.initial_sourceValid : Project.GaugeTranslationSource.SourceValid
+  Project.GaugeWitnessBasic.initial
+'Project.RawNormWitness.initial_sourceValid' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.shifted_sourceValid : Project.GaugeTranslationSource.SourceValid
+  Project.GaugeWitnessBasic.shifted
+'Project.RawNormWitness.shifted_sourceValid' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.Binary64Exact : ℝ → Prop
+'Project.RawNormWitness.Binary64Exact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.RawNormWitness.Binary64Exact : ℝ → Prop :=
+fun x =>
+  Eq.{1} x 0 ∨
+    ∃ m e,
+      LE.le.{0} (HPow.hPow.{0, 0, 0} 2 52) (abs.{0} m) ∧
+        LT.lt.{0} (abs.{0} m) (HPow.hPow.{0, 0, 0} 2 53) ∧
+          LE.le.{0} (-1074) e ∧ LE.le.{0} e 971 ∧ Eq.{1} x (HMul.hMul.{0, 0, 0} (↑m) (HPow.hPow.{0, 0, 0} 2 e))
+Project.RawNormWitness.binary64_small_integer : ∀ (z : ℤ),
+  LE.le.{0} (-3) z ∧ LE.le.{0} z 3 → Project.RawNormWitness.Binary64Exact ↑z
+'Project.RawNormWitness.binary64_small_integer' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.CoordinateBinary64 : Project.DuplicationConjugacy.Coordinate → Prop
+'Project.RawNormWitness.CoordinateBinary64' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.RawNormWitness.CoordinateBinary64 : Project.DuplicationConjugacy.Coordinate → Prop :=
+fun s =>
+  Project.RawNormWitness.Binary64Exact s.parameter ∧
+    Project.RawNormWitness.Binary64Exact s.first ∧ Project.RawNormWitness.Binary64Exact s.second
+Project.RawNormWitness.initial_binary64 : (∀ (j : Fin 8) (a : Sum.{0, 0} (Fin 5) Unit),
+    Project.RawNormWitness.CoordinateBinary64
+      (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} Project.GaugeWitnessBasic.initial.core j a)) ∧
+  (∀ (j : Fin 8) (k : Fin 6),
+      Project.RawNormWitness.CoordinateBinary64
+        (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} Project.GaugeWitnessBasic.initial.core j k)) ∧
+    ∀ (k : Fin 6),
+      Project.RawNormWitness.CoordinateBinary64
+        (Project.DuplicationConjugacy.State.bias.{0, 0, 0} Project.GaugeWitnessBasic.initial.core k)
+'Project.RawNormWitness.initial_binary64' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.initial_int64_metadata : (∀ (j : Fin 8),
+    LE.le.{0} (Project.GaugeWitnessBasic.initial.ids j) Project.GaugeTranslationSource.int64Max ∧
+      LE.le.{0} (Project.GaugeWitnessBasic.initial.born j) Project.GaugeTranslationSource.int64Max) ∧
+  LE.le.{0} Project.GaugeWitnessBasic.initial.nextId Project.GaugeTranslationSource.int64Max ∧
+    LE.le.{0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} Project.GaugeWitnessBasic.initial.core)
+        Project.GaugeTranslationSource.int64Max ∧
+      (∀ (j : Fin 8) (a : Sum.{0, 0} (Fin 5) Unit),
+          LE.le.{0}
+            (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} Project.GaugeWitnessBasic.initial.core j a).age
+            Project.GaugeTranslationSource.int64Max) ∧
+        (∀ (j : Fin 8) (k : Fin 6),
+            LE.le.{0}
+              (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} Project.GaugeWitnessBasic.initial.core j k).age
+              Project.GaugeTranslationSource.int64Max) ∧
+          ∀ (k : Fin 6),
+            LE.le.{0} (Project.DuplicationConjugacy.State.bias.{0, 0, 0} Project.GaugeWitnessBasic.initial.core k).age
+              Project.GaugeTranslationSource.int64Max
+'Project.RawNormWitness.initial_int64_metadata' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.RawNormWitness.rawSquaredNorm : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → Fin h → ℝ
+'Project.RawNormWitness.rawSquaredNorm' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.RawNormWitness.rawSquaredNorm : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → Fin h → ℝ :=
+fun {d h} S j => ∑ k, HPow.hPow.{0, 0, 0} (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core j k).parameter 2
+@Project.RawNormWitness.eligible : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → ℕ → Finset.{0} (Fin h)
+'Project.RawNormWitness.eligible' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.RawNormWitness.eligible : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → ℕ → Finset.{0} (Fin h) :=
+fun {d h} S event => {j | LE.le.{0} 2 (HSub.hSub.{0, 0, 0} event (S.born j))}
+@Project.RawNormWitness.normMinima : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → ℕ → Finset.{0} (Fin h)
+'Project.RawNormWitness.normMinima' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.RawNormWitness.normMinima : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → ℕ → Finset.{0} (Fin h) :=
+fun {d h} S event =>
+  {j ∈ Project.RawNormWitness.eligible S event |
+    ∀ (k : Fin h),
+      Membership.mem.{0, 0} (Project.RawNormWitness.eligible S event) k →
+        LE.le.{0} (Project.RawNormWitness.rawSquaredNorm S j) (Project.RawNormWitness.rawSquaredNorm S k)}
+@Project.RawNormWitness.normMinima_nonempty : ∀ {d h : ℕ} (S : Project.GaugeTranslationSource.SourceState d h)
+  (event : ℕ),
+  Finset.Nonempty.{0} (Project.RawNormWitness.eligible S event) →
+    Finset.Nonempty.{0} (Project.RawNormWitness.normMinima S event)
+'Project.RawNormWitness.normMinima_nonempty' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.RawNormWitness.selector : {d h : ℕ} →
+  (S : Project.GaugeTranslationSource.SourceState d h) →
+    (event : ℕ) → Finset.Nonempty.{0} (Project.RawNormWitness.eligible S event) → Fin h
+'Project.RawNormWitness.selector' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.RawNormWitness.selector : {d h : ℕ} →
+  (S : Project.GaugeTranslationSource.SourceState d h) →
+    (event : ℕ) → Finset.Nonempty.{0} (Project.RawNormWitness.eligible S event) → Fin h :=
+fun {d h} S event he => Classical.choose.{1} ⋯
+@Project.RawNormWitness.LexSelected : {d h : ℕ} → Project.GaugeTranslationSource.SourceState d h → ℕ → Fin h → Prop
+'Project.RawNormWitness.LexSelected' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.RawNormWitness.LexSelected : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → ℕ → Fin h → Prop :=
+fun {d h} S event j =>
+  Membership.mem.{0, 0} (Project.RawNormWitness.eligible S event) j ∧
+    ∀ (k : Fin h),
+      Membership.mem.{0, 0} (Project.RawNormWitness.eligible S event) k →
+        LT.lt.{0} (Project.RawNormWitness.rawSquaredNorm S j) (Project.RawNormWitness.rawSquaredNorm S k) ∨
+          Eq.{1} (Project.RawNormWitness.rawSquaredNorm S j) (Project.RawNormWitness.rawSquaredNorm S k) ∧
+            LE.le.{0} (S.ids j) (S.ids k)
+@Project.RawNormWitness.selector_spec : ∀ {d h : ℕ} (S : Project.GaugeTranslationSource.SourceState d h) (event : ℕ)
+  (he : Finset.Nonempty.{0} (Project.RawNormWitness.eligible S event)),
+  Project.RawNormWitness.LexSelected S event (Project.RawNormWitness.selector S event he)
+'Project.RawNormWitness.selector_spec' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.RawNormWitness.selector_of_strict_min : ∀ {d h : ℕ} (S : Project.GaugeTranslationSource.SourceState d h)
+  (event : ℕ) (he : Finset.Nonempty.{0} (Project.RawNormWitness.eligible S event)) (j : Fin h),
+  Membership.mem.{0, 0} (Project.RawNormWitness.eligible S event) j →
+    (∀ (k : Fin h),
+        Membership.mem.{0, 0} (Project.RawNormWitness.eligible S event) k →
+          Ne.{1} k j →
+            LT.lt.{0} (Project.RawNormWitness.rawSquaredNorm S j) (Project.RawNormWitness.rawSquaredNorm S k)) →
+      Eq.{1} (Project.RawNormWitness.selector S event he) j
+'Project.RawNormWitness.selector_of_strict_min' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.raw_norm_initial : ∀ (j : Fin 8),
+  Eq.{1} (Project.RawNormWitness.rawSquaredNorm Project.GaugeWitnessBasic.initial j)
+    (ite.{1} (Eq.{1} j 0) 2 (ite.{1} (Eq.{1} j 1) 8 18))
+'Project.RawNormWitness.raw_norm_initial' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.raw_norm_shifted : ∀ (j : Fin 8),
+  Eq.{1} (Project.RawNormWitness.rawSquaredNorm Project.GaugeWitnessBasic.shifted j)
+    (ite.{1} (Eq.{1} j 0) 26 (ite.{1} (Eq.{1} j 1) 8 18))
+'Project.RawNormWitness.raw_norm_shifted' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.eligible_initial : Eq.{1} (Project.RawNormWitness.eligible Project.GaugeWitnessBasic.initial 8)
+  Finset.univ.{0}
+'Project.RawNormWitness.eligible_initial' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.eligible_shifted : Eq.{1} (Project.RawNormWitness.eligible Project.GaugeWitnessBasic.shifted 8)
+  Finset.univ.{0}
+'Project.RawNormWitness.eligible_shifted' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.eligible_initial_nonempty : Finset.Nonempty.{0}
+  (Project.RawNormWitness.eligible Project.GaugeWitnessBasic.initial 8)
+'Project.RawNormWitness.eligible_initial_nonempty' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.eligible_shifted_nonempty : Finset.Nonempty.{0}
+  (Project.RawNormWitness.eligible Project.GaugeWitnessBasic.shifted 8)
+'Project.RawNormWitness.eligible_shifted_nonempty' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.selected_initial : Eq.{1}
+  (Project.RawNormWitness.selector Project.GaugeWitnessBasic.initial 8 Project.RawNormWitness.eligible_initial_nonempty)
+  0
+'Project.RawNormWitness.selected_initial' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.selected_shifted : Eq.{1}
+  (Project.RawNormWitness.selector Project.GaugeWitnessBasic.shifted 8 Project.RawNormWitness.eligible_shifted_nonempty)
+  1
+'Project.RawNormWitness.selected_shifted' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.selected_stableIDs : Eq.{1}
+    (Project.GaugeWitnessBasic.initial.ids
+      (Project.RawNormWitness.selector Project.GaugeWitnessBasic.initial 8
+        Project.RawNormWitness.eligible_initial_nonempty))
+    0 ∧
+  Eq.{1}
+    (Project.GaugeWitnessBasic.shifted.ids
+      (Project.RawNormWitness.selector Project.GaugeWitnessBasic.shifted 8
+        Project.RawNormWitness.eligible_shifted_nonempty))
+    1
+'Project.RawNormWitness.selected_stableIDs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.sourceEnds : List.{0} ℕ
+'Project.RawNormWitness.sourceEnds' does not depend on any axioms
+def Project.RawNormWitness.sourceEnds : List.{0} ℕ :=
+List.cons.{0} 20
+  (List.cons.{0} 40 (List.cons.{0} 60 (List.cons.{0} 80 (List.cons.{0} 100 (List.cons.{0} 120 List.nil.{0})))))
+Project.RawNormWitness.sourceDeletionSlot : ℕ → Prop
+'Project.RawNormWitness.sourceDeletionSlot' does not depend on any axioms
+def Project.RawNormWitness.sourceDeletionSlot : ℕ → Prop :=
+fun epoch =>
+  Membership.mem.{0, 0} Project.RawNormWitness.sourceEnds epoch ∧
+    Eq.{1} (HMod.hMod.{0, 0, 0} (List.idxOf.{0} epoch Project.RawNormWitness.sourceEnds) 2) 1
+Project.RawNormWitness.end40_deletion_slot : Eq.{1} (List.idxOf.{0} 40 Project.RawNormWitness.sourceEnds) 1 ∧
+  Project.RawNormWitness.sourceDeletionSlot 40 ∧ Eq.{1} (40 / 5) 8
+'Project.RawNormWitness.end40_deletion_slot' depends on axioms: [propext, Quot.sound.{u}]
+Project.RawNormWitness.supplied_opportunity : (∀ (j : Fin 8),
+    LE.le.{0} 2 (HSub.hSub.{0, 0, 0} 8 (Project.GaugeWitnessBasic.initial.born j))) ∧
+  LT.lt.{0} 4 8 ∧
+    Eq.{1} 40 (HMul.hMul.{0, 0, 0} 5 8) ∧
+      Eq.{1} (HMod.hMod.{0, 0, 0} 40 5) 0 ∧
+        Eq.{1} (HMod.hMod.{0, 0, 0} 8 2) 0 ∧
+          Eq.{1} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} Project.GaugeWitnessBasic.initial.core) 0
+'Project.RawNormWitness.supplied_opportunity' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.conditional_selector_change : ∀ (admitted : Prop),
+  admitted →
+    Eq.{1}
+        (Project.GaugeWitnessBasic.initial.ids
+          (Project.RawNormWitness.selector Project.GaugeWitnessBasic.initial 8
+            Project.RawNormWitness.eligible_initial_nonempty))
+        0 ∧
+      Eq.{1}
+        (Project.GaugeWitnessBasic.shifted.ids
+          (Project.RawNormWitness.selector Project.GaugeWitnessBasic.shifted 8
+            Project.RawNormWitness.eligible_shifted_nonempty))
+        1
+'Project.RawNormWitness.conditional_selector_change' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Project.RawNormWitness.classCenteredRow : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Fin h → Fin 6 → ℝ
+'Project.RawNormWitness.classCenteredRow' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.RawNormWitness.classCenteredRow : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → Fin h → Fin 6 → ℝ :=
+fun {d h} S j k =>
+  HSub.hSub.{0, 0, 0} (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core j k).parameter
+    (HDiv.hDiv.{0, 0, 0} (∑ l, (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} S.core j l).parameter) 6)
+@Project.RawNormWitness.centeredContribution : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → (Fin d → ℝ) → Fin h → Fin 6 → ℝ
+'Project.RawNormWitness.centeredContribution' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.RawNormWitness.centeredContribution : {d h : ℕ} →
+  Project.GaugeTranslationSource.SourceState d h → (Fin d → ℝ) → Fin h → Fin 6 → ℝ :=
+fun {d h} S x j k =>
+  HMul.hMul.{0, 0, 0}
+    (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+      (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} S.core j))
+    (Project.RawNormWitness.classCenteredRow S j k)
+Project.RawNormWitness.q_sum_zero : Eq.{1} (∑ k, Project.GaugeWitnessBasic.q k) 0
+'Project.RawNormWitness.q_sum_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.coefficient_positive : ∀ (j : Fin 8), LT.lt.{0} 0 (Project.GaugeWitnessBasic.coefficient j)
+'Project.RawNormWitness.coefficient_positive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.initial_activation : ∀ (x : Fin 5 → ℝ) (j : Fin 8),
+  Eq.{1}
+    (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+      (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} Project.GaugeWitnessBasic.initial.core j))
+    Project.GaugeWitnessBasic.tau
+'Project.RawNormWitness.initial_activation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.initial_centeredRow : ∀ (j : Fin 8) (k : Fin 6),
+  Eq.{1} (Project.RawNormWitness.classCenteredRow Project.GaugeWitnessBasic.initial j k)
+    (HMul.hMul.{0, 0, 0} (Project.GaugeWitnessBasic.coefficient j) (Project.GaugeWitnessBasic.q k))
+'Project.RawNormWitness.initial_centeredRow' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.shifted_centeredRow : ∀ (j : Fin 8) (k : Fin 6),
+  Eq.{1} (Project.RawNormWitness.classCenteredRow Project.GaugeWitnessBasic.shifted j k)
+    (HMul.hMul.{0, 0, 0} (Project.GaugeWitnessBasic.coefficient j) (Project.GaugeWitnessBasic.q k))
+'Project.RawNormWitness.shifted_centeredRow' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.initial_centeredContribution : ∀ (x : Fin 5 → ℝ) (j : Fin 8) (k : Fin 6),
+  Eq.{1} (Project.RawNormWitness.centeredContribution Project.GaugeWitnessBasic.initial x j k)
+    (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} Project.GaugeWitnessBasic.tau (Project.GaugeWitnessBasic.coefficient j))
+      (Project.GaugeWitnessBasic.q k))
+'Project.RawNormWitness.initial_centeredContribution' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.shifted_centeredContribution : ∀ (x : Fin 5 → ℝ) (j : Fin 8) (k : Fin 6),
+  Eq.{1} (Project.RawNormWitness.centeredContribution Project.GaugeWitnessBasic.shifted x j k)
+    (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} Project.GaugeWitnessBasic.tau (Project.GaugeWitnessBasic.coefficient j))
+      (Project.GaugeWitnessBasic.q k))
+'Project.RawNormWitness.shifted_centeredContribution' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.RawNormWitness.all_units_active_centered : ∀ (x : Fin 5 → ℝ) (j : Fin 8),
+  Ne.{1} (fun k => Project.RawNormWitness.centeredContribution Project.GaugeWitnessBasic.initial x j k) 0 ∧
+    Ne.{1} (fun k => Project.RawNormWitness.centeredContribution Project.GaugeWitnessBasic.shifted x j k) 0
+'Project.RawNormWitness.all_units_active_centered' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.f : ℝ → ℝ
+'Project.SixClassWitnessCE.f' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.SixClassWitnessCE.f : ℝ → ℝ :=
+fun u =>
+  Real.log
+    (HAdd.hAdd.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} 1 (Real.exp (HMul.hMul.{0, 0, 0} (-2) u)))
+      (HMul.hMul.{0, 0, 0} 4 (Real.exp (Neg.neg.{0} u))))
+Project.SixClassWitnessCE.f_strictAnti : StrictAnti.{0, 0} Project.SixClassWitnessCE.f
+'Project.SixClassWitnessCE.f_strictAnti' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.crossEntropy_q : ∀ (u : ℝ),
+  Eq.{1} (Project.NeuralGradients.crossEntropy.{0} (fun k => HMul.hMul.{0, 0, 0} u (Project.GaugeWitnessBasic.q k)) 0)
+    (Project.SixClassWitnessCE.f u)
+'Project.SixClassWitnessCE.crossEntropy_q' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.coefficient_sum : Eq.{1} (∑ j, Project.GaugeWitnessBasic.coefficient j) 21
+'Project.SixClassWitnessCE.coefficient_sum' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.surviving_coefficient_sum : ∀ (r : Fin 8),
+  Eq.{1} (∑ j, Project.GaugeWitnessBasic.coefficient (r.succAbove j))
+    (HSub.hSub.{0, 0, 0} 21 (Project.GaugeWitnessBasic.coefficient r))
+'Project.SixClassWitnessCE.surviving_coefficient_sum' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.coefficient_positive : ∀ (r : Fin 8), LT.lt.{0} 0 (Project.GaugeWitnessBasic.coefficient r)
+'Project.SixClassWitnessCE.coefficient_positive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.initial_activation : ∀ (x : Fin 5 → ℝ) (j : Fin 8),
+  Eq.{1}
+    (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+      (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} Project.GaugeWitnessBasic.initial.core j))
+    Project.GaugeWitnessBasic.tau
+'Project.SixClassWitnessCE.initial_activation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.deleted_activation : ∀ (x : Fin 5 → ℝ) (r : Fin 8) (j : Fin 7),
+  Eq.{1}
+    (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+      (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0}
+        (Project.StableIdDeletion.physicalDelete Project.GaugeWitnessBasic.initial r).core j))
+    Project.GaugeWitnessBasic.tau
+'Project.SixClassWitnessCE.deleted_activation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.initial_logits : ∀ (x : Fin 5 → ℝ),
+  Eq.{1}
+    (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} Project.GaugeWitnessBasic.initial.core
+      (Project.NeuralGradients.augment.{0} x))
+    fun k => HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} 21 Project.GaugeWitnessBasic.tau) (Project.GaugeWitnessBasic.q k)
+'Project.SixClassWitnessCE.initial_logits' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.deleted_logits : ∀ (x : Fin 5 → ℝ) (r : Fin 8),
+  Eq.{1}
+    (Project.DuplicationConjugacy.stateLogits.{0, 0, 0}
+      (Project.StableIdDeletion.physicalDelete Project.GaugeWitnessBasic.initial r).core
+      (Project.NeuralGradients.augment.{0} x))
+    fun k =>
+    HMul.hMul.{0, 0, 0}
+      (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} 21 (Project.GaugeWitnessBasic.coefficient r))
+        Project.GaugeWitnessBasic.tau)
+      (Project.GaugeWitnessBasic.q k)
+'Project.SixClassWitnessCE.deleted_logits' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.initial_rowCE : ∀ (x : Fin 5 → ℝ),
+  Eq.{1} (Project.DeletionEndpoints.rowCE Project.GaugeWitnessBasic.initial x 0)
+    (Project.SixClassWitnessCE.f (HMul.hMul.{0, 0, 0} 21 Project.GaugeWitnessBasic.tau))
+'Project.SixClassWitnessCE.initial_rowCE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.deleted_rowCE : ∀ (x : Fin 5 → ℝ) (r : Fin 8),
+  Eq.{1}
+    (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete Project.GaugeWitnessBasic.initial r) x 0)
+    (Project.SixClassWitnessCE.f
+      (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} 21 (Project.GaugeWitnessBasic.coefficient r))
+        Project.GaugeWitnessBasic.tau))
+'Project.SixClassWitnessCE.deleted_rowCE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.deleted_zero_rowCE : ∀ (x : Fin 5 → ℝ),
+  Eq.{1}
+    (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete Project.GaugeWitnessBasic.initial 0) x 0)
+    (Project.SixClassWitnessCE.f (HMul.hMul.{0, 0, 0} 20 Project.GaugeWitnessBasic.tau))
+'Project.SixClassWitnessCE.deleted_zero_rowCE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.deleted_one_rowCE : ∀ (x : Fin 5 → ℝ),
+  Eq.{1}
+    (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete Project.GaugeWitnessBasic.initial 1) x 0)
+    (Project.SixClassWitnessCE.f (HMul.hMul.{0, 0, 0} 19 Project.GaugeWitnessBasic.tau))
+'Project.SixClassWitnessCE.deleted_one_rowCE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.deleted_other_rowCE : ∀ (x : Fin 5 → ℝ) (r : Fin 8),
+  Ne.{1} r 0 →
+    Ne.{1} r 1 →
+      Eq.{1}
+        (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete Project.GaugeWitnessBasic.initial r) x
+          0)
+        (Project.SixClassWitnessCE.f (HMul.hMul.{0, 0, 0} 18 Project.GaugeWitnessBasic.tau))
+'Project.SixClassWitnessCE.deleted_other_rowCE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.repeated_batchMean_constant : ∀ (n : ℕ) (hn : LT.lt.{0} 0 n) (v : ℝ),
+  Eq.{1} (Project.DeletionEndpoints.batchMean (Project.GaugeWitnessBasic.repeatedEvaluation n hn) fun x => v) v
+'Project.SixClassWitnessCE.repeated_batchMean_constant' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.SixClassWitnessCE.initial_meanCE : ∀ (n : ℕ) (hn : LT.lt.{0} 0 n),
+  Eq.{1}
+    (Project.DeletionEndpoints.meanCE Project.GaugeWitnessBasic.initial
+      (Project.GaugeWitnessBasic.repeatedEvaluation n hn))
+    (Project.SixClassWitnessCE.f (HMul.hMul.{0, 0, 0} 21 Project.GaugeWitnessBasic.tau))
+'Project.SixClassWitnessCE.initial_meanCE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.deleted_meanCE : ∀ (n : ℕ) (hn : LT.lt.{0} 0 n) (r : Fin 8),
+  Eq.{1}
+    (Project.DeletionEndpoints.meanCE (Project.StableIdDeletion.physicalDelete Project.GaugeWitnessBasic.initial r)
+      (Project.GaugeWitnessBasic.repeatedEvaluation n hn))
+    (Project.SixClassWitnessCE.f
+      (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} 21 (Project.GaugeWitnessBasic.coefficient r))
+        Project.GaugeWitnessBasic.tau))
+'Project.SixClassWitnessCE.deleted_meanCE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.immediate_rows_formula : ∀ (n : ℕ) (hn : LT.lt.{0} 0 n) (r : Fin 8)
+  (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} (Project.GaugeWitnessBasic.repeatedEvaluation n hn))),
+  Eq.{1}
+    (Project.DeletionEndpoints.immediateRows Project.GaugeWitnessBasic.initial
+      (Project.GaugeWitnessBasic.repeatedEvaluation n hn) r i)
+    (HSub.hSub.{0, 0, 0}
+      (Project.SixClassWitnessCE.f
+        (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} 21 (Project.GaugeWitnessBasic.coefficient r))
+          Project.GaugeWitnessBasic.tau))
+      (Project.SixClassWitnessCE.f (HMul.hMul.{0, 0, 0} 21 Project.GaugeWitnessBasic.tau)))
+'Project.SixClassWitnessCE.immediate_rows_formula' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.immediate_means_formula : ∀ (n : ℕ) (hn : LT.lt.{0} 0 n) (r : Fin 8),
+  Eq.{1}
+    (Project.DeletionEndpoints.immediateMeans Project.GaugeWitnessBasic.initial
+      (Project.GaugeWitnessBasic.repeatedEvaluation n hn) r)
+    (HSub.hSub.{0, 0, 0}
+      (Project.SixClassWitnessCE.f
+        (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} 21 (Project.GaugeWitnessBasic.coefficient r))
+          Project.GaugeWitnessBasic.tau))
+      (Project.SixClassWitnessCE.f (HMul.hMul.{0, 0, 0} 21 Project.GaugeWitnessBasic.tau)))
+'Project.SixClassWitnessCE.immediate_means_formula' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.immediate_means_positive : ∀ (n : ℕ) (hn : LT.lt.{0} 0 n) (r : Fin 8),
+  LT.lt.{0} 0
+    (Project.DeletionEndpoints.immediateMeans Project.GaugeWitnessBasic.initial
+      (Project.GaugeWitnessBasic.repeatedEvaluation n hn) r)
+'Project.SixClassWitnessCE.immediate_means_positive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.immediate_means_strict : ∀ (n : ℕ) (hn : LT.lt.{0} 0 n),
+  LT.lt.{0}
+    (Project.DeletionEndpoints.immediateMeans Project.GaugeWitnessBasic.initial
+      (Project.GaugeWitnessBasic.repeatedEvaluation n hn) 0)
+    (Project.DeletionEndpoints.immediateMeans Project.GaugeWitnessBasic.initial
+      (Project.GaugeWitnessBasic.repeatedEvaluation n hn) 1)
+'Project.SixClassWitnessCE.immediate_means_strict' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.immediate_other_formula : ∀ (n : ℕ) (hn : LT.lt.{0} 0 n) (r : Fin 8),
+  Ne.{1} r 0 →
+    Ne.{1} r 1 →
+      Eq.{1}
+        (Project.DeletionEndpoints.immediateMeans Project.GaugeWitnessBasic.initial
+          (Project.GaugeWitnessBasic.repeatedEvaluation n hn) r)
+        (HSub.hSub.{0, 0, 0} (Project.SixClassWitnessCE.f (HMul.hMul.{0, 0, 0} 18 Project.GaugeWitnessBasic.tau))
+          (Project.SixClassWitnessCE.f (HMul.hMul.{0, 0, 0} 21 Project.GaugeWitnessBasic.tau)))
+'Project.SixClassWitnessCE.immediate_other_formula' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SixClassWitnessCE.evaluation_immediate_strict : LT.lt.{0} 0
+    (Project.DeletionEndpoints.immediateMeans Project.GaugeWitnessBasic.initial Project.GaugeWitnessBasic.evaluation
+      0) ∧
+  LT.lt.{0}
+    (Project.DeletionEndpoints.immediateMeans Project.GaugeWitnessBasic.initial Project.GaugeWitnessBasic.evaluation 0)
+    (Project.DeletionEndpoints.immediateMeans Project.GaugeWitnessBasic.initial Project.GaugeWitnessBasic.evaluation 1)
+'Project.SixClassWitnessCE.evaluation_immediate_strict' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.SixClassWitnessCE.evaluation_all_immediate_positive : ∀ (r : Fin 8),
+  LT.lt.{0} 0
+    (Project.DeletionEndpoints.immediateMeans Project.GaugeWitnessBasic.initial Project.GaugeWitnessBasic.evaluation r)
+'Project.SixClassWitnessCE.evaluation_all_immediate_positive' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.SelectorGaugeCounterexample.witnessId : Fin 8 →
+  Project.DeletionEndpoints.OriginalId Project.GaugeWitnessBasic.initial
+'Project.SelectorGaugeCounterexample.witnessId' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.SelectorGaugeCounterexample.witnessId : Fin 8 →
+  Project.DeletionEndpoints.OriginalId Project.GaugeWitnessBasic.initial :=
+fun r => Subtype.mk.{1} (Project.GaugeWitnessBasic.initial.ids r) ⋯
+Project.SelectorGaugeCounterexample.witnessId_value : ∀ (r : Fin 8),
+  Eq.{1} ↑(Project.SelectorGaugeCounterexample.witnessId r) ↑r
+'Project.SelectorGaugeCounterexample.witnessId_value' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.SelectorGaugeCounterexample.stable_delete_at : ∀ (r : Fin 8),
+  Eq.{1}
+    (Project.StableIdDeletion.deleteById Project.GaugeWitnessBasic.initial
+      ↑(Project.SelectorGaugeCounterexample.witnessId r) ⋯)
+    (Project.StableIdDeletion.physicalDelete Project.GaugeWitnessBasic.initial r)
+'Project.SelectorGaugeCounterexample.stable_delete_at' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.SelectorGaugeCounterexample.stable_immediate_rows : ∀ (E : Project.GaugeTranslationSource.SourceBatch 5)
+  (r : Fin 8),
+  Eq.{1}
+    (Project.DeletionEndpoints.stableImmediateRows Project.GaugeWitnessBasic.initial E
+      (Project.SelectorGaugeCounterexample.witnessId r))
+    (Project.DeletionEndpoints.immediateRows Project.GaugeWitnessBasic.initial E r)
+'Project.SelectorGaugeCounterexample.stable_immediate_rows' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.SelectorGaugeCounterexample.stable_immediate_means : ∀ (E : Project.GaugeTranslationSource.SourceBatch 5)
+  (r : Fin 8),
+  Eq.{1}
+    (Project.DeletionEndpoints.stableImmediateMeans Project.GaugeWitnessBasic.initial E
+      (Project.SelectorGaugeCounterexample.witnessId r))
+    (Project.DeletionEndpoints.immediateMeans Project.GaugeWitnessBasic.initial E r)
+'Project.SelectorGaugeCounterexample.stable_immediate_means' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.SelectorGaugeCounterexample.stable_immediate_formula : ∀ (n : ℕ) (hn : LT.lt.{0} 0 n) (r : Fin 8),
+  Eq.{1}
+    (Project.DeletionEndpoints.stableImmediateMeans Project.GaugeWitnessBasic.initial
+      (Project.GaugeWitnessBasic.repeatedEvaluation n hn) (Project.SelectorGaugeCounterexample.witnessId r))
+    (HSub.hSub.{0, 0, 0}
+      (Project.SixClassWitnessCE.f
+        (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} 21 (Project.GaugeWitnessBasic.coefficient r))
+          Project.GaugeWitnessBasic.tau))
+      (Project.SixClassWitnessCE.f (HMul.hMul.{0, 0, 0} 21 Project.GaugeWitnessBasic.tau)))
+'Project.SelectorGaugeCounterexample.stable_immediate_formula' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.SelectorGaugeCounterexample.stable_immediate_strict : ∀ (n : ℕ) (hn : LT.lt.{0} 0 n),
+  LT.lt.{0} 0
+      (Project.DeletionEndpoints.stableImmediateMeans Project.GaugeWitnessBasic.initial
+        (Project.GaugeWitnessBasic.repeatedEvaluation n hn) (Project.SelectorGaugeCounterexample.witnessId 0)) ∧
+    LT.lt.{0}
+      (Project.DeletionEndpoints.stableImmediateMeans Project.GaugeWitnessBasic.initial
+        (Project.GaugeWitnessBasic.repeatedEvaluation n hn) (Project.SelectorGaugeCounterexample.witnessId 0))
+      (Project.DeletionEndpoints.stableImmediateMeans Project.GaugeWitnessBasic.initial
+        (Project.GaugeWitnessBasic.repeatedEvaluation n hn) (Project.SelectorGaugeCounterexample.witnessId 1))
+'Project.SelectorGaugeCounterexample.stable_immediate_strict' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.SelectorGaugeCounterexample.stable_all_immediate_positive : ∀ (n : ℕ) (hn : LT.lt.{0} 0 n) (r : Fin 8),
+  LT.lt.{0} 0
+    (Project.DeletionEndpoints.stableImmediateMeans Project.GaugeWitnessBasic.initial
+      (Project.GaugeWitnessBasic.repeatedEvaluation n hn) (Project.SelectorGaugeCounterexample.witnessId r))
+'Project.SelectorGaugeCounterexample.stable_all_immediate_positive' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.SelectorGaugeCounterexample.fixed_id_endpoints : ∀ (B : ℕ → Project.GaugeTranslationSource.SourceBatch 5)
+  (K : ℕ) (E : Project.GaugeTranslationSource.SourceBatch 5),
+  Project.DeletionSource.EndpointInvariance Project.GaugeWitnessBasic.shift B Project.GaugeWitnessBasic.initial K E
+'Project.SelectorGaugeCounterexample.fixed_id_endpoints' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.SelectorGaugeCounterexample.fixed_id_source_prefix : ∀ (B : ℕ → Project.GaugeTranslationSource.SourceBatch 5)
+  (K : ℕ),
+  LE.le.{0} K Project.GaugeTranslationSource.int64Max →
+    ∀ (E : Project.GaugeTranslationSource.SourceBatch 5) (t : ℕ),
+      LE.le.{0} t K →
+        Project.DeletionSource.EndpointInvariance Project.GaugeWitnessBasic.shift B Project.GaugeWitnessBasic.initial t
+            E ∧
+          (∀ (j : Project.DeletionEndpoints.OriginalId Project.GaugeWitnessBasic.initial),
+              Project.GaugeTranslationSource.SourceValid
+                  (Project.StableIdDeletion.deleteById Project.GaugeWitnessBasic.initial ↑j ⋯) ∧
+                Project.GaugeTranslationSource.SourceValid
+                    (Project.DeletionEndpoints.fullContinuation B Project.GaugeWitnessBasic.initial t) ∧
+                  Project.GaugeTranslationSource.SourceValid
+                    (Project.DeletionEndpoints.recoveredById B Project.GaugeWitnessBasic.initial j t)) ∧
+            ∀ (j : Project.DeletionEndpoints.OriginalId Project.GaugeWitnessBasic.initial),
+              Project.GaugeTranslationSource.SourceValid
+                  (Project.StableIdDeletion.deleteById Project.GaugeWitnessBasic.shifted ↑j ⋯) ∧
+                Project.GaugeTranslationSource.SourceValid
+                    (Project.DeletionEndpoints.fullContinuation B Project.GaugeWitnessBasic.shifted t) ∧
+                  Project.GaugeTranslationSource.SourceValid
+                    (Project.DeletionEndpoints.recoveredById B Project.GaugeWitnessBasic.shifted j t)
+'Project.SelectorGaugeCounterexample.fixed_id_source_prefix' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.SelectorGaugeCounterexample.selected_immediate_strict : LT.lt.{0}
+  (Project.DeletionEndpoints.stableImmediateMeans Project.GaugeWitnessBasic.initial Project.GaugeWitnessBasic.evaluation
+    (Project.SelectorGaugeCounterexample.witnessId
+      (Project.RawNormWitness.selector Project.GaugeWitnessBasic.initial 8
+        Project.RawNormWitness.eligible_initial_nonempty)))
+  (Project.DeletionEndpoints.stableImmediateMeans Project.GaugeWitnessBasic.shifted Project.GaugeWitnessBasic.evaluation
+    (Project.SelectorGaugeCounterexample.witnessId
+      (Project.RawNormWitness.selector Project.GaugeWitnessBasic.shifted 8
+        Project.RawNormWitness.eligible_shifted_nonempty)))
+'Project.SelectorGaugeCounterexample.selected_immediate_strict' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Project.SelectorGaugeCounterexample.dg3_supplied_state : ∀ (admitted : Prop),
+  admitted →
+    ∀ (B : ℕ → Project.GaugeTranslationSource.SourceBatch 5) (K : ℕ),
+      LE.le.{0} K Project.GaugeTranslationSource.int64Max →
+        Project.GaugeTranslationSource.SourceValid Project.GaugeWitnessBasic.initial ∧
+          Project.GaugeTranslationSource.SourceValid Project.GaugeWitnessBasic.shifted ∧
+            Project.RawNormWitness.sourceDeletionSlot 40 ∧
+              Eq.{1} (40 / 5) 8 ∧
+                (∀ (j : Fin 8), LE.le.{0} 2 (HSub.hSub.{0, 0, 0} 8 (Project.GaugeWitnessBasic.initial.born j))) ∧
+                  LT.lt.{0} 4 8 ∧
+                    (∀ (j : Fin 8),
+                        Eq.{1} (Project.RawNormWitness.rawSquaredNorm Project.GaugeWitnessBasic.initial j)
+                          (ite.{1} (Eq.{1} j 0) 2 (ite.{1} (Eq.{1} j 1) 8 18))) ∧
+                      (∀ (j : Fin 8),
+                          Eq.{1} (Project.RawNormWitness.rawSquaredNorm Project.GaugeWitnessBasic.shifted j)
+                            (ite.{1} (Eq.{1} j 0) 26 (ite.{1} (Eq.{1} j 1) 8 18))) ∧
+                        Eq.{1}
+                            (Project.GaugeWitnessBasic.initial.ids
+                              (Project.RawNormWitness.selector Project.GaugeWitnessBasic.initial 8
+                                Project.RawNormWitness.eligible_initial_nonempty))
+                            0 ∧
+                          Eq.{1}
+                              (Project.GaugeWitnessBasic.shifted.ids
+                                (Project.RawNormWitness.selector Project.GaugeWitnessBasic.shifted 8
+                                  Project.RawNormWitness.eligible_shifted_nonempty))
+                              1 ∧
+                            (∀ (x : Fin 5 → ℝ) (j : Fin 8),
+                                Ne.{1}
+                                    (fun k =>
+                                      Project.RawNormWitness.centeredContribution Project.GaugeWitnessBasic.initial x j
+                                        k)
+                                    0 ∧
+                                  Ne.{1}
+                                    (fun k =>
+                                      Project.RawNormWitness.centeredContribution Project.GaugeWitnessBasic.shifted x j
+                                        k)
+                                    0) ∧
+                              (LT.lt.{0} 0
+                                    (Project.DeletionEndpoints.stableImmediateMeans Project.GaugeWitnessBasic.initial
+                                      Project.GaugeWitnessBasic.evaluation
+                                      (Project.SelectorGaugeCounterexample.witnessId 0)) ∧
+                                  LT.lt.{0}
+                                    (Project.DeletionEndpoints.stableImmediateMeans Project.GaugeWitnessBasic.initial
+                                      Project.GaugeWitnessBasic.evaluation
+                                      (Project.SelectorGaugeCounterexample.witnessId 0))
+                                    (Project.DeletionEndpoints.stableImmediateMeans Project.GaugeWitnessBasic.initial
+                                      Project.GaugeWitnessBasic.evaluation
+                                      (Project.SelectorGaugeCounterexample.witnessId 1))) ∧
+                                Project.DeletionSource.EndpointInvariance Project.GaugeWitnessBasic.shift B
+                                  Project.GaugeWitnessBasic.initial K Project.GaugeWitnessBasic.evaluation
+'Project.SelectorGaugeCounterexample.dg3_supplied_state' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]

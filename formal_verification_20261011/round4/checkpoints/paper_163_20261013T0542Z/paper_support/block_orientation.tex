@@ -1,0 +1,180 @@
+
+\subsection{Rotating a newborn block inside a fixed outgoing subspace}
+\label{sec:block-orientation}
+Coordinatewise Adam depends on the chosen basis. Ling, Sharp, and Jacobson
+explain this dependence and give a vectorwise rotation-equivariant alternative
+\cite{core-vectoradam}; Singh gives an exact positive-epsilon first-step
+rotation defect for factorized models \cite{core-adam-basis}. Here we specialize
+the first-step calculation to a zero-input tanh block, including global
+clipping and inherited optimizer state. Tanh does not have the global
+orthogonal gauge of a bilinear factorization, so the statement below concerns
+insertion and the first update.
+
+Retain the finite nonempty batch, residual matrix $R$, and
+$M=\bar X^TR/N$ above. For $1\le k\le C$, let $D\in\R^{C\times k}$
+have orthonormal columns, let $s>0$, and append incoming weights and biases
+$U=0\in\R^{(d+1)\times k}$ with outgoing rows $sD^T$ and fresh zero
+moments and ages. For $Q\in O(k)$, another birth uses outgoing rows
+$sQ^TD^T$. The two births have the same outgoing subspace, common row norm,
+width, and initial logits. Let $g_{\rm old}$ be the complete old gradient,
+including the output bias. Old moments may be arbitrary finite first moments,
+nonnegative second moments, and arbitrary nonnegative integer local ages,
+identical between the two branches. Assume $0\le\beta_1,\beta_2<1$,
+$\epsilon>0$, clipping threshold $\kappa>0$, and no other optimizer operation.
+Define
+\[
+ G=sMD,\qquad
+ \alpha=\min\left\{1,\frac{\kappa}
+ {\max\bigl(\sqrt{\|g_{\rm old}\|_2^2+\|G\|_F^2},10^{-300}\bigr)}\right\},
+ \qquad \tau=\epsilon/\alpha.
+\]
+For a matrix $A$, write
+\[
+ [\Phi_\tau(A)]_{aj}=\frac{A_{aj}}{|A_{aj}|+\tau},
+ \qquad F_\tau(A)=\sum_{a,j}\frac{A_{aj}^2}{|A_{aj}|+\tau}.
+\]
+
+\begin{proposition}[Common old update and full first-step comparison]
+\label{prop:block-orientation}
+The incoming newborn gradients are $G$ and $GQ$, the outgoing newborn
+gradients vanish, and both branches have the same complete clipping
+multiplier $\alpha>0$. For every learning rate $\eta\ge0$, their old
+parameters, moments, and local ages after one update agree. If $B_{\rm old}$
+is the common normalized old Adam update and $\mathcal L_Q(\eta)$ is the
+mean CE after the complete first step in orientation $Q$, then
+\[
+ \mathcal L_Q'(0)=-\langle g_{\rm old},B_{\rm old}\rangle-F_\tau(GQ),
+ \qquad
+ (\mathcal L_I-\mathcal L_Q)'(0)=F_\tau(GQ)-F_\tau(G).
+\]
+The old parameters may move along these paths.
+\end{proposition}
+\begin{proof}
+The zero incoming block has zero activation and tanh derivative one.
+Equation~\eqref{eq:dup-gradients} therefore gives incoming gradients $GQ$,
+zero outgoing gradients, and the same old gradients in each branch.
+Orthogonality yields $\|GQ\|_F^2=\|G\|_F^2$. The complete gradient norms,
+the norm floor, and the clipping multipliers consequently agree, including
+when clipping is active. Positivity of $\kappa$ and the norm floor gives
+$\alpha>0$.
+
+For an old coordinate with moments $(m,\nu)$ and age $A$, both branches
+compute the same quantities
+\[
+ m^+=\beta_1m+(1-\beta_1)\alpha g,\quad
+ \nu^+=\beta_2\nu+(1-\beta_2)\alpha^2g^2,\quad A^+=A+1,
+\]
+and hence the same
+\[
+ B=\frac{m^+/(1-\beta_1^{A+1})}
+ {\sqrt{\nu^+/(1-\beta_2^{A+1})}+\epsilon}.
+\]
+The denominators are positive. Their old coordinates become $p-\eta B$,
+and the common global step counter also increments equally. Fresh-coordinate
+bias correction gives newborn incoming update $-\eta\Phi_\tau(GQ)$.
+The newborn outgoing block stays fixed because its gradient and moments
+are zero. The chain rule at the common initial predictor now pairs the old
+gradient with $-B_{\rm old}$ and $GQ$ with $-\Phi_\tau(GQ)$.
+Subtracting the two derivatives cancels the old contribution exactly.
+\end{proof}
+
+A positive derivative difference implies
+$\mathcal L_Q(\eta)<\mathcal L_I(\eta)$ for all sufficiently small positive
+$\eta$, by differentiability and equality at zero. It supplies no uniform
+numerical step size for arbitrary inherited states. Signed column
+permutations leave $F_\tau$ unchanged; a general rotation need not improve
+it. At fixed initial gradients, $F_\tau(GQ)$ tends to $\|GQ\|_1$ as
+epsilon decreases to zero, with zero entries contributing zero.
+
+\begin{proposition}[A fixed-old block remainder]
+\label{prop:block-remainder}
+For fixed old logits and fixed orthonormal outgoing directions, let $L_D(U)$
+be the mean CE of logits
+$z_i(U)=z_{{\rm old},i}+sD\tanh(U^T\bar x_i)$, and set
+\[
+ A_X=N^{-1}\sum_i\|\bar x_i\|_2^2,\qquad
+ H_{\rm block}=A_X\left(\frac{s^2}{2}
+                 +\frac{4\sqrt2s}{3\sqrt3}\right).
+\]
+Its Hessian in the incoming block has operator norm at most $H_{\rm block}$
+everywhere. For $\Psi_Q=\Phi_\tau(GQ)$ and all $\eta\ge0$,
+\[
+ \left|L_{DQ}(-\eta\Psi_Q)-L_{DQ}(0)+\eta F_\tau(GQ)\right|
+ \le \tfrac12 H_{\rm block}\eta^2\|\Psi_Q\|_F^2.
+\]
+This bound fixes old logits and outgoing directions.
+\end{proposition}
+\begin{proof}
+For one example and an incoming perturbation $E$, put $a=E^T\bar x_i$,
+$h=\tanh(U^T\bar x_i)$, $p=\operatorname{softmax}(z_i)$, and $\delta=p-e_y$.
+The second directional derivative is
+\[
+ \bigl(sD\operatorname{diag}(h')a\bigr)^T
+ [\operatorname{diag}(p)-pp^T]
+ \bigl(sD\operatorname{diag}(h')a\bigr)
+ +\sum_j\delta^T(sD_{:j})h_j''a_j^2.
+\]
+For any vector $v$, the softmax covariance quadratic form is the variance
+of its coordinates under $p$. The range bound from
+Proposition~\ref{prop:birth-remainder} gives at most
+$(\max v-\min v)^2/4\le\|v\|_2^2/2$; the last inequality follows from
+$(v_c-v_{c'})^2\le2(v_c^2+v_{c'}^2)$ for distinct maximizing and minimizing
+indices, with zero range immediate. Since $\|D\|_{\rm op}=1$ and
+$|h_j'|\le1$, the first term is bounded by $s^2\|a\|_2^2/2$.
+Each unit column of $D$ has coordinate range at most $\sqrt2$, so
+$|\delta^T(sD_{:j})|\le\sqrt2s$. Together with
+$|h_j''|\le4/(3\sqrt3)$, this bounds the absolute second term by
+$4\sqrt2s\|a\|_2^2/(3\sqrt3)$.
+Finally $\|E^T\bar x_i\|_2^2\le\|E\|_F^2\|\bar x_i\|_2^2$.
+Averaging and the Rayleigh characterization for the symmetric Hessian give
+the operator bound. Integrating the second derivative on the segment
+$-t\eta\Psi_Q$, $0\le t\le1$, gives the displayed remainder.
+\end{proof}
+
+\begin{proposition}[A same-subspace finite-step CE witness]
+\label{prop:block-witness}
+There is a valid three-class initialization with two newborn units for which
+an orthogonal change of outgoing basis, at unchanged subspace, scale, width,
+clipping, and first old update, decreases the CE after one full Adam step
+by more than $0.003018$. The epsilon is $10^{-8}$, clipping threshold is $5$,
+and learning rate is $0.003$.
+\end{proposition}
+\begin{proof}
+Use exactly the batch and old initialization of
+Proposition~\ref{prop:birth-counterexample}, and take $s=1$,
+$D=[q_1,q_2]$ and
+\[
+ Q=\frac1{\sqrt2}\begin{pmatrix}1&-1\\1&1\end{pmatrix},\qquad
+ G=\begin{pmatrix}2&0\\0&1\\0&0\end{pmatrix},\qquad
+ GQ=\begin{pmatrix}\sqrt2&-\sqrt2\\1/\sqrt2&1/\sqrt2\\0&0\end{pmatrix}.
+\]
+Both complete gradient norms are $\sqrt5$, so clipping is inactive.
+All old gradients and updates are zero, as already shown for that
+initialization. For every finite $\tau\ge0$, with zero interpreted by
+continuity,
+\[
+ F_\tau(GQ)=\frac4{\sqrt2+\tau}+\frac1{1/\sqrt2+\tau}
+ >\frac4{2+\tau}+\frac1{1+\tau}=F_\tau(G).
+\]
+Both right-hand denominators strictly decrease under the rotation.
+At $\epsilon=10^{-8}$, the coefficient bounds above give
+$F_\epsilon(GQ)-F_\epsilon(G)\ge3\sqrt2-3-4\epsilon>1.24$.
+Here $A_X=16$ and
+$H_{\rm block}=8+64\sqrt2/(3\sqrt3)<26$.
+The squared update norms are at most $2$ and $4$. Adding the two
+remainders from Proposition~\ref{prop:block-remainder} therefore gives
+\[
+ \mathcal L_I(\eta)-\mathcal L_Q(\eta)
+ >1.24\eta-78\eta^2=0.003018\qquad(\eta=0.003).
+\]
+The old and outgoing newborn updates are zero in this example, so its
+fixed-old paths are the complete ordinary Adam steps.
+\end{proof}
+
+These statements do not assert an all-time tanh symmetry: generally
+$\tanh(AQ)Q^T\ne\tanh(A)$. After the first step, residuals, clipping,
+inherited updates, and outgoing gradients can differ. The derivative
+comparison uses the gradient minibatch; a different evaluation batch pairs
+its own incoming gradient with the training update. The two-unit witness
+therefore supplies neither a later-refit guarantee nor a performance claim
+for larger birth menus. No optimization algorithm over $O(k)$ is proposed.

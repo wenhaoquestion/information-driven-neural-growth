@@ -1,0 +1,467 @@
+@Project.FiniteKLDistortion.scalar_hellinger : ∀ {z : ℝ}, 0 ≤ z → (√z - 1) ^ 2 ≤ z * Real.log z - z + 1
+'Project.FiniteKLDistortion.scalar_hellinger' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.scalar_kl_hellinger : ∀ {a b : ℝ},
+  0 ≤ a → 0 ≤ b → (b = 0 → a = 0) → (√a - √b) ^ 2 ≤ a * Real.log (a / b) - a + b
+'Project.FiniteKLDistortion.scalar_kl_hellinger' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.kl_ge_hellinger : ∀ {Y : Type u_1} [inst : Fintype Y] (P Q : Y → ℝ),
+  Project.FiniteKLDistortion.IsDistribution P →
+    Project.FiniteKLDistortion.IsDistribution Q →
+      Project.FiniteKLDistortion.Dominates Q P →
+        Project.FiniteKLDistortion.hellingerSq P Q ≤ Project.FiniteKLDistortion.kl P Q
+'Project.FiniteKLDistortion.kl_ge_hellinger' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.kl_nonnegative : ∀ {Y : Type u_1} [inst : Fintype Y] (P Q : Y → ℝ),
+  Project.FiniteKLDistortion.IsDistribution P →
+    Project.FiniteKLDistortion.IsDistribution Q →
+      Project.FiniteKLDistortion.Dominates Q P → 0 ≤ Project.FiniteKLDistortion.kl P Q
+'Project.FiniteKLDistortion.kl_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.kl_expansion : ∀ {Y : Type u_1} [inst : Fintype Y] (P Q : Y → ℝ),
+  Project.FiniteKLDistortion.Dominates Q P →
+    Project.FiniteKLDistortion.kl P Q = ∑ y, (Project.FiniteKLDistortion.xlog (P y) - P y * Real.log (Q y))
+'Project.FiniteKLDistortion.kl_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.mass_pos : ∀ {I : Type u_1} (p : I → ℝ) (S : Finset I),
+  (∀ (i : I), 0 < p i) → S.Nonempty → 0 < Project.FiniteKLDistortion.mass p S
+'Project.FiniteKLDistortion.mass_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.centroid_nonnegative : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y] (p : I → ℝ)
+  (P : I → Y → ℝ) (S : Finset I),
+  (∀ (i : I), 0 < p i) →
+    (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ (y : Y), 0 ≤ Project.FiniteKLDistortion.centroid p P S y
+'Project.FiniteKLDistortion.centroid_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.centroid_isDistribution : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y] (p : I → ℝ)
+  (P : I → Y → ℝ) (S : Finset I),
+  (∀ (i : I), 0 < p i) →
+    (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      S.Nonempty → Project.FiniteKLDistortion.IsDistribution (Project.FiniteKLDistortion.centroid p P S)
+'Project.FiniteKLDistortion.centroid_isDistribution' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.centroid_dominates_member : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y] (p : I → ℝ)
+  (P : I → Y → ℝ) (S : Finset I),
+  (∀ (i : I), 0 < p i) →
+    (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ {i : I}, i ∈ S → Project.FiniteKLDistortion.Dominates (Project.FiniteKLDistortion.centroid p P S) (P i)
+'Project.FiniteKLDistortion.centroid_dominates_member' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.centroid_dominated : ∀ {I : Type u_1} {Y : Type u_2} (p : I → ℝ) (P : I → Y → ℝ)
+  (S : Finset I) (Q : Y → ℝ),
+  (∀ i ∈ S, Project.FiniteKLDistortion.Dominates Q (P i)) →
+    Project.FiniteKLDistortion.Dominates Q (Project.FiniteKLDistortion.centroid p P S)
+'Project.FiniteKLDistortion.centroid_dominated' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.centroid_mass : ∀ {I : Type u_1} {Y : Type u_2} (p : I → ℝ) (P : I → Y → ℝ) (S : Finset I),
+  Project.FiniteKLDistortion.mass p S ≠ 0 →
+    ∀ (y : Y),
+      Project.FiniteKLDistortion.mass p S * Project.FiniteKLDistortion.centroid p P S y =
+        Project.FiniteKLDistortion.moment p P S y
+'Project.FiniteKLDistortion.centroid_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.centroid_identity : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y] (p : I → ℝ)
+  (P : I → Y → ℝ) (S : Finset I) (Q : Y → ℝ),
+  (∀ (i : I), 0 < p i) →
+    S.Nonempty →
+      (∀ i ∈ S, Project.FiniteKLDistortion.Dominates Q (P i)) →
+        ∑ i ∈ S, p i * Project.FiniteKLDistortion.kl (P i) Q =
+          Project.FiniteKLDistortion.cellDistortion p P S +
+            Project.FiniteKLDistortion.mass p S *
+              Project.FiniteKLDistortion.kl (Project.FiniteKLDistortion.centroid p P S) Q
+'Project.FiniteKLDistortion.centroid_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.kl_self : ∀ {Y : Type u_1} [inst : Fintype Y] (P : Y → ℝ),
+  Project.FiniteKLDistortion.kl P P = 0
+'Project.FiniteKLDistortion.kl_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.cellDistortion_eq_kl : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y] (p : I → ℝ)
+  (P : I → Y → ℝ) (S : Finset I),
+  (∀ (i : I), 0 < p i) →
+    (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      Project.FiniteKLDistortion.cellDistortion p P S =
+        ∑ i ∈ S, p i * Project.FiniteKLDistortion.kl (P i) (Project.FiniteKLDistortion.centroid p P S)
+'Project.FiniteKLDistortion.cellDistortion_eq_kl' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.cellDistortion_nonnegative : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y] (p : I → ℝ)
+  (P : I → Y → ℝ) (S : Finset I),
+  (∀ (i : I), 0 < p i) →
+    (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) → 0 ≤ Project.FiniteKLDistortion.cellDistortion p P S
+'Project.FiniteKLDistortion.cellDistortion_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.centroid_minimizes : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y] (p : I → ℝ)
+  (P : I → Y → ℝ) (S : Finset I) (Q : Y → ℝ),
+  (∀ (i : I), 0 < p i) →
+    (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      Project.FiniteKLDistortion.IsDistribution Q →
+        (∀ i ∈ S, Project.FiniteKLDistortion.Dominates Q (P i)) →
+          Project.FiniteKLDistortion.cellDistortion p P S ≤ ∑ i ∈ S, p i * Project.FiniteKLDistortion.kl (P i) Q
+'Project.FiniteKLDistortion.centroid_minimizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.normalizedWeights_sum : ∀ {I : Type u_1} (p : I → ℝ) (S : Finset I),
+  (∀ (i : I), 0 < p i) → S.Nonempty → ∑ i, Project.FiniteKLDistortion.normalizedWeights p S i = 1
+'Project.FiniteKLDistortion.normalizedWeights_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.labelDistortion_eq_entropy : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y] (p : I → ℝ)
+  (P : I → Y → ℝ) (S : Finset I),
+  (∀ (i : I), 0 < p i) →
+    (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      S.Nonempty →
+        ∀ (y : Y),
+          Project.FiniteKLDistortion.labelDistortion p P S y =
+            Project.FiniteKLDistortion.mass p S *
+              Project.EntropyPerturbation.entropy (Project.FiniteKLDistortion.normalizedWeights p S) fun i =>
+                √(P (↑i) y)
+'Project.FiniteKLDistortion.labelDistortion_eq_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.labelDistortion_nonnegative : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y] (p : I → ℝ)
+  (P : I → Y → ℝ) (S : Finset I),
+  (∀ (i : I), 0 < p i) →
+    (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ (y : Y), 0 ≤ Project.FiniteKLDistortion.labelDistortion p P S y
+'Project.FiniteKLDistortion.labelDistortion_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.mass_le_one : ∀ {I : Type u_1} [inst : Fintype I] (p : I → ℝ) (S : Finset I),
+  (∀ (i : I), 0 < p i) → ∑ i, p i = 1 → Project.FiniteKLDistortion.mass p S ≤ 1
+'Project.FiniteKLDistortion.mass_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.normalizedWeights_lower_bound : ∀ {I : Type u_1} [inst : Fintype I] (p : I → ℝ)
+  (S : Finset I),
+  (∀ (i : I), 0 < p i) →
+    ∑ i, p i = 1 →
+      S.Nonempty →
+        ∀ {γ : ℝ}, 0 ≤ γ → (∀ (i : I), γ ≤ p i) → ∀ (i : ↥S), γ ≤ Project.FiniteKLDistortion.normalizedWeights p S i
+'Project.FiniteKLDistortion.normalizedWeights_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.label_root_perturbation : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y]
+  [inst_1 : Fintype I] (p : I → ℝ) (P Q : I → Y → ℝ) (S : Finset I),
+  (∀ (i : I), 0 < p i) →
+    ∑ i, p i = 1 →
+      (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+        (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (Q i)) →
+          ∀ {γ : ℝ},
+            0 < γ →
+              γ ≤ 1 →
+                (∀ (i : I), γ ≤ p i) →
+                  ∀ (y : Y),
+                    √(Project.FiniteKLDistortion.labelDistortion p P S y) ≤
+                      √(Project.FiniteKLDistortion.labelDistortion p Q S y) +
+                        √((2 + Real.log (1 / γ)) * ∑ i ∈ S, p i * (√(P i y) - √(Q i y)) ^ 2)
+'Project.FiniteKLDistortion.label_root_perturbation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.root_sum_triangle : ∀ {Y : Type u_1} [inst : Fintype Y] (a b c : Y → ℝ),
+  (∀ (y : Y), 0 ≤ a y) →
+    (∀ (y : Y), 0 ≤ b y) →
+      (∀ (y : Y), 0 ≤ c y) → (∀ (y : Y), √(a y) ≤ √(b y) + √(c y)) → √(∑ y, a y) ≤ √(∑ y, b y) + √(∑ y, c y)
+'Project.FiniteKLDistortion.root_sum_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.cell_root_perturbation : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y]
+  [inst_1 : Fintype I] (p : I → ℝ) (P Q : I → Y → ℝ) (S : Finset I),
+  (∀ (i : I), 0 < p i) →
+    ∑ i, p i = 1 →
+      (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+        (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (Q i)) →
+          ∀ {γ : ℝ},
+            0 < γ →
+              γ ≤ 1 →
+                (∀ (i : I), γ ≤ p i) →
+                  √(Project.FiniteKLDistortion.cellDistortion p P S) ≤
+                    √(Project.FiniteKLDistortion.cellDistortion p Q S) +
+                      √((2 + Real.log (1 / γ)) * ∑ i ∈ S, p i * Project.FiniteKLDistortion.hellingerSq (P i) (Q i))
+'Project.FiniteKLDistortion.cell_root_perturbation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.hellinger_self : ∀ {Y : Type u_1} [inst : Fintype Y] (P : Y → ℝ),
+  Project.FiniteKLDistortion.hellingerSq P P = 0
+'Project.FiniteKLDistortion.hellinger_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.cellDistortion_empty : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y] (p : I → ℝ)
+  (P : I → Y → ℝ), Project.FiniteKLDistortion.cellDistortion p P ∅ = 0
+'Project.FiniteKLDistortion.cellDistortion_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.cellDistortion_singleton : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y]
+  [DecidableEq I] (p : I → ℝ) (P : I → Y → ℝ) (i : I),
+  (∀ (i : I), 0 < p i) → Project.FiniteKLDistortion.cellDistortion p P {i} = 0
+'Project.FiniteKLDistortion.cellDistortion_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.cellDistortion_mono : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y] {p : I → ℝ}
+  {P : I → Y → ℝ},
+  (∀ (i : I), 0 < p i) →
+    (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ {S T : Finset I},
+        S ⊆ T → Project.FiniteKLDistortion.cellDistortion p P S ≤ Project.FiniteKLDistortion.cellDistortion p P T
+'Project.FiniteKLDistortion.cellDistortion_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.replacePosterior_at : ∀ {I : Type u_1} {Y : Type u_2} [inst : DecidableEq I] (P : I → Y → ℝ)
+  (i j : I), Project.FiniteKLDistortion.replacePosterior P i j i = P j
+'Project.FiniteKLDistortion.replacePosterior_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.replacePosterior_ne : ∀ {I : Type u_1} {Y : Type u_2} [inst : DecidableEq I] (P : I → Y → ℝ)
+  (i j k : I), k ≠ i → Project.FiniteKLDistortion.replacePosterior P i j k = P k
+'Project.FiniteKLDistortion.replacePosterior_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.replacePosterior_isDistribution : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y]
+  [inst_1 : DecidableEq I] (P : I → Y → ℝ),
+  (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+    ∀ (i j k : I), Project.FiniteKLDistortion.IsDistribution (Project.FiniteKLDistortion.replacePosterior P i j k)
+'Project.FiniteKLDistortion.replacePosterior_isDistribution' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.replacement_root_perturbation : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y]
+  [inst_1 : Fintype I] [inst_2 : DecidableEq I] (p : I → ℝ) (P : I → Y → ℝ) (S : Finset I) (i j : I),
+  i ∈ S →
+    (∀ (i : I), 0 < p i) →
+      ∑ i, p i = 1 →
+        (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+          ∀ {γ : ℝ},
+            0 < γ →
+              γ ≤ 1 →
+                (∀ (i : I), γ ≤ p i) →
+                  √(Project.FiniteKLDistortion.cellDistortion p P S) ≤
+                    √(Project.FiniteKLDistortion.cellDistortion p (Project.FiniteKLDistortion.replacePosterior P i j)
+                          S) +
+                      √((2 + Real.log (1 / γ)) * p i * Project.FiniteKLDistortion.hellingerSq (P i) (P j))
+'Project.FiniteKLDistortion.replacement_root_perturbation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.weighted_square_lower_bound : ∀ {a b x y z : ℝ},
+  0 < a → 0 < b → a * b / (a + b) * (x - y) ^ 2 ≤ a * (x - z) ^ 2 + b * (y - z) ^ 2
+'Project.FiniteKLDistortion.weighted_square_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.pair_hellinger_lower_bound : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y]
+  [inst_1 : DecidableEq I] (p : I → ℝ) (P : I → Y → ℝ),
+  (∀ (i : I), 0 < p i) →
+    (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ (i j : I),
+        i ≠ j →
+          p i * p j / (p i + p j) * Project.FiniteKLDistortion.hellingerSq (P i) (P j) ≤
+            Project.FiniteKLDistortion.cellDistortion p P {i, j}
+'Project.FiniteKLDistortion.pair_hellinger_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.smaller_weight_hellinger_bound : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y]
+  [inst_1 : DecidableEq I] (p : I → ℝ) (P : I → Y → ℝ),
+  (∀ (i : I), 0 < p i) →
+    (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ (i j : I),
+        i ≠ j →
+          p i ≤ p j →
+            p i * Project.FiniteKLDistortion.hellingerSq (P i) (P j) ≤
+              2 * Project.FiniteKLDistortion.cellDistortion p P {i, j}
+'Project.FiniteKLDistortion.smaller_weight_hellinger_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.artificial_cell_bound : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y]
+  [inst_1 : DecidableEq I] (p : I → ℝ) (P : I → Y → ℝ) (T : Finset I) (i j : I),
+  i ∉ T →
+    j ∈ T →
+      (∀ (i : I), 0 < p i) →
+        (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+          p i ≤ p j →
+            Project.FiniteKLDistortion.cellDistortion p (Project.FiniteKLDistortion.replacePosterior P i j)
+                (insert i T) ≤
+              2 * Project.FiniteKLDistortion.cellDistortion p P T
+'Project.FiniteKLDistortion.artificial_cell_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.FiniteKLDistortion.enlarged_cell_bound : ∀ {I : Type u_1} {Y : Type u_2} [inst : Fintype Y]
+  [inst_1 : Fintype I] [inst_2 : DecidableEq I] (p : I → ℝ) (P : I → Y → ℝ) (T : Finset I) (i j : I),
+  i ∉ T →
+    j ∈ T →
+      (∀ (i : I), 0 < p i) →
+        ∑ i, p i = 1 →
+          (∀ (i : I), Project.FiniteKLDistortion.IsDistribution (P i)) →
+            p i ≤ p j →
+              ∀ {γ : ℝ},
+                0 < γ →
+                  γ ≤ 1 →
+                    (∀ (i : I), γ ≤ p i) →
+                      Project.FiniteKLDistortion.cellDistortion p P (insert i T) ≤
+                        (√(2 * Project.FiniteKLDistortion.cellDistortion p P T) +
+                            √(2 * (2 + Real.log (1 / γ)) * Project.FiniteKLDistortion.cellDistortion p P {i, j})) ^
+                          2
+'Project.FiniteKLDistortion.enlarged_cell_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.pairPartition_parts : ∀ (i j : Fin 4) (hij : i ≠ j),
+  (Project.FourStatePartitions.pairPartition i j hij).parts =
+    insert {i, j} (Finset.image (fun k => {k}) (Finset.univ \ {i, j}))
+'Project.FourStatePartitions.pairPartition_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.pairPartition_card : ∀ (i j : Fin 4) (hij : i ≠ j),
+  (Project.FourStatePartitions.pairPartition i j hij).parts.card = 3
+'Project.FourStatePartitions.pairPartition_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.pair_refines_iff : ∀ (Q : Project.FourStatePartitions.Partition) (i j : Fin 4)
+  (hij : i ≠ j), Project.FourStatePartitions.pairPartition i j hij ≤ Q ↔ Finpartition.part Q i = Finpartition.part Q j
+'Project.FourStatePartitions.pair_refines_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.eq_of_refines_card : ∀ (P Q : Project.FourStatePartitions.Partition),
+  P ≤ Q → P.parts.card = Q.parts.card → P = Q
+'Project.FourStatePartitions.eq_of_refines_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.exists_same_part : ∀ (Q : Project.FourStatePartitions.Partition),
+  Q.parts.card < 4 → ∃ i j, i ≠ j ∧ Finpartition.part Q i = Finpartition.part Q j
+'Project.FourStatePartitions.exists_same_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.three_cells_are_pair : ∀ (Q : Project.FourStatePartitions.Partition),
+  Q.parts.card = 3 → ∃ i j, ∃ (hij : i ≠ j), Q = Project.FourStatePartitions.pairPartition i j hij
+'Project.FourStatePartitions.three_cells_are_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.two_has_three_refinement : ∀ (Q : Project.FourStatePartitions.Partition),
+  Q.parts.card = 2 → ∃ R, R.parts.card = 3 ∧ R ≤ Q
+'Project.FourStatePartitions.two_has_three_refinement' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.top_card : ⊤.parts.card = 1
+'Project.FourStatePartitions.top_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.complete_from_middle : ∀ (Q R : Project.FourStatePartitions.Partition),
+  Q.parts.card = 2 → R.parts.card = 3 → R ≤ Q → ∃ H, ↑H 1 = Q ∧ ↑H 2 = R
+'Project.FourStatePartitions.complete_from_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.two_parts_eq : ∀ (Q : Project.FourStatePartitions.Partition),
+  Q.parts.card = 2 →
+    ∀ (i j : Fin 4),
+      Finpartition.part Q i ≠ Finpartition.part Q j → Q.parts = {Finpartition.part Q i, Finpartition.part Q j}
+'Project.FourStatePartitions.two_parts_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.cutPartition_parts : ∀ (S : Finset (Fin 4)) (hS : S.Nonempty)
+  (hSc : (Finset.univ \ S).Nonempty), (Project.FourStatePartitions.cutPartition S hS hSc).parts = {S, Finset.univ \ S}
+'Project.FourStatePartitions.cutPartition_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.cutPartition_card : ∀ (S : Finset (Fin 4)) (hS : S.Nonempty)
+  (hSc : (Finset.univ \ S).Nonempty), (Project.FourStatePartitions.cutPartition S hS hSc).parts.card = 2
+'Project.FourStatePartitions.cutPartition_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.FourStatePartitions.regroup_exists : ∀ (Q : Project.FourStatePartitions.Partition),
+  Q.parts.card = 2 →
+    ∀ (i j : Fin 4) (hij : i ≠ j),
+      Finpartition.part Q i ≠ Finpartition.part Q j →
+        have S := Finpartition.part Q i;
+        have T := Finpartition.part Q j;
+        ∃ R,
+          R.parts.card = 2 ∧
+            Project.FourStatePartitions.pairPartition i j hij ≤ R ∧
+              ((S.erase i).Nonempty ∧ R.parts = {S.erase i, insert i T} ∨ S.erase i = ∅ ∧ insert i T = Finset.univ)
+'Project.FourStatePartitions.regroup_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassHierarchy.partition_sum : ∀ (Q : Project.SourceMassHierarchy.Partition) (f : Fin 4 → ℝ),
+  ∑ S ∈ Q.parts, ∑ i ∈ S, f i = ∑ i, f i
+'Project.SourceMassHierarchy.partition_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.distribution_le_one : ∀ {Y : Type u_1} [inst : Fintype Y] (P : Y → ℝ),
+  Project.FiniteKLDistortion.IsDistribution P → ∀ (y : Y), P y ≤ 1
+'Project.SourceMassHierarchy.distribution_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.entropy_nonnegative : ∀ {Y : Type u_1} [inst : Fintype Y] (P : Y → ℝ),
+  Project.FiniteKLDistortion.IsDistribution P → 0 ≤ Project.SourceMassHierarchy.entropy P
+'Project.SourceMassHierarchy.entropy_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.baseline_nonnegative : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), 0 < p i) →
+    (∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i)) → 0 ≤ Project.SourceMassHierarchy.baseline p P
+'Project.SourceMassHierarchy.baseline_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.distortion_nonnegative : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), 0 < p i) →
+    (∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ (Q : Project.SourceMassHierarchy.Partition), 0 ≤ Project.SourceMassHierarchy.distortion p P Q
+'Project.SourceMassHierarchy.distortion_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.totalRisk_eq_baseline_add_distortion : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ) (Q : Project.SourceMassHierarchy.Partition),
+  Project.SourceMassHierarchy.totalRisk p P Q =
+    Project.SourceMassHierarchy.baseline p P + Project.SourceMassHierarchy.distortion p P Q
+'Project.SourceMassHierarchy.totalRisk_eq_baseline_add_distortion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.SourceMassHierarchy.flatOptimum_le : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ) (P : Fin 4 → Y → ℝ)
+  (j : Fin 4) (Q : Project.SourceMassHierarchy.AtLevel j),
+  Project.SourceMassHierarchy.flatOptimum p P j ≤ Project.SourceMassHierarchy.distortion p P ↑Q
+'Project.SourceMassHierarchy.flatOptimum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.flatOptimum_attained : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ) (j : Fin 4),
+  ∃ Q, Project.SourceMassHierarchy.distortion p P ↑Q = Project.SourceMassHierarchy.flatOptimum p P j
+'Project.SourceMassHierarchy.flatOptimum_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.flatOptimum_nonnegative : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), 0 < p i) →
+    (∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ (j : Fin 4), 0 ≤ Project.SourceMassHierarchy.flatOptimum p P j
+'Project.SourceMassHierarchy.flatOptimum_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.flatTotalOptimum_eq : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ) (j : Fin 4),
+  Project.SourceMassHierarchy.flatTotalOptimum p P j =
+    Project.SourceMassHierarchy.baseline p P + Project.SourceMassHierarchy.flatOptimum p P j
+'Project.SourceMassHierarchy.flatTotalOptimum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.distortion_eq_pointwise : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), 0 < p i) →
+    (∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ (Q : Project.SourceMassHierarchy.Partition),
+        Project.SourceMassHierarchy.distortion p P Q =
+          ∑ i,
+            p i * Project.FiniteKLDistortion.kl (P i) (Project.FiniteKLDistortion.centroid p P (Finpartition.part Q i))
+'Project.SourceMassHierarchy.distortion_eq_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.distortion_refinement_mono : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), 0 < p i) →
+    (∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ (R Q : Project.SourceMassHierarchy.Partition),
+        R ≤ Q → Project.SourceMassHierarchy.distortion p P R ≤ Project.SourceMassHierarchy.distortion p P Q
+'Project.SourceMassHierarchy.distortion_refinement_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassHierarchy.massFactor_ge_two : ∀ (γ : ℝ), 2 ≤ Project.SourceMassHierarchy.massFactor γ
+'Project.SourceMassHierarchy.massFactor_ge_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.SourceMassHierarchy.source_gamma_le_one : ∀ (p : Fin 4 → ℝ),
+  (∀ (i : Fin 4), 0 < p i) → ∑ i, p i = 1 → ∀ {γ : ℝ}, (∀ (i : Fin 4), γ ≤ p i) → γ ≤ 1
+'Project.SourceMassHierarchy.source_gamma_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.distortion_le_whole_cell : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), 0 < p i) →
+    (∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ (Q : Project.SourceMassHierarchy.Partition),
+        Project.SourceMassHierarchy.distortion p P Q ≤ Project.FiniteKLDistortion.cellDistortion p P Finset.univ
+'Project.SourceMassHierarchy.distortion_le_whole_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.choose_two_candidates : ∀ {A r t C : ℝ},
+  0 ≤ A →
+    0 ≤ r →
+      r ≤ A →
+        0 ≤ C →
+          t ≤ 4 * A + 4 * C * r →
+            (r = 0 → t ≤ 2 * A) →
+              A ≤ (2 + 2 * √(1 + C)) * A ∧ A ≤ (2 + 2 * √(1 + C)) * r ∨
+                t ≤ (2 + 2 * √(1 + C)) * A ∧ r ≤ (2 + 2 * √(1 + C)) * r
+'Project.SourceMassHierarchy.choose_two_candidates' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.totalRisk_bound_of_distortion : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), 0 < p i) →
+    (∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ (Q : Project.SourceMassHierarchy.Partition) (j : Fin 4) {K : ℝ},
+        1 ≤ K →
+          Project.SourceMassHierarchy.distortion p P Q ≤ K * Project.SourceMassHierarchy.flatOptimum p P j →
+            Project.SourceMassHierarchy.totalRisk p P Q ≤ K * Project.SourceMassHierarchy.flatTotalOptimum p P j
+'Project.SourceMassHierarchy.totalRisk_bound_of_distortion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.distortion_two_parts : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ) (Q : Project.SourceMassHierarchy.Partition),
+  Q.parts.card = 2 →
+    ∀ (S T : Finset (Fin 4)),
+      Q.parts = {S, T} →
+        Project.SourceMassHierarchy.distortion p P Q =
+          Project.FiniteKLDistortion.cellDistortion p P S + Project.FiniteKLDistortion.cellDistortion p P T
+'Project.SourceMassHierarchy.distortion_two_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.distortion_pair_parts : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), 0 < p i) →
+    ∀ (Q : Project.SourceMassHierarchy.Partition) (i j : Fin 4),
+      i ≠ j →
+        Q.parts = insert {i, j} (Finset.image (fun k => {k}) (Finset.univ \ {i, j})) →
+          Project.SourceMassHierarchy.distortion p P Q = Project.FiniteKLDistortion.cellDistortion p P {i, j}
+'Project.SourceMassHierarchy.distortion_pair_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.regrouping_scalar_bound : ∀ {s t r C v : ℝ},
+  0 ≤ s →
+    0 ≤ t →
+      0 ≤ r → 0 ≤ C → v ≤ s + (√(2 * t) + √(2 * C * r)) ^ 2 → v ≤ 4 * (s + t) + 4 * C * r ∧ (r = 0 → v ≤ 2 * (s + t))
+'Project.SourceMassHierarchy.regrouping_scalar_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.regrouping_distortion_bound : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), 0 < p i) →
+    ∑ i, p i = 1 →
+      (∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i)) →
+        ∀ {γ : ℝ},
+          0 < γ →
+            (∀ (i : Fin 4), γ ≤ p i) →
+              ∀ (Q R : Project.SourceMassHierarchy.Partition),
+                Q.parts.card = 2 →
+                  R.parts.card = 2 →
+                    ∀ (i j : Fin 4),
+                      p i ≤ p j →
+                        Finpartition.part Q i ≠ Finpartition.part Q j →
+                          Q.parts = {Finpartition.part Q i, Finpartition.part Q j} →
+                            ((Finpartition.part Q i).erase i).Nonempty ∧
+                                  R.parts = {(Finpartition.part Q i).erase i, insert i (Finpartition.part Q j)} ∨
+                                (Finpartition.part Q i).erase i = ∅ ∧ insert i (Finpartition.part Q j) = Finset.univ →
+                              Project.SourceMassHierarchy.distortion p P R ≤
+                                  4 * Project.SourceMassHierarchy.distortion p P Q +
+                                    4 * (2 + Real.log (1 / γ)) * Project.FiniteKLDistortion.cellDistortion p P {i, j} ∧
+                                (Project.FiniteKLDistortion.cellDistortion p P {i, j} = 0 →
+                                  Project.SourceMassHierarchy.distortion p P R ≤
+                                    2 * Project.SourceMassHierarchy.distortion p P Q)
+'Project.SourceMassHierarchy.regrouping_distortion_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.minimum_pair_exists : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  (∀ (i : Fin 4), 0 < p i) →
+    ∃ i j,
+      ∃ (_ : i ≠ j),
+        p i ≤ p j ∧ Project.FiniteKLDistortion.cellDistortion p P {i, j} = Project.SourceMassHierarchy.flatOptimum p P 2
+'Project.SourceMassHierarchy.minimum_pair_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.SourceMassHierarchy.source_mass_distortion_hierarchy : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  ∑ i, p i = 1 →
+    (∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ {γ : ℝ},
+        0 < γ →
+          (∀ (i : Fin 4), γ ≤ p i) →
+            ∃ H,
+              Project.SourceMassHierarchy.distortion p P (↑H 1) ≤
+                  Project.SourceMassHierarchy.massFactor γ * Project.SourceMassHierarchy.flatOptimum p P 1 ∧
+                Project.SourceMassHierarchy.distortion p P (↑H 2) ≤
+                  Project.SourceMassHierarchy.massFactor γ * Project.SourceMassHierarchy.flatOptimum p P 2
+'Project.SourceMassHierarchy.source_mass_distortion_hierarchy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.SourceMassHierarchy.source_mass_bound : ∀ {Y : Type u_1} [inst : Fintype Y] (p : Fin 4 → ℝ)
+  (P : Fin 4 → Y → ℝ),
+  ∑ i, p i = 1 →
+    (∀ (i : Fin 4), Project.FiniteKLDistortion.IsDistribution (P i)) →
+      ∀ {γ : ℝ},
+        0 < γ →
+          (∀ (i : Fin 4), γ ≤ p i) →
+            ∃ H,
+              ∀ (j : Fin 4),
+                j = 1 ∨ j = 2 →
+                  Project.SourceMassHierarchy.distortion p P (↑H j) ≤
+                      Project.SourceMassHierarchy.massFactor γ * Project.SourceMassHierarchy.flatOptimum p P j ∧
+                    Project.SourceMassHierarchy.totalRisk p P (↑H j) ≤
+                      Project.SourceMassHierarchy.massFactor γ * Project.SourceMassHierarchy.flatTotalOptimum p P j
+'Project.SourceMassHierarchy.source_mass_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

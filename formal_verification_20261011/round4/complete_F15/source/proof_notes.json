@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "task_id": "R04-F15-DG4-AND-CORPUS01",
+  "role": "proof_author_only_not_independent_reviewer",
+  "author": "/root/dg3_fidelity",
+  "created_at_utc": "2026-10-23T02:59:39.732887+00:00",
+  "status": "source_complete_strict_compilation_passed_pending_independent_review_and_scoped_verification",
+  "claim_id": "F09-round4-DG4",
+  "original_statement": "### DG4 — Centered row norm identity\n\nFor m=mean(v), ||v+a1||^2=||v-m1||^2+6(m+a)^2. Thus centering removes this translation component. This is an algebraic invariant only, with no estimator-quality, controller-adoption or experiment-arm implication.\n\n",
+  "statement_sha256": "5173588f44584490f7c39aad20ad6bb39a3e049a0565091fa714e60ddbf43eac",
+  "independent_original_completion_credit": 0,
+  "existing_original_component_relationship": {
+    "role": "algebraic_component",
+    "source_parent_ids": [
+      "F09-round4-DG3"
+    ],
+    "independent_original_completion_credit": 0,
+    "registered_source_record": true,
+    "counting_note": "Register source record only. All four remain pending; DG4 never independently increments completed-original count."
+  },
+  "no_37_to_38_completion_claim": true,
+  "source": {
+    "path": "formal_verification_20261011/lean/Project/CenteredRowGauge.lean",
+    "sha256": "12b9f6480968e86715358683af679821c96ce32e49594d57114904de8529fd47",
+    "bytes": 2443
+  },
+  "declarations": [
+    {
+      "declaration": "Project.CenteredRowGauge.average_add_const",
+      "kind": "theorem",
+      "module": "Project.CenteredRowGauge",
+      "source": "lean/Project/CenteredRowGauge.lean",
+      "line": 11,
+      "source_sha256": "12b9f6480968e86715358683af679821c96ce32e49594d57114904de8529fd47",
+      "source_signature": "theorem average_add_const (v : Fin 6 → ℝ) (a : ℝ) :\n    average (fun i => v i + a) = average v + a",
+      "signature_origin": "author source signature; actual compiler export/type audit is root responsibility, not claimed here"
+    },
+    {
+      "declaration": "Project.CenteredRowGauge.centered_add_const",
+      "kind": "theorem",
+      "module": "Project.CenteredRowGauge",
+      "source": "lean/Project/CenteredRowGauge.lean",
+      "line": 19,
+      "source_sha256": "12b9f6480968e86715358683af679821c96ce32e49594d57114904de8529fd47",
+      "source_signature": "theorem centered_add_const (v : Fin 6 → ℝ) (a : ℝ) :\n    centered (fun i => v i + a) = centered v",
+      "signature_origin": "author source signature; actual compiler export/type audit is root responsibility, not claimed here"
+    },
+    {
+      "declaration": "Project.CenteredRowGauge.centered_sum_zero",
+      "kind": "theorem",
+      "module": "Project.CenteredRowGauge",
+      "source": "lean/Project/CenteredRowGauge.lean",
+      "line": 26,
+      "source_sha256": "12b9f6480968e86715358683af679821c96ce32e49594d57114904de8529fd47",
+      "source_signature": "theorem centered_sum_zero (v : Fin 6 → ℝ) :\n    (∑ i : Fin 6, centered v i) = 0",
+      "signature_origin": "author source signature; actual compiler export/type audit is root responsibility, not claimed here"
+    },
+    {
+      "declaration": "Project.CenteredRowGauge.translated_norm_sq",
+      "kind": "theorem",
+      "module": "Project.CenteredRowGauge",
+      "source": "lean/Project/CenteredRowGauge.lean",
+      "line": 34,
+      "source_sha256": "12b9f6480968e86715358683af679821c96ce32e49594d57114904de8529fd47",
+      "source_signature": "theorem translated_norm_sq (v : Fin 6 → ℝ) (a : ℝ) :\n    ‖(WithLp.toLp 2 (fun i => v i + a) : EuclideanSpace ℝ (Fin 6))‖ ^ 2 =\n      ‖centered v‖ ^ 2 + 6 * (average v + a) ^ 2",
+      "signature_origin": "author source signature; actual compiler export/type audit is root responsibility, not claimed here"
+    },
+    {
+      "declaration": "Project.CenteredRowGauge.dg4",
+      "kind": "theorem",
+      "module": "Project.CenteredRowGauge",
+      "source": "lean/Project/CenteredRowGauge.lean",
+      "line": 46,
+      "source_sha256": "12b9f6480968e86715358683af679821c96ce32e49594d57114904de8529fd47",
+      "source_signature": "theorem dg4 (v : Fin 6 → ℝ) (a : ℝ) :\n    let m := (∑ i : Fin 6, v i) / 6\n    ‖(WithLp.toLp 2 (fun i => v i + a) : EuclideanSpace ℝ (Fin 6))‖ ^ 2 =\n        ‖(WithLp.toLp 2 (fun i => v i - m) : EuclideanSpace ℝ (Fin 6))‖ ^ 2 +\n          6 * (m + a) ^ 2 ∧\n      centered (fun i => v i + a) = centered v ∧\n      ‖centered (fun i => v i + a)‖ = ‖centered v‖",
+      "signature_origin": "author source signature; actual compiler export/type audit is root responsibility, not claimed here"
+    }
+  ],
+  "authored_theorems": 5,
+  "new_definitions": 0,
+  "existing_dependency_reused": {
+    "declaration": "Project.EndpointSelection.centered_norm_sq",
+    "source": {
+      "path": "formal_verification_20261011/lean/Project/EndpointSelection.lean",
+      "sha256": "8c91808a25d5d6ea2c54d32aa04d91ae1ec7c5d438774cd3015f17951a59cc87",
+      "bytes": 12568
+    },
+    "source_lines": [
+      33,
+      46
+    ],
+    "already_checked_parent": "F09-round3-C4",
+    "use": "Apply the existing identity to translated row v+a, rewrite its centered row and average, then rearrange. No new square expansion or duplicate original-proof credit."
+  },
+  "complete_source_mapping": [
+    {
+      "clause": "m is the arithmetic mean over exactly six classes",
+      "declarations": [
+        "Project.CenteredRowGauge.average_add_const",
+        "Project.CenteredRowGauge.dg4"
+      ],
+      "details": "EndpointSelection.average is sum/N; master theorem writes let m := (sum i:Fin6,v i)/6 explicitly. No arbitrary/free mean assumption."
+    },
+    {
+      "clause": "sum of centered row is zero",
+      "declarations": [
+        "Project.CenteredRowGauge.centered_sum_zero"
+      ],
+      "details": "Unfold existing centered and average; sum(v_i-mean(v)) is sum(v)-6*(sum(v)/6)=0. This is not a premise."
+    },
+    {
+      "clause": "Euclidean square decomposition with exact factor6 for all v,a",
+      "declarations": [
+        "Project.CenteredRowGauge.translated_norm_sq",
+        "Project.CenteredRowGauge.dg4"
+      ],
+      "details": "For all v:Fin6→Real and a:Real, norm(toLp2(v+a))^2=norm(centered(v))^2+6*(average(v)+a)^2. The master writes norm(toLp2(v-m)) literally. EuclideanSpace.real_norm_sq_eq connects the row square sum; EndpointSelection.centered_norm_sq supplies the accepted square algebra."
+    },
+    {
+      "clause": "centering removes class-common translation; centered norm invariant",
+      "declarations": [
+        "Project.CenteredRowGauge.centered_add_const",
+        "Project.CenteredRowGauge.dg4"
+      ],
+      "details": "Equality of centered vectors holds for every real row and shift; master includes both vector equality and its norm equality. No selected witness restriction."
+    }
+  ],
+  "scope_exclusions": [
+    "No estimator-quality or usefulness ordering claim",
+    "No controller adoption, experiment arm or threshold change",
+    "No floating-point execution/refinement or reachability assertion",
+    "No fresh checker execution or dependency rebuild by author",
+    "No canonical registry, existing Lean source or old object edits by author",
+    "No global novelty or exhaustive dedup claim"
+  ],
+  "local_duplication_check": {
+    "scope": "Only EndpointSelection.lean, RawNormWitness.lean and their accepted verified-declaration rows",
+    "finding": "Existing centered_norm_sq handles general finite centering square; average_sub/centered_sub do not by themselves give the exact six-class shifted mean and literal DG4 conjunction. RawNormWitness.shifted_centeredRow is a particular DG3 witness, not arbitrary v. Reuse square lemma and add the missing general-row bridges.",
+    "global_dedup_or_novelty_claim": false
+  },
+  "source_read_ledger": {
+    "scientific_source_context_repeated_from_registered_history": [
+      {
+        "path": "theory_line_20261011/round4/deletion_gauge/SOURCE_INTERFACE.md",
+        "lines": [
+          65,
+          68
+        ],
+        "sha256": "42e27b49ec0f20c3911e6f9cac814fb6807dfd3f0ad29a969d4e472aacf8d8e3"
+      },
+      {
+        "path": "theory_line_20261011/round4/deletion_gauge/PROOF_NOTE.md",
+        "lines": [
+          123,
+          127
+        ],
+        "sha256": "cdb695cc306bc89e3ddcf26789727ee7538e8ec0211488ef1c607cb36dd14b86"
+      }
+    ],
+    "new_scientific_corpus_semantic_lines": 0,
+    "new_semantic_inventory_credit": 0,
+    "Lean_inspection": [
+      {
+        "path": "formal_verification_20261011/lean/Project/EndpointSelection.lean",
+        "lines": [
+          1,
+          250
+        ],
+        "role": "accepted dependency whole module read; reuse focuses lines11-46"
+      },
+      {
+        "path": "formal_verification_20261011/lean/Project/RawNormWitness.lean",
+        "inspection": "narrow name match lines237-260; already read in F14",
+        "role": "distinguish fixed witness from arbitrary-row bridge"
+      }
+    ],
+    "runner_and_authority_reads": [
+      "research/continuous_20261012/CONTROL.json",
+      "research/continuous_20261012/RESUME07_NEXT_STEP_EN.md",
+      "formal_verification_20261011/round4/complete_F15/ADMISSION.json",
+      "formal_verification_20261011/round4/complete_F13/run.py",
+      "formal_verification_20261011/round4/complete_F14/source/supervisor.py",
+      "formal_verification_20261011/round4/complete_F14/source/driver.py:1-3500characters"
+    ],
+    "no_unread_manuscript_or_empirical_payload_opened": true
+  },
+  "strict_attempts": [
+    {
+      "receipt": {
+        "path": "formal_verification_20261011/round4/complete_F15/source/author_runs/strict01/RECEIPT.json",
+        "sha256": "b1d5d4ea6ca490a0add2f4988b9315fe981cdf6150e5488e7b5369bace883bef",
+        "bytes": 13457
+      },
+      "source_snapshot": {
+        "path": "formal_verification_20261011/round4/complete_F15/source/author_runs/strict01/CenteredRowGauge.lean",
+        "sha256": "ad6e3ea7113e05f3c0a6d0f5e61910cb193e8bcd94a4cfef3234d836345f000c",
+        "bytes": 2487
+      },
+      "returncode": 1,
+      "success": false,
+      "elapsed_seconds": 19.169683375002933,
+      "process_reaped": true,
+      "group_absent": null
+    },
+    {
+      "receipt": {
+        "path": "formal_verification_20261011/round4/complete_F15/source/author_runs/strict02/RECEIPT.json",
+        "sha256": "da556ab979b4f1349f37ec6b1e4223e99cd68b411e578282911a12ff64ebe605",
+        "bytes": 13593
+      },
+      "source_snapshot": {
+        "path": "formal_verification_20261011/round4/complete_F15/source/author_runs/strict02/CenteredRowGauge.lean",
+        "sha256": "12b9f6480968e86715358683af679821c96ce32e49594d57114904de8529fd47",
+        "bytes": 2443
+      },
+      "returncode": 0,
+      "success": true,
+      "elapsed_seconds": 7.576505583998369,
+      "process_reaped": true,
+      "group_absent": true
+    }
+  ],
+  "failed_attempt_preserved": {
+    "tag": "strict01",
+    "source_errors": [
+      "Unused PiLp.toLp_apply simp argument (strict warning)",
+      "Literal cast-six vs real-six signature bridge required normal simplification"
+    ],
+    "observer_limitation": "Sandbox PermissionError from /bin/ps; original group_absent=null preserved",
+    "later_reconciliation": {
+      "path": "formal_verification_20261011/round4/complete_F15/source/author_runs/STRICT01_RECONCILIATION.json",
+      "sha256": "e01c35e627aaaafd06fd46fdb43173c685e3339378ea161668049c02b2a9bddb",
+      "bytes": 1539
+    },
+    "later_observation": "Historical PID and group now absent; original start identity was not captured and remains unknown; no signals sent."
+  },
+  "successful_compile": {
+    "path": "formal_verification_20261011/round4/complete_F15/source/author_runs/strict02/RECEIPT.json",
+    "sha256": "da556ab979b4f1349f37ec6b1e4223e99cd68b411e578282911a12ff64ebe605",
+    "bytes": 13593
+  },
+  "emitted_object_parts": [
+    {
+      "path": "formal_verification_20261011/round4/complete_F15/source/author_runs/strict02/CenteredRowGauge.olean",
+      "sha256": "7024be0cadc63d88a6c19982160554097003aac8ce8589d8a0c35f5e29e0ac47",
+      "bytes": 165216
+    }
+  ],
+  "other_emitted_olean_private_server_ir_sig_parts": [],
+  "runtime": {
+    "pinned_Lean_sha256": "1b370cfcbf44e80d1b004ab1b1ab9a4c73951f9f7c242140bcff9bc577576554",
+    "environment_policy_sha256": "074c72642578e1153d8c2a5f37d7b6f0630c3a1787284ce8932b24418e35e68f",
+    "Lean_workers": 1,
+    "warningAsError": true,
+    "autoImplicit": false,
+    "actual_type_axiom_dependency_export": "root pending",
+    "independent_fidelity": "separate reviewer pending"
+  },
+  "accounting": {
+    "allocation_seconds": 200,
+    "compile_receipt_seconds": 26.7461889590013,
+    "process_reconciliation_seconds": 0.04046674999699462,
+    "read_edit_note_and_finalization_reserve_seconds": 30,
+    "conservative_charged_seconds": 60,
+    "prior_F14_review_allocation_separate_and_unchanged": true,
+    "author_fresh_attempts": 0,
+    "author_dependency_rebuilds": 0,
+    "new_object_installation": "Root owns installation; author emitted task-local object only."
+  },
+  "remaining_for_root": [
+    "Independent original-source fidelity review with actual exported types/axioms/dependencies",
+    "Scope fresh validation only under root admission if accepted as genuine new bridge component",
+    "Zero-independent-credit canonical component disposition and immutable package"
+  ]
+}

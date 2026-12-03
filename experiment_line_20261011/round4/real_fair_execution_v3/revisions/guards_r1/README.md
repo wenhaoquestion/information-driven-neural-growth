@@ -1,0 +1,15 @@
+# E16 bounded read/event source delta
+
+Implemented only `bounded_events.py`, `durability.py`, `verified_imports.py`, and `runtime_dependencies.py`. Before snapshots and exact diffs are retained here. This is source-only implementation, not an executable approval.
+
+Journal now checks source/CONTROL/metadata lengths before reading. Sources are capped at2MiB, their first mandatory hash check fixes the byte length for later reads; CONTROL is capped at2MiB; ordinary metadata retains its configured quota, registry/completion2MiB. A bounded limit+1 read and before/after identity checks detect growth. Read/open/stat callbacks retain work observed before rejection. No full source or dependency hash has been dropped.
+
+`CheckedCounters` rejects before assignment outside plain nonnegative integers0..2**256-1 (78decimal digits), or finite nonnegative floats with JSON tokens at most129characters. Pool reset assignments also go through this guard. Output sums are revalidated. Failed counter snapshots retain prior values and mark unknown residual; they cannot become successful receipts. A local emergency write can still fail, leaving the existing intent and outside failure evidence; no saturation or successful dump is promised.
+
+`EventBudget(limits).take(name, amount=1)` charges before work and locks failure on overflow. `snapshot()` returns limits, used and the rejected attempt. It is per-process and creates no lock domain. Exact production event caps and their headroom are in SOURCE_IMPLEMENTATION.json. They are prospective operational ceilings, not guarantees derived from900seconds or observations of an outcome. Root owns polling/read-capability integration. Cleanup must use independent local budgets so exhausted global work budget cannot disable final kill/reap.
+
+NumPy origin verification still rehashes each actual alias row. Names are ASCII at most256characters and valid numpy[.identifier]*, module table length is checked before tuple allocation, final rows are capped at2048per call. Pinned manifest has1125files/67441074B,428NumPy paths and maximum167character path. The exact2048row canonical-list upper size is recorded in the JSON and fits2MiB. Full rows must be separately retained; a small report may contain only their pin/count. Native loader/interpreter/stdlib remain the existing cooperative immutable-startup boundary.
+
+Bootstrap must authenticate bounded_events with the same admission-pinned bytes before loading verified_imports. No guard can self-attest the initial runtime or startup script. Authority/spec, complete finite resource equations, frozen nonlearning fixtures and independent exact review remain root-owned follow-up work. Stage1 admits no target.
+
+All9commands used the existing v2 canonical lease, one at a time. Conservative charge18seconds of180. Four source files were AST parsed; no project/NumPy imports, data, RNG, probes, tests or models were run. Existing E15 files were read only. Full command identifiers and benign missing short filename lookup are recorded in SOURCE_IMPLEMENTATION.json.

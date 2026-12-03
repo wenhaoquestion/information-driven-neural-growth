@@ -1,0 +1,78 @@
+Project.RareSourceRecourse.recoveryError_lower : ∀ (L : ℝ),
+  16 ≤ L → ∀ (g : Fin 3 → Fin 2), Project.RareSourceFamily.rareWeight L ≤ Project.RareSourceRecourse.recoveryError L g
+'Project.RareSourceRecourse.recoveryError_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.recoveryError_attained : ∀ (L : ℝ),
+  Project.RareSourceRecourse.recoveryError L Project.RareSourceRecourse.recoverLeft =
+    Project.RareSourceFamily.rareWeight L
+'Project.RareSourceRecourse.recoveryError_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.recourse_eq : ∀ (L : ℝ),
+  16 ≤ L → Project.RareSourceRecourse.recourse L = Project.RareSourceFamily.rareWeight L
+'Project.RareSourceRecourse.recourse_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.label_joint : ∀ (L : ℝ) (z : Fin 3),
+  Project.FiniteChannels.outputJoint (Project.RareSourceFamily.sourceWeights L)
+      (Project.FiniteChannels.deterministic Project.RareSourceRecourse.oldLabel)
+      (Project.FiniteChannels.deterministic Project.RareSourceRecourse.fineLabel) z =
+    ![![Project.RareSourceFamily.anchorWeight L, 0],
+        ![Project.RareSourceFamily.rareWeight L, Project.RareSourceFamily.rareWeight L],
+        ![0, Project.RareSourceFamily.anchorWeight L]]
+      z
+'Project.RareSourceRecourse.label_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.entropyMass_pure_left : ∀ (c : ℝ), Project.FiniteChannels.entropyMass ![c, 0] = 0
+'Project.RareSourceRecourse.entropyMass_pure_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.entropyMass_pure_right : ∀ (c : ℝ), Project.FiniteChannels.entropyMass ![0, c] = 0
+'Project.RareSourceRecourse.entropyMass_pure_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.entropyMass_equal_pair : ∀ (w : ℝ),
+  Project.FiniteChannels.entropyMass ![w, w] = 2 * w * Real.log 2
+'Project.RareSourceRecourse.entropyMass_equal_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.conditionalLabelEntropy_eq : ∀ (L : ℝ),
+  Project.RareSourceRecourse.conditionalLabelEntropy L = 2 * Project.RareSourceFamily.rareWeight L * Real.log 2
+'Project.RareSourceRecourse.conditionalLabelEntropy_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.old_partition_eq : Project.FiniteNestedExtension.functionPartition
+    Project.RareSourceRecourse.oldLabel =
+  Project.RareSourcePartitions.twoPartition 1
+'Project.RareSourceRecourse.old_partition_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.fine_partition_eq : Project.FiniteNestedExtension.functionPartition
+    Project.RareSourceRecourse.fineLabel =
+  Project.RareSourcePartitions.threePartition 4
+'Project.RareSourceRecourse.fine_partition_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.split_partition_eq : Project.FiniteNestedExtension.functionPartition
+    Project.RareSourceRecourse.splitLabel =
+  Project.RareSourcePartitions.threePartition 1
+'Project.RareSourceRecourse.split_partition_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.split_refines_old : Project.FiniteNestedExtension.functionPartition
+    Project.RareSourceRecourse.splitLabel ≤
+  Project.FiniteNestedExtension.functionPartition Project.RareSourceRecourse.oldLabel
+'Project.RareSourceRecourse.split_refines_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.fine_is_one_reassignment : Function.update Project.RareSourceRecourse.splitLabel 2 1 =
+  Project.RareSourceRecourse.fineLabel
+'Project.RareSourceRecourse.fine_is_one_reassignment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.reassigned_mass : ∀ (L : ℝ),
+  (∑ i,
+      Project.RareSourceFamily.sourceWeights L i *
+        if Project.RareSourceRecourse.splitLabel i = Project.RareSourceRecourse.fineLabel i then 0 else 1) =
+    Project.RareSourceFamily.rareWeight L
+'Project.RareSourceRecourse.reassigned_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourceRecourse.eventual_exact_recourse : ∀ᶠ (L : ℝ) in Filter.atTop,
+  Project.SourceMassHierarchy.totalRisk (Project.RareSourceFamily.sourceWeights L)
+        (Project.RareSourceFamily.sourcePosteriors L)
+        (Project.FiniteNestedExtension.functionPartition Project.RareSourceRecourse.oldLabel) =
+      Project.SourceMassHierarchy.flatTotalOptimum (Project.RareSourceFamily.sourceWeights L)
+        (Project.RareSourceFamily.sourcePosteriors L) 1 ∧
+    Project.SourceMassHierarchy.totalRisk (Project.RareSourceFamily.sourceWeights L)
+          (Project.RareSourceFamily.sourcePosteriors L)
+          (Project.FiniteNestedExtension.functionPartition Project.RareSourceRecourse.fineLabel) =
+        Project.SourceMassHierarchy.flatTotalOptimum (Project.RareSourceFamily.sourceWeights L)
+          (Project.RareSourceFamily.sourcePosteriors L) 2 ∧
+      Project.RareSourceRecourse.recourse L = Project.RareSourceFamily.rareWeight L ∧
+        Project.RareSourceRecourse.conditionalLabelEntropy L = 2 * Project.RareSourceFamily.rareWeight L * Real.log 2 ∧
+          (Project.FiniteNestedExtension.functionPartition Project.RareSourceRecourse.oldLabel).parts.card = 2 ∧
+            (Project.FiniteNestedExtension.functionPartition Project.RareSourceRecourse.splitLabel).parts.card = 3 ∧
+              Project.FiniteNestedExtension.functionPartition Project.RareSourceRecourse.splitLabel ≤
+                  Project.FiniteNestedExtension.functionPartition Project.RareSourceRecourse.oldLabel ∧
+                Function.update Project.RareSourceRecourse.splitLabel 2 1 = Project.RareSourceRecourse.fineLabel ∧
+                  (∑ i,
+                      Project.RareSourceFamily.sourceWeights L i *
+                        if Project.RareSourceRecourse.splitLabel i = Project.RareSourceRecourse.fineLabel i then 0
+                        else 1) =
+                    Project.RareSourceFamily.rareWeight L
+'Project.RareSourceRecourse.eventual_exact_recourse' depends on axioms: [propext, Classical.choice, Quot.sound]

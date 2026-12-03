@@ -1,0 +1,325 @@
+[
+  {
+    "declaration": "Project.Optimizer.norm_bound_implies_coordinate",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 80,
+    "statement": "theorem norm_bound_implies_coordinate {ι : Type*} [Fintype ι]\n    (g : ι → ℝ) (i : ι) : |g i| ≤ gradientNorm g",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.norm_bound_implies_coordinate : ∀ {ι : Type u_1} [inst : Fintype ι] (g : ι → ℝ) (i : ι),\n  |g i| ≤ Project.Optimizer.gradientNorm g",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.endpoint_radius_of_coordinate_clip",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 87,
+    "statement": "theorem endpoint_radius_of_coordinate_clip {ι : Type*} (p : AdamParameters)\n    (s : AdamInitial ι) (hs : s.Valid) (g : ℕ → ι → ℝ)\n    (hg : ∀ t i, |g t i| ≤ p.G) (K : ℕ) (i : ι) :\n    |adamEndpoint p s g K i - s.parameter i| ≤ canonicalRadius p s K i",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.endpoint_radius_of_coordinate_clip : ∀ {ι : Type u_1} (p : Project.Optimizer.AdamParameters)\n  (s : Project.Optimizer.AdamInitial ι),\n  s.Valid →\n    ∀ (g : ℕ → ι → ℝ),\n      (∀ (t : ℕ) (i : ι), |g t i| ≤ p.G) →\n        ∀ (K : ℕ) (i : ι),\n          |Project.Optimizer.adamEndpoint p s g K i - s.parameter i| ≤ Project.Optimizer.canonicalRadius p s K i",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.endpoint_radius",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 96,
+    "statement": "theorem endpoint_radius {ι : Type*} [Fintype ι] (p : AdamParameters)\n    (s : AdamInitial ι) (hs : s.Valid) (g : ℕ → ι → ℝ)\n    (hg : NormClipped p g) (K : ℕ) (i : ι) :\n    |adamEndpoint p s g K i - s.parameter i| ≤ canonicalRadius p s K i :=\n  endpoint_radius_of_coordinate_clip p s hs g\n    (fun t j => (norm_bound_implies_coordinate (g t) j).trans (hg t)) K i\n\n/-- The code's guarded global clip also meets the only coordinate condition used. -/\nnoncomputable def globallyClipped {ι : Type*} [Fintype ι]\n    (p : AdamParameters) (δ : ℝ) (raw : ℕ → ι → ℝ) (t : ℕ) (i : ι) : ℝ :=\n  min 1 (p.G / max (gradientNorm (raw t)) δ) * raw t i\n\n/-- The guarded implementation clip satisfies the source global norm assumption. -/\ntheorem globallyClipped_norm {ι : Type*} [Fintype ι] (p : AdamParameters)\n    (δ : ℝ) (hδ : 0 < δ) (raw : ℕ → ι → ℝ) : NormClipped p (globallyClipped p δ raw)",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.endpoint_radius : ∀ {ι : Type u_1} [inst : Fintype ι] (p : Project.Optimizer.AdamParameters)\n  (s : Project.Optimizer.AdamInitial ι),\n  s.Valid →\n    ∀ (g : ℕ → ι → ℝ),\n      Project.Optimizer.NormClipped p g →\n        ∀ (K : ℕ) (i : ι),\n          |Project.Optimizer.adamEndpoint p s g K i - s.parameter i| ≤ Project.Optimizer.canonicalRadius p s K i",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.globallyClipped_norm",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 109,
+    "statement": "theorem globallyClipped_norm {ι : Type*} [Fintype ι] (p : AdamParameters)\n    (δ : ℝ) (hδ : 0 < δ) (raw : ℕ → ι → ℝ) : NormClipped p (globallyClipped p δ raw)",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.globallyClipped_norm : ∀ {ι : Type u_1} [inst : Fintype ι] (p : Project.Optimizer.AdamParameters)\n  (δ : ℝ), 0 < δ → ∀ (raw : ℕ → ι → ℝ), Project.Optimizer.NormClipped p (Project.Optimizer.globallyClipped p δ raw)",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.endpoint_radius_of_global_clip",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 127,
+    "statement": "theorem endpoint_radius_of_global_clip {ι : Type*} [Fintype ι] (p : AdamParameters)\n    (s : AdamInitial ι) (hs : s.Valid) (δ : ℝ) (hδ : 0 < δ)\n    (raw : ℕ → ι → ℝ) (K : ℕ) (i : ι) :\n    |adamEndpoint p s (globallyClipped p δ raw) K i - s.parameter i| ≤\n      canonicalRadius p s K i",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.endpoint_radius_of_global_clip : ∀ {ι : Type u_1} [inst : Fintype ι]\n  (p : Project.Optimizer.AdamParameters) (s : Project.Optimizer.AdamInitial ι),\n  s.Valid →\n    ∀ (δ : ℝ),\n      0 < δ →\n        ∀ (raw : ℕ → ι → ℝ) (K : ℕ) (i : ι),\n          |Project.Optimizer.adamEndpoint p s (Project.Optimizer.globallyClipped p δ raw) K i - s.parameter i| ≤\n            Project.Optimizer.canonicalRadius p s K i",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.endpoint_zero",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 136,
+    "statement": "theorem endpoint_zero {ι : Type*} (p : AdamParameters) (s : AdamInitial ι)\n    (g : ℕ → ι → ℝ) : adamEndpoint p s g 0 = s.parameter",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.endpoint_zero : ∀ {ι : Type u_1} (p : Project.Optimizer.AdamParameters)\n  (s : Project.Optimizer.AdamInitial ι) (g : ℕ → ι → ℝ), Project.Optimizer.adamEndpoint p s g 0 = s.parameter",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.canonicalRadius_zero",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 140,
+    "statement": "theorem canonicalRadius_zero {ι : Type*} (p : AdamParameters) (s : AdamInitial ι) :\n    canonicalRadius p s 0 = fun _ => 0",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.canonicalRadius_zero : ∀ {ι : Type u_1} (p : Project.Optimizer.AdamParameters)\n  (s : Project.Optimizer.AdamInitial ι), Project.Optimizer.canonicalRadius p s 0 = fun x => 0",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.deletionSlice_valid",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 160,
+    "statement": "theorem deletionSlice_valid {I J J' C : Type*} (keep : J ↪ J')\n    (s : AdamInitial (TensorCoordinate I J' C)) (hs : s.Valid) :\n    (deletionSlice keep s).Valid := fun i => hs (keptCoordinate keep i)\n\n/-- An injective kept-unit enumeration removes exactly q resident units. -/\ntheorem deletionSlice_removed_count (h q : ℕ) (keep : Fin h ↪ Fin (h + q)) :\n    (Finset.univ \\ Finset.univ.image keep).card = q",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.deletionSlice_valid : ∀ {I : Type u_1} {J : Type u_2} {J' : Type u_3} {C : Type u_4} (keep : J ↪ J')\n  (s : Project.Optimizer.AdamInitial (Project.Optimizer.TensorCoordinate I J' C)),\n  s.Valid → (Project.Optimizer.deletionSlice keep s).Valid",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.deletionSlice_removed_count",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 165,
+    "statement": "theorem deletionSlice_removed_count (h q : ℕ) (keep : Fin h ↪ Fin (h + q)) :\n    (Finset.univ \\ Finset.univ.image keep).card = q",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "Project.Optimizer.deletionSlice_removed_count : ∀ (h q : ℕ) (keep : Fin h ↪ Fin (h + q)),\n  (Finset.univ \\ Finset.image (⇑keep) Finset.univ).card = q",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.deletedComplement_card",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 171,
+    "statement": "theorem deletedComplement_card (h q : ℕ) (deleted : Finset (Fin (h + q)))\n    (hdeleted : deleted.card = q) : (Finset.univ \\ deleted).card = h",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "Project.Optimizer.deletedComplement_card : ∀ (h q : ℕ) (deleted : Finset (Fin (h + q))),\n  deleted.card = q → (Finset.univ \\ deleted).card = h",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.keepFromDeleted_image",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 181,
+    "statement": "theorem keepFromDeleted_image (h q : ℕ) (deleted : Finset (Fin (h + q)))\n    (hdeleted : deleted.card = q) :\n    Finset.univ.image (keepFromDeleted h q deleted hdeleted) = Finset.univ \\ deleted",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "Project.Optimizer.keepFromDeleted_image : ∀ (h q : ℕ) (deleted : Finset (Fin (h + q))) (hdeleted : deleted.card = q),\n  Finset.image (⇑(Project.Optimizer.keepFromDeleted h q deleted hdeleted)) Finset.univ = Finset.univ \\ deleted",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.deletionSlice_tensor_state",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 187,
+    "statement": "theorem deletionSlice_tensor_state {I J J' C : Type*} (keep : J ↪ J')\n    (s : AdamInitial (TensorCoordinate I J' C)) (i : I) (j : J) (k : C) :\n    tensorW (deletionSlice keep s).parameter i j = tensorW s.parameter i (keep j) ∧\n    tensorB (deletionSlice keep s).parameter j = tensorB s.parameter (keep j) ∧\n    tensorV (deletionSlice keep s).parameter j k = tensorV s.parameter (keep j) k ∧\n    tensorC (deletionSlice keep s).parameter k = tensorC s.parameter k ∧\n    (∀ a, (deletionSlice keep s).first a = s.first (keptCoordinate keep a)) ∧\n    (∀ a, (deletionSlice keep s).second a = s.second (keptCoordinate keep a)) ∧\n    (∀ a, (deletionSlice keep s).age a = s.age (keptCoordinate keep a))",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.deletionSlice_tensor_state : ∀ {I : Type u_1} {J : Type u_2} {J' : Type u_3} {C : Type u_4}\n  (keep : J ↪ J') (s : Project.Optimizer.AdamInitial (Project.Optimizer.TensorCoordinate I J' C)) (i : I) (j : J)\n  (k : C),\n  Project.Optimizer.tensorW (Project.Optimizer.deletionSlice keep s).parameter i j =\n      Project.Optimizer.tensorW s.parameter i (keep j) ∧\n    Project.Optimizer.tensorB (Project.Optimizer.deletionSlice keep s).parameter j =\n        Project.Optimizer.tensorB s.parameter (keep j) ∧\n      Project.Optimizer.tensorV (Project.Optimizer.deletionSlice keep s).parameter j k =\n          Project.Optimizer.tensorV s.parameter (keep j) k ∧\n        Project.Optimizer.tensorC (Project.Optimizer.deletionSlice keep s).parameter k =\n            Project.Optimizer.tensorC s.parameter k ∧\n          (∀ (a : Project.Optimizer.TensorCoordinate I J C),\n              (Project.Optimizer.deletionSlice keep s).first a = s.first (Project.Optimizer.keptCoordinate keep a)) ∧\n            (∀ (a : Project.Optimizer.TensorCoordinate I J C),\n                (Project.Optimizer.deletionSlice keep s).second a =\n                  s.second (Project.Optimizer.keptCoordinate keep a)) ∧\n              ∀ (a : Project.Optimizer.TensorCoordinate I J C),\n                (Project.Optimizer.deletionSlice keep s).age a = s.age (Project.Optimizer.keptCoordinate keep a)",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.tensorLoss_eq_source",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 204,
+    "statement": "theorem tensorLoss_eq_source {I J C : Type*} [Fintype I] [Fintype J] [Fintype C]\n    (θ : TensorCoordinate I J C → ℝ) (x : I → ℝ) (y : C) :\n    tensorLoss θ x y = Real.log (∑ k, Real.exp\n      (networkLogits x (tensorW θ) (tensorB θ) (tensorV θ) (tensorC θ) k -\n       networkLogits x (tensorW θ) (tensorB θ) (tensorV θ) (tensorC θ) y))",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.tensorLoss_eq_source : ∀ {I : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype I]\n  [inst_1 : Fintype J] [inst_2 : Fintype C] (θ : Project.Optimizer.TensorCoordinate I J C → ℝ) (x : I → ℝ) (y : C),\n  Project.Optimizer.tensorLoss θ x y =\n    Real.log\n      (∑ k,\n        Real.exp\n          (Project.Optimizer.networkLogits x (Project.Optimizer.tensorW θ) (Project.Optimizer.tensorB θ)\n              (Project.Optimizer.tensorV θ) (Project.Optimizer.tensorC θ) k -\n            Project.Optimizer.networkLogits x (Project.Optimizer.tensorW θ) (Project.Optimizer.tensorB θ)\n              (Project.Optimizer.tensorV θ) (Project.Optimizer.tensorC θ) y))",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.actual_adam_loss_enclosure",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 243,
+    "statement": "theorem actual_adam_loss_enclosure {I J C : Type*} [Fintype I] [Fintype J]\n    [Fintype C] [DecidableEq C] (p : AdamParameters)\n    (s : AdamInitial (TensorCoordinate I J C)) (hs : s.Valid)\n    (g : ℕ → TensorCoordinate I J C → ℝ) (hg : NormClipped p g)\n    (K : ℕ) (x : I → ℝ) (y : C) :\n    lowerEndpointLoss p s K x y ≤ tensorLoss (adamEndpoint p s g K) x y ∧\n    tensorLoss (adamEndpoint p s g K) x y ≤ upperEndpointLoss p s K x y",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.actual_adam_loss_enclosure : ∀ {I : Type u_1} {J : Type u_2} {C : Type u_3} [inst : Fintype I]\n  [inst_1 : Fintype J] [inst_2 : Fintype C] [inst_3 : DecidableEq C] (p : Project.Optimizer.AdamParameters)\n  (s : Project.Optimizer.AdamInitial (Project.Optimizer.TensorCoordinate I J C)),\n  s.Valid →\n    ∀ (g : ℕ → Project.Optimizer.TensorCoordinate I J C → ℝ),\n      Project.Optimizer.NormClipped p g →\n        ∀ (K : ℕ) (x : I → ℝ) (y : C),\n          Project.Optimizer.lowerEndpointLoss p s K x y ≤\n              Project.Optimizer.tensorLoss (Project.Optimizer.adamEndpoint p s g K) x y ∧\n            Project.Optimizer.tensorLoss (Project.Optimizer.adamEndpoint p s g K) x y ≤\n              Project.Optimizer.upperEndpointLoss p s K x y",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.empiricalMean_mono",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 261,
+    "statement": "theorem empiricalMean_mono {N : ℕ} (hN : 0 < N) (f g : Fin N → ℝ)\n    (h : ∀ n, f n ≤ g n) : empiricalMean f ≤ empiricalMean g",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.empiricalMean_mono : ∀ {N : ℕ},\n  0 < N →\n    ∀ (f g : Fin N → ℝ),\n      (∀ (n : Fin N), f n ≤ g n) → Project.Optimizer.empiricalMean f ≤ Project.Optimizer.empiricalMean g",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.deletion_competitive_implies_threshold",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 277,
+    "statement": "theorem deletion_competitive_implies_threshold (candidate continuation : ℝ) (h q : ℕ)\n    (hcomp : deletionCompetitive candidate continuation h q) :\n    candidate - continuation ≤ min ((2 : ℝ) / 1000) ((q : ℝ) / 1000)",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "Project.Optimizer.deletion_competitive_implies_threshold : ∀ (candidate continuation : ℝ) (h q : ℕ),\n  Project.Optimizer.deletionCompetitive candidate continuation h q →\n    candidate - continuation ≤ min (2 / 1000) (↑q / 1000)",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.deletion_threshold_iff",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 289,
+    "statement": "theorem deletion_threshold_iff (candidate continuation : ℝ) (h q : ℕ) (hq : 0 < q) :\n    deletionCompetitive candidate continuation h q ↔\n      candidate - continuation ≤ min ((2 : ℝ) / 1000) ((q : ℝ) / 1000)",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "Project.Optimizer.deletion_threshold_iff : ∀ (candidate continuation : ℝ) (h q : ℕ),\n  0 < q →\n    (Project.Optimizer.deletionCompetitive candidate continuation h q ↔\n      candidate - continuation ≤ min (2 / 1000) (↑q / 1000))",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.zero_deletion_threshold",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 308,
+    "statement": "theorem zero_deletion_threshold (candidate continuation : ℝ) (h : ℕ) :\n    deletionCompetitive candidate continuation h 0 ↔ candidate < continuation",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "Project.Optimizer.zero_deletion_threshold : ∀ (candidate continuation : ℝ) (h : ℕ),\n  Project.Optimizer.deletionCompetitive candidate continuation h 0 ↔ candidate < continuation",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  },
+  {
+    "declaration": "Project.Optimizer.finite_adam_deletion_full",
+    "module": "Project.OptimizerFullTheorem",
+    "source": "lean/Project/OptimizerFullTheorem.lean",
+    "line": 322,
+    "statement": "theorem finite_adam_deletion_full {I C : Type*} [Fintype I] [Fintype C] [DecidableEq C]\n    (p : AdamParameters) (h q N K : ℕ) (hN : 0 < N)\n    (keep : Fin h ↪ Fin (h + q))\n    (original : AdamInitial (TensorCoordinate I (Fin (h + q)) C))\n    (hs : (deletionSlice keep original).Valid)\n    (candidateGradient : ℕ → TensorCoordinate I (Fin h) C → ℝ)\n    (continuationGradient : ℕ → TensorCoordinate I (Fin (h + q)) C → ℝ)\n    (hg : NormClipped p candidateGradient)\n    (x : Fin N → I → ℝ) (y : Fin N → C) :\n    let s := deletionSlice keep original\n    let candidate := adamEndpoint p s candidateGradient K\n    let continuation := adamEndpoint p original continuationGradient K\n    let lower := fun n => lowerEndpointLoss p s K (x n) (y n)\n    let upper := fun n => upperEndpointLoss p s K (x n) (y n)\n    (∀ i, |candidate i - s.parameter i| ≤ canonicalRadius p s K i) ∧\n    (∀ n, lower n ≤ tensorLoss candidate (x n) (y n) ∧\n      tensorLoss candidate (x n) (y n) ≤ upper n) ∧\n    (empiricalMean lower ≤ empiricalRisk candidate x y ∧\n      empiricalRisk candidate x y ≤ empiricalMean upper) ∧\n    (min ((2 : ℝ) / 1000) ((q : ℝ) / 1000) <\n        empiricalMean lower - empiricalRisk continuation x y →\n      ¬ deletionCompetitive (empiricalRisk candidate x y) (empiricalRisk continuation x y) h q)",
+    "source_sha256": "9a3983cf1a13c06ddb547db124371e320c55073f12f5d52c0f369a26bd145c3d",
+    "compilation_status": "passed",
+    "axiom_audit": "passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "elaborated_type_output": "@Project.Optimizer.finite_adam_deletion_full : ∀ {I : Type u_1} {C : Type u_2} [inst : Fintype I] [inst_1 : Fintype C]\n  [inst_2 : DecidableEq C] (p : Project.Optimizer.AdamParameters) (h q N K : ℕ),\n  0 < N →\n    ∀ (keep : Fin h ↪ Fin (h + q))\n      (original : Project.Optimizer.AdamInitial (Project.Optimizer.TensorCoordinate I (Fin (h + q)) C)),\n      (Project.Optimizer.deletionSlice keep original).Valid →\n        ∀ (candidateGradient : ℕ → Project.Optimizer.TensorCoordinate I (Fin h) C → ℝ)\n          (continuationGradient : ℕ → Project.Optimizer.TensorCoordinate I (Fin (h + q)) C → ℝ),\n          Project.Optimizer.NormClipped p candidateGradient →\n            ∀ (x : Fin N → I → ℝ) (y : Fin N → C),\n              have s := Project.Optimizer.deletionSlice keep original;\n              have candidate := Project.Optimizer.adamEndpoint p s candidateGradient K;\n              have continuation := Project.Optimizer.adamEndpoint p original continuationGradient K;\n              have lower := fun n => Project.Optimizer.lowerEndpointLoss p s K (x n) (y n);\n              have upper := fun n => Project.Optimizer.upperEndpointLoss p s K (x n) (y n);\n              (∀ (i : Project.Optimizer.TensorCoordinate I (Fin h) C),\n                  |candidate i - s.parameter i| ≤ Project.Optimizer.canonicalRadius p s K i) ∧\n                (∀ (n : Fin N),\n                    lower n ≤ Project.Optimizer.tensorLoss candidate (x n) (y n) ∧\n                      Project.Optimizer.tensorLoss candidate (x n) (y n) ≤ upper n) ∧\n                  (Project.Optimizer.empiricalMean lower ≤ Project.Optimizer.empiricalRisk candidate x y ∧\n                      Project.Optimizer.empiricalRisk candidate x y ≤ Project.Optimizer.empiricalMean upper) ∧\n                    (min (2 / 1000) (↑q / 1000) <\n                        Project.Optimizer.empiricalMean lower - Project.Optimizer.empiricalRisk continuation x y →\n                      ¬Project.Optimizer.deletionCompetitive (Project.Optimizer.empiricalRisk candidate x y)\n                          (Project.Optimizer.empiricalRisk continuation x y) h q)",
+    "type_log": "round4/audits/adam_20261013T035523909095Z/types_axioms.log"
+  }
+]

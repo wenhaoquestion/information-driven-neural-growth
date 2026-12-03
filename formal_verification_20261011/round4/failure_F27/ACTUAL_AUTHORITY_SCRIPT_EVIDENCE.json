@@ -1,0 +1,821 @@
+{
+  "authority1": {
+    "source": "actual original executed tool request retained in ACTUAL_TOOL_EVENTS and native transcript",
+    "rows": [
+      {
+        "line": 1,
+        "text": "python3 research/continuous_20261012/coordination/post_failure_review_lease_hb18.py --role experiments --task-id R04-E24-CANDIDATE-ONCE01 --phase closure --seconds 30 -- python3 - <<'PY'"
+      },
+      {
+        "line": 2,
+        "text": "import pathlib,json,hashlib,os,stat,uuid,shlex,datetime"
+      },
+      {
+        "line": 3,
+        "text": "w=pathlib.Path.cwd();p=w/'experiment_line_20261011/round4';b=p/'real_fair_execution_v8_candidate';c=p/'real_fair_execution_v2/coordination';r=w/'research/continuous_20261012';o=p/'candidate_execution_E24'"
+      },
+      {
+        "line": 4,
+        "text": "o.mkdir(mode=0o700)"
+      },
+      {
+        "line": 5,
+        "text": "def enc(x):return (json.dumps(x,sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+'\\n').encode()"
+      },
+      {
+        "line": 6,
+        "text": "def canon(x):return (json.dumps(x,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False)+'\\n').encode()"
+      },
+      {
+        "line": 7,
+        "text": "def once(q,raw):"
+      },
+      {
+        "line": 8,
+        "text": " fd=os.open(q,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)"
+      },
+      {
+        "line": 9,
+        "text": " try:"
+      },
+      {
+        "line": 10,
+        "text": "  off=0"
+      },
+      {
+        "line": 11,
+        "text": "  while off<len(raw):"
+      },
+      {
+        "line": 12,
+        "text": "   n=os.write(fd,raw[off:]);assert n>0;off+=n"
+      },
+      {
+        "line": 13,
+        "text": "  os.fsync(fd)"
+      },
+      {
+        "line": 14,
+        "text": " finally:os.close(fd)"
+      },
+      {
+        "line": 15,
+        "text": " fd=os.open(q.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)"
+      },
+      {
+        "line": 16,
+        "text": " try:os.fsync(fd)"
+      },
+      {
+        "line": 17,
+        "text": " finally:os.close(fd)"
+      },
+      {
+        "line": 18,
+        "text": " assert q.read_bytes()==raw"
+      },
+      {
+        "line": 19,
+        "text": " return {'path':str(q),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}"
+      },
+      {
+        "line": 20,
+        "text": "def read(q,cap=2097152):"
+      },
+      {
+        "line": 21,
+        "text": " assert not q.is_symlink() and q.is_file(),str(q)"
+      },
+      {
+        "line": 22,
+        "text": " assert q.stat().st_size<=cap,str(q)"
+      },
+      {
+        "line": 23,
+        "text": " return q.read_bytes()"
+      },
+      {
+        "line": 24,
+        "text": "def pin(q,h,cap=2097152):"
+      },
+      {
+        "line": 25,
+        "text": " raw=read(q,cap);assert hashlib.sha256(raw).hexdigest()==h,str(q);return raw"
+      },
+      {
+        "line": 26,
+        "text": "def digest(q,cap):"
+      },
+      {
+        "line": 27,
+        "text": " st=q.stat();assert stat.S_ISREG(st.st_mode) and st.st_size<=cap"
+      },
+      {
+        "line": 28,
+        "text": " h=hashlib.sha256()"
+      },
+      {
+        "line": 29,
+        "text": " with q.open('rb') as f:"
+      },
+      {
+        "line": 30,
+        "text": "  while True:"
+      },
+      {
+        "line": 31,
+        "text": "   raw=f.read(1048576)"
+      },
+      {
+        "line": 32,
+        "text": "   if not raw:break"
+      },
+      {
+        "line": 33,
+        "text": "   h.update(raw)"
+      },
+      {
+        "line": 34,
+        "text": " return st.st_size,h.hexdigest()"
+      },
+      {
+        "line": 35,
+        "text": "report={'schema':'E24-current-authority-pass-v1','pass_index':1,'operational_task':'R04-E24-CANDIDATE-ONCE01','runtime_task':'R04-E19-CANDIDATE-INTEGRATION01','started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'production_invocations':0,'native_runtime_probe':False}"
+      },
+      {
+        "line": 36,
+        "text": "try:"
+      },
+      {
+        "line": 37,
+        "text": " alloc=json.loads(pin(r/'RESUME08_HB18_E24_OPERATIONAL_ALLOCATION.json','d70bc11685efef1a285024938c2a0d83274477ddc3891be286ee0564741c9ddc'))"
+      },
+      {
+        "line": 38,
+        "text": " accept=json.loads(pin(r/'reviews/RESUME08_HB18_F26_COORDINATOR_ACCEPTANCE.json','df0001cc4a1dfdbfe5ff91c5c4ac19fe11f25b63c823eaca13a45f76d92436e2'))"
+      },
+      {
+        "line": 39,
+        "text": " assert not any(os.path.lexists(r/x) for x in ['STOP','STOP.json','STOP.md'])"
+      },
+      {
+        "line": 40,
+        "text": " ctl_raw=read(r/'CONTROL.json');ctl=json.loads(ctl_raw);assert ctl['mode']=='active' and ctl['round']=='round04'"
+      },
+      {
+        "line": 41,
+        "text": " exp=next(x for x in ctl['workers'] if x['role']=='experiments')"
+      },
+      {
+        "line": 42,
+        "text": " assert exp['task_id']==report['runtime_task'] and exp['operational_task_id']==report['operational_task'] and exp['thread_id']=='01a162e0-7b20-7833-96d1-9d90d0579895'"
+      },
+      {
+        "line": 43,
+        "text": " assert all(x['latest_observed_turn_status']=='completed' for x in ctl['workers'] if x['role'] in ['theory','formal'])"
+      },
+      {
+        "line": 44,
+        "text": " report['control_snapshot']=once(o/'CONTROL.before.json',ctl_raw)"
+      },
+      {
+        "line": 45,
+        "text": " template=json.loads(pin(b/'RUNTIME_SPEC_TEMPLATE.json','6b57d9c2766804ef9159ae6bd0b08b05e7dd17e1d5b439998755dd7e546568a3'));s=template['spec']"
+      },
+      {
+        "line": 46,
+        "text": " m=json.loads(pin(b/'source_manifest.json','73b5ccf791ec5c91caee151ccd195183f0b49d69c2e38ee0231971eccd6b7dc4'))"
+      },
+      {
+        "line": 47,
+        "text": " assert len(s['source_files'])==123 and s['source_files']==m['source_files']"
+      },
+      {
+        "line": 48,
+        "text": " assert s['task']==report['runtime_task'] and s['seed']==20114300 and s['slot']==alloc['slot'] and s['arm']=='candidate'"
+      },
+      {
+        "line": 49,
+        "text": " assert s['paths']['cwd']==str(b) and s['runtime']==json.loads((b/'COMMANDS.json').read_text())['runtime']"
+      },
+      {
+        "line": 50,
+        "text": " docs={}"
+      },
+      {
+        "line": 51,
+        "text": " for key,label in [('review','review'),('entry','entry'),('machine_coordinator_acceptance','coordinator')]:"
+      },
+      {
+        "line": 52,
+        "text": "  z=alloc[key];raw=pin(pathlib.Path(z['path']),z['sha256']);assert len(raw)==z['bytes'];docs[label]=json.loads(raw)"
+      },
+      {
+        "line": 53,
+        "text": " review,entry,coord=docs['review'],docs['entry'],docs['coordinator']"
+      },
+      {
+        "line": 54,
+        "text": " assert review['decision']=='accepted_exact_e19_candidate_execution' and review['execution_admission_granted'] is True and review['review_task']=='R04-F26-ADMIN-RETENTION-DELTA-REVIEW01'"
+      },
+      {
+        "line": 55,
+        "text": " assert len(review['conditions'])==13 and all(v is True for v in review['conditions'].values()) and entry['conditions']==review['conditions']"
+      },
+      {
+        "line": 56,
+        "text": " assert entry['reviewer']==review['reviewer'] and entry['acceptance_id']==review['acceptance_id']"
+      },
+      {
+        "line": 57,
+        "text": " assert entry['source_bindings']==s['source_files'] and coord['stage2_authorized'] is True and coord['decision']=='accepted_for_original_once'"
+      },
+      {
+        "line": 58,
+        "text": " source_rows=[]"
+      },
+      {
+        "line": 59,
+        "text": " for name,h in s['source_files'].items():"
+      },
+      {
+        "line": 60,
+        "text": "  assert pathlib.Path(name).name not in ['sat.trn','sat.tst']"
+      },
+      {
+        "line": 61,
+        "text": "  raw=pin(pathlib.Path(name),h);assert review['bindings'][name]==h"
+      },
+      {
+        "line": 62,
+        "text": "  source_rows.append({'path':name,'bytes':len(raw),'sha256':h})"
+      },
+      {
+        "line": 63,
+        "text": " assert sum(x['bytes'] for x in source_rows)==2254812"
+      },
+      {
+        "line": 64,
+        "text": " deps=json.loads(pin(pathlib.Path(s['runtime_dependencies']['path']),s['runtime_dependencies']['sha256']))"
+      },
+      {
+        "line": 65,
+        "text": " runtime_rows=[]"
+      },
+      {
+        "line": 66,
+        "text": " for name,z in deps['files'].items():"
+      },
+      {
+        "line": 67,
+        "text": "  size,h=digest(pathlib.Path(name),deps['max_file_bytes']);assert size==z['bytes'] and h==z['sha256'],name"
+      },
+      {
+        "line": 68,
+        "text": "  runtime_rows.append({'path':name,'bytes':size,'sha256':h})"
+      },
+      {
+        "line": 69,
+        "text": " assert len(runtime_rows)==1125 and sum(x['bytes'] for x in runtime_rows)==67441074"
+      },
+      {
+        "line": 70,
+        "text": " assert digest(pathlib.Path(s['runtime']['path']),134217728)[1]==s['runtime']['sha256']"
+      },
+      {
+        "line": 71,
+        "text": " commands=json.loads((b/'COMMANDS.json').read_text());assert commands['environment']==s['environment']"
+      },
+      {
+        "line": 72,
+        "text": " prefix=['/usr/bin/env','-i']+[k+'='+v for k,v in sorted(s['environment'].items())]+[s['runtime']['path'],'-I','-S','-B']"
+      },
+      {
+        "line": 73,
+        "text": " for mode in ['prepare','verify']:"
+      },
+      {
+        "line": 74,
+        "text": "  expected=prefix+[str(b/'prepare_runtime_parents.py'),mode]"
+      },
+      {
+        "line": 75,
+        "text": "  assert commands['commands'][mode]['argv']==expected"
+      },
+      {
+        "line": 76,
+        "text": "  assert commands['commands'][mode]['arguments']=={'cmd':shlex.join(expected),'workdir':str(b),'yield_time_ms':30000,'max_output_tokens':2048}"
+      },
+      {
+        "line": 77,
+        "text": " phase=alloc['historical_phase'];raw=pin(pathlib.Path(phase['path']),phase['sha256']);assert json.loads(raw)['slot']=='FAIR01/main/20114300/screened/attempt01'"
+      },
+      {
+        "line": 78,
+        "text": " prior=p/'administrative_receipt_retention_E23'"
+      },
+      {
+        "line": 79,
+        "text": " closure=json.loads(pin(prior/'CLOSURE.json','37eb6d67bebb1b99846d3ba79a587c6a3b7d4705d3e542e9af70dace60437fe1'))"
+      },
+      {
+        "line": 80,
+        "text": " assert closure['target_invocations']==0 and closure['new_once_ACTIVE_claim_slot_attempt'] is False"
+      },
+      {
+        "line": 81,
+        "text": " assert alloc['candidate_attempt_at_allocation']=='unattempted according to accepted persistent history; actual owner must recheck before commit'"
+      },
+      {
+        "line": 82,
+        "text": " boundary=datetime.datetime.fromisoformat(alloc['at_utc']).timestamp()"
+      },
+      {
+        "line": 83,
+        "text": " history=[];history_bytes=0"
+      },
+      {
+        "line": 84,
+        "text": " for q in sorted((c/'records').glob('*.json')):"
+      },
+      {
+        "line": 85,
+        "text": "  if q.stat().st_mtime < boundary:continue"
+      },
+      {
+        "line": 86,
+        "text": "  raw=read(q,65536);history_bytes+=len(raw);assert history_bytes<=2097152"
+      },
+      {
+        "line": 87,
+        "text": "  z=json.loads(raw);history.append({'path':str(q),'sha256':hashlib.sha256(raw).hexdigest(),'id':z.get('id'),'task':z.get('task'),'slot':z.get('slot'),'returncode':z.get('returncode'),'active_current':z.get('id')==os.environ.get('E15_COMMAND_LEASE_ID'),'conservative_command_charge_seconds':z.get('conservative_command_charge_seconds')})"
+      },
+      {
+        "line": 88,
+        "text": "  assert z.get('slot')!=alloc['slot']"
+      },
+      {
+        "line": 89,
+        "text": "  if z.get('task')==report['operational_task'] and z.get('id')!=os.environ.get('E15_COMMAND_LEASE_ID'):assert z.get('returncode')==0 and z.get('child_reaped') is True and z.get('child_cleanup_unknown') is False"
+      },
+      {
+        "line": 90,
+        "text": " report['history']={'accepted_preallocation_history':alloc['candidate_attempt_at_allocation'],'accepted_prior_closure':str(prior/'CLOSURE.json'),'since_allocation_records':history,'since_allocation_record_bytes':history_bytes,'own_actual_tool_journal':'No stage, commit, run or candidate submission in E24 before this pass; eight metadata commands only.','global_clearance_claim':False}"
+      },
+      {
+        "line": 91,
+        "text": " blockers=[c/'CANDIDATE_20114300_HOST_ONCE',c/'CANDIDATE_20114300_ONCE',c/'ACTIVE.json',b/'host_inputs']+[pathlib.Path(s['paths'][k]) for k in ['output_root','overhead_root','outer_root']]+[prior/'prepare.provider.json',prior/'verify.provider.json']"
+      },
+      {
+        "line": 92,
+        "text": " assert not any(os.path.lexists(q) for q in blockers),[str(q) for q in blockers if os.path.lexists(q)]"
+      },
+      {
+        "line": 93,
+        "text": " spec_raw=enc(s);assert len(spec_raw)==39793 and hashlib.sha256(spec_raw).hexdigest()==alloc['runtime_spec_future']['sha256']"
+      },
+      {
+        "line": 94,
+        "text": " specpin={'path':alloc['runtime_spec_future']['path'],'sha256':alloc['runtime_spec_future']['sha256']}"
+      },
+      {
+        "line": 95,
+        "text": " reviewpin={k:alloc['review'][k] for k in ['path','sha256']}"
+      },
+      {
+        "line": 96,
+        "text": " assert review['bindings'][specpin['path']]==specpin['sha256'] and entry['runtime_spec']==specpin and entry['execution_review']==reviewpin and coord['runtime_spec']==specpin and coord['execution_review']==reviewpin"
+      },
+      {
+        "line": 97,
+        "text": " assert entry['decision']=='pass_independent_execution_admission' and entry['task']==s['task']"
+      },
+      {
+        "line": 98,
+        "text": " grant={'schema':'E15-runtime-admission-v1','decision':'approved_once','task':s['task'],'slot':s['slot'],'spec':specpin,'review':reviewpin,'entry_approval':{k:alloc['entry'][k] for k in ['path','sha256']},'coordinator_acceptance':{k:alloc['machine_coordinator_acceptance'][k] for k in ['path','sha256']}}"
+      },
+      {
+        "line": 99,
+        "text": " grant_raw=enc(grant);grantpin={'path':str(b/'admissions/RUNTIME_ADMISSION.json'),'sha256':hashlib.sha256(grant_raw).hexdigest()}"
+      },
+      {
+        "line": 100,
+        "text": " assert not os.path.lexists(pathlib.Path(specpin['path'])) and not os.path.lexists(pathlib.Path(grantpin['path']))"
+      },
+      {
+        "line": 101,
+        "text": " report['source_inventory']=source_rows;report['runtime_dependency_inventory']=runtime_rows"
+      },
+      {
+        "line": 102,
+        "text": " report['source_checks']=123;report['dependency_checks']=1125"
+      },
+      {
+        "line": 103,
+        "text": " report['spec']=once(pathlib.Path(specpin['path']),spec_raw);report['grant']=once(pathlib.Path(grantpin['path']),grant_raw)"
+      },
+      {
+        "line": 104,
+        "text": " launch=uuid.uuid4().hex;domain=uuid.uuid4().hex;entrysha=s['source_files'][str(b/'entry_dispatch.py')]"
+      },
+      {
+        "line": 105,
+        "text": " hostprefix=prefix+[str(b/'host_boundary.py')]"
+      },
+      {
+        "line": 106,
+        "text": " runargv=hostprefix+['run',launch,grantpin['sha256'],entrysha]"
+      },
+      {
+        "line": 107,
+        "text": " request={'schema':'E21-host-tool-request-v1','id':launch,'clock_domain_id':domain,'task':s['task'],'slot':s['slot'],'seed':20114300,'argv':runargv,'environment':s['environment'],'cwd':str(b),'tool':'exec_command','tool_arguments':{'cmd':shlex.join(runargv),'workdir':str(b),'yield_time_ms':30000,'max_output_tokens':2048}}"
+      },
+      {
+        "line": 108,
+        "text": " request_raw=canon(request);requestsha=hashlib.sha256(request_raw).hexdigest();args=[grantpin['sha256'],entrysha,requestsha]"
+      },
+      {
+        "line": 109,
+        "text": " stage={'cmd':shlex.join(hostprefix+['stage']+args)+\" <<'E21_FROZEN_JSON_INPUT'\\n\"+request_raw.decode()+'E21_FROZEN_JSON_INPUT','workdir':str(b),'yield_time_ms':30000,'max_output_tokens':2048}"
+      },
+      {
+        "line": 110,
+        "text": " commit={'cmd':shlex.join(hostprefix+['commit']+args),'workdir':str(b),'yield_time_ms':30000,'max_output_tokens':2048}"
+      },
+      {
+        "line": 111,
+        "text": " authoritypins={'review':reviewpin,'entry':grant['entry_approval'],'coordinator':grant['coordinator_acceptance'],'runtime_spec':specpin,'grant':grantpin}"
+      },
+      {
+        "line": 112,
+        "text": " envelope={'schema':'E23-trusted-coordinator-envelope-v1','observation_id':uuid.uuid4().hex,'task':s['task'],'slot':s['slot'],'seed':20114300,'review_task':review['review_task'],'source_manifest_sha256':'73b5ccf791ec5c91caee151ccd195183f0b49d69c2e38ee0231971eccd6b7dc4','parent_source_sha256':s['source_files'][str(b/'prepare_runtime_parents.py')],'runtime_sha256':s['runtime']['sha256'],'authority_pins':authoritypins,'authority_and_history_checked':True,'complete_response_observed':True}"
+      },
+      {
+        "line": 113,
+        "text": " bundle={'request':request,'request_sha256':requestsha,'host_prefix':hostprefix,'stage':stage,'commit':commit,'authority_pins':authoritypins,'prepare_envelope':envelope,'verify_observation_id':uuid.uuid4().hex,'external_id_semantics':'coordinator-observation IDs identify actual journal records; provider chunk_id remains original metadata, never native request/PID.','prepare':commands['commands']['prepare']['arguments'],'verify':commands['commands']['verify']['arguments']}"
+      },
+      {
+        "line": 114,
+        "text": " report['result']='PASS';report['ended_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat()"
+      },
+      {
+        "line": 115,
+        "text": " rp=once(o/'AUTHORITY_PASS_1.json',enc(report));once(o/'PREPARED_REQUESTS.json',enc(bundle))"
+      },
+      {
+        "line": 116,
+        "text": " print(json.dumps({'result':'PASS','authority_pass':rp,'bundle':bundle},ensure_ascii=False))"
+      },
+      {
+        "line": 117,
+        "text": "except BaseException as exc:"
+      },
+      {
+        "line": 118,
+        "text": " report['result']='HOLD';report['failure_type']=type(exc).__name__;report['failure']=str(exc);once(o/'ADMINISTRATIVE_FAILURE.json',enc(report));print(json.dumps({'result':'HOLD','type':type(exc).__name__,'error':str(exc)},ensure_ascii=False));raise"
+      },
+      {
+        "line": 119,
+        "text": ""
+      },
+      {
+        "line": 120,
+        "text": "PY"
+      }
+    ],
+    "long_lines_separately_pinned": []
+  },
+  "authority2": {
+    "source": "actual original executed tool request retained in ACTUAL_TOOL_EVENTS and native transcript",
+    "rows": [
+      {
+        "line": 1,
+        "text": "python3 research/continuous_20261012/coordination/post_failure_review_lease_hb18.py --role experiments --task-id R04-E24-CANDIDATE-ONCE01 --phase closure --seconds 30 -- python3 - <<'PY'"
+      },
+      {
+        "line": 2,
+        "text": "import json,pathlib,hashlib,os,stat,datetime"
+      },
+      {
+        "line": 3,
+        "text": "w=pathlib.Path.cwd();p=w/'experiment_line_20261011/round4';o=p/'candidate_execution_E24';b=p/'real_fair_execution_v8_candidate';c=p/'real_fair_execution_v2/coordination';r=w/'research/continuous_20261012'"
+      },
+      {
+        "line": 5,
+        "text": "def encode(x):return (json.dumps(x,ensure_ascii=False,sort_keys=True,indent=2,allow_nan=False)+'\\n').encode()"
+      },
+      {
+        "line": 6,
+        "text": "def once(q,raw):"
+      },
+      {
+        "line": 7,
+        "text": " fd=os.open(q,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)"
+      },
+      {
+        "line": 8,
+        "text": " try:"
+      },
+      {
+        "line": 9,
+        "text": "  i=0"
+      },
+      {
+        "line": 10,
+        "text": "  while i<len(raw):"
+      },
+      {
+        "line": 11,
+        "text": "   n=os.write(fd,raw[i:]);assert n>0;i+=n"
+      },
+      {
+        "line": 12,
+        "text": "  os.fsync(fd)"
+      },
+      {
+        "line": 13,
+        "text": " finally:os.close(fd)"
+      },
+      {
+        "line": 14,
+        "text": " fd=os.open(q.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)"
+      },
+      {
+        "line": 15,
+        "text": " try:os.fsync(fd)"
+      },
+      {
+        "line": 16,
+        "text": " finally:os.close(fd)"
+      },
+      {
+        "line": 17,
+        "text": " assert q.read_bytes()==raw"
+      },
+      {
+        "line": 18,
+        "text": " return {'path':str(q),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}"
+      },
+      {
+        "line": 19,
+        "text": "def check(z,cap):"
+      },
+      {
+        "line": 20,
+        "text": " q=pathlib.Path(z['path']);assert q.is_file() and not q.is_symlink() and q.stat().st_size<=cap"
+      },
+      {
+        "line": 21,
+        "text": " h=hashlib.sha256()"
+      },
+      {
+        "line": 22,
+        "text": " with q.open('rb') as f:"
+      },
+      {
+        "line": 23,
+        "text": "  while True:"
+      },
+      {
+        "line": 24,
+        "text": "   raw=f.read(1048576)"
+      },
+      {
+        "line": 25,
+        "text": "   if not raw:break"
+      },
+      {
+        "line": 26,
+        "text": "   h.update(raw)"
+      },
+      {
+        "line": 27,
+        "text": " assert h.hexdigest()==z['sha256'],str(q)"
+      },
+      {
+        "line": 28,
+        "text": " if 'bytes' in z:assert q.stat().st_size==z['bytes'],str(q)"
+      },
+      {
+        "line": 29,
+        "text": " return q"
+      },
+      {
+        "line": 30,
+        "text": "report={'schema':'E24-current-authority-pass-v1','pass_index':2,'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'target_committed':False}"
+      },
+      {
+        "line": 31,
+        "text": "try:"
+      },
+      {
+        "line": 32,
+        "text": " raw=encode({'schema':'E24-HB10-external-provider-settlement-v1','coordinator_envelope':{'observation_id':'coordinator-observation:e24-parent-writer-01','scope':'One finite external request/response endpoint; original provider values unchanged; no native request id supplied by provider.'},'provider':events['pair_writer']})"
+      },
+      {
+        "line": 33,
+        "text": " assert len(raw)<=2097152"
+      },
+      {
+        "line": 34,
+        "text": " report['writer_external_receipt']=once(o/'PARENT_WRITER_EXTERNAL_RECEIPT.json',raw)"
+      },
+      {
+        "line": 35,
+        "text": " report['precommit_tool_events']=once(o/'PRECOMMIT_TOOL_EVENTS.json',encode(events))"
+      },
+      {
+        "line": 36,
+        "text": " initial=json.loads((o/'AUTHORITY_PASS_1.json').read_text());bundle=json.loads((o/'PREPARED_REQUESTS.json').read_text())"
+      },
+      {
+        "line": 37,
+        "text": " for z in initial['source_inventory']:check(z,2097152)"
+      },
+      {
+        "line": 38,
+        "text": " for z in initial['runtime_dependency_inventory']:check(z,134217728)"
+      },
+      {
+        "line": 39,
+        "text": " for z in bundle['authority_pins'].values():check(z,1048576)"
+      },
+      {
+        "line": 40,
+        "text": " for name,h in [('source_manifest.json','73b5ccf791ec5c91caee151ccd195183f0b49d69c2e38ee0231971eccd6b7dc4'),('RUNTIME_SPEC_TEMPLATE.json','6b57d9c2766804ef9159ae6bd0b08b05e7dd17e1d5b439998755dd7e546568a3')]:check({'path':str(b/name),'sha256':h},2097152)"
+      },
+      {
+        "line": 41,
+        "text": " for name,h in [('RESUME08_HB18_E24_OPERATIONAL_ALLOCATION.json','d70bc11685efef1a285024938c2a0d83274477ddc3891be286ee0564741c9ddc'),('reviews/RESUME08_HB18_F26_COORDINATOR_ACCEPTANCE.json','df0001cc4a1dfdbfe5ff91c5c4ac19fe11f25b63c823eaca13a45f76d92436e2')]:check({'path':str(r/name),'sha256':h},2097152)"
+      },
+      {
+        "line": 42,
+        "text": " assert not any(os.path.lexists(r/x) for x in ['STOP','STOP.json','STOP.md'])"
+      },
+      {
+        "line": 43,
+        "text": " ctl_raw=(r/'CONTROL.json').read_bytes();assert len(ctl_raw)<=2097152;ctl=json.loads(ctl_raw)"
+      },
+      {
+        "line": 44,
+        "text": " assert ctl['mode']=='active' and ctl['round']=='round04'"
+      },
+      {
+        "line": 45,
+        "text": " ex=next(x for x in ctl['workers'] if x['role']=='experiments')"
+      },
+      {
+        "line": 46,
+        "text": " assert ex['task_id']=='R04-E19-CANDIDATE-INTEGRATION01' and ex['operational_task_id']=='R04-E24-CANDIDATE-ONCE01' and ex['thread_id']=='01a162e0-7b20-7833-96d1-9d90d0579895'"
+      },
+      {
+        "line": 47,
+        "text": " assert all(x['latest_observed_turn_status']=='completed' for x in ctl['workers'] if x['role'] in ['theory','formal'])"
+      },
+      {
+        "line": 48,
+        "text": " report['control_snapshot']=once(o/'CONTROL.precommit.json',ctl_raw)"
+      },
+      {
+        "line": 49,
+        "text": " check({'path':str(c/'PHASE.json'),'sha256':'c4985e0a6702f0e907ee143c4d1a21b02b93461f73328decd54260818ce79b91'},65536)"
+      },
+      {
+        "line": 50,
+        "text": " for name in ['CANDIDATE_20114300_HOST_ONCE','CANDIDATE_20114300_ONCE','ACTIVE.json']:assert not os.path.lexists(c/name),name"
+      },
+      {
+        "line": 51,
+        "text": " spec=json.loads(pathlib.Path(bundle['authority_pins']['runtime_spec']['path']).read_text())"
+      },
+      {
+        "line": 52,
+        "text": " assert all(not os.path.lexists(pathlib.Path(spec['paths'][k])) for k in ['output_root','overhead_root','outer_root'])"
+      },
+      {
+        "line": 53,
+        "text": " actual_request=(b/'host_inputs/REQUEST.json').read_bytes();assert hashlib.sha256(actual_request).hexdigest()==bundle['request_sha256']"
+      },
+      {
+        "line": 54,
+        "text": " assert json.loads(actual_request)==bundle['request']"
+      },
+      {
+        "line": 55,
+        "text": " prepared=json.loads(events['prepare']['response']['output']);verified=json.loads(events['verify']['response']['output'])"
+      },
+      {
+        "line": 56,
+        "text": " assert prepared['parents']==verified['parents'] and prepared['prepared_or_verified'] is True and verified['prepared_or_verified'] is True"
+      },
+      {
+        "line": 57,
+        "text": " for z in prepared['parents']:"
+      },
+      {
+        "line": 58,
+        "text": "  q=b/z['name'];st=q.lstat();assert stat.S_ISDIR(st.st_mode)"
+      },
+      {
+        "line": 59,
+        "text": "  assert [st.st_dev,st.st_ino,stat.S_IMODE(st.st_mode),st.st_uid]==[z['device'],z['inode'],z['mode'],z['owner']]"
+      },
+      {
+        "line": 60,
+        "text": " wr=events['pair_writer']['response'];wd=json.loads(wr['output']);assert wr['exit_code']==0 and wr.get('session_id') is None and wd['pair_persisted'] is True and wd['target_consumed_by_this_step'] is False"
+      },
+      {
+        "line": 61,
+        "text": " for z in wd['files']:check({'path':str(p/'administrative_receipt_retention_E23'/z['name']),'bytes':z['bytes'],'sha256':z['sha256']},65536)"
+      },
+      {
+        "line": 62,
+        "text": " # Accepted persistent history plus complete actual E24 coordinator journal and unchanged cooperative ownership."
+      },
+      {
+        "line": 63,
+        "text": " alloc=json.loads((r/'RESUME08_HB18_E24_OPERATIONAL_ALLOCATION.json').read_text());boundary=datetime.datetime.fromisoformat(alloc['at_utc']).timestamp()"
+      },
+      {
+        "line": 64,
+        "text": " history=[];history_bytes=0"
+      },
+      {
+        "line": 65,
+        "text": " for q in sorted((c/'records').glob('*.json')):"
+      },
+      {
+        "line": 66,
+        "text": "  if q.stat().st_mtime<boundary:continue"
+      },
+      {
+        "line": 67,
+        "text": "  raw=q.read_bytes();history_bytes+=len(raw);assert len(raw)<=65536 and history_bytes<=2097152"
+      },
+      {
+        "line": 68,
+        "text": "  z=json.loads(raw);assert z.get('slot')!=alloc['slot']"
+      },
+      {
+        "line": 69,
+        "text": "  if z.get('task')=='R04-E24-CANDIDATE-ONCE01' and z.get('id')!=os.environ.get('E15_COMMAND_LEASE_ID'):assert z.get('returncode')==0 and z.get('child_reaped') is True and z.get('child_cleanup_unknown') is False"
+      },
+      {
+        "line": 70,
+        "text": "  history.append({'path':str(q),'sha256':hashlib.sha256(raw).hexdigest(),'id':z.get('id'),'task':z.get('task'),'slot':z.get('slot'),'active_current':z.get('id')==os.environ.get('E15_COMMAND_LEASE_ID'),'charge':z.get('conservative_command_charge_seconds')})"
+      },
+      {
+        "line": 71,
+        "text": " report['history']={'accepted_preallocation':alloc['candidate_attempt_at_allocation'],'since_allocation_records':history,'bytes':history_bytes,'complete_E24_production_precommit_events':list(events)[:4],'no_commit_or_run_submitted':True,'cooperative_owner_continuity':True,'global_process_clearance':False}"
+      },
+      {
+        "line": 72,
+        "text": " report['source_checks']=len(initial['source_inventory']);report['runtime_dependency_checks']=len(initial['runtime_dependency_inventory']);report['authority_pins']=bundle['authority_pins']"
+      },
+      {
+        "line": 73,
+        "text": " report['directory_identities']=prepared['parents'];report['pair_writer_result']=wd;report['result']='PASS'"
+      },
+      {
+        "line": 74,
+        "text": " report['phase_cost_before_commit']={'administrative_gate_charged_closed':sum(x['charge'] or 0 for x in history if x['task']=='R04-E24-CANDIDATE-ONCE01'),'production_provider_waits':[events[k]['response']['wall_time_seconds'] for k in ['prepare','stage','verify','pair_writer']],'provider_wait_is_not_lifecycle':True}"
+      },
+      {
+        "line": 75,
+        "text": " report['ended_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat()"
+      },
+      {
+        "line": 76,
+        "text": " z=once(o/'AUTHORITY_PASS_2.json',encode(report))"
+      },
+      {
+        "line": 77,
+        "text": " print(json.dumps({'result':'PASS','authority_pass':z,'pair_persisted':True,'parents_unchanged':True,'commit_submitted':False,'active_lease':os.environ.get('E15_COMMAND_LEASE_ID'),'history_records':len(history),'phase_cost_before_commit':report['phase_cost_before_commit']},ensure_ascii=False))"
+      },
+      {
+        "line": 78,
+        "text": "except BaseException as exc:"
+      },
+      {
+        "line": 79,
+        "text": " report['result']='HOLD';report['failure_type']=type(exc).__name__;report['failure']=str(exc);once(o/'ADMINISTRATIVE_FAILURE_2.json',encode(report));print(json.dumps({'result':'HOLD','type':type(exc).__name__,'error':str(exc)},ensure_ascii=False));raise"
+      },
+      {
+        "line": 80,
+        "text": ""
+      },
+      {
+        "line": 81,
+        "text": "PY"
+      }
+    ],
+    "long_lines_separately_pinned": [
+      {
+        "line": 4,
+        "characters": 42757,
+        "sha256": "7c75b386b565e2e13d79b7b5e9e297014b880b9c609326868fd931aad0a2caf5",
+        "reason": "embedded provider payload; separately verified as exact retained event records"
+      }
+    ]
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "schema": "E07-final-independent-source-review-v1",
+  "reviewer": "/root/scientific_review",
+  "at_utc": "2026-10-17T23:36:40.505441+00:00",
+  "decision": "source_only_handoff_with_unresolved_integration_dependencies",
+  "execution_clearance": false,
+  "scientific_acceptance": false,
+  "validated_trial_roots": [],
+  "source_hashes": {
+    "attempt_reader.py": "adcdd6559ce5a076429dc4ef7004bd5deb8d1f909cb317dc7dc999a79a49095a",
+    "engine.py": "c880bce11e3f9b099ffa296d164648990ccaaef524d2c25b54c2b48409724e75",
+    "fake_durable.py": "634fe6dfeb2e8b1c952454d4f9eb268d18326eb7bba022ff08d3ded40b8b1678",
+    "fixture_batch.py": "f10a3f06b2ec8c77e215835dd3143b4352ed3a11bf04e24b9534c6e87f310ee8",
+    "frozen_costs.py": "9d9937ad65040445759157437625d884444642223420253ca3df269ecae342b3",
+    "interface_fixtures.py": "78cd799cadeae559c975df2589de15fca49e09fba34010adc62d098e26115f2d",
+    "journal_bridge.py": "c6565e26fa3aaeca0977191f21a04b6aac4c3aa3c67ee2f8aa47468f6348003b",
+    "journal_reader.py": "f9c713aa34469b1dde3f99d58e68ee56f77f17f5bc7a3ccb6897e54fb97ed8cf",
+    "numerics.py": "c8096d048862fac69581df9cd793810e40660a1dd5a45c8dd5a4b23fe47cb3eb",
+    "prior_work.py": "cd99889d4e6e01f429251340c7e078e3ddd77abfe2c4587c0b207655263178bb",
+    "scientific_validator.py": "90cc34ff4c156c62717d64b39fe14de614ad436af2f0a979b13b174662c44010",
+    "supervise_batch.py": "c6f9d461fc6be9d098ba1791e21f5fda25c55c55ce403d9b8f237c8cccee2e87",
+    "BRIDGE_SOURCE_AND_BOUNDARIES.md": "a6a2d6c9e31c6231a3f2acc6c2a04af149710fb50bc962bf0edf0901a041522d",
+    "NEXT_BATCH_PLAN.json": "2d3d58f862da80926b3497ddd2d6bd9d8f16bc6864a6624c0f742f67b4ab35e3",
+    "NEXT_BATCH_PLAN.md": "ff8c515e80ac5e31c8541713cf70aa11b79c653ab61b23cff8f8e13ef0aaa627",
+    "SOURCE_DELTA.md": "db69322a75f0b695dd62bd6a45c6d8c4721c9e73326e2276dc311075dbafd88f",
+    "SOURCE_DELTA_COUNTS.json": "a7b4d93c695adf6a6f9355b7ce9cc79bbce8b67135584e9d339971bd21f8db45"
+  },
+  "source_file_count": 12,
+  "initial_review_sha256": "6b255eb9c4dede9882908e43ad2b852dbaf5a96c979e2ca2db89fcf6d0a0de7f",
+  "control_sha256": "3fee726c0f1dee9be46aa0ea3b53b3f877adff1aedd30ee0461c29dc5ecc21d7",
+  "stop_absent": true,
+  "findings": [
+    {
+      "id": "E07-R01",
+      "severity": "blocking",
+      "title": "Journal canonicalization mismatch",
+      "detail": "Journal durability._json escapes non-ASCII; ObjectPool and attempts use UTF-8. Initial universal UTF-8 canonical hashes reject real Chinese source paths.",
+      "status": "fixed_in_current_source",
+      "files": [
+        "journal_reader.py"
+      ],
+      "final_assessment": "Fix remains present in the final source snapshot; no target execution performed."
+    },
+    {
+      "id": "E07-R02",
+      "severity": "blocking",
+      "title": "Actual float deadline rejected",
+      "detail": "Journal stores deadline_seconds as float; initial integer guard rejects ordinary 300.0.",
+      "status": "fixed_in_current_source",
+      "files": [
+        "journal_reader.py"
+      ],
+      "final_assessment": "Fix remains present in the final source snapshot; no target execution performed."
+    },
+    {
+      "id": "E07-R03",
+      "severity": "blocking",
+      "title": "One-use lifecycle initially absent",
+      "detail": "Initial Journal/bridge only did not read claim/start/child/report/exit/trial bindings. attempt_reader.py now exists; semantic review remains in progress.",
+      "status": "implemented_source_only_integration_open",
+      "files": [
+        "attempt_reader.py"
+      ],
+      "final_assessment": "Actual lifecycle parser now reads/binds claim/start/child/report/exit/trial/Journal/certificate bytes. Nonempty trial/lifecycle execution and historical authority remain unestablished."
+    },
+    {
+      "id": "E07-R04",
+      "severity": "high",
+      "title": "Growth outgoing rows disconnected from proposal",
+      "detail": "Initial bridge ignored proposal output, permitting growth rows unrelated to the retained proposal. Current source checks outgoing appended rows against proposal.",
+      "status": "fixed_in_current_source",
+      "files": [
+        "journal_bridge.py"
+      ],
+      "final_assessment": "Fix remains present in the final source snapshot; no target execution performed."
+    },
+    {
+      "id": "E07-R05",
+      "severity": "high",
+      "title": "Screened rank projection discarded checkable facts",
+      "detail": "Initial int conversion discarded malformed score/index/physical-ID and metadata facts. Current source checks tuple types, order, ID correspondence, metadata and base-loss geometry. Numerical ranking truth remains external.",
+      "status": "fixed_in_current_source",
+      "files": [
+        "journal_bridge.py"
+      ],
+      "final_assessment": "Fix remains present in the final source snapshot; no target execution performed."
+    },
+    {
+      "id": "E07-R06",
+      "severity": "high",
+      "title": "Initialization identity underchecked",
+      "detail": "Initial bridge checked width and step only. Current source additionally checks IDs, birth clocks, next_id, optimizer zero buffers and zero biases. Random draw truth remains external.",
+      "status": "fixed_in_current_source",
+      "files": [
+        "journal_bridge.py"
+      ],
+      "final_assessment": "Fix remains present in the final source snapshot; no target execution performed."
+    },
+    {
+      "id": "E07-R07",
+      "severity": "high",
+      "title": "Actual scalar tag, I/O counters, and directory census",
+      "detail": "Parent identified: NumPy rank tolerance scalar tag must be decoded; elapsed counters are floats and metadata-cache deltas can be signed; empty orphan directories must reject. Current source explicitly handles these.",
+      "status": "fixed_in_current_source_parent_identified",
+      "files": [
+        "journal_reader.py"
+      ],
+      "final_assessment": "Fix remains present in the final source snapshot; no target execution performed."
+    },
+    {
+      "id": "E07-R08",
+      "severity": "high",
+      "title": "Malformed lifecycle/prior containers escape documented rejection",
+      "detail": "attempt_reader initial wrapper lacks AttributeError although spec.sources null can reach .get; prior_work lacks public wrapper and intent=null can reach .get/index errors.",
+      "status": "fixed_for_identified_container_cases",
+      "files": [
+        "attempt_reader.py",
+        "prior_work.py"
+      ],
+      "final_assessment": "Lifecycle wrapper includes AttributeError; prior intent/core/receipt containers are guarded and unparsed records remain quarantined. No malformed input creates authority."
+    },
+    {
+      "id": "E07-R09",
+      "severity": "high",
+      "title": "Outer certificate/spec validation narrower than full lifecycle requirement",
+      "detail": "Current parser binds claim/start/process/trial/exit bytes but omits full frozen-spec resource/validator/evidence-file and certificate evidence schema/plan/root-subset validation. It correctly returns authority=false; complete verification must not be claimed.",
+      "status": "explicit_external_boundary_remains",
+      "files": [
+        "attempt_reader.py"
+      ],
+      "final_assessment": "Certificate schema/kind/claim/plan/mock/root subset and evidence container/digest forms are checked. Complete resource-spec validation, validator path mapping, fresh external source/plan/resource/evidence hashes, historical supervision and certificate acknowledgement are not established here; return explicitly reports external revalidation false."
+    },
+    {
+      "id": "E07-R10",
+      "severity": "coverage",
+      "title": "Accepted-edit integration and next plan not yet reviewable",
+      "detail": "At this snapshot only low-level fake_durable.Writer exists. Must inspect actual positive/adversarial generators and frozen next plan before final review, particularly accepted growth/deletion, born selected units, changing-width checkpoints, refusal, all-unit recovery, and engineering exclusion.",
+      "status": "prepared_limited_fixture_scope_full_integration_open",
+      "files": [
+        "fake_durable.py"
+      ],
+      "final_assessment": "Actual fake_durable.py, fixture_batch.py, interface_fixtures.py and NEXT_BATCH_PLAN files inspected. Complete 12-unit utility path is prepared. Accepted edits/tie/survivor/refusal are fragments; full Bridge.fit and nonempty outer lifecycle integration remain open."
+    },
+    {
+      "id": "E07-R11",
+      "severity": "high",
+      "title": "Durable adversaries rejected for the wrong identity",
+      "detail": "Original cloned roots and stale expected identity short-circuited intended faults. Final generator creates each fresh root with its matching identity.",
+      "status": "fixed_in_final_source"
+    },
+    {
+      "id": "E07-R12",
+      "severity": "high",
+      "title": "Schema adversaries never reached nested guards",
+      "detail": "Original incomplete root dictionaries failed before targeted fields. Final interface fixture starts with a valid schema-only baseline and checks rejection-path labels.",
+      "status": "fixed_in_final_source"
+    },
+    {
+      "id": "E07-R13",
+      "severity": "high",
+      "title": "Boolean aliases in training summaries and extra cap",
+      "detail": "First training update count and extra_cap initially used equality/range comparisons only. Final source uses strict integer guards for fit and recovery summaries and extra_cap.",
+      "status": "fixed_in_final_source"
+    },
+    {
+      "id": "E07-R14",
+      "severity": "high",
+      "title": "Mandatory ranking fallback could be omitted",
+      "detail": "Initial no-fallback path checked gap equality but not gap>2*tolerance. Final source enforces the cached/fallback trigger conditions and separately recomputes proposal scale from retained p.v.",
+      "status": "fixed_in_final_source"
+    },
+    {
+      "id": "E07-R15",
+      "severity": "high",
+      "title": "Future supervisor omitted live STOP checks and strict grant types",
+      "detail": "Final source checks active CONTROL/STOP before spawn, in poll loop and before report/return, and compares admission field types. Whole-command 120-second outside deadline, final command exit/reap and resource enforcement remain coordinator obligations.",
+      "status": "fixed_source_with_external_execution_dependency"
+    },
+    {
+      "id": "E07-R16",
+      "severity": "coverage",
+      "title": "Fault labels overstated missing-completion and empty-registry cases",
+      "detail": "Final source swaps actual registry entries and cuts utility at unit3/recovery/epoch120 with open intent, absent receipt, retained partial output, truncated call prefix and open stage. Quarantine asserts unknown work retains reservation.",
+      "status": "fixed_in_final_source"
+    }
+  ],
+  "unresolved": [
+    {
+      "id": "E07-G01",
+      "scope": "Full fit integration",
+      "detail": "No full120-epoch Bridge.fit fixture was executed or included in the first proposed batch. The accepted growth/deletion, changing-width tie, screened survivor and refusal cases are hand-authored fragments; full source grammar and all branch paths need a later admitted integration test."
+    },
+    {
+      "id": "E07-G02",
+      "scope": "Nonempty lifecycle and authority",
+      "detail": "Mock lifecycle fixture has zero trials and intentionally fake external file digests. No trial-to-Journal binding, live one-use claim/pipe, process ownership, reconciliation edge case, historical before-output ordering or certificate acknowledgement has been executed. parse_attempt is a byte crosscheck and does not validate complete resource specification or fresh external files."
+    },
+    {
+      "id": "E07-G03",
+      "scope": "Numerical fidelity",
+      "detail": "No target/NumPy imports or tests occurred. Forward/gradient/Adam, SVD/QR directions, ranking values/cancellation tolerance, initialization draws and authenticity of data/row order remain external numerical-audit premises."
+    },
+    {
+      "id": "E07-G04",
+      "scope": "Scientific cohort assembly",
+      "detail": "normalized_engineering_draft retains kind=engineering and cannot pass scientific acceptance. Complete prior-attempt discovery and external process observation are caller-supplied obligations. Existing real-data/reserved-seed/shape refusals remain."
+    },
+    {
+      "id": "E07-G05",
+      "scope": "Execution/resource admission",
+      "detail": "First batch is proposal only. Coordinator must issue a fresh one-use admission bound to exact source freeze and plan and supervise the whole command from invocation to exit/reap, including descendants and cleanup. Runtime/storage/RSS estimates are unmeasured. Stage2 executable driver is not prepared/frozen; Stage3 object-count and repeated-guard I/O bottlenecks remain."
+    },
+    {
+      "id": "E07-G06",
+      "scope": "Remaining negative coverage",
+      "detail": "Prepared negatives are useful but not exhaustive: actual rank/proposal compatibility paths, scalar-tag/dtype/duplicate/hardlink/symlink cases, nonempty lifecycle tampering, all normalized nested collections and the full normalized draft boundary remain unexecuted."
+    }
+  ],
+  "independent_source_checks": {
+    "all_python_ast_parsed": true,
+    "target_imports": 0,
+    "numpy_imports": 0,
+    "target_tests": 0,
+    "model_calls": 0,
+    "children": 0,
+    "frozen_costs_unchanged": true,
+    "numerical_delta": "Existing correctness expression named and retained; same evaluation/reduction sequence; checkpoint retains existing raw loss/correctness arrays.",
+    "fid01": "Unsupported normalized summary fields rejected; durable bridge reconciles supported original scalar records.",
+    "fid02": "Exact object/list/item guards precede normalized traversal; public malformed-input wrappers preserve rejection."
+  },
+  "independent_literal_costs": {
+    "shape": {
+      "d": 2,
+      "c": 6,
+      "n": 4,
+      "g": 2,
+      "v": 2
+    },
+    "copy_8_12": 6469,
+    "copy_12_11": 7240,
+    "stream": 85,
+    "bookkeeping_12": 256,
+    "epoch_12": 17020,
+    "epoch_11": 15778,
+    "evaluate_12": 2747,
+    "evaluate_11": 2577,
+    "common_continuation": 42437,
+    "each_deleted_family": 43950,
+    "utility_12": 570263,
+    "fragment_plus_utility": 583972,
+    "utility_calls": 68,
+    "total_calls": 69,
+    "before_output_snapshots": 138
+  },
+  "source_delta_count_crosscheck": {
+    "retained_bytes_upper": 2340556,
+    "added_raw_guard_hash_bytes_6400": 11490892800,
+    "measurements": false
+  },
+  "helper_ledger": {
+    "scope": "E07 reviewer only; supersedes interim30/50-second envelopes, do not add them",
+    "conservative_charged_seconds": 70,
+    "cap_seconds": 120,
+    "commands": "Bounded shell reads/searches; stdlib-only AST/JSON/hash and review artifact writes. No target evaluation or imports.",
+    "execution_seconds": 0,
+    "test_seconds": 0,
+    "retained_review_outputs": "INITIAL_REVIEW and FINAL_REVIEW JSON/Markdown",
+    "no_owned_running_process": true
+  },
+  "freeze_note": "Final review binds the source and plan bytes above. Parent may now create SOURCE_FREEZE.json from these unchanged source hashes; any source/plan edit requires renewed review. Review itself does not create admission."
+}

@@ -1,0 +1,15 @@
+# Round 2 experiment interface
+
+2026-10-11. Experiment complete. A bounded computational improvement is established in this implementation/pilot; no general structural-learning advantage is established. First-milestone allocated/nonzero equality is corrected in ERRATUM.md; shape deletion remains valid.
+
+Stage A exact operation: cache hidden H=tanh(XW+b) and logits Z=HV+c; individual deletion logits Z−H[:,j]V[j,:]. Stable CE yields the same real-arithmetic deletion score. A floating-point ambiguity fallback preserves legacy deletion ranking in near-tie cases. No model/optimizer copies in normal scoring; final accepted deletion still slices all states.
+
+Stage B candidate screen: original two-epoch refit split into one epoch for all candidates, followed by continuation plus q structural survivors (q selected from1/2 using old-task training-side development). Rank midpoint `CE+.001*width`; final selection applies the original eligibility thresholds to survivors after their second epoch. All streams are matched. Observer shadows measure screened-out full-refit winners without feeding back. This is heuristic successive allocation, not a new general growth principle or theoretical guarantee.
+
+Task remains trainable hidden tanh, cross-entropy, local-age Adam, single hidden layer. Operations are separate birth/deletion, not joint replacement; exact fixed-feature refit theory does not directly describe it. Proposed practical target is at least15% less structural-decision work within+.005 test CE, with final widths and total work reported separately. One new public small task is chosen before outcomes; pilot will remain conditional on its split.
+
+Observed transfer result: q1 selected before transfer; on one Pendigits split and eight optimization seeds, screened/cached structural-work ratio is 0.761887 and total-work ratio 0.809951. CE difference −0.000518 has descriptive paired-t interval [−0.001744, +0.000707], but seven models are identical and only one trajectory differs. The screen skips one full-rule winner among 96 dependent opportunities and excludes nine beneficial candidates. This is evidence of savings and explicit ranking failures, not a rank-stability theorem.
+
+The missed full winner at seed 20112201, event 6 is delete-one: selected continuation CE 0.08887089 versus omitted deletion CE 0.08836465; width-penalized local regret 0.00150624. Final test improvement on that seed does not reverse the local miss. No expensive expansion is justified while fixed32 has better observed quality and cheaper training; compact fixed/same-width scratch remains an unresolved comparison.
+
+The theory round2 interface was read. Its finite-step Adam displacement bounds and train-then-delete heuristic were not adopted or evaluated here. Bounds or counterexamples for early-refit rank stability remain relevant only with explicit optimization/curvature/tail assumptions and adaptive reuse. CE is unbounded here. No dependency on unfinished theory work and no cross-line edits.

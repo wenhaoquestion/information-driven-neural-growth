@@ -1,0 +1,95 @@
+--- experiment_line_20261011/round4/adapter_trace_v1/durability.py
++++ experiment_line_20261011/round4/real_fair_execution_v2/durability.py
+@@ -1,4 +1,4 @@
+-"""Durable, fail-closed synthetic cohort journal; no learner or dataset imports.
++"""E15 live-prefix-v1 durable single-fit journal; no learner or dataset imports.
+ 
+ The caller owns scientific completeness and numerical finite checks. This module
+ owns pre-call reservations, full snapshots, crash evidence, and cohort integrity.
+@@ -150,6 +150,8 @@
+ 
+     def __init__(self, root, sources, config, *, execution=None, authority=None, **kwargs):
+         self._poisoned = False
++        self._committed_records = None
++        self._sources_checked = False
+         self._poison_reason = None
+         self._live_stage = None
+         self._execution = execution
+@@ -258,6 +260,8 @@
+         self._validated_refs = []
+         self._pending_refs = 0
+         self.aggregate = AggregateBudget.from_environment() if self._access_mode == 'live' else None
++        if self._access_mode == 'live' and self.config.get('integrity_contract') != 'E15-live-prefix-v1':
++            raise Blocked('explicit E15 integrity contract missing')
+         snapshot_limits = dict(snapshot_limits or {})
+         snapshot_limits['max_metadata_bytes'] = min(snapshot_limits.get('max_metadata_bytes', self.metadata_limit), self.metadata_limit)
+         self.pool = ObjectPool(self.root / 'objects', check=self._pool_check,
+@@ -339,11 +343,15 @@
+         if time.time() >= self._deadline_at or time.monotonic() >= self._expires_monotonic:
+             raise Deadline('persisted cohort deadline reached')
+ 
+-    def _check_sources(self):
++    def _check_sources(self, *, force=False):
++        # E15 versioned startup/final cadence; NOT old per-minibatch identity.
++        if self._access_mode == "live" and self._sources_checked and not force:
++            return
+         for name, expected in self.sources.items():
+             path = Path(name)
+             if self._hash(self._bytes(path)) != expected:
+                 raise Blocked('source bytes changed or missing: ' + name)
++        self._sources_checked = True
+ 
+     @contextmanager
+     def _locked(self):
+@@ -364,7 +372,8 @@
+             self.io['opens'] += 1
+             # One fresh directory scan per exclusive public operation. Own atomic
+             # writes below keep exact temporary/replacement byte accounting.
+-            self._refresh_size()
++            if self._known_file_bytes is None:
++                self._refresh_size()
+             yield
+         except BaseException as exc:
+             primary = exc
+@@ -372,11 +381,8 @@
+             raise
+         finally:
+             self._active = False
+-            self._known_file_bytes = None
+-            self._known_size_bytes = None
+-            self._pool_view = None
+-            self._validated_refs = []
+-            self._pending_refs = 0
++            # Preserve exclusively-owned committed bytes and typed live view.
++            # Final external fresh census/hash checks every historical byte.
+             try:
+                 os.close(fd)
+             except BaseException as secondary:
+@@ -616,6 +622,8 @@
+         return self.pool.decode(self._checked_bundle(directory, stem, hashes), self._pool_view)
+ 
+     def _validate(self, *, environment=True, prefix=None):
++        if self._access_mode == "live" and prefix is None and self._committed_records is not None:
++            prefix = self._committed_records
+         start = time.perf_counter()
+         try:
+             if environment:
+@@ -722,6 +730,10 @@
+                         completion['receipts'] != {r['name']: r['receipt_sha256'] for r in records} or
+                         not set(completion['required_calls']).issubset(names)):
+                     raise Blocked('cohort completion mismatch')
++            if self._access_mode == "live":
++                self.pool.commit_verified_tail(self._pool_view)
++                self._committed_records = records
++                self._pending_refs = 0
+             return total, previous, records, plan_hash
+         except JournalError:
+             raise
+@@ -1132,6 +1144,7 @@
+         if not all(isinstance(name, str) for name in required) or len(set(required)) != len(required):
+             raise Blocked('required_calls must contain unique names')
+         with self._locked():
++            self._check_sources(force=True)
+             total, previous, records, plan_hash = self._validate()
+             if self._live_stage is not None:
+                 raise Blocked('unfinished stage prevents cohort completion')

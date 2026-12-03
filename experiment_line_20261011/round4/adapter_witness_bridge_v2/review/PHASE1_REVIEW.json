@@ -1,0 +1,147 @@
+{
+  "schema": "E08-independent-phase1-source-review-v1",
+  "reviewer": "/root/scientific_review",
+  "at_utc": "2026-10-17T23:55:27.153359+00:00",
+  "decision": "phase1_complete_with_repairs_and_deferred_observer_review",
+  "execution_authority": false,
+  "scientific_acceptance": false,
+  "validated_trial_roots": [],
+  "source_hashes": {
+    "config_guard.py": "fe818f42e8e85b81c365cee387843d982a7e5f48559e40827d36b93f0c749a2c",
+    "config_fixtures.py": "a7a5337def293a90d99499c7c1a71ef666e09fbca4e855eac13432c229a53264",
+    "journal_bridge.py": "90bc1f0349113c53b71b3e1a586aa0506e2bdc72c8d213f8b8cd8cb4271e6277",
+    "fake_durable.py": "12d34b0bbc4e41c437b46e7539cf7cc4b502a3e19d39635996366fb493fe4e4f",
+    "fixture_batch.py": "7238df22c8ea16fbcbaf6ecfb2bbd7c6adfaa334c1c5aa658b88ca1224e93d42",
+    "interface_fixtures.py": "6a4d0f411d91b4ab40febc6853d661cc66f13b29c380fb5af86ce394d3311523",
+    "attempts.py": "f8ff75758437c721fb5c9f6648d39a7fa56629c360625c0dc745753b29e8f6e0",
+    "tiny_synthetic.py": "c2143edd9eb1ca7ac5698ba6c8c55531a184faba60edc3fb7900b982f75dead6",
+    "stage2_driver.py": "b7b25351d2fbffe2e69347c369e5a6f9a8d2294284e99c10b61707d202bdb784",
+    "stage2_worker.py": "373c1798d03ce9bf27588fedbc2223a5aa7907686b1193cc0662cd81148ca369",
+    "numerical_audit.py": "8d51d92f404a1c101f03ca26040e54e45e00949851223e4c942a0a9c45c53c2a",
+    "SOURCE_DELTA.md": "e60ae0b69218d93ddea74e45a9a52233a7240754448d77d9dbd0ee2185c27d9d",
+    "BYTE_BOUND.md": "5dd6441e622b9a60b495186ea4e0b823b4cd8aee2a07304db455d95fe3541f40",
+    "NEXT_BATCH_PLAN.json": "7fa9e69d67901072943cf6e0d125ad81e68a92450c151a358838978146b3a272",
+    "STAGE2_PLAN.json": "000ff3f82ba91becc244cd4b9257eeba185d9da42fe60e7e3927747e9ef0a152"
+  },
+  "coordinator_reference_hashes": {
+    "research/continuous_20261012/reviews/E07_COORDINATOR_ACCEPTANCE.json": "9a6596024a15a65298b37f84fc5577502e97f6f2a330821b112d980adf2bf04f",
+    "research/continuous_20261012/reviews/E07_COORDINATOR_FIDELITY.json": "442d13d06ef3b4a78e58bed33eb9b45730a786e44aec21818ac4c1e1e9c089ed",
+    "research/continuous_20261012/reviews/E07_COORDINATOR_EXECUTION.json": "7bdc6cf9ad200c15a9f24597b0c701a130b3ccbb2a1a3c01253546f48d993649"
+  },
+  "control_sha256": "935f007f59c8561780c2f75a387b798fa33a5bf894a5a2bea38ef3c457737c56",
+  "findings": [
+    {
+      "id": "E08-P1-01",
+      "severity": "high",
+      "status": "open_parent_will_fix",
+      "file": "stage2_worker.py",
+      "title": "Selected development scalars are used before raw reconciliation",
+      "detail": "Bridge.utility subtracts terminal.development.ce as its immediate baseline. numerical_audit compares raw selected losses/correctness but not declared ce/accuracy. Call bridge.raw.metric(development_ref,2,True) before utility so inconsistent scalar witnesses reject."
+    },
+    {
+      "id": "E08-P1-02",
+      "severity": "medium",
+      "status": "open_parent_will_fix",
+      "file": "stage2_worker.py",
+      "title": "Preparation callbacks lack exact independent grammar reconciliation",
+      "detail": "parse_journal verifies byte/chain accounting, while utility checks its own calls. The3 preparation calls currently receive only aggregate51call/278456proxy checks and selected-array auditing. Independently check exact names/requests/reserved+actual costs and before/after context links for init, development and preparation terminal."
+    },
+    {
+      "id": "E08-P1-03",
+      "severity": "medium",
+      "status": "open_parent_will_fix",
+      "file": "numerical_audit.py",
+      "title": "Initial physical identity audit is incomplete",
+      "detail": "Initialization audit checks step0,next_id8 and zero optimizer/biases but does not assert IDs are exactly0..7 in order and born is zero. Generic Raw.state only verifies unique IDs and birth bounds. Add explicit identity equality."
+    },
+    {
+      "id": "E08-P1-04",
+      "severity": "medium",
+      "status": "open_parent_will_fix",
+      "file": "tiny_synthetic.py",
+      "title": "Exact tiny boundary currently permits scalar aliases and other model seeds",
+      "detail": "Tuple equality permits generator seed91.0 and some numeric shape aliases; require_synthetic only rejects reserved model seeds. For the stated exact seed/shape-only E08 factory, guard native integer types and exact model_seed17."
+    },
+    {
+      "id": "E08-P1-05",
+      "severity": "coverage",
+      "status": "open_parent_will_fix",
+      "file": "stage2_worker.py",
+      "title": "Incomplete-cohort exclusion is declared but not exercised",
+      "detail": "Add an explicit full-mode Bridge.reconstruct rejection using valid CONFIG and actual parsed stages. It should reach the exact stage grammar, demonstrating that the preparation+utility smoke remains incomplete. This is an engineering rejection check, not scientific acceptance."
+    },
+    {
+      "id": "E08-P1-06",
+      "severity": "integration_dependency",
+      "status": "deferred_to_final_review",
+      "file": "stage2_driver.py",
+      "title": "Launcher, quota and freeze interfaces are not yet reviewed",
+      "detail": "Stage2 consumes SOURCE_FREEZE.sources and bounded_io.worker_tree, and relies on an outside anchor owning the inherited group. The child-owned observer/launcher/bounded_io implementation was intentionally excluded from phase1 until declared ready. Final review must check these exact APIs, startup/environment/source bindings, legacy16MiB subtree composition, irreversible claim and all cleanup paths."
+    }
+  ],
+  "confirmed_source_facts": [
+    "Exact CONFIG key/type/value guard precedes full constructor/reconstruct/normalized traversal; normalized hash derives from actual checked object.",
+    "Fragment mode explicitly prevents fit/reconstruct. Four configuration negatives each reach the guard through four entry paths; valid control remains guard-only.",
+    "Bridge algorithm delta is limited to guard/mode/hash changes; immutable model/cost dependencies remain unchanged.",
+    "Inherited-group attempts delta preserves pipe-backed claim/trial checks and removes old TRACE launch channel hooks; external ownership remains pending final review.",
+    "Fake14durable outcomes retain intended guard labels;6complete+8fragment roots generate422calls/844snapshots and retain378calls after44-call cut."
+  ],
+  "independent_counts": {
+    "stage2": {
+      "P8": 78,
+      "A8": 1314,
+      "copy_8_8": 3954,
+      "copy_8_7": 5056,
+      "epoch8": 12052,
+      "epoch7": 10810,
+      "evaluate8": 2067,
+      "evaluate7": 1897,
+      "common_continuation": 30125,
+      "each_deleted_family": 30470,
+      "utility": 274247,
+      "initialization": 2123,
+      "development": 2086,
+      "total": 278456,
+      "utility_calls": 48,
+      "preparation_calls": 3,
+      "total_calls": 51,
+      "snapshots": 102,
+      "actual_epochs": 18,
+      "independent_update_equations": 18,
+      "independent_metric_checks": 18
+    },
+    "fake": {
+      "generated_calls": 422,
+      "generated_snapshots": 844,
+      "retained_calls": 378,
+      "positive_calls": 69,
+      "positive_proxy": 583972,
+      "coarse_call_bytes": 27656192,
+      "coarse_root_metadata_pool_bytes": 3670016,
+      "combined_coarse_bound": 31326208,
+      "ordinary_room_below_31MiB": 1179648
+    },
+    "fragment_json": {
+      "bytes": 19287,
+      "cap": 24576,
+      "method": "Independent stdlib JSON byte-length model of hardcoded source geometry/tag grammar with64-character dummy IDs; no target writer/fixture import or evaluation."
+    }
+  },
+  "helper_ledger": {
+    "measured_outer_ms_before_this_publication": 760,
+    "measurement": "Date.now before/after each awaited exec_command;8 prior calls, durations101,81,81,93,90,95,126,93ms. Publication command duration reported to parent separately and included in subsequent cumulative ledger.",
+    "target_imports": 0,
+    "numpy_imports": 0,
+    "target_tests": 0,
+    "model_calls": 0,
+    "data_payload_reads": 0,
+    "children": 0,
+    "limit_seconds": 400
+  },
+  "scope_limits": [
+    "No target code, NumPy, tests, model/data work or subprocess graph ran. AST parsing is syntax-only.",
+    "The fake bound is a source upper bound, not observed completion or RSS proof.",
+    "Full120epoch Bridge.fit, accepted-edit numerical reachability, normalized cohort and scientific release remain unexecuted.",
+    "Phase1 excludes child-owned bounded_io/observer/launcher and grants no runtime permission."
+  ]
+}

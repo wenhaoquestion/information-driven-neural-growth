@@ -1,0 +1,19 @@
+# F10: complete O3 witness and bounded semantic intake
+
+Original `F09-round4-O3` is now complete. Its original statement and source hash remain unchanged. The exact initialized two-unit tanh/mean-cross-entropy witness has the same output subspace before and after rotation, but a strictly better ordinary Adam step for the rotated frame. At epsilon `1/100000000`, clipping threshold `5`, and learning rate `3/1000`, the actual complete-step loss difference is greater than `1509/500000`. The final theorem has no assumptions. Old-coordinate parameter displacements are derived to be zero; local ages and the global clock advance.
+
+The proof also establishes the score comparison for every finite real tau at least zero, including the continuous score value at zero, and discharges the quantitative curvature and remainder estimates. The positive-epsilon optimizer conclusion is distinct from the zero-score limit. It gives no saved-run reachability, floating-point correspondence, wider-menu performance, or later-refit guarantee.
+
+The independent full-clause review binds 52 new theorems and 30 accepted dependency theorems. Fifteen new definitions are audited separately and receive no theorem credit. All changed mathematical modules passed strict compilation, actual declaration-type export, and axiom/dependency inspection. Only `propext`, `Classical.choice`, and `Quot.sound` appear as foundational axioms.
+
+The sole fresh `VerifyOrientationWitness` replay succeeded in 440.323914541 seconds. Its owned process was reaped, its group was absent, and all runtime identity checks passed before and after execution. This is a scoped replay using the same pinned Lean kernel. The accepted union is 68 modules and 1,165 theorem declarations by composition with the immutable accepted F09 checkpoint; no full-union fresh `VerifyAll` result is claimed.
+
+Canonical accounting is 233 source records: 34 complete originals, one checked refutation, and 198 unfinished. Only O3 changed original status; the other 232 records and the previous 1,113 theorem exports are preserved. DG1–DG4 remain unfinished.
+
+The semantic intake adds seven exact-byte full-file groups covering nine paths and 922 manuscript lines. Seventy-three unique provenance-code lines and three conservatively reserved incidental lines bring the new-line charge to 998 of 1,000. Historical 87-group, 131-path, 22,682-line records remain unchanged; current totals are 94 groups, 140 paths, and 23,604 manuscript lines. Empirical tables confer no proof or replication credit, and this intake adds no canonical source record.
+
+The next unread boundary is `phase5/manuscript/moment_experiments.tex:1–88`, SHA-256 `95217db4500330c84cd5e66494aa14b01556a5973f281e53612fbd8a795e84f9`. The uniform-objective-transfer candidate remains pending global deduplication. The semantic denominator is incomplete and both global acceptance gates remain unmet.
+
+The 167-page manuscript and PDF are byte-unchanged. No paper compilation, training, data execution, dependency installation, or experiment rerun occurred. All development compilation failures and metadata-helper failures remain in the retained evidence, together with their bounded recovery records. The fresh checker was attempted exactly once.
+
+`DELTA/MANIFEST.json` binds the compact checkpoint. `FINAL_CLOSURE.json` and `FINAL_FREEZE_VERIFICATION.json` report the final integrity and resource checks. The accounting charges full reviewer/agent allocations, all root/runtime receipts, identity guards, driver overhead, and the entire 120-second finalization reserve against the 1,800-second limit. Storage charges every retained F10 artifact, full sizes of overwritten canonical files, new Lean sources and objects, and a final status/handoff reserve against 256 MiB. Historical package costs are unchanged.

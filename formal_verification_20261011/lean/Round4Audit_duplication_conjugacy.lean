@@ -1,0 +1,60 @@
+import Project.DuplicationConjugacy
+set_option format.width 140
+#check @Project.DuplicationConjugacy.rawGradient_embed
+#print axioms Project.DuplicationConjugacy.rawGradient_embed
+#check @Project.DuplicationConjugacy.norm_embedGradient
+#print axioms Project.DuplicationConjugacy.norm_embedGradient
+#check @Project.DuplicationConjugacy.clipping_embed
+#print axioms Project.DuplicationConjugacy.clipping_embed
+#check @Project.DuplicationConjugacy.nextSecond_nonnegative
+#print axioms Project.DuplicationConjugacy.nextSecond_nonnegative
+#check @Project.DuplicationConjugacy.denominator_positive
+#print axioms Project.DuplicationConjugacy.denominator_positive
+#check @Project.DuplicationConjugacy.inputCopy_first
+#print axioms Project.DuplicationConjugacy.inputCopy_first
+#check @Project.DuplicationConjugacy.inputCopy_second
+#print axioms Project.DuplicationConjugacy.inputCopy_second
+#check @Project.DuplicationConjugacy.inputCopy_denominator
+#print axioms Project.DuplicationConjugacy.inputCopy_denominator
+#check @Project.DuplicationConjugacy.coordinateStep_inputCopy
+#print axioms Project.DuplicationConjugacy.coordinateStep_inputCopy
+#check @Project.DuplicationConjugacy.coordinateStep_outputCopy
+#print axioms Project.DuplicationConjugacy.coordinateStep_outputCopy
+#check @Project.DuplicationConjugacy.positive_epsilon_denominators
+#print axioms Project.DuplicationConjugacy.positive_epsilon_denominators
+#check @Project.DuplicationConjugacy.applyGradient_embed
+#print axioms Project.DuplicationConjugacy.applyGradient_embed
+#check @Project.DuplicationConjugacy.update_embed
+#print axioms Project.DuplicationConjugacy.update_embed
+#check @Project.DuplicationConjugacy.applyGradient_variance
+#print axioms Project.DuplicationConjugacy.applyGradient_variance
+#check @Project.DuplicationConjugacy.embed_variance
+#print axioms Project.DuplicationConjugacy.embed_variance
+#check @Project.DuplicationConjugacy.train_variance
+#print axioms Project.DuplicationConjugacy.train_variance
+#check @Project.DuplicationConjugacy.embedded_denominators_positive
+#print axioms Project.DuplicationConjugacy.embedded_denominators_positive
+#check @Project.DuplicationConjugacy.finite_conjugacy_of_positive_denominators
+#print axioms Project.DuplicationConjugacy.finite_conjugacy_of_positive_denominators
+#check @Project.DuplicationConjugacy.inputCopy_injective
+#print axioms Project.DuplicationConjugacy.inputCopy_injective
+#check @Project.DuplicationConjugacy.outputCopy_injective
+#print axioms Project.DuplicationConjugacy.outputCopy_injective
+#check @Project.DuplicationConjugacy.embed_injective
+#print axioms Project.DuplicationConjugacy.embed_injective
+#check @Project.DuplicationConjugacy.embed_logits
+#print axioms Project.DuplicationConjugacy.embed_logits
+#check @Project.DuplicationConjugacy.embed_observations
+#print axioms Project.DuplicationConjugacy.embed_observations
+#check @Project.DuplicationConjugacy.finite_conjugacy
+#print axioms Project.DuplicationConjugacy.finite_conjugacy
+#check @Project.DuplicationConjugacy.finite_zero_epsilon_extension
+#print axioms Project.DuplicationConjugacy.finite_zero_epsilon_extension
+#check @Project.DuplicationConjugacy.finite_conjugacy_complete
+#print axioms Project.DuplicationConjugacy.finite_conjugacy_complete
+#check @Project.DuplicationConjugacy.duplication_conjugacy_full
+#print axioms Project.DuplicationConjugacy.duplication_conjugacy_full
+#check @Project.DuplicationConjugacy.norm_floor_conjugacy
+#print axioms Project.DuplicationConjugacy.norm_floor_conjugacy
+#check @Project.DuplicationConjugacy.local_bias_correction_positive
+#print axioms Project.DuplicationConjugacy.local_bias_correction_positive

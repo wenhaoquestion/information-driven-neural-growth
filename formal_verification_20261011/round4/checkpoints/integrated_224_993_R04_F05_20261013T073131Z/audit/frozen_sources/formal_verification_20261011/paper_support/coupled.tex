@@ -1,0 +1,142 @@
+\clearpage
+\section{Conditional selection from paired optimizer trajectories}
+\label{app:coupled}
+This appendix studies empirical losses on a fixed structure set with $N\ge2$ examples. Every candidate's first refit epoch and the full continuation are already evaluated. The unobserved computation is each candidate's remaining $K$ updates. The assumptions below concern these future trajectories and are stated explicitly; a fitted bound on past behavior does not establish them. They give neither a population guarantee under repeated reuse nor an operational saving unless the enclosures are valid and informative for less work than the omitted fit.
+
+The Adam recurrences are classical~\cite{core-adam}, and conditional allocation from endpoint bounds belongs to the existing theory of nonstochastic allocation~\cite{core-hyperband,core-jamieson}. Coupled update comparisons also occur in stability analyses~\cite{core-hardt}. The results below specialize these ingredients to different structural shapes, retained optimizer coordinates, nonlinear endpoint losses, and the exact paired-loss eligibility rule; they do not claim a new generic principle of allocation.
+
+\subsection{A common correction cancels}
+Write $\ell_{j,T,i}$ for candidate $j$'s midpoint per-example loss and $\ell_{0,T+K,i}$ for the known continuation endpoint. Consider
+\[
+ \widehat\ell_{j,T+K,i}=\ell_{j,T,i}+\ell_{0,T+K,i}-\ell_{0,T,i}.
+\]
+The same mean is added to every midpoint width-penalized score, so rankings do not change. Furthermore
+$\ell_{0,T+K,i}-\widehat\ell_{j,T+K,i}=\ell_{0,T,i}-\ell_{j,T,i}$ row by row. The paired-gain mean, paired standard error, and eligibility therefore also remain unchanged. An executed continuation can be informative, but this particular common-shift use supplies no candidate-specific correction.
+
+\subsection{Coupled Adam error conditional on gradient residuals}
+Map the known clipped continuation gradients to the candidate's coordinate system by persistent unit identities: retain common coordinates, omit deleted units, and zero-fill new ones. This projection and zero-extension does not increase Euclidean norm. Let $h_t$ be the resulting stream. At the candidate midpoint, measure its first remaining clipped gradient $g_1$ and set $a=g_1-h_1$. The surrogate starts at the candidate's exact midpoint parameters, moments, and coordinate ages, and uses $\widetilde g_t=\operatorname{Clip}_G(h_t+a)$ with the same Adam recursion. Its first update equals the actual candidate update.
+
+\begin{proposition}[Conditional coordinate error]
+\label{prop:coupled-adam}
+Fix one coordinate with common initial state $(\theta_0,m_0,v_0)$, $v_0\ge0$, integer age $A\ge0$, integer horizon $K\ge1$, $0<\beta_1,\beta_2<1$, $\epsilon>0$, and positive learning rates $\eta_t$. Suppose simultaneous finite bounds $|g_t-\widetilde g_t|\le\rho_t$ hold for $t=1,\ldots,K$, where $\rho_t\ge0$. Define
+\begin{align*}
+ M_t&=(1-\beta_1)\sum_{s=1}^t\beta_1^{t-s}\rho_s,
+ &B_t&=\sqrt{(1-\beta_2)\sum_{s=1}^t\beta_2^{t-s}\rho_s^2},\\
+ b_t&=B_t/\sqrt{1-\beta_2^{A+t}},
+ &\widetilde D_t&=\sqrt{\widetilde v_t/(1-\beta_2^{A+t})}+\epsilon,\\
+ d_t&=\max\left\{\sqrt{\frac{\beta_2^tv_0}{1-\beta_2^{A+t}}}+\epsilon,
+                      \widetilde D_t-b_t\right\}.
+\end{align*}
+Then $d_t>0$ and
+\[
+ |\theta_K-\widetilde\theta_K|\le
+ \sum_{t=1}^K\frac{\eta_t}{1-\beta_1^{A+t}}
+ \left\{\frac{M_t}{d_t}+
+ \frac{|\widetilde m_t|b_t}{d_t\widetilde D_t}\right\}.
+\]
+\end{proposition}
+\begin{proof}
+Subtracting the first-moment recursions gives $|m_t-\widetilde m_t|\le M_t$. Express $\sqrt{v_t}$ as the Euclidean norm of
+\[
+ (\sqrt{\beta_2^tv_0},\sqrt{(1-\beta_2)\beta_2^{t-1}}g_1,
+    \ldots,\sqrt{1-\beta_2}g_t).
+\]
+The corresponding surrogate vector has the same initial coordinate. The reverse triangle inequality gives $|\sqrt{v_t}-\sqrt{\widetilde v_t}|\le B_t$, and after bias correction $|D_t-\widetilde D_t|\le b_t$. Retained initial variance also bounds $D_t$ below by the first term in $d_t$, so $D_t\ge d_t>0$. Finally,
+\[
+ \left|\frac{m_t}{D_t}-\frac{\widetilde m_t}{\widetilde D_t}\right|
+ \le\frac{|m_t-\widetilde m_t|}{D_t}
+       +\frac{|\widetilde m_t||D_t-\widetilde D_t|}{D_t\widetilde D_t}.
+\]
+Insert the bounds and sum the update differences with their common first-moment bias corrections. No hidden-feature freezing is used.
+\end{proof}
+
+For clipped gradients, $\rho_t=G+|\widetilde g_t|$ is always valid coordinatewise, and $\rho_1=0$ here. It may be too large to help. Observing the first defect alone gives no bound on later defects. Running all future candidate gradients to measure the residuals is a diagnostic, not a way to avoid their cost. The error is zero when every residual is zero, even if both trajectories travel far.
+
+\begin{proposition}[Coupled nonlinear loss enclosure]
+\label{prop:coupled-ce}
+Reshape nonnegative endpoint coordinate-error bounds into $E_W,E_b,E_V,E_c$. With tilded surrogate parameters and hidden values, put
+\[
+ e_{H,ij}=\min\{\sum_d|x_{id}|E_{W,dj}+E_{b,j},2\},\qquad
+ u_{H,ij}=\min\{1,|\widetilde H_{ij}|+e_{H,ij}\}.
+\]
+For class $k\ne y_i$ define
+\[
+ R_{ik}=\sum_j\left[e_{H,ij}|\widetilde V_{jk}-\widetilde V_{jy_i}|
+ +u_{H,ij}(E_{V,jk}+E_{V,jy_i})\right]+E_{c,k}+E_{c,y_i}.
+\]
+Then the actual endpoint loss is between
+\[
+ L_i=\log\left(1+\sum_{k\ne y_i}e^{\widetilde z_{ik}-\widetilde z_{iy_i}-R_{ik}}\right),\quad
+ U_i=\log\left(1+\sum_{k\ne y_i}e^{\widetilde z_{ik}-\widetilde z_{iy_i}+R_{ik}}\right).
+\]
+\end{proposition}
+\begin{proof}
+Tanh is 1-Lipschitz and ranges in $[-1,1]$, proving the hidden bounds. Expand a true-minus-surrogate logit contrast as hidden error times the surrogate outgoing contrast, plus the true hidden value times outgoing-contrast error, plus output-bias error. The triangle inequality gives $R_{ik}$. Cross-entropy is log of one plus the sum of exponentials of incorrect-class contrasts, so monotonicity gives the loss endpoints.
+\end{proof}
+
+\begin{corollary}[Exact hidden-value endpoints]
+\label{cor:coupled-tanh}
+In Proposition~\ref{prop:coupled-ce}, set
+\[
+ q_{ij}=\sum_d|x_{id}|E_{W,dj}+E_{b,j},\qquad
+ H^-_{ij}=\tanh(\widetilde a_{ij}-q_{ij}),\quad
+ H^+_{ij}=\tanh(\widetilde a_{ij}+q_{ij}).
+\]
+The same loss enclosure remains valid if the hidden bounds are replaced by
+\[
+ e_{H,ij}=\max\{|H^-_{ij}-\widetilde H_{ij}|,|H^+_{ij}-\widetilde H_{ij}|\},\qquad
+ u_{H,ij}=\max\{|H^-_{ij}|,|H^+_{ij}|\}.
+\]
+\end{corollary}
+\begin{proof}
+The preactivation interval follows from the coordinate-error bounds. Tanh is monotone, so the true hidden value lies between $H^-_{ij}$ and $H^+_{ij}$. Absolute value and distance from the fixed surrogate value attain their maxima at one of the interval endpoints. The same contrast decomposition and loss monotonicity apply. This is a real-arithmetic statement and does not assert directed rounding by a floating-point implementation.
+\end{proof}
+
+\subsection{A sharp secant bound under a different trajectory assumption}
+Let $d_{t,i}=\ell_{j,t,i}-\ell_{0,t,i}$ be paired loss differences at common update times. Fix integers $T\ge h\ge1$, $K\ge1$, and finite numbers $C_i\ge0$. Suppose $d_{T,i}$ and $d_{T-h,i}$ are available. Write $v_i=(d_{T,i}-d_{T-h,i})/h$ and $\widehat d_i=d_{T,i}+Kv_i$.
+\begin{proposition}[Discrete secant remainder]
+\label{prop:coupled-secant}
+If $|d_{s+1,i}-2d_{s,i}+d_{s-1,i}|\le C_i$ for every
+$s=T-h+1,\ldots,T+K-1$, then
+\[
+ |d_{T+K,i}-\widehat d_i|\le K(K+h)C_i/2.
+\]
+The coefficient is attained by a quadratic sequence with constant signed second difference.
+\end{proposition}
+\begin{proof}
+Put $u_{r,i}=d_{r,i}-d_{r-1,i}$. The observed secant is $h^{-1}\sum_{j=0}^{h-1}u_{T-j,i}$. Telescoping the curvature bound gives $|u_{T+k,i}-u_{T-j,i}|\le(k+j)C_i$. Sum over $k=1,\ldots,K$ and average over $j=0,\ldots,h-1$. The coefficient is $K(K+1)/2+K(h-1)/2=K(K+h)/2$. Affine increments of constant slope attain equality.
+\end{proof}
+Since continuation endpoint losses are known, $\ell_{0,T+K,i}+\widehat d_i\pm K(K+h)C_i/2$ encloses the candidate loss; the lower endpoint may be intersected with nonnegativity. A negative upper endpoint would contradict the assumptions. For two past secants of lengths $h_1,h_2$, the estimate $2|v_2-v_1|/(h_1+h_2)$ equals curvature for an exact quadratic sequence. It is not a bound on future curvature: cancellations and changed minibatches can make it arbitrarily optimistic.
+
+\subsection{Eligibility intervals and local score regret}
+\begin{proposition}[Eligibility with the paired standard error]
+\label{prop:coupled-eligibility}
+Suppose $L_i\le\ell_i\le U_i$ simultaneously and choose $\widehat\ell_i\in[L_i,U_i]$. Set
+\[
+ \widehat g_i=\ell_{0,i}-\widehat\ell_i,\quad
+ r_i=\max\{\widehat\ell_i-L_i,U_i-\widehat\ell_i\},\quad
+ \kappa=\|r\|_2/\sqrt{N(N-1)},\quad S=\operatorname{SE}(\widehat g).
+\]
+With $G_-=\operatorname{mean}(\ell_0-U)$ and $G_+=\operatorname{mean}(\ell_0-L)$, the true growth statistic satisfies
+\[
+ G_--\tfrac12(S+\kappa)\le
+ \operatorname{mean}(g)-\tfrac12\operatorname{SE}(g)
+ \le G_+-\tfrac12\max\{0,S-\kappa\}.
+\]
+The lower endpoint strictly above $0.002$ certifies growth eligibility; the upper endpoint at most $0.002$ certifies ineligibility. Deletion is ineligible if $\operatorname{mean}(L-\ell_0)>0.002$ and eligible if $\operatorname{mean}(U-\ell_0)\le0.002$.
+\end{proposition}
+\begin{proof}
+The mean bounds are immediate. With $P=I-\mathbf1\mathbf1^T/N$,
+$\operatorname{SE}(g)=\|Pg\|_2/\sqrt{N(N-1)}$. The reverse triangle inequality and orthogonal-projection contraction show
+$|\operatorname{SE}(g)-\operatorname{SE}(\widehat g)|\le\kappa$.
+Combine this with nonnegativity of the standard error. The endpoint inequalities preserve the strictness of the original controller rule.
+\end{proof}
+
+\begin{proposition}[Abstention followed by exact evaluation]
+\label{prop:coupled-regret}
+Let $B$ be the exact score of an evaluated eligible branch, such as continuation, and let $\varepsilon\ge0$. A rule may discard an incomplete branch when it is certified ineligible or when its score lower bound $\operatorname{mean}(L_j)+.001h_j$ is at least $B-\varepsilon$. Complete every other branch, apply the original eligibility rule, and select the least exact score among them and the incumbent. If all intervals used were simultaneously valid, the selected branch is eligible and its score exceeds the full-menu eligible optimum by at most $\varepsilon$.
+\end{proposition}
+\begin{proof}
+The selected score $Q$ is at most $B$. Every discarded eligible branch must have been discarded by the score condition, so its score is at least $B-\varepsilon\ge Q-\varepsilon$. Every completed eligible branch has score at least $Q$. This includes the full-menu optimum. If the incumbent improves later, a discard justified by its older larger score remains valid. No factor equal to the number of candidates is needed.
+\end{proof}
+At $\varepsilon=0$ the conclusion is score optimality, not preservation of an exact-tie branch identity. Strict score domination or explicit comparison of the remaining tie keys is needed for that stronger conclusion. Positive local score regret and missed branch identity also do not determine eventual test-risk regret. Always completing uncertain branches is a valid fallback. Past fitted curvature or measured interval coverage is not a sound substitute for the simultaneous hypotheses.

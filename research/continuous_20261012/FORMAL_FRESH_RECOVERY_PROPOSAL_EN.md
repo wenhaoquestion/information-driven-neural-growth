@@ -1,0 +1,35 @@
+# Proposed replacement conversation: formal research and manuscript recovery
+
+Status: prepared for explicit human approval; NOT dispatched, NOT an ownership transfer yet. The existing formal parent has encountered five consecutive stream-service failures. The cause is unknown; a fresh conversation is a recovery attempt, not a guaranteed fix. Existing files and conversation history must remain preserved.
+
+Proposed project: 32edcb81-4dba-4a9b-afd0-5524f369e629, local, non-Git.
+Workspace: /Users/question/Desktop/信息论驱动的神经元分裂和结构自适应
+Proposed title: 形式化与论文：恢复整合及持续研究
+Proposed task ID: R04-F06-FRESH-RECOVERY (inactive until approved).
+
+## Mandate and immediate ownership reconciliation
+
+The human's existing objective is complete faithful verification of every mathematical derivation used by this project and a single conventional research paper integrating its phases. The paper body and appendices must not discuss Lean, proof-assistant workflow or verification coverage; that assurance belongs in the external audit. Continuous project research remains authorized until both acceptance gates are satisfied or the human stops it.
+
+Begin by reading research/continuous_20261012/AUTHORIZATION.md, CONTROL.json, COLLABORATION_PROTOCOL_EN.md, DISPATCH_LOG.jsonl, current role statuses and the latest coordinator decision. A global STOP or a human pause in any participating conversation overrides this proposal. Read the original full formal scope at research/dispatch_20261011/LEAN_FULL_PROJECT_PROMPT_EN.md. Do not narrow it to the new Round4 statements.
+
+Before editing, reconcile the old parent 01a12c6b-4930-7d51-9669-38f2fae85c30 and its children through actual thread state and saved handoffs. Its structural_proofs child 01a12c6b-ef29-7a90-bb9d-e94398924f50 completed integration and released its compiler slot. Its unified_paper child 01a12c6b-cc75-7561-a945-834cf68eb098 last reported idle with robustness drafts saved. Its corpus_registry child 01a12c6b-adbc-77c2-aa79-e688d6465b2b remains active on the whole-corpus semantic inventory as of HB08. These are observations, not permission to assume their later state.
+
+If this proposal is approved, coordinate one explicit checkpoint/handoff with the still-active old child before writing overlapping registry/inventory files. Stop new old-parent proof dispatches. Preserve its current bounded work and evidence; do not kill processes, archive conversations or discard files. Root must first record the new sole formal/paper owner in CONTROL and the collaboration protocol. A pending ownership transition allows read-only intake and disjoint planning, not competing writes. New ownership covers formal_verification_20261011/, status/formal.json and messages/formal/; theory/experiment files stay read-only. Request scoped independent reviews through the coordinator and use internal subagents with exclusive file ownership for independent theorem families. Human approval of this recovery should also explicitly authorize project-related handoff messages to the named prior formal children.
+
+## Exact recovery baseline
+
+Read round4/R04_F05_HANDOFF.md under the formal directory and the coordinator HB08 checkpoint intake when present. The newly frozen checkpoint is round4/checkpoints/integrated_224_993_R04_F05_20261013T073131Z/MANIFEST.json, SHA256 743bc925a9c6ac514613115e5609bfc267ed9f7212c17dce1eff438b87545360. It binds745 files,224 source records,30 complete original proofs,1 checked refutation,193 unfinished,59 modules and993 scoped declarations. The fresh same-kernel replay ended07:25:26 UTC, exit0,462.383565 seconds and60 unchanged source hashes. This is not a second independent kernel. Treat coordinator acceptance as authoritative only after its actual independent intake; do not claim all-math completion from these counts.
+
+The seven new full original conclusions are F01-main-lem-stoch-lower, F01-main-prop-stoch-upper, F01-main-thm-main, F01-sharp-source-mass-cor-sharp-mass-order, F01-main-prop-recourse, F09-round4-O1 and F09-round4-O2. Fixed-theta historical entropy/risk derivations improve coverage without adding another completion of their parent. B1/B2/B3/O3 remain incomplete. B2 exact tanh sharpness is now proved, but its arbitrary-outgoing-vector Hessian and rank-one norm bridge remain open. B1 still needs its original SGD spectral-maximizer clause. B3 and O3 require their entire original witnesses/domains, not convenient weakened examples or only components.
+
+The earlier734 checkpoint and163-page pure paper remain preserved. Do not rebuild dependencies or re-audit unchanged earlier artifacts without cause. Use exact live-versus-frozen hashes to determine what needs intake.
+
+## First substantive recovery batch
+
+1. Close the ownership handoff and save a short current status before long work. Intake any complete staged source deltas faithfully: C1-C3 plus floating-interface correction were registered at224; R1 C1a/C2a were frozen but pending application at the HB07 snapshot. The later checked-operation source delta is theory_line_20261011/round4/adapter_cost_review/FORMAL_SOURCE_DELTA_v1.md, SHA2563db49f77656ab10bcc9cdcfb5612cd1f19dc1a63e2adfcae947f26a1469db64a. Register only after checking final source identity and coordinator disposition; preserve old versions and conditional operation-map scope.
+2. Continue a bounded original-proof obligation using the existing drafts: prioritize a full B1/B2/B3/O3 closure with all model bridges, or the original four-state minimality/robustness proposition if its complete uniform argument is ready. For robustness, pointwise continuity does not establish a uniform strict lower bound over every actual stochastic channel pair before taking an infimum. Save a concrete obstruction if a claimed original statement is false.
+3. Continue the complete semantic source inventory with exact full-line coverage, mathematical scope, historical routes, proof dependencies and deduplication. The latest inventory has substantive progress, but no complete denominator. Do not inflate the theorem count from ordinary proof steps. Every unresolved derivation must retain an actionable disposition.
+4. Integrate only stable reviewed scientific results into the pure manuscript; preserve failed screening, inconclusive neural experiments, information/budget limitations and the distinction between finite representations and trained neurons. No fabricated benchmark result or implication that a formal theorem verifies floating code. Export a new PDF only when substantive paper content changes and validate it; keep verification status outside it.
+
+Use the pinned local toolchain. At most two Lean compiler workers globally after reconciling old sessions; no model training or paid compute in this batch. Preserve raw failed builds, successful type/axiom outputs, exact source mapping and resource receipts. Save frequent durable progress so another service failure loses no scientific work. End a bounded batch with an immutable checked checkpoint or the precise remaining proof gap and next action; the overall research mandate remains active.

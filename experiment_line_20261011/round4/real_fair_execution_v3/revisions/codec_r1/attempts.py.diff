@@ -1,0 +1,24 @@
+--- before/attempts.py
++++ attempts.py
+@@ -3,6 +3,7 @@
+ No learner, NumPy, Journal, or target runtime is imported. An inner closed
+ record is not an accepted outcome. See ATTEMPT_PROTOCOL.md and adopted policy.
+ """
++import codec_bounds
+ from diagnostics import exception_summary
+ from bounded_events import EVENTS, EventBudget
+ import admission_policy as policy
+@@ -65,11 +66,13 @@
+ 
+ 
+ def _json(value):
++    codec_bounds.take('codec')
+     return json.dumps(value, sort_keys=True, separators=(',', ':'),
+                       ensure_ascii=False, allow_nan=False).encode('utf-8')
+ 
+ 
+ def _hash(raw):
++    codec_bounds.take('array_hash')
+     return hashlib.sha256(raw).hexdigest()
+ 
+ 

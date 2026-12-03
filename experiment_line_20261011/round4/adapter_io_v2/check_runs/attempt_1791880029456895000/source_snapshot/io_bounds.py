@@ -1,0 +1,305 @@
+"""Scalar I/O bounds and cooperating-writer aggregate admission. No NumPy import.
+
+Counter state is private launcher instrumentation, not a journal integrity
+cache. Journal guards still freshly validate bytes. An incomplete write keeps
+its entire reservation charged; this never assumes a failed write cost zero.
+"""
+from contextlib import contextmanager
+import fcntl
+import json
+import os
+from pathlib import Path
+import stat
+import tempfile
+
+MIB = 1024 ** 2
+NEW_SECONDS = 120.0
+NEW_BYTES = 128 * MIB
+PRIOR_E03_SECONDS = 577.320322292071
+COUNTER_ALLOWANCE = 8192
+COUNTER_FILENAME = '.aggregate_counter.json'
+COUNTER_LOCK = '.aggregate_counter.lock'
+TRACE_LENGTHS = (32, 128)
+TRACE_MODES = ('unchanged', 'one_array', 'all_new')
+
+
+class AggregateQuotaExceeded(RuntimeError):
+    pass
+
+
+def _integer(x, name):
+    if isinstance(x, bool) or not isinstance(x, int) or x < 0:
+        raise ValueError(name + ' must be a nonnegative integer')
+    return x
+
+
+def inventory(root, *, exclude_counter=True):
+    """One fresh physical size inventory; no recursive source filtering bug."""
+    root = Path(root).resolve()
+    total = files = scans = stats = 0
+    stack = [root]
+    while stack:
+        path = stack.pop()
+        scans += 1
+        with os.scandir(path) as entries:
+            for entry in entries:
+                if entry.is_symlink():
+                    raise AggregateQuotaExceeded('symlink in aggregate tree')
+                if entry.is_dir(follow_symlinks=False):
+                    stack.append(Path(entry.path))
+                elif entry.is_file(follow_symlinks=False):
+                    if exclude_counter and path == root and entry.name in (COUNTER_FILENAME, COUNTER_LOCK):
+                        continue
+                    total += entry.stat(follow_symlinks=False).st_size
+                    stats += 1
+                    files += 1
+                else:
+                    raise AggregateQuotaExceeded('nonregular aggregate artifact')
+    return dict(bytes=total, files=files, directory_scans=scans, file_stats=stats)
+
+
+class AggregateBudget:
+    """Exact reservations for cooperative append/atomic writes across roots.
+
+    before_write reserves complete additional peak allocation. after_write
+    releases that reservation and applies the actual retained-size delta. The
+    latter may be negative on atomic replacement. Calls pair by canonical path
+    within one writer instance; distinct processes synchronize a small counter.
+    Source/receipt/console writes and Journal writes use the same root/counter.
+    All writes must cooperate; size-neutral corruption fixtures need no debit.
+    """
+    def __init__(self, root, limit=NEW_BYTES):
+        self.root = Path(root).resolve()
+        self.limit = _integer(limit, 'limit')
+        if self.limit <= COUNTER_ALLOWANCE:
+            raise ValueError('limit must include bounded counter overhead')
+        self.path = self.root / COUNTER_FILENAME
+        self.lock = self.root / COUNTER_LOCK
+        self._pending = {}
+        self.root.mkdir(parents=True, exist_ok=True)
+        with self._locked():
+            if not self.path.exists():
+                observed = inventory(self.root)
+                self._save(dict(schema='R04-E04-aggregate-v1', limit=self.limit,
+                    retained=observed['bytes'], reserved=0,
+                    peak=observed['bytes'] + COUNTER_ALLOWANCE,
+                    reserve_calls=0, commit_calls=0, admitted_write_bytes=0,
+                    initial_inventory=observed))
+            current = self._load()
+            if current['limit'] != self.limit:
+                raise AggregateQuotaExceeded('aggregate limit identity mismatch')
+            self._check(current)
+
+    @classmethod
+    def from_environment(cls):
+        root = os.environ.get('ADAPTER_AGGREGATE_ROOT')
+        return cls(root) if root else None
+
+    @contextmanager
+    def _locked(self):
+        if self.lock.is_symlink() or self.path.is_symlink():
+            raise AggregateQuotaExceeded('aggregate counter symlink')
+        fd = os.open(self.lock, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            os.close(fd)
+
+    def _load(self):
+        data = self.path.read_bytes()
+        if len(data) > COUNTER_ALLOWANCE // 2:
+            raise AggregateQuotaExceeded('counter metadata quota')
+        value = json.loads(data)
+        for key in ('limit', 'retained', 'reserved', 'peak', 'reserve_calls', 'commit_calls', 'admitted_write_bytes'):
+            _integer(value[key], key)
+        if value['schema'] != 'R04-E04-aggregate-v1':
+            raise AggregateQuotaExceeded('counter schema')
+        return value
+
+    def _save(self, value):
+        payload = json.dumps(value, sort_keys=True, separators=(',', ':')).encode()
+        if len(payload) > COUNTER_ALLOWANCE // 2:
+            raise AggregateQuotaExceeded('counter metadata quota')
+        # Old and new metadata together fit the fixed reserved allowance.
+        with tempfile.NamedTemporaryFile(dir=self.root, prefix='.aggregate_', delete=False) as f:
+            temporary = f.name
+            f.write(payload); f.flush(); os.fsync(f.fileno())
+        os.replace(temporary, self.path)
+
+    def _check(self, value):
+        if value['retained'] + value['reserved'] + COUNTER_ALLOWANCE > self.limit:
+            raise AggregateQuotaExceeded('aggregate retained + temporary/reserved bytes exceeds ceiling')
+
+    def _key(self, path):
+        path = Path(path).absolute()
+        if '..' in path.parts or path == self.root or self.root not in path.parents:
+            raise AggregateQuotaExceeded('write outside aggregate root')
+        for parent in (path, *path.parents):
+            if parent == self.root:
+                break
+            if parent.is_symlink():
+                raise AggregateQuotaExceeded('aggregate path symlink')
+        return str(path)
+
+    def before_write(self, path, additional_bytes):
+        key = self._key(path)
+        extra = _integer(additional_bytes, 'additional_bytes')
+        if key in self._pending:
+            raise AggregateQuotaExceeded('same writer has unresolved path reservation')
+        with self._locked():
+            value = self._load()
+            value['reserved'] += extra
+            value['reserve_calls'] += 1
+            value['admitted_write_bytes'] += extra
+            value['peak'] = max(value['peak'], value['retained'] + value['reserved'] + COUNTER_ALLOWANCE)
+            self._check(value)
+            self._save(value)
+        self._pending[key] = extra
+
+    def after_write(self, path, actual_delta_bytes):
+        key = self._key(path)
+        if isinstance(actual_delta_bytes, bool) or not isinstance(actual_delta_bytes, int):
+            raise ValueError('actual_delta_bytes must be an integer')
+        extra = self._pending[key]
+        if actual_delta_bytes > extra:
+            raise AggregateQuotaExceeded('actual delta exceeds prior reservation')
+        with self._locked():
+            value = self._load()
+            value['reserved'] -= extra
+            value['retained'] += actual_delta_bytes
+            value['commit_calls'] += 1
+            if value['reserved'] < 0 or value['retained'] < 0:
+                raise AggregateQuotaExceeded('invalid reservation settlement')
+            self._check(value)
+            self._save(value)
+        del self._pending[key]
+
+    def write_bytes(self, path, payload):
+        path = Path(path)
+        if not isinstance(payload, bytes):
+            raise TypeError('payload must be bytes')
+        self._key(path)
+        old = path.stat().st_size if path.exists() else 0
+        self.before_write(path, len(payload))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.' + path.name + '.', delete=False) as f:
+            temporary = f.name
+            f.write(payload); f.flush(); os.fsync(f.fileno())
+        os.replace(temporary, path)
+        self.after_write(path, len(payload) - old)
+
+    def append_bytes(self, path, payload):
+        path = Path(path)
+        self.before_write(path, len(payload))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open('ab') as f:
+            written = f.write(payload)
+            f.flush()
+        if written != len(payload):
+            raise OSError('short aggregate append; reservation retained')
+        self.after_write(path, len(payload))
+
+    def write_json(self, path, value):
+        self.write_bytes(path, json.dumps(value, indent=2, sort_keys=True, allow_nan=False).encode())
+
+    def snapshot(self):
+        with self._locked():
+            return self._load()
+
+    def reconcile(self):
+        """Report physical versus conservative accounting; never erase reserve."""
+        with self._locked():
+            value = self._load()
+            observed = inventory(self.root)
+            if observed['bytes'] > value['retained'] + value['reserved']:
+                raise AggregateQuotaExceeded('unaccounted artifact growth')
+            if observed['bytes'] + COUNTER_ALLOWANCE > self.limit:
+                raise AggregateQuotaExceeded('physical aggregate ceiling exceeded')
+            return dict(counter=value, physical=observed,
+                        outstanding_reservations_are_conservative=True)
+
+
+def full_state_bytes(d=36, h=48, c=6):
+    """18 arrays: four p/m/v/age blocks plus IDs/birth; two scalar ints."""
+    p = (d + c + 1) * h + c
+    return 32 * p + 16 * h + 16
+
+
+def trace_object_model(length, mode, arrays=18):
+    """Unique versions including the initial state, before/after aliases dedup."""
+    if length not in TRACE_LENGTHS or mode not in TRACE_MODES:
+        raise ValueError('trace is outside predeclared diagnostic design')
+    changed = {'unchanged': 0, 'one_array': 1, 'all_new': arrays}[mode]
+    unique = arrays + length * changed
+    # The first Journal.call enters an empty pool. Its before snapshot then
+    # stores the initial arrays. Later entries freshly visit every prefix.
+    object_hash_visits = arrays * (length - 1) + changed * length * (length - 1) // 2
+    return dict(length=length, mode=mode, initial_objects=arrays,
+                new_objects_per_call=changed, unique_objects=unique,
+                entry_guard_object_hash_visits=object_hash_visits,
+                old_array_appearances_per_call=3 * arrays,
+                old_retained_array_appearances=3 * arrays * length,
+                old_two_full_guard_historical_array_visits=3 * arrays * length * length)
+
+
+def future_call_envelope():
+    """Frozen E03 scientific call topology; stage/control reserve explicit."""
+    fits = 4 * (772 + 322 + 268)
+    utilities = 8 * 108
+    return dict(screened_per_fit=772, candidate_per_fit=322, scratch_per_fit=268,
+                utility_per_model=108, fit_calls=fits, utility_calls=utilities,
+                total_calls=fits + utilities, reserved_records=6400,
+                stage_control_record_slack=6400 - fits - utilities)
+
+
+def future_storage_envelope():
+    """Loose ceilings, never a claim that default quotas admit a whole cohort.
+
+    Generic metadata uses each enforced 512-KiB record maximum. The all-new
+    sensitivity instead allows16 full-state appearances plus8 bounded output
+    arrays per call. Actual lineage deduplicates many appearances; no savings
+    are assumed here. 1024 bytes/object bounds two canonical main-shape
+    admission records, including10-digit offsets and7-digit sequence IDs.
+    """
+    calls = 6400
+    record = 512 * 1024
+    success_metadata = calls * 4 * record  # before,output,intent,receipt
+    shared_and_failure = (32 * 2 * record + 3 * 8 * MIB + 8 * MIB +
+                          2 * record + 2 * record + 8 * MIB)
+    # stages, registry/stage_registry/completion, largest atomic temporary,
+    # failure/partial, cohort/plan, and8MiB bounded packaging/control reserve.
+    objects_per_call = 16 * 18 + 8
+    objects = calls * objects_per_call
+    raw_per_call = 16 * (full_state_bytes() - 16) + 8 * 3102 * 8
+    raw = calls * raw_per_call
+    admission = objects * 1024
+    return dict(call_envelope=future_call_envelope(),
+        enforced_generic_success_metadata_bytes=success_metadata,
+        shared_temporary_failure_packaging_bytes=shared_and_failure,
+        default_pool_pack_and_log_ceiling_bytes=112 * MIB,
+        generic_default_format_ceiling_bytes=success_metadata + shared_and_failure + 112 * MIB,
+        generic_ceiling_is_not_completion_admission=True,
+        all_new_conditional_unique_objects=objects,
+        all_new_conditional_raw_pool_bytes=raw,
+        all_new_conditional_admission_bytes=admission,
+        all_new_conditional_total_bytes=success_metadata + shared_and_failure + raw + admission,
+        default_objects=8192, default_pack_bytes=96 * MIB,
+        default_log_bytes=16 * MIB, default_guard_references=1048576,
+        requires_tighter_lineage_bound_or_separate_resource_decision=True,
+        future_resource_grant=False)
+
+
+def main_shape_admission_pair_bytes():
+    """Canonical maximum-field-width model; not a valid tensor to deserialize."""
+    bounds = future_storage_envelope()
+    seq = bounds['all_new_conditional_unique_objects']
+    marker = 'f' * 64
+    header = dict(dtype='<f8', nbytes=8 * 3102, order='C', shape=[3102, 3102])
+    opened = dict(version=2, event='open', seq=seq, id=marker,
+                  offset=bounds['all_new_conditional_raw_pool_bytes'],
+                  header=header, previous_record_sha256=marker)
+    closed = dict(version=2, event='close', seq=seq, id=marker,
+                  open_record_sha256=marker, previous_record_sha256=marker)
+    return sum(len(json.dumps(x, sort_keys=True, separators=(',', ':')).encode()) + 1
+               for x in (opened, closed))

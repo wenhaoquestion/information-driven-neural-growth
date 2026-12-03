@@ -1,0 +1,76 @@
+事后转录：fit budget 边界案例的既有执行证据
+转录日期：2026-10-07（会话环境日期）
+来源：当前代理会话中此前实际执行的 functions.exec / tools.exec_command 调用及其真实返回。
+本文件是在收到补充持久证据请求后转录的；转录过程中未重新执行脚本、未重新运行任何检查。
+下列命令正文和返回原文来自仍在当前上下文中的原调用，不是新运行日志。
+
+原始 tools.exec_command 调用参数：
+workdir: /Users/question/Documents/Codex/2026-10-06/task
+max_output_tokens: 2000
+
+原始 cmd 正文（原样转录）：
+python3 - <<'PY'
+import ast
+from types import SimpleNamespace
+from pathlib import Path
+source = Path('phase6_work/code/frontier.py').read_text()
+module = ast.parse(source)
+chosen = [n for n in module.body if isinstance(n, ast.FunctionDef) and n.name in ('fit', 'fit_batch_work')]
+class Array(list):
+    def __getitem__(self, ix):
+        if isinstance(ix, list):
+            return [list.__getitem__(self, i) for i in ix]
+        return list.__getitem__(self, ix)
+class RNG:
+    def __init__(self): self.calls = 0
+    def permutation(self, n):
+        self.calls += 1
+        start = self.calls % n
+        return list(range(start,n)) + list(range(start))
+def add_at(counts, ix, increment):
+    for i in ix: counts[i] += increment
+np = SimpleNamespace(zeros=lambda n, dtype=None: [0]*n, empty=lambda n, dtype=None: [0]*n,
+                     int64=int, concatenate=lambda pieces: [i for piece in pieces for i in piece],
+                     add=SimpleNamespace(at=add_at))
+ns = {'np':np, 'time':SimpleNamespace(perf_counter=lambda:0.0),
+      'parameter_count':lambda d,k:(d+1)*k+1, 'check_deadline':lambda deadline:None,
+      'adam':lambda *args:0}
+exec(compile(ast.Module(body=chosen, type_ignores=[]), '<selected functions>', 'exec'), ns)
+checks=0
+for pool in (1,3,7):
+    for batch in (1,4,8):
+        d=k=1
+        fixed=ns['fit_batch_work'](0,d,k)
+        row=ns['fit_batch_work'](1,d,k)-fixed
+        budgets={0}
+        for rows in range(1,2*batch+2):
+            nominal=fixed+row*rows+((rows+pool-1)//pool)*4*pool
+            budgets.update((nominal-1,nominal,nominal+1))
+        budgets.add(4*(fixed+row*batch+((batch+pool-1)//pool)*4*pool))
+        for budget in sorted(budgets):
+            batches=[]
+            ns['grad']=lambda x,y,p: batches.append(list(x))
+            rng=RNG()
+            cfg={'d':d,'batch':batch,'lr':0.01,'gradient_clip':1}
+            a, counts=ns['fit']({'p':{'a':[0]}},Array(range(pool)),Array(range(pool)),list(range(pool)),budget,rng,cfg,'test')
+            visits=sum(map(len,batches))
+            assert a['proxy'] <= budget
+            assert a['generated_permutations']==rng.calls==((visits+pool-1)//pool)
+            assert a['permutation_proxy']==rng.calls*4*pool
+            assert a['gradient_adam_proxy']==sum(ns['fit_batch_work'](len(b),d,k) for b in batches)
+            assert a['proxy']==a['gradient_adam_proxy']+a['permutation_proxy']
+            assert counts==[sum(b.count(i) for b in batches) for i in range(pool)]
+            assert max(counts)-min(counts)<=1
+            assert all(len(b)==batch for b in batches[:-1])
+            next_row_work=fixed+row+(4*pool if visits%pool==0 else 0)
+            assert a['remainder']<next_row_work
+            checks+=1
+print(f'PASS: {checks} tiny deterministic cases; cap, actual shuffle count, carry coverage, terminal batch, and stopping checked.')
+PY
+
+原始 functions.exec 返回（原样转录）：
+Script completed
+Wall time 0.3 seconds
+Output:
+{"chunk_id":"eda8f9","wall_time_seconds":0.000031968,"exit_code":0,"original_token_count":30,"output":"PASS: 279 tiny deterministic cases; cap, actual shuffle count, carry coverage, terminal batch, and stopping checked.\n"}
+

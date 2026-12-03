@@ -1,0 +1,66 @@
+{
+  "purpose": "operational scalar-clock regression for R31-F1 only",
+  "source_sha256": "8bb84a71ecaeb3ebd224ec3e3f683e228c784a6d0bb861f0b911fcf120f2cb01",
+  "method": "compile only Guard/check/batch_charge/prior_charge AST nodes into an empty namespace, no import of study programs, no study inputs accessed; assertions on synthetic elapsed nanoseconds",
+  "cases": [
+    {
+      "case": "in_budget",
+      "elapsed_ns": 100,
+      "charged_ns": 1000000000
+    },
+    {
+      "case": "just_below",
+      "elapsed_ns": 29999999999,
+      "charged_ns": 30000000000
+    },
+    {
+      "case": "exact",
+      "elapsed_ns": 30000000000,
+      "charged_ns": 30000000000
+    },
+    {
+      "case": "overrun",
+      "elapsed_ns": 30000000001,
+      "charged_ns": 30000000001
+    },
+    {
+      "case": "settled",
+      "receipt": {
+        "elapsed_ns": 29999999999,
+        "charged_ns": 30000000000
+      },
+      "retry_admission": true,
+      "detail": 30000000000
+    },
+    {
+      "case": "new_overrun",
+      "receipt": {
+        "elapsed_ns": 30000000001,
+        "charged_ns": 30000000001,
+        "wall_limit_breached": true
+      },
+      "retry_admission": false,
+      "detail": "previous batch exceeded its hard wall limit; no further attempt is allowed"
+    },
+    {
+      "case": "legacy_clamped_overrun",
+      "receipt": {
+        "elapsed_ns": 30000000001,
+        "charged_ns": 30000000000
+      },
+      "retry_admission": false,
+      "detail": "previous batch exceeded its hard wall limit; no further attempt is allowed"
+    },
+    {
+      "case": "legacy_undercharge",
+      "receipt": {
+        "elapsed_ns": 30000000000,
+        "charged_ns": 29999999999
+      },
+      "retry_admission": false,
+      "detail": "invalid or undercharged previous receipt"
+    }
+  ],
+  "count": 8,
+  "passed": true
+}

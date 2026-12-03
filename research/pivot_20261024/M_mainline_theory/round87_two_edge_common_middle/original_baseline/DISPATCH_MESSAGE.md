@@ -1,0 +1,1 @@
+请开始 M87，仅写 research/pivot_20261024/M_mainline_theory/round87_two_edge_common_middle。M86 已按严格部分接收。新入口同时使用原 5/6 与 6/7 两份独立相邻预算，必要时加原 4/5，允许共同重选端态，检验剩余 m≥BH>n>v/B≥z、u>Bv 域能否用一条实际全链达 C T_N B。5/6 细端已可在熵尺度早停，但它的祖先仍须实付；固定某份 6/7 合对失败不能代替全链反例。先读 QUESTION.md、DISPATCH.json 及 M86 精确范围，保留原全分母与内部熵。纯解析，保留首稿、稳定原件、唯一非作者复核和全部修正。更新暂停与 live STOP 优先。

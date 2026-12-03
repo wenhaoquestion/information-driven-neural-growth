@@ -1,0 +1,124 @@
+--- E15/outer.py
++++ E16/outer.py
+@@ -35,7 +35,8 @@
+ 
+     def checked_read(path, cap=2*1024**2):
+         p=Path(path)
+-        if not p.is_absolute() or str(p)!=str(p.absolute()) or '..' in p.parts:
++        if (type(cap) is not int or not 0<=cap<=2097152 or len(str(p).encode())>4096
++                or not p.is_absolute() or str(p)!=str(p.absolute()) or '..' in p.parts):
+             raise RuntimeError('bootstrap absolute normalized path')
+         current=Path(p.anchor)
+         for component in p.parts[1:]:
+@@ -56,7 +57,12 @@
+             if len(raw)!=before.st_size or len(raw)>cap or fields(before)!=fields(after):
+                 raise RuntimeError('bootstrap file changed')
+             return bytes(raw)
+-        finally:os.close(fd)
++        finally:
++            primary=sys.exc_info()[1]
++            try:os.close(fd)
++            except BaseException:
++                if primary is None:raise
++                primary.add_note('secondary bootstrap close failure')
+ 
+     def parse(raw):
+         def pairs(items):
+@@ -70,15 +76,37 @@
+         if type(value) is not dict:raise RuntimeError('bootstrap object required')
+         return value
+ 
+-    raw=checked_read(admission_path)
++    base=Path(__file__).absolute().parent
++    if str(admission_path)!=str(base/'admissions/RUNTIME_ADMISSION.json'):
++        raise RuntimeError('fixed E16 bootstrap grant path')
++    raw=checked_read(admission_path,16384)
+     if type(admission_sha256) is not str or hashlib.sha256(raw).hexdigest()!=admission_sha256:
+         raise RuntimeError('bootstrap admission hash differs')
+     admission=parse(raw)
+-    spec_raw=checked_read(admission['spec']['path'])
++    if (set(admission)!={'schema','decision','task','slot','spec','review','entry_approval','coordinator_acceptance'}
++            or admission.get('schema')!='E15-runtime-admission-v1'
++            or admission.get('decision')!='approved_once'
++            or admission.get('task')!='R04-E16-BOUNDED-IO-SCREENED01'
++            or admission.get('slot')!='FAIR01/main/20114300/screened/attempt01'
++            or type(admission.get('spec')) is not dict
++            or set(admission['spec'])!={'path','sha256'}
++            or admission['spec']['path']!=str(base/'admissions/RUNTIME_SPEC.json')):
++        raise RuntimeError('exact E16 bootstrap admission/spec identity')
++    spec_raw=checked_read(admission['spec']['path'],131072)
+     if hashlib.sha256(spec_raw).hexdigest()!=admission['spec']['sha256']:
+         raise RuntimeError('bootstrap spec hash differs')
+     spec=parse(spec_raw)
+-    base=Path(__file__).absolute().parent
++    if (spec.get('schema')!='E15-runtime-spec-v1'
++            or spec.get('task')!='R04-E16-BOUNDED-IO-SCREENED01'
++            or spec.get('slot')!='FAIR01/main/20114300/screened/attempt01'):
++        raise RuntimeError('exact E16 bootstrap spec identity')
++    if type(spec.get('source_files')) is not dict or not 1<=len(spec['source_files'])<=128:
++        raise RuntimeError('bootstrap source count envelope')
++    for source,digest in spec['source_files'].items():
++        if (type(source) is not str or len(source.encode())>4096 or not Path(source).is_absolute()
++                or '..' in Path(source).parts or type(digest) is not str or len(digest)!=64
++                or any(c not in '0123456789abcdef' for c in digest)):
++            raise RuntimeError('bootstrap source row envelope')
+     entry=Path(__file__).absolute()
+     if hashlib.sha256(checked_read(entry)).hexdigest()!=spec['source_files'].get(str(entry)):
+         raise RuntimeError('entry-file consistency differs; initial execution not self-attested')
+@@ -111,6 +139,7 @@
+     raw=(json.dumps(dict(schema='E15-launch-consumption-v1',slot='FAIR01/main/20114300/screened/attempt01',
+         outer_pid=os.getpid(),admission_sha256=admission_sha256,entered_ns=entered,
+         consumed=True,never_retry=True),sort_keys=True)+'\n').encode()
++    if len(raw)>4096:raise RuntimeError('outer claim byte envelope')
+     fd=os.open(ROOT/'CLAIM.json',os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+     try:
+         view=memoryview(raw)
+@@ -126,6 +155,7 @@
+     # Bootstrap failure still leaves a durable consumed claim. The lease records
+     # no closure evidence and must remain in target_failed_unknown.
+     rc=bootstrap_runtime(admission_path,admission_sha256)
++    poll_budgets={}
+     part=rc.Partition(ROOT,65536);part.debited=len(raw)
+     pid=None;reaped=False;exit_code=None;exit_seen=False;session_clear=False
+     readfd=writefd=None;queue=None;pipe_open=False;failure=None;console=bytearray();truncated=False
+@@ -171,6 +201,7 @@
+         os.close(writefd);writefd=None
+         stop_deadline=min(work_deadline,time.monotonic_ns()+int(r['startup_seconds']*rc.NS));stopped=False
+         while time.monotonic_ns()<stop_deadline:
++            rc.poll_step(poll_budgets,'startup',8192)
+             found,status=os.waitpid(pid,os.WNOHANG|os.WUNTRACED)
+             if found:
+                 if os.WIFSTOPPED(status) and os.WSTOPSIG(status)==signal.SIGSTOP:stopped=True;break
+@@ -189,6 +220,7 @@
+         # use part of that reserve only for final observation/reap, never work.
+         reap_deadline=deadline-int(max(1,r['receipt_seconds']/2)*rc.NS)
+         while time.monotonic_ns()<reap_deadline:
++            rc.poll_step(poll_budgets,'work',262144)
+             now=time.monotonic_ns()
+             try:rc.control()
+             except BaseException as exc:failure=failure or rc.error_summary(exc,2048)
+@@ -240,6 +272,7 @@
+                 os.kill(pid,signal.SIGKILL);signals.append(dict(signal='KILL_exception',at_ns=time.monotonic_ns()))
+                 until=deadline-int(max(1,(r or {}).get('receipt_seconds',2)/2)*rc.NS)
+                 while time.monotonic_ns()<until:
++                    rc.poll_step(poll_budgets,'cleanup',8192)
+                     current=rc.members(pid,session=True);seen.update(current)
+                     if set(current).issubset({pid}):
+                         found,status=os.waitpid(pid,os.WNOHANG)
+@@ -263,7 +296,7 @@
+     receipt=dict(schema='E15-outer-receipt-v1',slot=rc.SLOT,admission_sha256=admission_sha256,
+         lease_id=None if lease_record is None else lease_record['id'],outer_pid=os.getpid(),coordinator_pid=pid,
+         coordinator_exit=exit_code,direct_child_reaped=reaped,exit_notification_seen=exit_seen,
+-        session_clear_before_reap=session_clear,unknown_residual=unknown,observed_session_pids=sorted(seen),
++        session_clear_before_reap=session_clear,unknown_residual=unknown,observed_session_pids=sorted(seen),poll_events=rc.poll_snapshot(poll_budgets),
+         lease_start_ns=start,outer_entered_ns=entered,receipt_prewrite_ns=prewrite,
+         complete_before_receipt=complete,failure=failure,events=events,signals=signals,
+         peak_sampled_session_and_outer_rss_bytes=peak_rss,sample_count=sample_count,last_sample=last_sample,
+@@ -281,6 +314,7 @@
+     # the latter too. Bounded nonblocking delivery cannot stall past the cap.
+     os.set_blocking(1,False);view=memoryview(output)
+     while view:
++        rc.poll_step(poll_budgets,'summary',8192)
+         rc.need(time.monotonic_ns()<deadline,'summary delivery deadline')
+         try:n=os.write(1,view)
+         except BlockingIOError:

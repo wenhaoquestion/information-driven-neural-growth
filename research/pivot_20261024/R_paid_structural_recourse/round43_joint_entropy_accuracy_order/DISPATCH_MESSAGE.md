@@ -1,0 +1,1 @@
+请开始 R43，仅写 research/pivot_20261024/R_paid_structural_recourse/round43_joint_entropy_accuracy_order。R42 已接收。保留完整真源与原物理次序，令 a=2⁻ʲ、a≤H₀≤16a，并使精度在 1/j≤ε≤1/8 内变化。检验 aε²/ln(e/a) 是否为错序容差的统一临界阶，同一历史须支付全部原风险和 M、J。正向可用 R42 的平方根转移核实参数；新的必要端要处理分界附近稀有逆序行和各首切重新拟合，不能用一条参数序列替代整带。先读 QUESTION.md、DISPATCH.json 与双协议。纯解析，保留首稿、稳定原件、唯一非作者复核和全部修正。更新暂停与 live STOP 优先。

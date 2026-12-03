@@ -1,0 +1,179 @@
+Project.RareSourcePareto.eventually_lt_of_scaled_limits : ∀ (f g s : ℝ → ℝ) {x y : ℝ},
+  x < y →
+    Filter.Tendsto (fun L => f L / s L) Filter.atTop (nhds x) →
+      Filter.Tendsto (fun L => g L / s L) Filter.atTop (nhds y) →
+        (∀ᶠ (L : ℝ) in Filter.atTop, 0 < s L) → ∀ᶠ (L : ℝ) in Filter.atTop, f L < g L
+'Project.RareSourcePareto.eventually_lt_of_scaled_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.mass_parameter_tendsto_zero : Filter.Tendsto
+  (fun L => Project.RareSourceFamily.rareWeight L * L) Filter.atTop (nhds 0)
+'Project.RareSourcePareto.mass_parameter_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.eventual_mass_parameter_pos : ∀ᶠ (L : ℝ) in Filter.atTop,
+  0 < Project.RareSourceFamily.rareWeight L * L
+'Project.RareSourcePareto.eventual_mass_parameter_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.eventual_near_scale_pos : ∀ᶠ (L : ℝ) in Filter.atTop,
+  0 < Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L * L
+'Project.RareSourcePareto.eventual_near_scale_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.near_over_mass_parameter_tendsto : Filter.Tendsto
+  (fun L => Project.RareSourcePareto.a L / (Project.RareSourceFamily.rareWeight L * L)) Filter.atTop (nhds 0)
+'Project.RareSourcePareto.near_over_mass_parameter_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.rare_over_near_scale_tendsto : Filter.Tendsto
+  (fun L =>
+    Project.RareSourcePareto.r L / (Project.RareSourceFamily.rareWeight L * Project.RareSourceFamily.interior L * L))
+  Filter.atTop (nhds 0)
+'Project.RareSourcePareto.rare_over_near_scale_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.near_tendsto_zero : Filter.Tendsto Project.RareSourcePareto.a Filter.atTop (nhds 0)
+'Project.RareSourcePareto.near_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.rare_tendsto_zero : Filter.Tendsto Project.RareSourcePareto.r Filter.atTop (nhds 0)
+'Project.RareSourcePareto.rare_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.one_anchor_tendsto_zero : Filter.Tendsto Project.RareSourcePareto.t Filter.atTop (nhds 0)
+'Project.RareSourcePareto.one_anchor_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.eventual_cost_order : ∀ᶠ (L : ℝ) in Filter.atTop, Project.RareSourcePareto.CostOrder L
+'Project.RareSourcePareto.eventual_cost_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.twoPartition_part : ∀ (k : Fin 7) (i : Fin 4),
+  Finpartition.part (Project.RareSourcePartitions.twoPartition k) i =
+    if i ∈ Project.RareSourcePartitions.twoRepresentatives k then Project.RareSourcePartitions.twoRepresentatives k
+    else Finset.univ \ Project.RareSourcePartitions.twoRepresentatives k
+'Project.RareSourcePareto.twoPartition_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.rare_pair_refines_two_iff : ∀ (k : Fin 7),
+  Project.RareSourcePartitions.threePartition 4 ≤ Project.RareSourcePartitions.twoPartition k ↔ k = 0 ∨ k = 3 ∨ k = 4
+'Project.RareSourcePareto.rare_pair_refines_two_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.near_pair_refines_near_cut : Project.RareSourcePartitions.threePartition 0 ≤
+  Project.RareSourcePartitions.twoPartition 1
+'Project.RareSourcePareto.near_pair_refines_near_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.near_hierarchy_exists : ∃ H,
+  ↑H 1 = Project.RareSourcePartitions.twoPartition 1 ∧ ↑H 2 = Project.RareSourcePartitions.threePartition 0
+'Project.RareSourcePareto.near_hierarchy_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.rare_hierarchy_exists : ∃ H,
+  ↑H 1 = Project.RareSourcePartitions.twoPartition 0 ∧ ↑H 2 = Project.RareSourcePartitions.threePartition 4
+'Project.RareSourcePareto.rare_hierarchy_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.family_weights_positive : ∀ (L : ℝ),
+  16 ≤ L → ∀ (i : Fin 4), 0 < Project.RareSourceFamily.sourceWeights L i
+'Project.RareSourcePareto.family_weights_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.family_anchor_positive : ∀ (L : ℝ), 16 ≤ L → 0 < Project.RareSourceFamily.anchorWeight L
+'Project.RareSourcePareto.family_anchor_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.two_cost : ∀ (L : ℝ),
+  16 ≤ L →
+    ∀ (k : Fin 7),
+      Project.SourceMassHierarchy.distortion (Project.RareSourceFamily.sourceWeights L)
+          (Project.RareSourceFamily.sourcePosteriors L) (Project.RareSourcePartitions.twoPartition k) =
+        ![Project.RareSourcePareto.t L, 2 * Project.RareSourcePareto.a L, 2 * Project.RareSourcePareto.b L,
+            Project.RareSourcePareto.q L + Project.RareSourcePareto.r L, Project.RareSourcePareto.t L,
+            Project.RareSourcePareto.u L, Project.RareSourcePareto.u L]
+          k
+'Project.RareSourcePareto.two_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.three_cost : ∀ (L : ℝ),
+  16 ≤ L →
+    ∀ (k : Fin 6),
+      Project.SourceMassHierarchy.distortion (Project.RareSourceFamily.sourceWeights L)
+          (Project.RareSourceFamily.sourcePosteriors L) (Project.RareSourcePartitions.threePartition k) =
+        ![Project.RareSourcePareto.a L, Project.RareSourcePareto.a L, Project.RareSourcePareto.b L,
+            Project.RareSourcePareto.b L, Project.RareSourcePareto.r L, Project.RareSourcePareto.q L]
+          k
+'Project.RareSourcePareto.three_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.baseline_positive : ∀ (L : ℝ), 16 ≤ L → 0 < Project.RareSourcePareto.baseline L
+'Project.RareSourcePareto.baseline_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.flat_two_eq : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      Project.SourceMassHierarchy.flatOptimum (Project.RareSourceFamily.sourceWeights L)
+          (Project.RareSourceFamily.sourcePosteriors L) 1 =
+        2 * Project.RareSourcePareto.a L
+'Project.RareSourcePareto.flat_two_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.flat_three_eq : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      Project.SourceMassHierarchy.flatOptimum (Project.RareSourceFamily.sourceWeights L)
+          (Project.RareSourceFamily.sourcePosteriors L) 2 =
+        Project.RareSourcePareto.r L
+'Project.RareSourcePareto.flat_three_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.flat_two_total_eq : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      Project.SourceMassHierarchy.flatTotalOptimum (Project.RareSourceFamily.sourceWeights L)
+          (Project.RareSourceFamily.sourcePosteriors L) 1 =
+        Project.RareSourcePareto.baseline L + 2 * Project.RareSourcePareto.a L
+'Project.RareSourcePareto.flat_two_total_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.flat_three_total_eq : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      Project.SourceMassHierarchy.flatTotalOptimum (Project.RareSourceFamily.sourceWeights L)
+          (Project.RareSourceFamily.sourcePosteriors L) 2 =
+        Project.RareSourcePareto.baseline L + Project.RareSourcePareto.r L
+'Project.RareSourcePareto.flat_three_total_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.flat_total_positive : ∀ (L : ℝ),
+  16 ≤ L →
+    ∀ (j : Fin 4),
+      0 <
+        Project.SourceMassHierarchy.flatTotalOptimum (Project.RareSourceFamily.sourceWeights L)
+          (Project.RareSourceFamily.sourcePosteriors L) j
+'Project.RareSourcePareto.flat_total_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.levelRatio_ge_one : ∀ (L : ℝ),
+  16 ≤ L → ∀ (H : Project.RareSourcePareto.Hierarchy) (j : Fin 4), 1 ≤ Project.RareSourcePareto.levelRatio L H j
+'Project.RareSourcePareto.levelRatio_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.one_cell_unique : ∀ (Q : Project.RareSourcePareto.Partition), Q.parts.card = 1 → Q = ⊤
+'Project.RareSourcePareto.one_cell_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.four_cells_unique : ∀ (Q : Project.RareSourcePareto.Partition), Q.parts.card = 4 → Q = ⊥
+'Project.RareSourcePareto.four_cells_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.endpoint_ratio : ∀ (L : ℝ),
+  16 ≤ L →
+    ∀ (H : Project.RareSourcePareto.Hierarchy) (j : Fin 4),
+      j = 0 ∨ j = 3 → Project.RareSourcePareto.levelRatio L H j = 1
+'Project.RareSourcePareto.endpoint_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.objective_middle_levels : ∀ (L : ℝ),
+  16 ≤ L →
+    ∀ (H : Project.RareSourcePareto.Hierarchy),
+      Project.RareSourcePareto.hierarchyObjective L H =
+        max (Project.RareSourcePareto.levelRatio L H 1) (Project.RareSourcePareto.levelRatio L H 2)
+'Project.RareSourcePareto.objective_middle_levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.alpha_gt_one : ∀ (L : ℝ),
+  16 ≤ L → Project.RareSourcePareto.CostOrder L → 1 < Project.RareSourcePareto.alpha L
+'Project.RareSourcePareto.alpha_gt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.beta_gt_one : ∀ (L : ℝ),
+  16 ≤ L → Project.RareSourcePareto.CostOrder L → 1 < Project.RareSourcePareto.beta L
+'Project.RareSourcePareto.beta_gt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.hierarchy_pareto_dominance : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      ∀ (H : Project.RareSourcePareto.Hierarchy),
+        1 ≤ Project.RareSourcePareto.levelRatio L H 1 ∧
+            Project.RareSourcePareto.alpha L ≤ Project.RareSourcePareto.levelRatio L H 2 ∨
+          Project.RareSourcePareto.beta L ≤ Project.RareSourcePareto.levelRatio L H 1 ∧
+            1 ≤ Project.RareSourcePareto.levelRatio L H 2
+'Project.RareSourcePareto.hierarchy_pareto_dominance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.pareto_vectors_attained : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      (∃ H,
+          Project.RareSourcePareto.levelRatio L H 1 = 1 ∧
+            Project.RareSourcePareto.levelRatio L H 2 = Project.RareSourcePareto.alpha L) ∧
+        ∃ H,
+          Project.RareSourcePareto.levelRatio L H 1 = Project.RareSourcePareto.beta L ∧
+            Project.RareSourcePareto.levelRatio L H 2 = 1
+'Project.RareSourcePareto.pareto_vectors_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.deterministic_price_eq : ∀ (L : ℝ),
+  16 ≤ L →
+    Project.RareSourcePareto.CostOrder L →
+      Project.RareSourcePareto.deterministicPrice L =
+        min (Project.RareSourcePareto.alpha L) (Project.RareSourcePareto.beta L)
+'Project.RareSourcePareto.deterministic_price_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.RareSourcePareto.eventual_exact_pareto : ∀ᶠ (L : ℝ) in Filter.atTop,
+  Project.SourceMassHierarchy.flatOptimum (Project.RareSourceFamily.sourceWeights L)
+        (Project.RareSourceFamily.sourcePosteriors L) 1 =
+      2 * Project.RareSourcePareto.a L ∧
+    Project.SourceMassHierarchy.flatOptimum (Project.RareSourceFamily.sourceWeights L)
+          (Project.RareSourceFamily.sourcePosteriors L) 2 =
+        Project.RareSourcePareto.r L ∧
+      Project.RareSourcePareto.deterministicPrice L =
+          min (Project.RareSourcePareto.alpha L) (Project.RareSourcePareto.beta L) ∧
+        (∀ (H : Project.RareSourcePareto.Hierarchy),
+            1 ≤ Project.RareSourcePareto.levelRatio L H 1 ∧
+                Project.RareSourcePareto.alpha L ≤ Project.RareSourcePareto.levelRatio L H 2 ∨
+              Project.RareSourcePareto.beta L ≤ Project.RareSourcePareto.levelRatio L H 1 ∧
+                1 ≤ Project.RareSourcePareto.levelRatio L H 2) ∧
+          (∃ H,
+              Project.RareSourcePareto.levelRatio L H 1 = 1 ∧
+                Project.RareSourcePareto.levelRatio L H 2 = Project.RareSourcePareto.alpha L) ∧
+            ∃ H,
+              Project.RareSourcePareto.levelRatio L H 1 = Project.RareSourcePareto.beta L ∧
+                Project.RareSourcePareto.levelRatio L H 2 = 1
+'Project.RareSourcePareto.eventual_exact_pareto' depends on axioms: [propext, Classical.choice, Quot.sound]

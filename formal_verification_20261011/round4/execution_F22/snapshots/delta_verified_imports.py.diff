@@ -1,0 +1,45 @@
+--- E15/verified_imports.py
++++ E16/verified_imports.py
+@@ -3,6 +3,7 @@
+ Cooperative immutable-source contract, not hostile-process isolation. Runtime
+ stdlib/NumPy bindings are checked separately; no new import is authorized here.
+ """
++from bounded_events import EVENTS, checked_name, MAX_PROJECT_SOURCES, MAX_PATH_CHARS
+ import hashlib
+ import os
+ import stat
+@@ -19,8 +20,12 @@
+     def __init__(self, fullname, origin, expected, package):
+         self.fullname, self.origin, self.expected, self.package = fullname, origin, expected, package
+     def create_module(self, spec):
++        EVENTS.take('project_create')
++        checked_name(self.fullname)
+         return None
+     def exec_module(self, module):
++        EVENTS.take('project_exec')
++        checked_name(self.fullname)
+         path = Path(self.origin)
+         if str(path) != str(path.resolve()) or any(p.is_symlink() for p in (path,*path.parents)):
+             raise ImportError('project source symlink')
+@@ -48,6 +53,8 @@
+     def __init__(self, bindings):
+         self.bindings = dict(bindings)
+     def find_spec(self, fullname, path=None, target=None):
++        EVENTS.take('project_find')
++        checked_name(fullname)
+         found = importlib.machinery.PathFinder.find_spec(fullname, path)
+         if found is None or found.origin in (None, 'built-in', 'frozen'):
+             return None
+@@ -62,6 +69,12 @@
+ 
+ def install(bindings):
+     global _INSTALLED
++    EVENTS.take('project_install')
++    if type(bindings) is not dict or not 0 < len(bindings) <= MAX_PROJECT_SOURCES:
++        raise ImportError('project binding count envelope')
++    for path, digest in bindings.items():
++        if type(path) is not str or len(path) > MAX_PATH_CHARS or type(digest) is not str or len(digest) != 64:
++            raise ImportError('project binding row envelope')
+     if _INSTALLED is not None:
+         if _INSTALLED.bindings != bindings:
+             raise ImportError('verified import bindings changed')

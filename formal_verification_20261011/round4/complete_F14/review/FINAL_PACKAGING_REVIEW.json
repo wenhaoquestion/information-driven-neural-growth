@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "task_id": "R04-F14-DG3-RECOVERY01",
+  "reviewer": "/root/dg3_fidelity",
+  "reviewed_at_utc": "2026-10-22T09:27:56.745856+00:00",
+  "passed": true,
+  "scope": "Source-only packaging review; not verification of a frozen payload or fresh success. Execution remains conditional on exact final canonical delta review and all script gates.",
+  "package_source_sha256": "92875a0094cf35fcdeac638f23ece089979aabc3fb18e17c89ecf857f73ae3c4",
+  "sources": [
+    {
+      "path": "formal_verification_20261011/round4/complete_F14/package.py",
+      "sha256": "92875a0094cf35fcdeac638f23ece089979aabc3fb18e17c89ecf857f73ae3c4"
+    },
+    {
+      "path": "formal_verification_20261011/round4/complete_F14/integrate_staged.py",
+      "sha256": "92fd8ac653cc0cb576c7ba5c69e81c9b38f6f6363650eb91d07986c62f1c4b00"
+    },
+    {
+      "path": "formal_verification_20261011/round4/complete_F14/apply_delta.py",
+      "sha256": "c1338295bd33cf1960a663568a9b856ecd2a206dc699a4c5090ed0a3828fc717"
+    },
+    {
+      "path": "formal_verification_20261011/round4/complete_F14/update_views.py",
+      "sha256": "393069c6d0fbc8df15c9de897a0bf2248b61340ff0901336af9681dafa91b820"
+    }
+  ],
+  "checks": {
+    "active_control_and_both_STOP_forms_checked": true,
+    "fresh_receipt_and_FRESH_RESULT_required": true,
+    "exact_final_canonical_delta_sha_bound": true,
+    "packaging_review_bound_to_this_source_sha": true,
+    "nonempty_DELTA_reuse_rejected": true,
+    "all_run_receipts_require_reaped_and_group_absent": true,
+    "canonical_live_bytes_match_reviewed_after_hashes": true,
+    "new_sources_and_objects_match_runtime_size_mtime_sha": true,
+    "all_task_files_frozen_with_compressed_snapshot_hashes": true,
+    "prior_F12_and_ENV03_fixed_manifest_hashes_preserved": true,
+    "F13_unknown_exit_and_consumed_charge_explicitly_preserved": true,
+    "paper_and_prior_75_sources_verified_unchanged": true,
+    "owner_completion_separate_from_coordinator_acceptance": true,
+    "same_kernel_not_independent_or_full_union_replay": true,
+    "supporting_definitions_not_original_credit": true
+  },
+  "findings_resolved": [
+    {
+      "id": "F14-CANON-01",
+      "finding": "Semantic passage assignment shadowed global raw reader in integrate_staged.py.",
+      "resolution": "Reader renamed effective_bytes; current script parses and retains overlay semantics."
+    },
+    {
+      "id": "F14-PACK-01",
+      "finding": "View update rewrites delta after initial review; old package gate only checked passed boolean.",
+      "resolution": "Application now uses PREAPPLICATION_CANONICAL_REVIEW. Final post-view review separately binds final delta SHA; package asserts that SHA and its own reviewed source SHA."
+    },
+    {
+      "id": "F14-STOP-01",
+      "finding": "Apply checked STOP.json but omitted STOP.",
+      "resolution": "Both names now checked."
+    }
+  ],
+  "freeze_payload_verified": false,
+  "fresh_result_verified_by_this_source_review": false,
+  "remaining": [
+    "Independent PREAPPLICATION exact staged-delta review after fresh success",
+    "Apply staged JSON and update human views",
+    "Independent FINAL_CANONICAL exact final-delta review",
+    "Execute packaging and verify every frozen manifest payload byte/hash and external bindings",
+    "Account aggregate final artifacts and retain finalization evidence"
+  ],
+  "resource_budget": {
+    "original_allocation_seconds": 100,
+    "prior_fidelity_conservative_seconds": 40,
+    "continuation_read_and_source_review_conservative_seconds": 12,
+    "remaining_for_exact_delta_and_readback_seconds": 48,
+    "no_Lean_model_or_child_execution": true
+  }
+}

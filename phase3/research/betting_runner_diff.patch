@@ -1,0 +1,69 @@
+--- sequential_growth.py
++++ betting_growth.py
+@@ -8,7 +8,7 @@
+ import argparse, hashlib, json, time, sys
+ from pathlib import Path
+ import numpy as np
+-from scipy.special import expit
++from scipy.special import expit, logsumexp
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ 
+@@ -130,6 +130,28 @@
+     radius=float(np.sqrt(2*var*u/n)+14*u/(3*(n-1)))
+     return dict(mean=mean,variance=var,radius=radius,lcb=mean-radius,n=n,delta=delta)
+ 
++def betting_comparison(a,b,delta,tau):
++    """Fixed-mixture nonnegative product e-value; candidate fixed before audit.
++
++    This is an established bounded-mean betting construction. All lambda
++    streams are fixed in advance, and averaging includes the mixture penalty.
++    The inherited EB fields are diagnostic only when gate == betting.
++    """
++    result=comparison(a,b,delta)
++    lambdas=np.asarray([.05,.1,.2,.5,1/(1+tau)])
++    factors=1+np.outer(a-b-tau,lambdas)
++    if float(factors.min()) < -1e-13:
++        raise AssertionError('Betting factor violates bounded loss assumptions')
++    with np.errstate(divide='ignore'):
++        log_products=np.log(np.maximum(factors,0)).sum(0)
++    log_e=float(logsumexp(log_products)-np.log(len(lambdas)))
++    result.update(tested_tau=tau,lambdas=lambdas.tolist(),
++                  log_products=log_products.tolist(),log_e=log_e,
++                  log_threshold=float(-np.log(delta)),
++                  betting_accept=bool(log_e>=-np.log(delta)),
++                  betting_factor_evaluations=len(a)*len(lambdas))
++    return result
++
+ def run(seed,task,cfg):
+     # Separate RNG streams: changes in candidate fitting cannot change examples.
+     streams=np.random.SeedSequence([seed,{'null':0,'linear':1,'additive':2,'interaction':3}[task]]).spawn(5)
+@@ -151,11 +173,18 @@
+             # No evaluator call is used in decisions; the audit is never trained on.
+             xa,ya=audits[t]; li,lc,lg=[losses(xa,ya,v) for v in [inc,cont,grown]]
+             delta=cfg['alpha']/(3*cfg['events'])
+-            ci=comparison(li,lc,delta);gi=comparison(li,lg,delta);gc=comparison(lc,lg,delta)
++            if cfg['gate']=='betting':
++                ci=betting_comparison(li,lc,delta,0.)
++                gi=betting_comparison(li,lg,delta,cfg['tau'])
++                gc=betting_comparison(lc,lg,delta,cfg['tau'])
++            else:
++                ci=comparison(li,lc,delta);gi=comparison(li,lg,delta);gc=comparison(lc,lg,delta)
+             pi,pc,pg=[forward(xa,v)[0] for v in [inc,cont,grown]]
+             for pair,u,v in [(ci,pi,pc),(gi,pi,pg),(gc,pc,pg)]:pair['prediction_movement']=float(np.mean((u-v)**2))
+             if cfg['gate']=='eb':
+                 action='grow' if gi['lcb']>cfg['tau'] and gc['lcb']>cfg['tau'] else ('continue' if ci['lcb']>0 else 'hold')
++            elif cfg['gate']=='betting':
++                action='grow' if gi['betting_accept'] and gc['betting_accept'] else ('continue' if ci['betting_accept'] else 'hold')
+             elif cfg['gate']=='mean':
+                 action='grow' if gi['mean']>cfg['tau'] and gc['mean']>cfg['tau'] else ('continue' if ci['mean']>0 else 'hold')
+             elif cfg['gate']=='forced':action='grow'
+@@ -222,7 +251,7 @@
+     a.add_argument('--branch-steps',type=int,default=100);a.add_argument('--probe-steps',type=int,default=60)
+     a.add_argument('--tail-steps',type=int,default=600);a.add_argument('--candidates',type=int,default=4)
+     a.add_argument('--alpha',type=float,default=.05);a.add_argument('--tau',type=float,default=.0005)
+-    a.add_argument('--gate',choices=['eb','mean','forced'],default='eb')
++    a.add_argument('--gate',choices=['eb','mean','forced','betting'],default='eb')
+     a.add_argument('--methods',nargs='+',default=['residual','shuffled','random','covariance','ssd'])
+     a.add_argument('--tasks',nargs='+',default=['null','linear','additive','interaction']);args=a.parse_args()
+     cfg=vars(args).copy();outfile=ROOT/'results'/cfg.pop('output');out=dict(config=cfg,runs=[],code_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),command=sys.argv)

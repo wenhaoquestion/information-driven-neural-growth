@@ -1,0 +1,26 @@
+--- experiment_line_20261011/round4/adapter_trace_v1/object_pool.py
++++ experiment_line_20261011/round4/real_fair_execution_v2/object_pool.py
+@@ -840,6 +840,23 @@
+             view._failed = True
+             raise
+ 
++    def commit_verified_tail(self, view):
++        """E15 exclusive-writer watermark after complete Journal validation.
++
++        validate_tail freshly checks every appended byte before this method.
++        Historical in-memory bytes remain available for detached restores. Old
++        on-disk prefix mutation is detected at final independent full readback,
++        not continuously; this is not the old per-operation full-guard contract.
++        """
++        self._view(view)
++        if view._failed:
++            raise PoolCorrupt('failed view cannot advance')
++        view._entry_pack_size = view._pack_size
++        view._entry_log_size = view._log_size
++        view._entry_chain = view._chain
++        view._log_tail.clear()
++        view._new_ids.clear()
++
+     def decode(self, envelope, view):
+         self.validate_tree(envelope, view)
+ 

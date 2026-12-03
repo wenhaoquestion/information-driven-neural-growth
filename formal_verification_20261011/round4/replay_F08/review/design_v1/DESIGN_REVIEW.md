@@ -1,0 +1,19 @@
+# F08 exact-runtime source review
+
+The design is supported; launch clearance is pending the owner's actual runtime bindings and runner. No checker, compiler, build, test or replay was executed by this reviewer. Accepted originals remain32 until coordinator intake.
+
+The effective checker search path is its runtime LEAN_PATH followed by the detected sysroot/lib/lean. LEAN_SYSROOT overrides detection; otherwise detection invokes lean --print-prefix through PATH. A Lake wrapper changes both environment paths and sysroot. The preflight must capture the exact child environment, cwd, executable identities and ordered paths used for the real invocation.
+
+Two distinct checks are necessary. First, checker enumeration and component-based Name prefix matching must resolve each non-fresh target to its named singleton. Second, findOLean must resolve that name to the intended frozen object. findOLean chooses the first root with the top-level package directory or root-module object; it does not search for the first existing full target path. Duplicate names in different roots can still look like one target because enumeration deduplicates names.
+
+Default diagnostic target loading reads main, optional server, then optional private only when server is present; imports come from the first part and new constants from the last part. Fresh/imported loading uses isModule: legacy objects use main only; module-system objects load the full main/server/private trio. Private-level imports can also load .ir.sig and .ir. Record present/absent, loaded/ignored, bytes/hashes and provenance of every relevant part. Reject missing required or unexplained unexpected parts.
+
+The owner's proposed metadata-only helper should build a separate withImportModules environment for VerifyBirthWitness under the same child environment. Header modules and moduleData are index-aligned. Record effective import flags, selected serialized import arrays and all resolved object/data/IR identities, including external dependencies. A .lean text import graph alone is insufficient. The expected Project closure is22 modules plus the import-only target and includes all97 B3 group declarations.
+
+Source-to-object provenance must connect those actual resolved object hashes to the frozen F07 strict build and actual type/axiom export evidence, plus the successful import-target compilation and prior object observations. Source and object hashes separately matching arbitrary files do not establish that connection. Preserve the unchanged61-module/1025-theorem baseline and its accepted F06 fresh replay. No proof rewrite or rebuild is necessary when the frozen bindings match.
+
+Default -v labels appear after matched tasks were spawned, in the wait loop. They are not progress or completion receipts. The checker does not implement -j2 as a runtime cap. Record the independently established runtime thread mechanism, one active checker process, sequential termination/reaping and all charged attempts. The four ordinary diagnostics cannot replace the required one successful fresh replay.
+
+The local distribution inspected here does not include the C++ runtime implementation of its thread pool. This review therefore does not independently derive an OS-thread count from LEAN_NUM_THREADS; the owner's established mechanism and exact configuration remain an explicit evidence requirement. The checker's own unsafe/partial implementation annotations do not imply its safe mathematical inputs are skipped. Its input filter and axiom acceptance are separately documented and the existing axiom audit stays binding.
+
+Concrete blockers are listed in DESIGN_REVIEW.json: runtime environment/resolution, singleton targets, serialized closure/data parts including IR, source-to-object provenance, and the owner's bounded runner have yet to be inspected. No canonical or proof promotion is authorized by this source review.

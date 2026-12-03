@@ -1,0 +1,428 @@
+Project.CenteredUtility.a : Bool → Fin 8 → ℝ
+'Project.CenteredUtility.a' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CenteredUtility.a : Bool → Fin 8 → ℝ :=
+fun side j =>
+  ite.{1} (Eq.{1} side true) (ite.{1} (Eq.{1} j 0 ∨ Eq.{1} j 1) (1 / 4) (1 / 24))
+    (ite.{1} (Eq.{1} j 0) (1 / 2) (ite.{1} (Eq.{1} j 1) (1 / 8) (1 / 24)))
+Project.CenteredUtility.supplied : Bool → Project.GaugeTranslationSource.SourceState 5 8
+'Project.CenteredUtility.supplied' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CenteredUtility.supplied : Bool → Project.GaugeTranslationSource.SourceState 5 8 :=
+fun side =>
+  {
+    core :=
+      Project.DuplicationConjugacy.State.mk.{0, 0, 0}
+        (fun j i =>
+          Project.GaugeWitnessBasic.initialCoordinate
+            (Sum.elim.{0, 0, 1} (fun x => 0) (fun x => Real.artanh (Project.CenteredUtility.a side j)) i))
+        (fun j k =>
+          Project.GaugeWitnessBasic.initialCoordinate
+            (HMul.hMul.{0, 0, 0} (Project.GaugeWitnessBasic.coefficient j) (Project.GaugeWitnessBasic.q k)))
+        (fun x => Project.GaugeWitnessBasic.initialCoordinate 0) 0,
+    ids := Fin.val, born := fun x => 0, nextId := 8 }
+Project.CenteredUtility.A : Project.GaugeTranslationSource.SourceState 5 8
+'Project.CenteredUtility.A' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CenteredUtility.A : Project.GaugeTranslationSource.SourceState 5 8 :=
+Project.CenteredUtility.supplied false
+Project.CenteredUtility.B : Project.GaugeTranslationSource.SourceState 5 8
+'Project.CenteredUtility.B' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CenteredUtility.B : Project.GaugeTranslationSource.SourceState 5 8 :=
+Project.CenteredUtility.supplied true
+Project.CenteredUtility.activation_bounds : ∀ (side : Bool) (j : Fin 8),
+  LT.lt.{0} 0 (Project.CenteredUtility.a side j) ∧ LT.lt.{0} (Project.CenteredUtility.a side j) 1
+'Project.CenteredUtility.activation_bounds' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.bias_literal : ∀ (side : Bool) (j : Fin 8),
+  Eq.{1} (Project.GaugeTranslationSource.hiddenBias (Project.CenteredUtility.supplied side) j)
+      (Real.artanh (Project.CenteredUtility.a side j)) ∧
+    Eq.{1} (Project.GaugeTranslationSource.hiddenBias (Project.CenteredUtility.supplied side) j)
+      (HMul.hMul.{0, 0, 0} (1 / 2)
+        (Real.log
+          (HDiv.hDiv.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} 1 (Project.CenteredUtility.a side j))
+            (HSub.hSub.{0, 0, 0} 1 (Project.CenteredUtility.a side j)))))
+'Project.CenteredUtility.bias_literal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.source_blocks : ∀ (side : Bool) (i : Fin 5) (j : Fin 8) (k : Fin 6),
+  Eq.{1}
+      (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} (Project.CenteredUtility.supplied side).core j
+        (Sum.inl.{0, 0} i))
+      { parameter := 0, first := 0, second := 0, age := 0 } ∧
+    Eq.{1}
+        (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} (Project.CenteredUtility.supplied side).core j
+          (Sum.inr.{0, 0} ()))
+        { parameter := Real.artanh (Project.CenteredUtility.a side j), first := 0, second := 0, age := 0 } ∧
+      Eq.{1} (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} (Project.CenteredUtility.supplied side).core j k)
+          { parameter := HMul.hMul.{0, 0, 0} (Project.GaugeWitnessBasic.coefficient j) (Project.GaugeWitnessBasic.q k),
+            first := 0, second := 0, age := 0 } ∧
+        Eq.{1} (Project.DuplicationConjugacy.State.bias.{0, 0, 0} (Project.CenteredUtility.supplied side).core k)
+          { parameter := 0, first := 0, second := 0, age := 0 }
+'Project.CenteredUtility.source_blocks' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.metadata : ∀ (side : Bool),
+  Eq.{1} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} (Project.CenteredUtility.supplied side).core) 0 ∧
+    Eq.{1} (Project.CenteredUtility.supplied side).ids Fin.val ∧
+      (Eq.{1} (Project.CenteredUtility.supplied side).born fun x => 0) ∧
+        Eq.{1} (Project.CenteredUtility.supplied side).nextId 8
+'Project.CenteredUtility.metadata' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.source_valid : ∀ (side : Bool),
+  Project.GaugeTranslationSource.SourceValid (Project.CenteredUtility.supplied side)
+'Project.CenteredUtility.source_valid' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.metadata_int64 : ∀ (side : Bool),
+  (∀ (j : Fin 8),
+      LE.le.{0} ((Project.CenteredUtility.supplied side).ids j) Project.GaugeTranslationSource.int64Max ∧
+        LE.le.{0} ((Project.CenteredUtility.supplied side).born j) Project.GaugeTranslationSource.int64Max) ∧
+    LE.le.{0} (Project.CenteredUtility.supplied side).nextId Project.GaugeTranslationSource.int64Max ∧
+      LE.le.{0} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} (Project.CenteredUtility.supplied side).core)
+          Project.GaugeTranslationSource.int64Max ∧
+        (∀ (j : Fin 8) (i : Sum.{0, 0} (Fin 5) Unit),
+            LE.le.{0}
+              (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} (Project.CenteredUtility.supplied side).core j
+                  i).age
+              Project.GaugeTranslationSource.int64Max) ∧
+          (∀ (j : Fin 8) (k : Fin 6),
+              LE.le.{0}
+                (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} (Project.CenteredUtility.supplied side).core j
+                    k).age
+                Project.GaugeTranslationSource.int64Max) ∧
+            ∀ (k : Fin 6),
+              LE.le.{0}
+                (Project.DuplicationConjugacy.State.bias.{0, 0, 0} (Project.CenteredUtility.supplied side).core k).age
+                Project.GaugeTranslationSource.int64Max
+'Project.CenteredUtility.metadata_int64' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.activation_exact : ∀ (side : Bool) (x : Fin 5 → ℝ) (j : Fin 8),
+  Eq.{1}
+    (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+      (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} (Project.CenteredUtility.supplied side).core j))
+    (Project.CenteredUtility.a side j)
+'Project.CenteredUtility.activation_exact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.centered_row : ∀ (side : Bool) (j : Fin 8) (k : Fin 6),
+  Eq.{1} (Project.RawNormWitness.classCenteredRow (Project.CenteredUtility.supplied side) j k)
+    (HMul.hMul.{0, 0, 0} (Project.GaugeWitnessBasic.coefficient j) (Project.GaugeWitnessBasic.q k))
+'Project.CenteredUtility.centered_row' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.contribution_exact : ∀ (side : Bool) (x : Fin 5 → ℝ) (j : Fin 8) (k : Fin 6),
+  Eq.{1} (Project.RawNormWitness.centeredContribution (Project.CenteredUtility.supplied side) x j k)
+    (HMul.hMul.{0, 0, 0}
+      (HMul.hMul.{0, 0, 0} (Project.CenteredUtility.a side j) (Project.GaugeWitnessBasic.coefficient j))
+      (Project.GaugeWitnessBasic.q k))
+'Project.CenteredUtility.contribution_exact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.all_units_active : ∀ (side : Bool) (x : Fin 5 → ℝ) (j : Fin 8),
+  Ne.{1} (fun k => Project.RawNormWitness.centeredContribution (Project.CenteredUtility.supplied side) x j k) 0
+'Project.CenteredUtility.all_units_active' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.centeredSquaredNorm : Bool → Fin 8 → ℝ
+'Project.CenteredUtility.centeredSquaredNorm' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+def Project.CenteredUtility.centeredSquaredNorm : Bool → Fin 8 → ℝ :=
+fun side j =>
+  ∑ k, HPow.hPow.{0, 0, 0} (Project.RawNormWitness.classCenteredRow (Project.CenteredUtility.supplied side) j k) 2
+Project.CenteredUtility.norms_exact : ∀ (side : Bool) (j : Fin 8),
+  Eq.{1} (Project.CenteredUtility.centeredSquaredNorm side j) (ite.{1} (Eq.{1} j 0) 2 (ite.{1} (Eq.{1} j 1) 8 18))
+'Project.CenteredUtility.norms_exact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.unique_norm_minimum : ∀ (side : Bool) (j : Fin 8),
+  Ne.{1} j 0 →
+    LT.lt.{0} (Project.CenteredUtility.centeredSquaredNorm side 0) (Project.CenteredUtility.centeredSquaredNorm side j)
+'Project.CenteredUtility.unique_norm_minimum' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.weighted_sum : ∀ (side : Bool),
+  Eq.{1} (∑ j, HMul.hMul.{0, 0, 0} (Project.CenteredUtility.a side j) (Project.GaugeWitnessBasic.coefficient j)) (3 / 2)
+'Project.CenteredUtility.weighted_sum' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.full_logits : ∀ (side : Bool) (x : Fin 5 → ℝ),
+  Eq.{1}
+    (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.CenteredUtility.supplied side).core
+      (Project.NeuralGradients.augment.{0} x))
+    fun k => HMul.hMul.{0, 0, 0} (3 / 2) (Project.GaugeWitnessBasic.q k)
+'Project.CenteredUtility.full_logits' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.same_observations : ∀ (x : Fin 5 → ℝ) (y : Fin 6),
+  Eq.{1}
+      (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} Project.CenteredUtility.A.core
+        (Project.NeuralGradients.augment.{0} x))
+      (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} Project.CenteredUtility.B.core
+        (Project.NeuralGradients.augment.{0} x)) ∧
+    (∀ (k : Fin 6),
+        Eq.{1}
+          (Project.NeuralGradients.softmax.{0}
+            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} Project.CenteredUtility.A.core
+              (Project.NeuralGradients.augment.{0} x))
+            k)
+          (Project.NeuralGradients.softmax.{0}
+            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} Project.CenteredUtility.B.core
+              (Project.NeuralGradients.augment.{0} x))
+            k)) ∧
+      Eq.{1} (Project.DeletionEndpoints.rowCE Project.CenteredUtility.A x y)
+          (Project.DeletionEndpoints.rowCE Project.CenteredUtility.B x y) ∧
+        Eq.{1}
+          (Project.GaugeTranslationSource.firstArgmax
+            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} Project.CenteredUtility.A.core
+              (Project.NeuralGradients.augment.{0} x)))
+          (Project.GaugeTranslationSource.firstArgmax
+            (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} Project.CenteredUtility.B.core
+              (Project.NeuralGradients.augment.{0} x)))
+'Project.CenteredUtility.same_observations' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.unique_maximum_zero : ∀ (side : Bool) (x : Fin 5 → ℝ) (k : Fin 6),
+  Ne.{1} k 0 →
+    LT.lt.{0}
+      (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.CenteredUtility.supplied side).core
+        (Project.NeuralGradients.augment.{0} x) k)
+      (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.CenteredUtility.supplied side).core
+        (Project.NeuralGradients.augment.{0} x) 0)
+'Project.CenteredUtility.unique_maximum_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.same_meanCE : ∀ (E : Project.GaugeTranslationSource.SourceBatch 5),
+  Eq.{1} (Project.DeletionEndpoints.meanCE Project.CenteredUtility.A E)
+    (Project.DeletionEndpoints.meanCE Project.CenteredUtility.B E)
+'Project.CenteredUtility.same_meanCE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.all_eligible : ∀ (side : Bool),
+  Eq.{1} (Project.RawNormWitness.eligible (Project.CenteredUtility.supplied side) 8) Finset.univ.{0}
+'Project.CenteredUtility.all_eligible' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.deletion_geometry : ∀ (side : Bool) (r : Fin 8),
+  Project.GaugeTranslationSource.SourceValid
+      (Project.StableIdDeletion.physicalDelete (Project.CenteredUtility.supplied side) r) ∧
+    Eq.{1} (Project.StableIdDeletion.physicalDelete (Project.CenteredUtility.supplied side) r).ids
+        (Function.comp.{1, 1, 1} (Project.CenteredUtility.supplied side).ids r.succAbove) ∧
+      Eq.{1} (Project.StableIdDeletion.physicalDelete (Project.CenteredUtility.supplied side) r).born
+          (Function.comp.{1, 1, 1} (Project.CenteredUtility.supplied side).born r.succAbove) ∧
+        Eq.{1} (Project.StableIdDeletion.physicalDelete (Project.CenteredUtility.supplied side) r).nextId 8 ∧
+          Eq.{1}
+              (Project.DuplicationConjugacy.State.clock.{0, 0, 0}
+                (Project.StableIdDeletion.physicalDelete (Project.CenteredUtility.supplied side) r).core)
+              0 ∧
+            LT.lt.{0} 4 7 ∧ LT.lt.{0} 7 48
+'Project.CenteredUtility.deletion_geometry' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.stable_id_deletion : ∀ (side : Bool) (r : Fin 8),
+  Eq.{1} (Project.StableIdDeletion.deleteById (Project.CenteredUtility.supplied side) ↑r ⋯)
+    (Project.StableIdDeletion.physicalDelete (Project.CenteredUtility.supplied side) r)
+'Project.CenteredUtility.stable_id_deletion' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.deleted_logits : ∀ (side : Bool) (x : Fin 5 → ℝ) (r : Fin 8),
+  Eq.{1}
+    (Project.DuplicationConjugacy.stateLogits.{0, 0, 0}
+      (Project.StableIdDeletion.physicalDelete (Project.CenteredUtility.supplied side) r).core
+      (Project.NeuralGradients.augment.{0} x))
+    fun k =>
+    HMul.hMul.{0, 0, 0}
+      (HSub.hSub.{0, 0, 0} (3 / 2)
+        (HMul.hMul.{0, 0, 0} (Project.CenteredUtility.a side r) (Project.GaugeWitnessBasic.coefficient r)))
+      (Project.GaugeWitnessBasic.q k)
+'Project.CenteredUtility.deleted_logits' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.full_rowCE : ∀ (side : Bool) (x : Fin 5 → ℝ),
+  Eq.{1} (Project.DeletionEndpoints.rowCE (Project.CenteredUtility.supplied side) x 0)
+    (Project.SixClassWitnessCE.f (3 / 2))
+'Project.CenteredUtility.full_rowCE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.deleted_rowCE : ∀ (side : Bool) (x : Fin 5 → ℝ) (r : Fin 8),
+  Eq.{1}
+    (Project.DeletionEndpoints.rowCE (Project.StableIdDeletion.physicalDelete (Project.CenteredUtility.supplied side) r)
+      x 0)
+    (Project.SixClassWitnessCE.f
+      (HSub.hSub.{0, 0, 0} (3 / 2)
+        (HMul.hMul.{0, 0, 0} (Project.CenteredUtility.a side r) (Project.GaugeWitnessBasic.coefficient r))))
+'Project.CenteredUtility.deleted_rowCE' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.batchMean_constant : ∀ (E : Project.GaugeTranslationSource.SourceBatch 5) (v : ℝ),
+  Eq.{1} (Project.DeletionEndpoints.batchMean E fun x => v) v
+'Project.CenteredUtility.batchMean_constant' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.immediate_rows : ∀ (side : Bool) (E : Project.GaugeTranslationSource.SourceBatch 5),
+  (∀ (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+      Eq.{1} (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i) 0) →
+    ∀ (r : Fin 8) (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+      Eq.{1} (Project.DeletionEndpoints.immediateRows (Project.CenteredUtility.supplied side) E r i)
+        (HSub.hSub.{0, 0, 0}
+          (Project.SixClassWitnessCE.f
+            (HSub.hSub.{0, 0, 0} (3 / 2)
+              (HMul.hMul.{0, 0, 0} (Project.CenteredUtility.a side r) (Project.GaugeWitnessBasic.coefficient r))))
+          (Project.SixClassWitnessCE.f (3 / 2)))
+'Project.CenteredUtility.immediate_rows' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.immediate_means : ∀ (side : Bool) (E : Project.GaugeTranslationSource.SourceBatch 5),
+  (∀ (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+      Eq.{1} (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i) 0) →
+    ∀ (r : Fin 8),
+      Eq.{1} (Project.DeletionEndpoints.immediateMeans (Project.CenteredUtility.supplied side) E r)
+        (HSub.hSub.{0, 0, 0}
+          (Project.SixClassWitnessCE.f
+            (HSub.hSub.{0, 0, 0} (3 / 2)
+              (HMul.hMul.{0, 0, 0} (Project.CenteredUtility.a side r) (Project.GaugeWitnessBasic.coefficient r))))
+          (Project.SixClassWitnessCE.f (3 / 2)))
+'Project.CenteredUtility.immediate_means' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.pair_formulas : ∀ (E : Project.GaugeTranslationSource.SourceBatch 5),
+  (∀ (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+      Eq.{1} (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i) 0) →
+    Eq.{1} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.A E 0)
+        (HSub.hSub.{0, 0, 0} (Project.SixClassWitnessCE.f 1) (Project.SixClassWitnessCE.f (3 / 2))) ∧
+      Eq.{1} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.A E 1)
+          (HSub.hSub.{0, 0, 0} (Project.SixClassWitnessCE.f (5 / 4)) (Project.SixClassWitnessCE.f (3 / 2))) ∧
+        Eq.{1} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.B E 0)
+            (HSub.hSub.{0, 0, 0} (Project.SixClassWitnessCE.f (5 / 4)) (Project.SixClassWitnessCE.f (3 / 2))) ∧
+          Eq.{1} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.B E 1)
+            (HSub.hSub.{0, 0, 0} (Project.SixClassWitnessCE.f 1) (Project.SixClassWitnessCE.f (3 / 2)))
+'Project.CenteredUtility.pair_formulas' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.strict_pair_reversal : ∀ (E : Project.GaugeTranslationSource.SourceBatch 5),
+  (∀ (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+      Eq.{1} (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i) 0) →
+    LT.lt.{0} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.A E 1)
+        (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.A E 0) ∧
+      LT.lt.{0} 0 (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.A E 1) ∧
+        LT.lt.{0} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.B E 0)
+            (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.B E 1) ∧
+          LT.lt.{0} 0 (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.B E 0)
+'Project.CenteredUtility.strict_pair_reversal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.other_effects : ∀ (E : Project.GaugeTranslationSource.SourceBatch 5),
+  (∀ (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+      Eq.{1} (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i) 0) →
+    ∀ (r : Fin 8),
+      Ne.{1} r 0 →
+        Ne.{1} r 1 →
+          (∀ (side : Bool),
+              Eq.{1} (Project.DeletionEndpoints.immediateMeans (Project.CenteredUtility.supplied side) E r)
+                (HSub.hSub.{0, 0, 0} (Project.SixClassWitnessCE.f (11 / 8)) (Project.SixClassWitnessCE.f (3 / 2)))) ∧
+            ∀ (side : Bool),
+              LT.lt.{0} 0 (Project.DeletionEndpoints.immediateMeans (Project.CenteredUtility.supplied side) E r) ∧
+                LT.lt.{0} (Project.DeletionEndpoints.immediateMeans (Project.CenteredUtility.supplied side) E r)
+                    (Project.DeletionEndpoints.immediateMeans (Project.CenteredUtility.supplied side) E 0) ∧
+                  LT.lt.{0} (Project.DeletionEndpoints.immediateMeans (Project.CenteredUtility.supplied side) E r)
+                    (Project.DeletionEndpoints.immediateMeans (Project.CenteredUtility.supplied side) E 1)
+'Project.CenteredUtility.other_effects' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.predicted_zero : ∀ (side : Bool) (x : Fin 5 → ℝ),
+  Eq.{1}
+    (Project.GaugeTranslationSource.firstArgmax
+      (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.CenteredUtility.supplied side).core
+        (Project.NeuralGradients.augment.{0} x)))
+    0
+'Project.CenteredUtility.predicted_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.euclidean_norms_exact : ∀ (side : Bool) (j : Fin 8),
+  Eq.{1}
+    (HPow.hPow.{0, 0, 0}
+      (norm.{0} (WithLp.toLp.{0} 2 (Project.RawNormWitness.classCenteredRow (Project.CenteredUtility.supplied side) j)))
+      2)
+    (ite.{1} (Eq.{1} j 0) 2 (ite.{1} (Eq.{1} j 1) 8 18))
+'Project.CenteredUtility.euclidean_norms_exact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.activation_table : Eq.{1} (Project.CenteredUtility.a false 0) (1 / 2) ∧
+  Eq.{1} (Project.CenteredUtility.a false 1) (1 / 8) ∧
+    Eq.{1} (Project.CenteredUtility.a true 0) (1 / 4) ∧
+      Eq.{1} (Project.CenteredUtility.a true 1) (1 / 4) ∧
+        ∀ (j : Fin 8),
+          Ne.{1} j 0 →
+            Ne.{1} j 1 →
+              Eq.{1} (Project.CenteredUtility.a false j) (1 / 24) ∧ Eq.{1} (Project.CenteredUtility.a true j) (1 / 24)
+'Project.CenteredUtility.activation_table' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Project.CenteredUtility.cu2 : (∀ (side : Bool) (i : Fin 5) (j : Fin 8) (k : Fin 6),
+    Eq.{1}
+        (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} (Project.CenteredUtility.supplied side).core j
+          (Sum.inl.{0, 0} i))
+        { parameter := 0, first := 0, second := 0, age := 0 } ∧
+      Eq.{1}
+          (Project.DuplicationConjugacy.State.incoming.{0, 0, 0} (Project.CenteredUtility.supplied side).core j
+            (Sum.inr.{0, 0} ()))
+          { parameter := Real.artanh (Project.CenteredUtility.a side j), first := 0, second := 0, age := 0 } ∧
+        Eq.{1} (Project.DuplicationConjugacy.State.outgoing.{0, 0, 0} (Project.CenteredUtility.supplied side).core j k)
+            {
+              parameter :=
+                HMul.hMul.{0, 0, 0} (Project.GaugeWitnessBasic.coefficient j) (Project.GaugeWitnessBasic.q k),
+              first := 0, second := 0, age := 0 } ∧
+          Eq.{1} (Project.DuplicationConjugacy.State.bias.{0, 0, 0} (Project.CenteredUtility.supplied side).core k)
+            { parameter := 0, first := 0, second := 0, age := 0 }) ∧
+  (∀ (side : Bool),
+      Project.GaugeTranslationSource.SourceValid (Project.CenteredUtility.supplied side) ∧
+        Eq.{1} (Project.DuplicationConjugacy.State.clock.{0, 0, 0} (Project.CenteredUtility.supplied side).core) 0 ∧
+          Eq.{1} (Project.CenteredUtility.supplied side).ids Fin.val ∧
+            (Eq.{1} (Project.CenteredUtility.supplied side).born fun x => 0) ∧
+              Eq.{1} (Project.CenteredUtility.supplied side).nextId 8) ∧
+    (∀ (side : Bool) (j : Fin 8),
+        LT.lt.{0} 0 (Project.CenteredUtility.a side j) ∧ LT.lt.{0} (Project.CenteredUtility.a side j) 1) ∧
+      (∀ (side : Bool) (x : Fin 5 → ℝ) (j : Fin 8),
+          Eq.{1}
+            (Project.NeuralGradients.activation.{0} (Project.NeuralGradients.augment.{0} x)
+              (Project.DuplicationConjugacy.incomingParameters.{0, 0, 0} (Project.CenteredUtility.supplied side).core
+                j))
+            (Project.CenteredUtility.a side j)) ∧
+        (∀ (side : Bool) (x : Fin 5 → ℝ),
+            Eq.{1}
+              (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.CenteredUtility.supplied side).core
+                (Project.NeuralGradients.augment.{0} x))
+              fun k => HMul.hMul.{0, 0, 0} (3 / 2) (Project.GaugeWitnessBasic.q k)) ∧
+          (∀ (x : Fin 5 → ℝ) (y : Fin 6),
+              (∀ (k : Fin 6),
+                  Eq.{1}
+                    (Project.NeuralGradients.softmax.{0}
+                      (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} Project.CenteredUtility.A.core
+                        (Project.NeuralGradients.augment.{0} x))
+                      k)
+                    (Project.NeuralGradients.softmax.{0}
+                      (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} Project.CenteredUtility.B.core
+                        (Project.NeuralGradients.augment.{0} x))
+                      k)) ∧
+                Eq.{1} (Project.DeletionEndpoints.rowCE Project.CenteredUtility.A x y)
+                  (Project.DeletionEndpoints.rowCE Project.CenteredUtility.B x y)) ∧
+            (∀ (E : Project.GaugeTranslationSource.SourceBatch 5),
+                Eq.{1} (Project.DeletionEndpoints.meanCE Project.CenteredUtility.A E)
+                  (Project.DeletionEndpoints.meanCE Project.CenteredUtility.B E)) ∧
+              (∀ (side : Bool) (x : Fin 5 → ℝ),
+                  Eq.{1}
+                      (Project.GaugeTranslationSource.firstArgmax
+                        (Project.DuplicationConjugacy.stateLogits.{0, 0, 0} (Project.CenteredUtility.supplied side).core
+                          (Project.NeuralGradients.augment.{0} x)))
+                      0 ∧
+                    ∀ (k : Fin 6),
+                      Ne.{1} k 0 →
+                        LT.lt.{0}
+                          (Project.DuplicationConjugacy.stateLogits.{0, 0, 0}
+                            (Project.CenteredUtility.supplied side).core (Project.NeuralGradients.augment.{0} x) k)
+                          (Project.DuplicationConjugacy.stateLogits.{0, 0, 0}
+                            (Project.CenteredUtility.supplied side).core (Project.NeuralGradients.augment.{0} x) 0)) ∧
+                (∀ (side : Bool) (x : Fin 5 → ℝ) (j : Fin 8),
+                    Ne.{1}
+                      (fun k =>
+                        Project.RawNormWitness.centeredContribution (Project.CenteredUtility.supplied side) x j k)
+                      0) ∧
+                  (∀ (side : Bool) (j : Fin 8),
+                      Eq.{1} (Project.CenteredUtility.centeredSquaredNorm side j)
+                        (ite.{1} (Eq.{1} j 0) 2 (ite.{1} (Eq.{1} j 1) 8 18))) ∧
+                    (∀ (side : Bool) (j : Fin 8),
+                        Ne.{1} j 0 →
+                          LT.lt.{0} (Project.CenteredUtility.centeredSquaredNorm side 0)
+                            (Project.CenteredUtility.centeredSquaredNorm side j)) ∧
+                      (∀ (side : Bool),
+                          Eq.{1} (Project.RawNormWitness.eligible (Project.CenteredUtility.supplied side) 8)
+                            Finset.univ.{0}) ∧
+                        (∀ (side : Bool) (r : Fin (HAdd.hAdd.{0, 0, 0} 7 1)),
+                            Project.GaugeTranslationSource.SourceValid
+                                (Project.StableIdDeletion.physicalDelete (Project.CenteredUtility.supplied side) r) ∧
+                              Eq.{1} (Project.StableIdDeletion.deleteById (Project.CenteredUtility.supplied side) ↑r ⋯)
+                                (Project.StableIdDeletion.physicalDelete (Project.CenteredUtility.supplied side) r)) ∧
+                          (LT.lt.{0} 4 7 ∧ LT.lt.{0} 7 8 ∧ LT.lt.{0} 8 48) ∧
+                            ∀ (E : Project.GaugeTranslationSource.SourceBatch 5),
+                              (∀ (i : Fin (Project.DuplicationConjugacy.Batch.size.{0, 0} E)),
+                                  Eq.{1} (Project.DuplicationConjugacy.Batch.labels.{0, 0} E i) 0) →
+                                (Eq.{1} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.A E 0)
+                                      (HSub.hSub.{0, 0, 0} (Project.SixClassWitnessCE.f 1)
+                                        (Project.SixClassWitnessCE.f (3 / 2))) ∧
+                                    Eq.{1} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.A E 1)
+                                        (HSub.hSub.{0, 0, 0} (Project.SixClassWitnessCE.f (5 / 4))
+                                          (Project.SixClassWitnessCE.f (3 / 2))) ∧
+                                      Eq.{1} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.B E 0)
+                                          (HSub.hSub.{0, 0, 0} (Project.SixClassWitnessCE.f (5 / 4))
+                                            (Project.SixClassWitnessCE.f (3 / 2))) ∧
+                                        Eq.{1} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.B E 1)
+                                          (HSub.hSub.{0, 0, 0} (Project.SixClassWitnessCE.f 1)
+                                            (Project.SixClassWitnessCE.f (3 / 2)))) ∧
+                                  (LT.lt.{0} (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.A E 1)
+                                        (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.A E 0) ∧
+                                      LT.lt.{0} 0
+                                          (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.A E 1) ∧
+                                        LT.lt.{0}
+                                            (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.B E 0)
+                                            (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.B E 1) ∧
+                                          LT.lt.{0} 0
+                                            (Project.DeletionEndpoints.immediateMeans Project.CenteredUtility.B E 0)) ∧
+                                    ∀ (r : Fin (HAdd.hAdd.{0, 0, 0} 7 1)),
+                                      Ne.{1} r 0 →
+                                        Ne.{1} r 1 →
+                                          (∀ (side : Bool),
+                                              Eq.{1}
+                                                (Project.DeletionEndpoints.immediateMeans
+                                                  (Project.CenteredUtility.supplied side) E r)
+                                                (HSub.hSub.{0, 0, 0} (Project.SixClassWitnessCE.f (11 / 8))
+                                                  (Project.SixClassWitnessCE.f (3 / 2)))) ∧
+                                            ∀ (side : Bool),
+                                              LT.lt.{0} 0
+                                                  (Project.DeletionEndpoints.immediateMeans
+                                                    (Project.CenteredUtility.supplied side) E r) ∧
+                                                LT.lt.{0}
+                                                    (Project.DeletionEndpoints.immediateMeans
+                                                      (Project.CenteredUtility.supplied side) E r)
+                                                    (Project.DeletionEndpoints.immediateMeans
+                                                      (Project.CenteredUtility.supplied side) E 0) ∧
+                                                  LT.lt.{0}
+                                                    (Project.DeletionEndpoints.immediateMeans
+                                                      (Project.CenteredUtility.supplied side) E r)
+                                                    (Project.DeletionEndpoints.immediateMeans
+                                                      (Project.CenteredUtility.supplied side) E 1)
+'Project.CenteredUtility.cu2' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

@@ -1,0 +1,103 @@
+{
+  "task": "R2-OBSERVER-REVIEW",
+  "reviewed_at_utc": "2026-10-15T06:52:25.803344+00:00",
+  "disposition": "CONDITIONAL_SOURCE_PASS_FOR_ONE_EXACT_INVOCATION",
+  "execution_admitted_by_this_review": false,
+  "execution_performed": false,
+  "owner_or_observer_modified": false,
+  "scope": "Static read and hash of the one-use coordinator observer, frozen R2 wrapper and proposal identities. No target import, compilation, runtime test or experiment.",
+  "guard": {
+    "control_mode": "active",
+    "stop_present": false,
+    "resume": "RESUME03"
+  },
+  "snapshot": {
+    "lease_present": false,
+    "observer_claim_present": false,
+    "observer_receipt_present": false,
+    "outside_launch_present": false
+  },
+  "bindings": {
+    "research/continuous_20261012/admissions/R2_FAULT01_observe.py": {
+      "sha256": "b76d6cbbee76ffecd3424c129cc2e73b8d555405b36c07b16b47a08886df8218",
+      "bytes": 7056
+    },
+    "experiment_line_20261011/round4/adapter_io_v3_r2/launch_envelope.py": {
+      "sha256": "4691a4dc05bd08340276d55b489ad1e55a4693ed13aa6970b1540e50a62c8ebb",
+      "bytes": 33798
+    },
+    "experiment_line_20261011/round4/adapter_io_v3_r2/ADMISSION_PROPOSAL.json": {
+      "sha256": "ed7b2008379dcc0ce314485434442369ffbb21d70f1bbc1a6b44e58f5d5f9148",
+      "bytes": 3915
+    },
+    "experiment_line_20261011/round4/adapter_io_v3_r2/SOURCE_FREEZE.json": {
+      "sha256": "f422cf8b474190c4347b5bf00b08be79f639b4bf5d3c458ec55d7a4edd27b72d",
+      "bytes": 3668
+    },
+    "experiment_line_20261011/round4/adapter_io_v3_r2/FAULT_PLAN.json": {
+      "sha256": "7787f4fb7813ccdf2994391423ba40cb9d6d7f36a494a058b079916f042f8684",
+      "bytes": 18906
+    },
+    "experiment_line_20261011/round4/adapter_io_v3_r2/resource/BYTE_SCHEDULE.json": {
+      "sha256": "b98e095cf3a1edce430904357969f18679a0c6409235f4cc42654e2f15d37f30",
+      "bytes": 46150
+    }
+  },
+  "findings": [
+    {
+      "id": "OWNED_PROCESS",
+      "result": "pass",
+      "evidence": "Observer lines 74-75 create the exact wrapper with Popen and a new session. SIGINT/kill/poll/wait operate only on that Popen, never on a saved descendant PID. Wrapper finally block likewise handles its own parent Popen."
+    },
+    {
+      "id": "FULL_INVOCATION",
+      "result": "pass_with_explicit_uncertainty",
+      "evidence": "Clock starts before Popen; success requires wrapper exit 0 and EOF, bounded positive JSON acknowledgment, no recorded problem and elapsed <=45. Ordinary loop marks failure at 43, signals owned wrapper, kills at 44, stops observation at 45. These are observation/control deadlines, not a universal OS scheduling/reap guarantee."
+    },
+    {
+      "id": "NO_FALSE_ENGINEERING_ACCEPTANCE",
+      "result": "pass",
+      "evidence": "Frozen wrapper emits engineering_acknowledged:true only after actual parent exit/reap 0, parent-reported owned worker exit/reap 0, matching certificate/outcome hashes, reconciliation and its own final deadline checks. Observer invocation_pass is still explicitly pending independent artifact intake; descendant cleanup is not inferred from wrapper disappearance."
+    },
+    {
+      "id": "STOP_AND_FAILURE",
+      "result": "pass_with_retained_failure_requirement",
+      "evidence": "Control is checked before claim and on every observation loop. Stop, output overflow, parse failure, nonzero exit, unreaped process or overrun cannot produce invocation_pass. Popen/setup exceptions within try retain failure and attempt direct-process cleanup. Failures before try or during final receipt publication may lack a receipt; external command evidence and consumed claim must remain quarantined, never automatic retry."
+    },
+    {
+      "id": "FINITE_OUTPUT",
+      "result": "conditional_pass",
+      "evidence": "Only first4096 raw stdout/stderr bytes retained; all observed bytes counted and excess is failure. Receipt hard cap49152; four-file hard cap65536. Final lease must leave closure headroom before Popen, as current code checks aggregate at each write rather than reserving future receipt."
+    }
+  ],
+  "prelaunch_conditions": [
+    "Root creates a single explicit approved lease for exact R04-E05-R2-FAULT01, with current observer/wrapper/freeze/plan/schedule/review identities, exact command, aware expiry covering45seconds and no prior claim/receipt/outside_launch. No lease exists at review snapshot.",
+    "Keep final lease <=8192bytes and observer claim <=512bytes. With the frozen7056-byte script and49152-byte receipt reserve this gives64912bytes <=65536. Alternatively prove the exact same sum before launch. No additional local output files are silently placed inside this four-file allowance.",
+    "Grant separately16MiB internal and65536bytes external, total16842752bytes <=17MiB. Retain existing internal protected reserve and finite fixture schedule. Do not present a quota as a completion guarantee.",
+    "Launch observer with bytecode disabled and Python optimization disabled (no -O/-OO or inherited PYTHONOPTIMIZE enabling assertions to be removed); it uses assert for its prelaunch guard. This is an invocation condition, not an owner-code change.",
+    "Preserve externally observed observer-command duration/exit as evidence, including interpreter bootstrap and final receipt-write overhead, and charge actual overrun. Its45-second measured window is wrapper invocation; observer overhead is explicitly separate, never zero.",
+    "Exactly one invocation, including failed preflight or Popen. No automatic same-lease retry, deletion or overwrite of claims/receipts. Any missing receipt, unknown descendant cleanup, wrapper nonzero, overrun, interrupted publication or unresolved owned process requires quarantine and actual cleanup evidence.",
+    "After success, root independently checks current STOP/control and bound parent/worker/certificate/outcome/resource evidence before accepting engineering completion. invocation_pass alone is insufficient and has no scientific acceptance effect."
+  ],
+  "blocking_source_defects": [],
+  "limitations": [
+    "No runtime behavior was tested.",
+    "No universal OS/filesystem completion or durable-failure-receipt guarantee is claimed.",
+    "Observer does not independently verify descendant receipts; that remains required post-run intake.",
+    "Lease and actual outputs did not exist, so exact launch admission is prospective."
+  ],
+  "cap_arithmetic": {
+    "internal_bytes": 16777216,
+    "external_bytes": 65536,
+    "combined_bytes": 16842752,
+    "prospective_total_cap_bytes": 17825792,
+    "script_bytes": 7056,
+    "lease_max_bytes": 8192,
+    "claim_max_bytes": 512,
+    "receipt_max_bytes": 49152,
+    "four_file_prospective_bytes": 64912,
+    "four_file_remaining_margin_bytes": 624
+  },
+  "scientific_acceptance": false,
+  "no_automatic_retry": true
+}

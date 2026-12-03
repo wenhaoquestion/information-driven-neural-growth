@@ -1,0 +1,1 @@
+Before final export: rename source_singular_values to source_left_gram_singular_squares: rectangular source matrix has only two positive singular values (2,1), while its 3D left Gram space also has null eigenvalue0. Add explicit normalized top Gram eigenvector iff ±q1 and transfer it to sourceLeftGram. Add actual-moment Gram bridge if needed.

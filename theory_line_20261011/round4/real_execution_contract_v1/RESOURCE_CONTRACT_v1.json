@@ -1,0 +1,187 @@
+{
+  "schema": "E15-theory-resource-contract-v1",
+  "task_id": "R04-T-E15-RESOURCE-CONTRACT01",
+  "status": "ready_for_F21_review_with_explicit_unclosed_runtime_bindings",
+  "execution_admission_granted": false,
+  "source_cut": "SOURCE_BINDINGS_v1.json",
+  "operational_addendum": "OPERATIONAL_ADDENDUM_BINDING.json",
+  "integrity_contract": "INTEGRITY_CONTRACT_v1.md",
+  "scientific_design_sha256": "7640379967ba244c1e4ff6a1b010df853a56ca60cac13c5b86c396e5f373af58",
+  "literal_E15_limits": {
+    "MIB": 1048576,
+    "BATCH_BYTES": 1073741824,
+    "WORKER_BYTES": 838860800,
+    "AGGREGATE_BYTES": 805306368,
+    "PROTECTED_BYTES": 67108864,
+    "JOURNAL_BYTES": 671088640,
+    "POOL_BLOB_BYTES": 503316480,
+    "POOL_ADMISSION_BYTES": 16777216,
+    "POOL_OBJECTS": 18000,
+    "ARRAY_BYTES": 1048576,
+    "ORDINARY_WRITE_BYTES": 4194304,
+    "METADATA_BYTES": 262144,
+    "INDEX_BYTES": 2097152,
+    "MAX_CALLS": 768,
+    "MAX_STAGES": 1,
+    "PARTIAL_EXPORT_BYTES": 33554432,
+    "RETAINED_INPUT_BYTES": 2097152,
+    "MAX_FILES": 16000,
+    "MAX_DIRECTORIES": 2000,
+    "LIVE_RSS_BYTES": 1610612736
+  },
+  "nesting": {
+    "batch": [
+      "existing_E15_preparation_bytes",
+      "worker",
+      "outer_supervision",
+      "coordinator_observer_supervision",
+      "external_failure_reserve",
+      "unallocated_headroom"
+    ],
+    "worker": [
+      "aggregate_768MiB",
+      "other_worker_32MiB_including_1MiB_closure"
+    ],
+    "aggregate": [
+      "ordinary_704MiB_less8192_counter_allowance",
+      "protected_64MiB"
+    ],
+    "journal": [
+      "pool_blob_480MiB",
+      "pool_admissions_16MiB",
+      "metadata_indices",
+      "retained_temporaries",
+      "failed_partials"
+    ]
+  },
+  "proposed_compatible_external_partition_bytes": {
+    "source_preparation_including_tests": 16777216,
+    "worker": 838860800,
+    "outer": 8388608,
+    "other_supervision": 8388608,
+    "external_protected_closure": 67108864,
+    "unallocated": 134217728
+  },
+  "external_partition_state": "Concrete prospective compatible partition, not observed runtime values. Final spec must pin actual values and count already retained bytes; component caps alone do not implement this partition.",
+  "derived": {
+    "successful_pack_upper_bytes": 473820031,
+    "blob_headroom_bytes": 29496449,
+    "successful_object_upper": 15958,
+    "object_headroom": 2042,
+    "admission_pair_upper_bytes": 596,
+    "admission18000_upper_bytes": 10728000,
+    "terminal_snapshot_upper_bytes": 252123,
+    "terminal_metadata_headroom_bytes": 10021,
+    "export_array_upper_bytes": 28009943,
+    "export_with_4MiB_manifest_upper_bytes": 32204247,
+    "export_headroom_bytes": 1350185,
+    "export_files_upper": 6421,
+    "retained_input_array_bytes": 1348240,
+    "retained_input_files": 10,
+    "successful_journal_call_files": 3064,
+    "successful_call_directories": 766,
+    "largest_packed_observation_array_bytes": 345600,
+    "largest_reconstructed_rank_array_bytes": 1191168
+  },
+  "hard_finite_bounds": {
+    "single_array_bytes": 1048576,
+    "single_snapshot_metadata_bytes": 262144,
+    "logical_members_per_snapshot": 4096,
+    "nodes_per_snapshot": 32768,
+    "depth": 32,
+    "guard_reference_slots": 1048576,
+    "call_registry_bytes": 2097152,
+    "ordinary_write_bytes": 4194304,
+    "counter_old_plus_temp_bytes": 8192,
+    "pool_partial_bytes_included_in": 503316480,
+    "pool_partial_objects_included_in": 18000,
+    "protected_slot_caps_bytes": {
+      "actual_exit": 16384,
+      "child_report": 262144,
+      "failure_record": 1048576,
+      "audit_failure": 1048576,
+      "resource_closure": 1048576
+    }
+  },
+  "io_components": {
+    "call_count": 766,
+    "branch_epochs": 238,
+    "minibatches": 5950,
+    "validation_invocations_conditional_upper": 1600,
+    "registry_identity_comparisons_upper": 1228800,
+    "reference_checks_conditional_upper": 2516582400,
+    "tail_payload_read_upper_bytes": 1040187392,
+    "tail_object_hash_upper_bytes": 1006632960,
+    "successful_call_atomic_writes": 11312,
+    "pool_object_append_writes": 47874,
+    "pool_fsyncs_including_counter_transactions": 430866,
+    "call_atomic_fsyncs_including_counter_transactions": 113120,
+    "call_directory_fsyncs": 1532,
+    "these_three_fsync_components_total": 545518,
+    "additional_stage_setup_finalize_export_seal_fsyncs": "finite but not included above; actual final audit/export chain absent at cut",
+    "live_metadata_read_coarse_conditional_upper_bytes": 14579400704,
+    "metadata_read_bound_assumptions": "V<=1600 and at most3 index plus5 ordinary metadata files per validation; add source/control/runtime/audit reads separately",
+    "full_source_passes_in_journal": 2,
+    "source_passes_in_available_runtime_chain": null,
+    "available_runtime_passes_explanation": "SOURCE_READ_CALLSITES.json records exact callsites. Actual successful path multiplicity/effective byte total remain unclosed until final real_audit, entry gate and runtime specification are bound.",
+    "source_bytes_total_and_final_pass_count": null,
+    "complete_end_to_end_read_hash_bound": null
+  },
+  "failure_contract": {
+    "additional32MiB_dump_guaranteed": false,
+    "reason": "480MiB blob minus successful upper leaves29496449B; local pool/object/journal quotas apply even to emergency dumps",
+    "per_attempt_retry": false,
+    "torn_open_or_incomplete_dump": "Retain original intent, unknown residual charge and poisoned status. No success if diagnostic write also fails.",
+    "protected_reserve_note": "64MiB protection does not guarantee every journal dump; only fixed protected slots may consume that pool. Unused protection is not ordinary capacity.",
+    "diagnostic_memory_gap": "durability/aggregate error strings use str(exc) before serialized-byte checks; no unconditional in-memory string bound is proved"
+  },
+  "memory": {
+    "raw_live_object_cache_cap_bytes": 503316480,
+    "fresh_reader_retained_raw_cap_bytes": 671088640,
+    "admission_split_copy_cap_bytes": 16777216,
+    "largest_rank_reconstruction_bytes": 1191168,
+    "rank_witness_payload_upper_bytes": 7072024,
+    "parsed_node_slots_coarse_upper": 50331648,
+    "typed_reference_slots_upper": 1048576,
+    "sampled_RSS_threshold_bytes": 1610612736,
+    "continuous_RSS_peak_proved": false,
+    "limitations": [
+      "raw/decoded/temporary lifetimes and native allocator overhead are separate",
+      "learner and independent audit must be sequential processes",
+      "current success may still fail sampled RSS/deadline/quota",
+      "no portable Python-object or BLAS-workspace byte bound was measured or certified"
+    ]
+  },
+  "open_items": [
+    {
+      "id": "T-E15-OPEN01",
+      "item": "Final runtime specification, source freeze and exact effective_sources missing at this cut; addendum/resource-contract pins, runtime partitions, binary/dependency closure and source-read totals unclosed."
+    },
+    {
+      "id": "T-E15-OPEN02",
+      "item": "real_audit.py absent at cut; fresh full retained reader, all actual equations, returned equality, export and full-audit lifetimes/IO remain unbound."
+    },
+    {
+      "id": "T-E15-OPEN03",
+      "item": "Failure diagnostic string construction and Python/NumPy allocator/native workspace are not bounded by on-disk caps. Sampled RSS does not establish continuous peak or successful completion."
+    },
+    {
+      "id": "T-E15-OPEN04",
+      "item": "Current observer checks worker_result.numeric_exit ==0, while real_driver supplies observed exit dict; exact current success schema is inconsistent and must be corrected/rebound."
+    },
+    {
+      "id": "T-E15-OPEN05",
+      "item": "Ordinary metadata fits hard256KiB cap or fails; no exhaustive proof that every legal ordinary snapshot plus all retained metadata fits journal640MiB is asserted. Terminal and endpoint-export specific upper envelopes are checked."
+    }
+  ],
+  "prohibited_executions": {
+    "model": 0,
+    "numpy": 0,
+    "project_imports": 0,
+    "raw_dataset_reads": 0,
+    "test_prediction_reads": 0,
+    "Lean": 0,
+    "numerical_timing_probes": 0
+  },
+  "completion_time_or_scientific_advantage_claimed": false
+}

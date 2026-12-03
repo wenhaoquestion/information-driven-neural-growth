@@ -1,0 +1,784 @@
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/admission_policy.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/admission_policy.py
+@@ -1,11 +1,11 @@
+-"""E19 candidate prospective admission document limits; creates no approval."""
++"""E19 screened prospective admission document limits; creates no approval."""
+ from pathlib import Path
+ import json
+ import re
+ BASE = Path(__file__).absolute().parent
+ PROJECT = BASE.parents[2]
+-TASK = 'R04-E19-CANDIDATE-INTEGRATION01'
+-SLOT = 'FAIR01/main/20114300/candidate/attempt01'
++TASK = 'R04-E26-SCREENED301-INTEGRATION01'
++SLOT = 'FAIR01/main/20114301/screened/attempt01'
+ DOC_CAPS = {'runtime_spec':131072,'review':1048576,'entry':131072,'grant':16384,'coordinator':131072}
+ SOURCE_COUNT = 128
+ SOURCE_MAP_BYTES = 65536
+@@ -13,7 +13,7 @@
+ PATH_BYTES = 4096
+ FUTURE_PATH_BYTES = 512
+ FIXED_PATHS = {'runtime_spec':BASE/'admissions/RUNTIME_SPEC.json',
+- 'review':BASE/'review/CANDIDATE_EXECUTABLE_RESOURCE_REVIEW.json',
++ 'review':BASE/'review/SCREENED301_EXECUTABLE_RESOURCE_REVIEW.json',
+  'entry':BASE/'admissions/ENTRY_APPROVAL.json','grant':BASE/'admissions/RUNTIME_ADMISSION.json',
+  'coordinator':BASE/'review/COORDINATOR_ACCEPTANCE.json'}
+ REVIEW_KEYS = {'schema','reviewer_role','reviewer','review_task','task','slot','decision','acceptance_id',
+@@ -62,7 +62,7 @@
+ def validate_entry(entry):
+  need(type(entry) is dict and set(entry)==ENTRY_KEYS,'exact entry approval schema')
+  need(entry['schema']=='E15-data-entry-approval-v1' and entry['task']==TASK and
+-      type(entry['seed']) is int and entry['seed']==20114300 and entry['arms']==['candidate'] and
++      type(entry['seed']) is int and entry['seed']==20114301 and entry['arms']==['screened'] and
+       entry['decision']=='pass_independent_execution_admission','entry decision/slot identity')
+  for key in ('reviewer','acceptance_id'):
+   need(type(entry[key]) is str and 1<=len(entry[key].encode())<=128 and entry[key]!='/root','entry independent identity')
+@@ -74,10 +74,10 @@
+  return entry
+ 
+ def validate_review(review):
+- need(type(review) is dict and set(review)==REVIEW_KEYS,'exact candidate review schema fields')
+- need(review['schema']=='E15-executable-admission-review-v1' and review['review_task']=='R04-F26-ADMIN-RETENTION-DELTA-REVIEW01' and
+-      review['task']==TASK and review['slot']==SLOT and review['decision']=='accepted_exact_e19_candidate_execution' and
+-      review['reviewer_role']=='formal' and review['execution_admission_granted'] is True,'actual allocated candidate review decision required')
++ need(type(review) is dict and set(review)==REVIEW_KEYS,'exact screened review schema fields')
++ need(review['schema']=='E15-executable-admission-review-v1' and review['review_task']=='R04-F28-SCREENED301-EXECUTABLE-REVIEW01' and
++      review['task']==TASK and review['slot']==SLOT and review['decision']=='accepted_exact_e26_screened301_execution' and
++      review['reviewer_role']=='formal' and review['execution_admission_granted'] is True,'actual allocated screened review decision required')
+  for key in ('reviewer','acceptance_id'):need(type(review[key]) is str and 1<=len(review[key].encode())<=128 and review[key]!='/root','review identity length')
+  validate_sources(review['bindings']);validate_conditions(review['conditions'])
+  for key in ('design_manifest_sha256','protocol_sha256','F19_approval_sha256','operational_addendum_sha256','resource_envelope_sha256'):
+@@ -87,7 +87,7 @@
+ def validate_coordinator(record,spec_pin,review_pin):
+  validate_pin(spec_pin,'runtime_spec');validate_pin(review_pin,'review')
+  need(type(record) is dict and set(record)==COORDINATOR_KEYS,'exact Stage2 coordinator schema')
+- need(record['schema']=='E19-candidate-stage2-acceptance-v1' and record['task']==TASK and record['slot']==SLOT and
++ need(record['schema']=='E26-screened301-stage2-acceptance-v1' and record['task']==TASK and record['slot']==SLOT and
+       record['decision']=='accepted_for_original_once' and record['stage2_authorized'] is True and
+       record['runtime_spec']==spec_pin and record['execution_review']==review_pin,'coordinator Stage2 acceptance absent')
+  policy=record['entry_execution']
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/attempts.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/attempts.py
+@@ -264,7 +264,7 @@
+         raise AttemptBlocked('mock fixture marker must be boolean')
+     if not spec.get('mock_process_fixture',False):
+         if (spec['attempt_id']!=policy.SLOT or spec['mode']!='scientific' or spec['config']!=
+-                {'task':policy.TASK,'scope':'incomplete_real_development_cohort','arm':'candidate','seed':20114300}
++                {'task':policy.TASK,'scope':'incomplete_real_development_cohort','arm':'screened','seed':20114301}
+                 or spec['plan_path']!=str(policy.FIXED_PATHS['runtime_spec'])
+                 or spec['source_freeze_path']!=spec['plan_path']
+                 or spec['source_freeze_sha256']!=spec['plan_sha256']):
+@@ -617,17 +617,17 @@
+             raise AttemptBlocked('owned process handle belongs to another supervisor')
+         return self._proc
+ 
+-    def spawn(self, command, env=None):
++    def spawn(self, command, env=None, *, cwd=None):
+         if self._spawn_attempted:
+             raise AttemptBlocked('single child start already used')
+         self._spawn_attempted = True
+         try:
+-            return self._spawn_once(command, env)
++            return self._spawn_once(command, env, cwd=cwd)
+         except BaseException:
+             self._start_failed = True
+             raise
+ 
+-    def _spawn_once(self, command, env):
++    def _spawn_once(self, command, env, *, cwd=None):
+         self._live()
+         if list(command) != self.spec['command']:
+             raise AttemptBlocked('exact command mismatch')
+@@ -655,7 +655,7 @@
+                 raise AttemptBlocked('handoff write incomplete')
+             _close(write_fd); write_fd = None
+             child_env['ADAPTER_ATTEMPT_FD'] = str(read_fd)
+-            self._proc = self._process_factory(list(command), env=child_env, stdout=subprocess.PIPE,
++            self._proc = self._process_factory(list(command), env=child_env, cwd=cwd, stdout=subprocess.PIPE,
+                 stderr=subprocess.STDOUT, start_new_session=False, pass_fds=(read_fd, *extra_fds))
+             # E08 outside anchor owns this inherited group; retain actual Popen.
+             if os.getpgid(self._proc.pid) != os.getpgrp():
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/bootstrap_verified.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/bootstrap_verified.py
+@@ -108,8 +108,8 @@
+     _need(_INITIALIZATIONS<8,'bootstrap initialization count')
+     _INITIALIZATIONS+=1
+     _need(str(admission_path)==str(BASE/'admissions/RUNTIME_ADMISSION.json') and
+-          admission.get('task')==spec.get('task')=='R04-E19-CANDIDATE-INTEGRATION01' and
+-          admission.get('slot')==spec.get('slot')=='FAIR01/main/20114300/candidate/attempt01',
++          admission.get('task')==spec.get('task')=='R04-E26-SCREENED301-INTEGRATION01' and
++          admission.get('slot')==spec.get('slot')=='FAIR01/main/20114301/screened/attempt01',
+           'bootstrap exact E19 context')
+     bindings=spec['source_files']
+     _need(type(bindings) is dict and 1<=len(bindings)<=128,'bootstrap bindings absent or oversized')
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/command_lease.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/command_lease.py
+@@ -21,14 +21,14 @@
+ COORD = BASE.parent / 'real_fair_execution_v2' / 'coordination'
+ PROJECT = BASE.parents[2]
+ RESEARCH = PROJECT / 'research/continuous_20261012'
+-TASK = 'R04-E19-CANDIDATE-INTEGRATION01'
+-SLOT = 'FAIR01/main/20114300/candidate/attempt01'
++TASK = 'R04-E26-SCREENED301-INTEGRATION01'
++SLOT = 'FAIR01/main/20114301/screened/attempt01'
+ GRANT = BASE / 'admissions/RUNTIME_ADMISSION.json'
+ SPEC = BASE / 'admissions/RUNTIME_SPEC.json'
+-RECEIPT = BASE / 'outer_runs/FAIR01_main_20114300_candidate_attempt01/RECEIPT.json'
++RECEIPT = BASE / 'outer_runs/FAIR01_main_20114301_screened_attempt01/RECEIPT.json'
+ HISTORICAL_PHASE_SHA256 = 'c4985e0a6702f0e907ee143c4d1a21b02b93461f73328decd54260818ce79b91'
+-ACTIVE_PATH = COORD / 'ACTIVE_CANDIDATE_20114300.json'
+-ONCE = COORD / 'CANDIDATE_20114300_ONCE'
++ACTIVE_PATH = COORD / 'ACTIVE_SCREENED_20114301.json'
++ONCE = COORD / 'SCREENED_20114301_ONCE'
+ DISPATCH_PATH = ONCE / 'DISPATCH.json'
+ COMMITMENT_PATH = ONCE / 'COMMITMENT.json'
+ LOCK_PATHS = [str(COORD/name) for name in ('phase.lock','slot0.lock','slot1.lock')]
+@@ -112,7 +112,7 @@
+     if hashlib.sha256(spec_raw).hexdigest()!=grant['spec']['sha256']:raise RuntimeError('spec binding')
+     spec=_parse(spec_raw)
+     if (spec.get('schema')!='E15-runtime-spec-v1' or spec.get('task')!=TASK or spec.get('slot')!=SLOT
+-            or spec.get('seed')!=20114300 or spec.get('arm')!='candidate'
++            or spec.get('seed')!=20114301 or spec.get('arm')!='screened'
+             or spec['paths'].get('cwd')!=str(BASE)
+             or spec['paths'].get('outer_root')!=str(RECEIPT.parent)
+             or spec['resources'].get('outer_seconds')!=seconds or seconds!=895
+@@ -284,7 +284,7 @@
+             _parse(historical_raw).get('phase')!='target_failed_unknown'):
+         raise RuntimeError('historical failed phase changed')
+     state=_parse(bounded_read(ACTIVE_PATH,READ_CAPS['phase']))
+-    if (state.get('schema')!='E19-candidate-activity-v1' or state.get('phase')!='dispatch_committed' or
++    if (state.get('schema')!='E26-screened301-activity-v1' or state.get('phase')!='dispatch_committed' or
+             state.get('task')!=TASK or state.get('slot')!=SLOT or state.get('dispatch_id')!=token or
+             state.get('dispatch_sha256')!=expected or state.get('dispatch_owner_pid')!=d['dispatch_owner_pid'] or
+             state.get('original_slot_entered_no_retry') is not True or
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/entry_dispatch.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/entry_dispatch.py
+@@ -27,17 +27,17 @@
+ PROJECT = BASE.parents[2]
+ COORD = BASE.parent / 'real_fair_execution_v2/coordination'
+ CONTROL_ROOT = PROJECT / 'research/continuous_20261012'
+-TASK = 'R04-E19-CANDIDATE-INTEGRATION01'
+-PREPARATION_TASK = 'R04-E21-CANDIDATE-HOST-BOUNDARY01'
+-SLOT = 'FAIR01/main/20114300/candidate/attempt01'
++TASK = 'R04-E26-SCREENED301-INTEGRATION01'
++PREPARATION_TASK = 'R04-E26-SCREENED301-INTEGRATION01'
++SLOT = 'FAIR01/main/20114301/screened/attempt01'
+ HISTORY_SHA = 'c4985e0a6702f0e907ee143c4d1a21b02b93461f73328decd54260818ce79b91'
+-ONCE = COORD / 'CANDIDATE_20114300_ONCE'
+-HOST_ROOT = COORD / 'CANDIDATE_20114300_HOST_ONCE'
+-ACTIVE = COORD / 'ACTIVE_CANDIDATE_20114300.json'
++ONCE = COORD / 'SCREENED_20114301_ONCE'
++HOST_ROOT = COORD / 'SCREENED_20114301_HOST_ONCE'
++ACTIVE = COORD / 'ACTIVE_SCREENED_20114301.json'
+ LOCK_PATHS = [str(COORD/n) for n in ('phase.lock','slot0.lock','slot1.lock')]
+ DOCS = {'grant':BASE/'admissions/RUNTIME_ADMISSION.json',
+         'spec':BASE/'admissions/RUNTIME_SPEC.json',
+-        'review':BASE/'review/CANDIDATE_EXECUTABLE_RESOURCE_REVIEW.json',
++        'review':BASE/'review/SCREENED301_EXECUTABLE_RESOURCE_REVIEW.json',
+         'entry':BASE/'admissions/ENTRY_APPROVAL.json',
+         'coordinator':BASE/'review/COORDINATOR_ACCEPTANCE.json'}
+ DOC_CAPS = {'grant':16384,'spec':131072,'review':1048576,'entry':131072,'coordinator':131072}
+@@ -177,7 +177,7 @@
+         p=grant[key];need(type(p) is dict and set(p)=={'path','sha256'} and p['path']==str(DOCS[name]),'fixed authority path')
+         objects[name],_=budget.obj(DOCS[name],DOC_CAPS[name],p['sha256']);pins[name]=p
+     spec=objects['spec'];review=objects['review'];entry=objects['entry'];coord=objects['coordinator']
+-    need(spec.get('schema')=='E15-runtime-spec-v1' and spec.get('task')==TASK and spec.get('slot')==SLOT and spec.get('arm')=='candidate' and spec.get('seed')==20114300,'candidate spec')
++    need(spec.get('schema')=='E15-runtime-spec-v1' and spec.get('task')==TASK and spec.get('slot')==SLOT and spec.get('arm')=='screened' and spec.get('seed')==20114301,'screened spec')
+     need(spec['environment']==ENV and spec['paths']['cwd']==str(BASE),'fixed runtime context')
+     need(spec['resources']['outer_seconds']==895 and spec['resources']['work_seconds']==840 and spec['resources']['cleanup_seconds']==40 and spec['resources']['receipt_seconds']==15,'frozen inner timing')
+     sources=spec['source_files'];need(type(sources) is dict and 1<=len(sources)<=123,'sources reserve five future documents')
+@@ -476,7 +476,7 @@
+             'deadline_monotonic_ns':budget.deadline_ns,'inner_deadline_monotonic_ns':budget.start_ns+895*NS,
+             'lock_fds':locks,'lock_paths':LOCK_PATHS,'outer_argv':bundle['outer']}
+         dispatch_sha=budget.publish(ONCE/'DISPATCH.json',dispatch,exclusive=True)
+-        active={'schema':'E19-candidate-activity-v1','phase':'dispatch_committed','task':TASK,'slot':SLOT,
++        active={'schema':'E26-screened301-activity-v1','phase':'dispatch_committed','task':TASK,'slot':SLOT,
+             'dispatch_id':token,'dispatch_sha256':dispatch_sha,'dispatch_owner_pid':os.getpid(),
+             'original_slot_entered_no_retry':True,'historical_phase_sha256':HISTORY_SHA,'preparation_commands_blocked':True}
+         budget.publish(ACTIVE,active,exclusive=True)
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/entry_gate.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/entry_gate.py
+@@ -13,7 +13,7 @@
+ import admission_policy as policy
+ from bounded_events import EVENTS
+ 
+-TASK = 'R04-E19-CANDIDATE-INTEGRATION01'
++TASK = 'R04-E26-SCREENED301-INTEGRATION01'
+ OWNER = '01a162e0-7b20-7833-96d1-9d90d0579895'
+ CONTROL = PROJECT / 'research/continuous_20261012'
+ APPROVAL = BASE / 'admissions/ENTRY_APPROVAL.json'
+@@ -68,7 +68,7 @@
+               'raw_read_allowlist','source_bindings'},
+              'entry approval schema differs')
+         need(record['schema'] == 'E15-data-entry-approval-v1' and record['task'] == TASK and
+-             record['seed'] == 20114300 and record['arms'] == ['candidate'] and
++             record['seed'] == 20114301 and record['arms'] == ['screened'] and
+              record['decision'] == 'pass_independent_execution_admission' and
+              type(record['reviewer']) is str and record['reviewer'] not in ('', '/root') and
+              type(record['acceptance_id']) is str and record['acceptance_id'], 'entry approval identity/decision')
+@@ -93,7 +93,7 @@
+         read_exact(addendum_path, 262144, addendum['sha256'])
+         need(record['source_bindings']==frozen_spec['source_files'],'entry full source binding differs')
+         need(frozen_spec.get('task') == TASK and frozen_spec.get('slot') ==
+-             'FAIR01/main/20114300/candidate/attempt01', 'exact execution spec differs')
++             'FAIR01/main/20114301/screened/attempt01', 'exact execution spec differs')
+         need(design.get('schema')=='fair01-design-freeze-v1' and
+              design.get('task_id')=='R04-T-FAIR-FIXED-DESIGN01' and
+              design.get('state')=='frozen_pre_outcome_pending_F19_acceptance' and
+@@ -130,7 +130,7 @@
+              'F19 approval does not approve this exact frozen design/protocol')
+         need(executable.get('schema')=='E15-executable-admission-review-v1' and
+              executable.get('task')==TASK and
+-             executable.get('decision')=='accepted_exact_e19_candidate_execution' and
++             executable.get('decision')=='accepted_exact_e26_screened301_execution' and
+              executable.get('reviewer')==record['reviewer'] and
+              executable.get('acceptance_id')==record['acceptance_id'] and
+              executable.get('design_manifest_sha256')==record['design_manifest']['sha256'] and
+@@ -155,8 +155,8 @@
+ 
+ 
+ def authorize_data_entry(capability, *, arm, seed, approval_path, approval_sha256):
+-    need(type(arm) is str and arm == 'candidate' and
+-         type(seed) is int and seed == 20114300, 'unadmitted arm/seed')
++    need(type(arm) is str and arm == 'screened' and
++         type(seed) is int and seed == 20114301, 'unadmitted arm/seed')
+     need(Path(approval_path) == APPROVAL, 'entry approval path differs')
+     need(type(approval_sha256) is str and len(approval_sha256) == 64 and
+          all(c in '0123456789abcdef' for c in approval_sha256), 'approval digest malformed')
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/host_boundary.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/host_boundary.py
+@@ -21,10 +21,10 @@
+ 
+ BASE=Path(__file__).absolute().parent
+ COORD=BASE.parent/'real_fair_execution_v2/coordination'
+-ROOT=COORD/'CANDIDATE_20114300_HOST_ONCE'
++ROOT=COORD/'SCREENED_20114301_HOST_ONCE'
+ INPUTS=BASE/'host_inputs'
+-TASK='R04-E19-CANDIDATE-INTEGRATION01'
+-SLOT='FAIR01/main/20114300/candidate/attempt01'
++TASK='R04-E26-SCREENED301-INTEGRATION01'
++SLOT='FAIR01/main/20114301/screened/attempt01'
+ ENV={'LC_ALL':'C','MKL_NUM_THREADS':'1','NUMEXPR_NUM_THREADS':'1','OMP_NUM_THREADS':'1',
+      'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1','VECLIB_MAXIMUM_THREADS':'1',
+      '__CF_USER_TEXT_ENCODING':'0x1F5:0x0:0x0'}
+@@ -248,7 +248,7 @@
+     for k in ('id','clock_domain_id'):need(type(request[k]) is str and len(request[k])==32 and all(c in '0123456789abcdef' for c in request[k]),'request identity')
+     argv=host_argv(request['id'],grant_sha,entry_sha)
+     expected={'cmd':shlex.join(argv),'workdir':str(BASE),'yield_time_ms':30000,'max_output_tokens':2048}
+-    need(request['task']==TASK and request['slot']==SLOT and type(request['seed']) is int and request['seed']==20114300,'request slot')
++    need(request['task']==TASK and request['slot']==SLOT and type(request['seed']) is int and request['seed']==20114301,'request slot')
+     need(request['argv']==argv and request['environment']==ENV and request['cwd']==str(BASE) and request['tool']=='exec_command' and request['tool_arguments']==expected,'exact host tool request')
+     return request
+ 
+@@ -261,7 +261,7 @@
+     try:
+         need(entry.authority(eb,grant_sha)==bundle,'post-lock authority change')
+         need(not ROOT.exists() and not entry.ONCE.exists() and not entry.ACTIVE.exists(),'prior commitment requires HOLD')
+-        intent={'schema':'E21-host-intent-v1','id':request['id'],'task':TASK,'slot':SLOT,'seed':20114300,
++        intent={'schema':'E21-host-intent-v1','id':request['id'],'task':TASK,'slot':SLOT,'seed':20114301,
+                 'original_slot_entered_no_retry':True,'start_monotonic_ns':BOOT_NS,'deadline_monotonic_ns':BOOT_NS+900*NS,
+                 'clock_domain_id':request['clock_domain_id'],'admission_sha256':grant_sha,'entry_source_sha256':entry_sha,
+                 'host_source_sha256':bundle['spec']['source_files'][str(BASE/'host_boundary.py')],
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/journal_bridge.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/journal_bridge.py
+@@ -150,7 +150,7 @@
+         self.mode='partial_real'
+         self.algorithm=checked_algorithm(journal)
+         from real_data import require_real
+-        self.data=require_real(data,20114300)
++        self.data=require_real(data,20114301)
+         self.relation_reports={'epochs':[], 'metrics':[], 'ranks':[], 'proposals':[]}
+         keys(shape,('d','c','n','g','v'))
+         for v in shape.values(): integer(v,1)
+@@ -171,7 +171,7 @@
+         self.witness_bindings.append(dict(call=row['name'],receipt_sha256=row['receipt_sha256'],state_sha256=sha(canonical(state)),partition=partition,row_order_sha256=self.rows[partition],members=refs))
+ 
+     def fit(self,stage,arm,seed):
+-        need(self.mode=='partial_real' and arm in ('screened','candidate','scratch') and seed==20114300,'first real seed only')
++        need(self.mode=='partial_real' and arm in ('screened','candidate','scratch') and seed==20114301,'separately admitted real seed only')
+         checked_algorithm(self.j)
+         c=self.cost;rw=self.raw;ctx={'current':None,'best':None,'alternatives':[]};cur=Cursor(stage,ctx)
+         need(stage['name']==f'fit/{arm}/{seed}','fit stage name')
+@@ -388,9 +388,9 @@
+         report=check_metric(self.raw,state,metric,x,y,correctness=correctness)
+         self.relation_reports['metrics'].append(dict(partition=partition,**report))
+ 
+-    def reconstruct_one(self,arm,seed=20114300):
++    def reconstruct_one(self,arm,seed=20114301):
+         """Strict one-fit evidence. Does not issue a complete scientific bundle."""
+-        equal(self.j['identity']['config']['seeds'],[20114300])
++        equal(self.j['identity']['config']['seeds'],[20114301])
+         need(len(self.j['stages'])==1,'exactly one admitted fit per Journal')
+         fit,terminal=self.fit(self.j['stages'][0],arm,seed)
+         need(len(self.raw_calls)==len(self.j['calls']) and
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/launcher.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/launcher.py
+@@ -80,8 +80,8 @@
+     if (set(admission)!={'schema','decision','task','slot','spec','review','entry_approval','coordinator_acceptance'}
+             or admission.get('schema')!='E15-runtime-admission-v1'
+             or admission.get('decision')!='approved_once'
+-            or admission.get('task')!='R04-E19-CANDIDATE-INTEGRATION01'
+-            or admission.get('slot')!='FAIR01/main/20114300/candidate/attempt01'
++            or admission.get('task')!='R04-E26-SCREENED301-INTEGRATION01'
++            or admission.get('slot')!='FAIR01/main/20114301/screened/attempt01'
+             or type(admission.get('spec')) is not dict
+             or set(admission['spec'])!={'path','sha256'}
+             or admission['spec']['path']!=str(base/'admissions/RUNTIME_SPEC.json')):
+@@ -91,8 +91,8 @@
+         raise RuntimeError('bootstrap spec hash differs')
+     spec=parse(spec_raw)
+     if (spec.get('schema')!='E15-runtime-spec-v1'
+-            or spec.get('task')!='R04-E19-CANDIDATE-INTEGRATION01'
+-            or spec.get('slot')!='FAIR01/main/20114300/candidate/attempt01'):
++            or spec.get('task')!='R04-E26-SCREENED301-INTEGRATION01'
++            or spec.get('slot')!='FAIR01/main/20114301/screened/attempt01'):
+         raise RuntimeError('exact E19 bootstrap spec identity')
+     if type(spec.get('source_files')) is not dict or not 1<=len(spec['source_files'])<=128:
+         raise RuntimeError('bootstrap source count envelope')
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/observer.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/observer.py
+@@ -80,8 +80,8 @@
+     if (set(admission)!={'schema','decision','task','slot','spec','review','entry_approval','coordinator_acceptance'}
+             or admission.get('schema')!='E15-runtime-admission-v1'
+             or admission.get('decision')!='approved_once'
+-            or admission.get('task')!='R04-E19-CANDIDATE-INTEGRATION01'
+-            or admission.get('slot')!='FAIR01/main/20114300/candidate/attempt01'
++            or admission.get('task')!='R04-E26-SCREENED301-INTEGRATION01'
++            or admission.get('slot')!='FAIR01/main/20114301/screened/attempt01'
+             or type(admission.get('spec')) is not dict
+             or set(admission['spec'])!={'path','sha256'}
+             or admission['spec']['path']!=str(base/'admissions/RUNTIME_SPEC.json')):
+@@ -91,8 +91,8 @@
+         raise RuntimeError('bootstrap spec hash differs')
+     spec=parse(spec_raw)
+     if (spec.get('schema')!='E15-runtime-spec-v1'
+-            or spec.get('task')!='R04-E19-CANDIDATE-INTEGRATION01'
+-            or spec.get('slot')!='FAIR01/main/20114300/candidate/attempt01'):
++            or spec.get('task')!='R04-E26-SCREENED301-INTEGRATION01'
++            or spec.get('slot')!='FAIR01/main/20114301/screened/attempt01'):
+         raise RuntimeError('exact E19 bootstrap spec identity')
+     if type(spec.get('source_files')) is not dict or not 1<=len(spec['source_files'])<=128:
+         raise RuntimeError('bootstrap source count envelope')
+@@ -249,7 +249,7 @@
+             if phase=='worker':
+                 worker_result,worker_sha=check_report(Path(a['paths']['output_root'])/'WORKER_RESULT.json',
+                     a['expected_reports']['worker'])
+-                need(worker_result.get('slot')==SLOT and worker_result.get('seed')==20114300 and
++                need(worker_result.get('slot')==SLOT and worker_result.get('seed')==20114301 and
+                      type(worker_result.get('numeric_exit')) is dict and
+                      type(worker_result['numeric_exit'].get('exit_code')) is int and
+                      worker_result['numeric_exit']['exit_code']==0 and
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/outer.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/outer.py
+@@ -15,7 +15,7 @@
+ import types
+ 
+ BASE=Path(__file__).absolute().parent
+-ROOT=BASE/'outer_runs/FAIR01_main_20114300_candidate_attempt01'
++ROOT=BASE/'outer_runs/FAIR01_main_20114301_screened_attempt01'
+ 
+ 
+ def bootstrap_runtime(admission_path, admission_sha256):
+@@ -86,8 +86,8 @@
+     if (set(admission)!={'schema','decision','task','slot','spec','review','entry_approval','coordinator_acceptance'}
+             or admission.get('schema')!='E15-runtime-admission-v1'
+             or admission.get('decision')!='approved_once'
+-            or admission.get('task')!='R04-E19-CANDIDATE-INTEGRATION01'
+-            or admission.get('slot')!='FAIR01/main/20114300/candidate/attempt01'
++            or admission.get('task')!='R04-E26-SCREENED301-INTEGRATION01'
++            or admission.get('slot')!='FAIR01/main/20114301/screened/attempt01'
+             or type(admission.get('spec')) is not dict
+             or set(admission['spec'])!={'path','sha256'}
+             or admission['spec']['path']!=str(base/'admissions/RUNTIME_SPEC.json')):
+@@ -97,8 +97,8 @@
+         raise RuntimeError('bootstrap spec hash differs')
+     spec=parse(spec_raw)
+     if (spec.get('schema')!='E15-runtime-spec-v1'
+-            or spec.get('task')!='R04-E19-CANDIDATE-INTEGRATION01'
+-            or spec.get('slot')!='FAIR01/main/20114300/candidate/attempt01'):
++            or spec.get('task')!='R04-E26-SCREENED301-INTEGRATION01'
++            or spec.get('slot')!='FAIR01/main/20114301/screened/attempt01'):
+         raise RuntimeError('exact E19 bootstrap spec identity')
+     if type(spec.get('source_files')) is not dict or not 1<=len(spec['source_files'])<=128:
+         raise RuntimeError('bootstrap source count envelope')
+@@ -136,7 +136,7 @@
+         current/=component
+         if current.is_symlink() or not current.is_dir():raise RuntimeError('outer ancestor absent/linked')
+     ROOT.mkdir(mode=0o700,exist_ok=False)
+-    raw=(json.dumps(dict(schema='E15-launch-consumption-v1',slot='FAIR01/main/20114300/candidate/attempt01',
++    raw=(json.dumps(dict(schema='E15-launch-consumption-v1',slot='FAIR01/main/20114301/screened/attempt01',
+         outer_pid=os.getpid(),admission_sha256=admission_sha256,entered_ns=entered,
+         consumed=True,never_retry=True),sort_keys=True)+'\n').encode()
+     if len(raw)>4096:raise RuntimeError('outer claim byte envelope')
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/partial_export.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/partial_export.py
+@@ -92,7 +92,7 @@
+          bridge_result['scientific_acceptance'] is False and bridge_result['complete_main_cohort'] is False,
+          'one-fit bridge schema/scope')
+     fit = bridge_result['fit']
+-    need(fit['seed'] == 20114300 and fit['arm'] in ('screened','candidate','scratch'), 'unadmitted fit')
++    need(fit['seed'] == 20114301 and fit['arm'] in ('screened','candidate','scratch'), 'unadmitted fit')
+     # Retain references to the immutable journal rather than duplicating its
+     # much larger all-minibatch observations into the normalized projection.
+     content = dict(fit=fit, terminal=bridge_result['terminal'], data=bridge_result['data'],
+@@ -206,7 +206,7 @@
+         need(type(fit) is dict and set(fit)=={'arm','seed','initial_state','terminal_state','terminal_epoch',
+              'checkpoints','selected_epoch','selected_state','development','events','calls','streams'},
+              'normalized fit schema')
+-        need(fit['seed']==20114300 and fit['arm'] in ('screened','candidate','scratch') and
++        need(fit['seed']==20114301 and fit['arm'] in ('screened','candidate','scratch') and
+              fit['terminal_epoch']==120 and fit['selected_epoch'] in range(0,121,5),'normalized fit identity/horizon')
+         need(type(fit['checkpoints']) is list and len(fit['checkpoints'])==25 and
+              [row['epoch'] for row in fit['checkpoints']]==list(range(0,121,5)), 'all checkpoint epochs required')
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/prepare_runtime_parents.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/prepare_runtime_parents.py
+@@ -13,8 +13,8 @@
+ BASE=Path(__file__).absolute().parent
+ COORD=BASE.parent/'real_fair_execution_v2/coordination'
+ NAMES=('outer_runs','runs','overhead')
+-LEAF='FAIR01_main_20114300_candidate_attempt01'
+-ONCE_NAMES=('CANDIDATE_20114300_HOST_ONCE','CANDIDATE_20114300_ONCE','ACTIVE_CANDIDATE_20114300.json')
++LEAF='FAIR01_main_20114301_screened_attempt01'
++ONCE_NAMES=('SCREENED_20114301_HOST_ONCE','SCREENED_20114301_ONCE','ACTIVE_SCREENED_20114301.json')
+ HISTORY_SHA='c4985e0a6702f0e907ee143c4d1a21b02b93461f73328decd54260818ce79b91'
+ FLAGS=os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW
+ 
+@@ -96,7 +96,7 @@
+             for name in ONCE_NAMES:absent_at(cfd,name)
+         finally:os.close(cfd)
+         report=prepare(str(BASE),mode,report)
+-        report['scope']='Only three parents. Trusted coordinator verified genuine future F26/ENTRY/coordinator/spec/grant and persistent once history; this result does not certify them.'
++        report['scope']='Only three parents. Trusted coordinator verified genuine future F28/ENTRY/coordinator/spec/grant and persistent once history; this result does not certify them.'
+     except BaseException as exc:
+         report['failure']=type(exc).__name__+':'+str(exc)[:512]
+         report['unknown_native_effects_possible']=True
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/real_audit.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/real_audit.py
+@@ -10,7 +10,7 @@
+ import time
+ 
+ BASE = Path(__file__).resolve().parent
+-SLOT = 'FAIR01/main/20114300/candidate/attempt01'
++SLOT = 'FAIR01/main/20114301/screened/attempt01'
+ 
+ 
+ def bootstrap_runtime(admission_path, admission_sha256):
+@@ -81,8 +81,8 @@
+     if (set(admission)!={'schema','decision','task','slot','spec','review','entry_approval','coordinator_acceptance'}
+             or admission.get('schema')!='E15-runtime-admission-v1'
+             or admission.get('decision')!='approved_once'
+-            or admission.get('task')!='R04-E19-CANDIDATE-INTEGRATION01'
+-            or admission.get('slot')!='FAIR01/main/20114300/candidate/attempt01'
++            or admission.get('task')!='R04-E26-SCREENED301-INTEGRATION01'
++            or admission.get('slot')!='FAIR01/main/20114301/screened/attempt01'
+             or type(admission.get('spec')) is not dict
+             or set(admission['spec'])!={'path','sha256'}
+             or admission['spec']['path']!=str(base/'admissions/RUNTIME_SPEC.json')):
+@@ -92,8 +92,8 @@
+         raise RuntimeError('bootstrap spec hash differs')
+     spec=parse(spec_raw)
+     if (spec.get('schema')!='E15-runtime-spec-v1'
+-            or spec.get('task')!='R04-E19-CANDIDATE-INTEGRATION01'
+-            or spec.get('slot')!='FAIR01/main/20114300/candidate/attempt01'):
++            or spec.get('task')!='R04-E26-SCREENED301-INTEGRATION01'
++            or spec.get('slot')!='FAIR01/main/20114301/screened/attempt01'):
+         raise RuntimeError('exact E19 bootstrap spec identity')
+     if type(spec.get('source_files')) is not dict or not 1<=len(spec['source_files'])<=128:
+         raise RuntimeError('bootstrap source count envelope')
+@@ -147,8 +147,8 @@
+     worker_bytes = read(worker_result)
+     worker = parse(worker_bytes)
+     worker_sha = hashlib.sha256(worker_bytes).hexdigest()
+-    need(worker.get('kind')=='E15-real-candidate-fit-worker' and worker.get('success') is True and
+-         worker.get('scientific_acceptance') is False and worker.get('slot')==SLOT and worker.get('seed')==20114300,
++    need(worker.get('kind')=='E15-real-screened-fit-worker' and worker.get('success') is True and
++         worker.get('scientific_acceptance') is False and worker.get('slot')==SLOT and worker.get('seed')==20114301,
+          'worker result identity')
+     need(worker['numeric_exit']['exit_code']==0 and worker['numeric_exit']['reaped'] is True and
+          worker['raw_training_loads']==1 and worker['validated_trial_roots']==[], 'numeric completion facts')
+@@ -170,7 +170,7 @@
+         learner_origins=verify_origins(worker['numeric_module_origins'],aggregate,'LEARNER',a['runtime_dependencies'])
+         from incremental_bytes import verify_seal,stream_digest
+         trial = Path(worker['trial_root'])
+-        need(trial.is_relative_to(aggregate/'outputs'/'real_trials') and trial.name==hashlib.sha256(b'candidate-20114300').hexdigest()[:24],
++        need(trial.is_relative_to(aggregate/'outputs'/'real_trials') and trial.name==hashlib.sha256(b'screened-20114301').hexdigest()[:24],
+              'audit trial root outside original real attempt')
+         journal_root = trial/'journal'
+         need(worker['journal_root']==str(journal_root) and worker['seal_path']==str(trial/'SEAL.json') and
+@@ -189,8 +189,8 @@
+                                      max_files=MAX_FILES,max_dirs=MAX_DIRECTORIES)
+         from journal_reader import parse_journal, equal
+         journal = parse_journal(journal_root,seal['journal']['files'],seal['identity'],max_bytes=JOURNAL_BYTES)
+-        need(journal['plan']['slot']==SLOT and journal['plan']['arm']=='candidate' and
+-             journal['plan']['seed']==20114300 and journal['plan']['scope']=='incomplete_real_development_cohort',
++        need(journal['plan']['slot']==SLOT and journal['plan']['arm']=='screened' and
++             journal['plan']['seed']==20114301 and journal['plan']['scope']=='incomplete_real_development_cohort',
+              'retained plan identity')
+         from runtime_dependencies import install_for_numeric,verify_loaded_numeric
+         install_for_numeric(a['runtime_dependencies'])
+@@ -201,7 +201,7 @@
+         bridge = Bridge(journal,dict(d=36,c=6,n=3102,g=662,v=671),
+             dict(zip(('fit','gate','development'),data.specification()['row_order_sha256'])),data=data)
+         check()
+-        result = bridge.reconstruct_one('candidate',20114300)
++        result = bridge.reconstruct_one('screened',20114301)
+         check()
+         # Equality is against values actually returned by the learner, including its
+         # full optimizer/age/identity selected state and every returned loss/correct row.
+@@ -215,7 +215,7 @@
+         need(hashlib.sha256(return_raw).hexdigest()==seal['return_sha256'],'actual return bytes changed')
+         returned = parse(return_raw)
+         terminal = result['terminal']
+-        expected = dict(schema='E15-actual-return-v1',slot=SLOT,name='fit/candidate/20114300',arm='candidate',seed=20114300,
++        expected = dict(schema='E15-actual-return-v1',slot=SLOT,name='fit/screened/20114301',arm='screened',seed=20114301,
+             selected_state=materialize(terminal['selected_state']),
+             selected_state_sha256=bridge.raw.state_digest(terminal['selected_state']),
+             selected_epoch=terminal['selected_epoch'],terminal_step=terminal['terminal_step'],
+@@ -285,8 +285,8 @@
+         budget.write_bytes(aggregate/'RESOURCE_CLOSURE.json',canonical(closure))
+         final_accounting = budget.reconcile()
+         check()
+-        report = dict(kind='E15-real-candidate-retained-evidence-audit',passed=True,scientific_acceptance=False,
+-            slot=SLOT,seed=20114300,worker_result_sha256=worker_sha,learner_seal_sha256=worker['seal_sha256'],
++        report = dict(kind='E15-real-screened-retained-evidence-audit',passed=True,scientific_acceptance=False,
++            slot=SLOT,seed=20114301,worker_result_sha256=worker_sha,learner_seal_sha256=worker['seal_sha256'],
+             actual_return_sha256=seal['return_sha256'],return_equality=True,full_source_history_readback=True,
+             integrity_contract='E15-live-prefix-v1',journal_bytes=first_inventory['bytes'],journal_files=len(first_inventory['files']),
+             partial_export=dict(root=str(export_root),**export),counts=result['counts'],physical_forward_counts=physical_counts,
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/real_data.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/real_data.py
+@@ -140,7 +140,7 @@
+ 
+ 
+ def require_real(data, model_seed):
+-    need(type(data) is RealDevelopmentData and type(model_seed) is int and model_seed == 20114300,
++    need(type(data) is RealDevelopmentData and type(model_seed) is int and model_seed == 20114301,
+          'only the separately admitted first real seed is permitted')
+     return data.validate()
+ 
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/real_driver.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/real_driver.py
+@@ -1,4 +1,4 @@
+-"""One E15 original candidate attempt; supervisor only, no numerical imports."""
++"""One E15 original screened attempt; supervisor only, no numerical imports."""
+ from pathlib import Path
+ import hashlib
+ import json
+@@ -7,7 +7,7 @@
+ import time
+ 
+ BASE = Path(__file__).resolve().parent
+-SLOT = 'FAIR01/main/20114300/candidate/attempt01'
++SLOT = 'FAIR01/main/20114301/screened/attempt01'
+ 
+ def main(output_root, admission_path, admission_sha256):
+     poll_budgets={}
+@@ -38,14 +38,15 @@
+     aggregate = root/'attempt'
+     environment = dict(expected, ADAPTER_AGGREGATE_ROOT=str(aggregate))
+     command = resolved_command(a,'numeric',admission_path,admission_sha256,'')
+-    configure_worker(tree, allowed_subprocess=dict(argv=command,cwd=str(aggregate/'session'),environment=environment))
++    numeric_cwd = str(aggregate/'session')
++    configure_worker(tree, allowed_subprocess=dict(argv=command,cwd=numeric_cwd,environment=environment))
+     os.environ['ADAPTER_AGGREGATE_ROOT'] = str(aggregate)
+     verify_environment(environment, 'E15.W.before_numeric_spawn')
+     budget = AggregateBudget(aggregate)
+     spec_pin = a['runtime_admission']['spec']
+     sources = a['effective_sources']
+     spec = dict(attempt_id=SLOT, mode='scientific', sources=sources,
+-        config=dict(task=a['task'],scope='incomplete_real_development_cohort',arm='candidate',seed=20114300),
++        config=dict(task=a['task'],scope='incomplete_real_development_cohort',arm='screened',seed=20114301),
+         plan_path=spec_pin['path'],plan_sha256=spec_pin['sha256'],
+         resource_limits=dict(seconds=a['resources']['work_seconds'],aggregate_bytes=AGGREGATE_BYTES,threads=1),
+         resource_receipt_path=str(aggregate/'RESOURCE_CLOSURE.json'),output_root=str(aggregate/'outputs'),
+@@ -53,7 +54,7 @@
+         source_freeze_path=spec_pin['path'],source_freeze_sha256=spec_pin['sha256'],aggregate_root=str(aggregate),
+         runtime_admission_path=str(admission_path),runtime_admission_sha256=admission_sha256)
+     supervisor = Supervisor.reserve(aggregate/'session',spec,budget,check=check)
+-    process = supervisor.spawn(command)
++    process = supervisor.spawn(command, cwd=numeric_cwd)
+     began = time.monotonic_ns(); selector = selectors.DefaultSelector(); console = 0
+     failure = None
+     try:
+@@ -88,7 +89,7 @@
+          report['trials'][0]['poisoned'] is False and result.get('success') is True and
+          result.get('slot')==SLOT and result.get('scientific_acceptance') is False,
+          'real worker result/trial identity')
+-    need(result['kind']=='E15-real-candidate-fit-worker' and result['seed']==20114300 and
++    need(result['kind']=='E15-real-screened-fit-worker' and result['seed']==20114301 and
+          Path(result['trial_root']).is_relative_to(aggregate) and
+          report['trials'][0]['root']==result['journal_root'], 'real worker root/result differs')
+     result.update(poll_events=poll_snapshot(poll_budgets),numeric_exit=observed, numeric_exit_sha256=context['process_receipt_sha256'],
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/real_worker.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/real_worker.py
+@@ -1,4 +1,4 @@
+-"""The sole admitted raw entry and120-epoch candidate learner; no retry path."""
++"""The sole admitted raw entry and120-epoch screened learner; no retry path."""
+ from pathlib import Path
+ import hashlib
+ import json
+@@ -8,7 +8,7 @@
+ 
+ BASE = Path(__file__).resolve().parent
+ SITE = Path('/Users/question/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages')
+-SLOT = 'FAIR01/main/20114300/candidate/attempt01'
++SLOT = 'FAIR01/main/20114301/screened/attempt01'
+ 
+ def bootstrap_runtime(admission_path, admission_sha256):
+     """CLI/runtime/entry file are cooperative immutable-startup trust anchors.
+@@ -78,8 +78,8 @@
+     if (set(admission)!={'schema','decision','task','slot','spec','review','entry_approval','coordinator_acceptance'}
+             or admission.get('schema')!='E15-runtime-admission-v1'
+             or admission.get('decision')!='approved_once'
+-            or admission.get('task')!='R04-E19-CANDIDATE-INTEGRATION01'
+-            or admission.get('slot')!='FAIR01/main/20114300/candidate/attempt01'
++            or admission.get('task')!='R04-E26-SCREENED301-INTEGRATION01'
++            or admission.get('slot')!='FAIR01/main/20114301/screened/attempt01'
+             or type(admission.get('spec')) is not dict
+             or set(admission['spec'])!={'path','sha256'}
+             or admission['spec']['path']!=str(base/'admissions/RUNTIME_SPEC.json')):
+@@ -89,8 +89,8 @@
+         raise RuntimeError('bootstrap spec hash differs')
+     spec=parse(spec_raw)
+     if (spec.get('schema')!='E15-runtime-spec-v1'
+-            or spec.get('task')!='R04-E19-CANDIDATE-INTEGRATION01'
+-            or spec.get('slot')!='FAIR01/main/20114300/candidate/attempt01'):
++            or spec.get('task')!='R04-E26-SCREENED301-INTEGRATION01'
++            or spec.get('slot')!='FAIR01/main/20114301/screened/attempt01'):
+         raise RuntimeError('exact E19 bootstrap spec identity')
+     if type(spec.get('source_files')) is not dict or not 1<=len(spec['source_files'])<=128:
+         raise RuntimeError('bootstrap source count envelope')
+@@ -131,7 +131,7 @@
+     from runtime_contract import load_admission, control, read, parse, need, verify_sources
+     from io_bounds import AggregateBudget
+     from attempts import WorkerSession, _json
+-    aggregate = BASE/'runs/FAIR01_main_20114300_candidate_attempt01/attempt'
++    aggregate = BASE/'runs/FAIR01_main_20114301_screened_attempt01/attempt'
+     expected = child_environment(aggregate)
+     startup = verify_environment(expected,'E15.N.before_handoff')
+     budget = AggregateBudget.from_environment()
+@@ -141,8 +141,8 @@
+         # once-consumed parent FIFO's already source-verified attempt specification.
+         session = WorkerSession.from_handoff(budget=budget,check=control)
+         spec = session.claim['spec']
+-        need(spec['attempt_id']==SLOT and spec['config']==dict(task='R04-E19-CANDIDATE-INTEGRATION01',
+-             scope='incomplete_real_development_cohort',arm='candidate',seed=20114300), 'real trial spec')
++        need(spec['attempt_id']==SLOT and spec['config']==dict(task='R04-E26-SCREENED301-INTEGRATION01',
++             scope='incomplete_real_development_cohort',arm='screened',seed=20114301), 'real trial spec')
+         after = dict(expected);del after['ADAPTER_ATTEMPT_FD']
+         verify_environment(after,'E15.N.after_handoff')
+         need(spec['runtime_admission_path']==admission_path and spec['runtime_admission_sha256']==admission_sha256,
+@@ -157,13 +157,13 @@
+         session._check = check
+         from verified_imports import install
+         install(a['source_files'])
+-        cap = session.trial('candidate-20114300',fixture=False)
++        cap = session.trial('screened-20114301',fixture=False)
+         from runtime_dependencies import install_for_numeric,verify_loaded_numeric
+         install_for_numeric(a['runtime_dependencies'])
+         from real_data import load_real
+         entry = a['runtime_admission']['entry_approval']
+         load_start = time.monotonic_ns()
+-        data = load_real(cap,arm='candidate',seed=20114300,approval_path=entry['path'],approval_sha256=entry['sha256'])
++        data = load_real(cap,arm='screened',seed=20114301,approval_path=entry['path'],approval_sha256=entry['sha256'])
+         load_seconds = (time.monotonic_ns()-load_start)/1e9
+         # No numerical or model module was imported before the independently
+         # approved actual real entry above. Subsequent numerical work is journaled.
+@@ -178,18 +178,18 @@
+         check()
+         data_manifest = save(data,cap.root/'actual_input',budget)
+         costs = engine.cost_model(data)
+-        config = dict(task='R04-E19-CANDIDATE-INTEGRATION01',algorithm=engine.CONFIG,
+-            data=data.specification(),seeds=[20114300],integrity_contract='E15-live-prefix-v1')
++        config = dict(task='R04-E26-SCREENED301-INTEGRATION01',algorithm=engine.CONFIG,
++            data=data.specification(),seeds=[20114301],integrity_contract='E15-live-prefix-v1')
+         journal = Journal(cap.root/'journal',spec['sources'],config,execution=cap,
+-            control_dir=BASE.parents[2]/'research/continuous_20261012',cap=costs.candidate_fit_bound(),
++            control_dir=BASE.parents[2]/'research/continuous_20261012',cap=costs.screened_fit_bound(),
+             storage_limit=JOURNAL_BYTES,deadline_seconds=max(.001,(timing['work_deadline_ns']-time.monotonic_ns())/1e9),
+             metadata_limit=METADATA_BYTES,max_calls=MAX_CALLS,max_stages=MAX_STAGES,
+             snapshot_limits=dict(max_objects=POOL_OBJECTS,max_array_bytes=ARRAY_BYTES,
+                                  max_blob_bytes=POOL_BLOB_BYTES,max_admission_bytes=POOL_ADMISSION_BYTES))
+-        journal.enroll(dict(scope='incomplete_real_development_cohort',slot=SLOT,arm='candidate',seed=20114300,
++        journal.enroll(dict(scope='incomplete_real_development_cohort',slot=SLOT,arm='screened',seed=20114301,
+                              design_sha256=a['scientific_design_sha256'],operational_addendum=a['theory_addendum']))
+         began = time.monotonic_ns()
+-        fit = engine.run_fit(data,journal,'candidate',20114300)
++        fit = engine.run_fit(data,journal,'screened',20114301)
+         learner_seconds = (time.monotonic_ns()-began)/1e9
+         completion = journal.complete([fit.name+'/complete'])
+         def ordinary(value):
+@@ -214,7 +214,7 @@
+             data_manifest_path=str(data_manifest),data_manifest_sha256=stream_digest(data_manifest,65536),
+             integrity_contract='E15-live-prefix-v1',scientific_acceptance=False)
+         seal_path = cap.root/'SEAL.json';budget.write_bytes(seal_path,_json(seal))
+-        report = dict(kind='E15-real-candidate-fit-worker',success=True,slot=SLOT,seed=20114300,
++        report = dict(kind='E15-real-screened-fit-worker',success=True,slot=SLOT,seed=20114301,
+             trial_root=str(cap.root),journal_root=str(journal.root),seal_path=str(seal_path),
+             seal_sha256=stream_digest(seal_path,1048576),return_path=str(return_path),
+             return_sha256=seal['return_sha256'],data_manifest_path=str(data_manifest),
+--- experiment_line_20261011/round4/real_fair_execution_v8_candidate/runtime_contract.py
++++ experiment_line_20261011/round4/real_fair_execution_v9_screened301/runtime_contract.py
+@@ -20,8 +20,8 @@
+ BASE = Path(__file__).absolute().parent
+ PROJECT = BASE.parents[2]
+ CONTROL = PROJECT / 'research/continuous_20261012'
+-TASK = 'R04-E19-CANDIDATE-INTEGRATION01'
+-SLOT = 'FAIR01/main/20114300/candidate/attempt01'
++TASK = 'R04-E26-SCREENED301-INTEGRATION01'
++SLOT = 'FAIR01/main/20114301/screened/attempt01'
+ OWNER = '01a162e0-7b20-7833-96d1-9d90d0579895'
+ NS = 1_000_000_000
+ RESOURCE_KEYS = {'outer_seconds','work_seconds','cleanup_seconds','receipt_seconds',
+@@ -202,10 +202,10 @@
+     policy.validate_sources(a['source_files'])
+     need(a.get('schema') == 'E15-runtime-spec-v1' and a.get('task') == TASK and a.get('slot') == SLOT,
+          'runtime spec identity')
+-    need(a.get('seed') == 20114300 and a.get('arm') == 'candidate', 'fixed seed/arm')
++    need(a.get('seed') == 20114301 and a.get('arm') == 'screened', 'fixed seed/arm')
+     resources(a['resources'])
+     need(review.get('task') == TASK and review.get('slot') == SLOT and
+-         review.get('decision') == 'accepted_exact_e19_candidate_execution', 'candidate execution approval absent')
++         review.get('decision') == 'accepted_exact_e26_screened301_execution', 'screened execution approval absent')
+     review_path = safe_path(grant['review']['path'])
+     need(review_path == policy.FIXED_PATHS['review'] and
+          review.get('reviewer_role') == 'formal' and review.get('execution_admission_granted') is True,
+@@ -263,8 +263,8 @@
+     outer_launch=['/usr/bin/env','-i']+[k+'='+v for k,v in sorted(a['environment'].items())]+[
+         a['runtime']['path'],'-I','-S','-B',str(BASE/'outer.py'),'{admission_path}','{admission_sha256}']
+     need(a['commands']['outer_launch'] == outer_launch, 'exact clean outer launch argv differs')
+-    for key,kind,flag in (('worker','E15-real-candidate-fit-worker','success'),
+-                          ('audit','E15-real-candidate-retained-evidence-audit','passed')):
++    for key,kind,flag in (('worker','E15-real-screened-fit-worker','success'),
++                          ('audit','E15-real-screened-retained-evidence-audit','passed')):
+         report_expected=a['expected_reports'][key]
+         need(report_expected.get('kind') == kind and report_expected.get(flag) is True and
+              report_expected.get('scientific_acceptance') is False, 'expected report success schema')
+@@ -276,7 +276,7 @@
+         need(p['path'] not in effective or effective[p['path']] == p['sha256'], 'pin collision')
+         effective[p['path']] = p['sha256']
+     policy.validate_sources(effective)
+-    need(review['resource_envelope_sha256']==a['resource_contract']['sha256'],'candidate resource envelope binding')
++    need(review['resource_envelope_sha256']==a['resource_contract']['sha256'],'screened resource envelope binding')
+     a.update(effective_sources=effective, admission_path=str(path), admission_sha256=expected,
+              runtime_admission=grant)
+     if verify: verify_sources(a)
+@@ -285,15 +285,15 @@
+ 
+ 
+ def lease(a, admission_path, admission_sha256):
+-    coord=BASE.parent/'real_fair_execution_v2/coordination';once=coord/'CANDIDATE_20114300_ONCE'
++    coord=BASE.parent/'real_fair_execution_v2/coordination';once=coord/'SCREENED_20114301_ONCE'
+     historical_sha256='c4985e0a6702f0e907ee143c4d1a21b02b93461f73328decd54260818ce79b91'
+     historical_raw=read(coord/'PHASE.json',65536)
+     need(hashlib.sha256(historical_raw).hexdigest()==historical_sha256 and
+          parse(historical_raw).get('phase')=='target_failed_unknown','historical failed phase changed')
+-    phase=parse(read(coord/'ACTIVE_CANDIDATE_20114300.json',65536))
++    phase=parse(read(coord/'ACTIVE_SCREENED_20114301.json',65536))
+     token=phase.get('lease_id')
+     need(type(token) is str and len(token)==32 and all(c in '0123456789abcdef' for c in token),'lease token syntax')
+-    need(phase.get('schema')=='E19-candidate-activity-v1' and phase.get('task')==TASK and phase.get('slot')==SLOT and
++    need(phase.get('schema')=='E26-screened301-activity-v1' and phase.get('task')==TASK and phase.get('slot')==SLOT and
+          phase.get('phase')=='target' and phase.get('original_slot_entered_no_retry') is True and
+          phase.get('wrapper_pid')==os.getppid() and phase.get('preparation_commands_blocked') is True and
+          phase.get('historical_phase_sha256')==historical_sha256,'consumed exclusive target phase absent')

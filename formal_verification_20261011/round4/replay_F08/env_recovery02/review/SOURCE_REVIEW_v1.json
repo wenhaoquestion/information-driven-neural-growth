@@ -1,0 +1,28 @@
+{
+  "review_id": "F08-ENV-RECOVERY02-SOURCE-v1",
+  "status": "AFFECTED_SOURCE_PATHS_SUPPORTED_ACTUAL_METADATA_PENDING",
+  "launch_clearance": false,
+  "proof_promotion_clearance": false,
+  "reviewed_hashes": {
+    "runner.py": "557d3c1919634ee0ad6e5cd8592baad240fbb7a1cfc30c89dbca2607d96aceb6",
+    "ENVIRONMENT_POLICY.json": "074c72642578e1153d8c2a5f37d7b6f0630c3a1787284ce8932b24418e35e68f",
+    "ADMISSION.json": "b675cab384d7473661dc81ca544fc8e3c6de2d5409d9ab1e1f48904959379dbd",
+    "RuntimeInspect.lean": "a0afad64a8010d91f5d7b9d08bfc83e94f1fa595ebf890b0b938ffb86f66ab27"
+  },
+  "findings": [
+    "execute uses the explicit effective_environment dictionary directly for Popen. It does not merge inherited os.environ, and excludes every DYLD_/LD_ variable while requiring the configured two-thread value.",
+    "Popen and polling occur inside try/finally. The receipt records elapsed time, prelaunch/spawn state, exceptions and cleanup status. Cleanup uses wait4(WNOHANG) and bounded owned-group observations. An unknown, unreaped, remaining-group, erroneous or over-cap outcome cannot satisfy success.",
+    "prior_failure_gate accepts only the exact preserved old pre-Popen failure and rejects new recovery failures, missing receipts, unsuccessful executions or altered preservation references.",
+    "Fresh admission requires the exact four diagnostic targets, normal zero exits, reaping, absent groups, individual caps, total at most 180 seconds and matching current supervisor/binding identities with successful post guards. An existing fresh run prevents another attempt.",
+    "charges begins with the accepted 171.13643658423098-second baseline plus recovery allowance, then adds only new run, guard, reviewer and uncovered-driver costs. Source logic avoids adding the whole nested driver a second time.",
+    "storage_forecast uses all retained F08 file bytes once and separately reserves future metadata/logs, a new recovery-only delta and 16 MiB finalization. Actual forecast inputs and remaining bounds require final metadata review.",
+    "The inspector preserves the original exact target/import inspection and adds observations for every allowlisted child variable plus the original five absent loader override names. The allowlist supplies the broader DYLD_/LD_ exclusion; neither observation alone certifies every native image loaded."
+  ],
+  "remaining_final_review_inputs": [
+    "Actual successful inspector receipt and stdout under the exact policy map, bound to the reviewed inspector/supervisor source versions.",
+    "Runtime overlay proving unchanged search, target and imported-part metadata against the previously verified binding, with supported native provenance and stated limits.",
+    "Actual additive storage forecast and cumulative resource observation under original caps.",
+    "Exact approved hashes including runner, policy, admission, inspector source, BINDINGS and the supporting actual evidence."
+  ],
+  "limits": "This is a source-only review of the affected paths, with no new identity sweep, build, compiler, checker or replay. It is not execution clearance until the actual metadata and final frozen identities are independently reviewed."
+}

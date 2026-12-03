@@ -1,0 +1,153 @@
+@Project.GeneralLossCurvature.bregman_curvature : ∀ {φ : ℝ → ℝ} {a b m M x z : ℝ},
+  ContDiffOn ℝ 2 φ (Set.Icc a b) →
+    DifferentiableAt ℝ φ x →
+      (∀ t ∈ Set.Icc a b, m ≤ deriv (deriv φ) t ∧ deriv (deriv φ) t ≤ M) →
+        x ∈ Set.Icc a b →
+          z ∈ Set.Icc a b →
+            m / 2 * (z - x) ^ 2 ≤ Project.GeneralLossCurvature.bregman φ z x ∧
+              Project.GeneralLossCurvature.bregman φ z x ≤ M / 2 * (z - x) ^ 2
+'Project.GeneralLossCurvature.bregman_curvature' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.mass_pos : ∀ {I : Type u_1} (p : I → ℝ) (s : Finset I),
+  (∀ (i : I), 0 < p i) → s.Nonempty → 0 < Project.GeneralLossCurvature.mass p s
+'Project.GeneralLossCurvature.mass_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.centroid_mem_interval : ∀ {I : Type u_1} (p η : I → ℝ) (s : Finset I),
+  (∀ (i : I), 0 < p i) →
+    s.Nonempty → ∀ {a b : ℝ}, (∀ (i : I), η i ∈ Set.Icc a b) → Project.GeneralLossCurvature.centroid p η s ∈ Set.Icc a b
+'Project.GeneralLossCurvature.centroid_mem_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.cellDistortion_eq_bregman : ∀ {I : Type u_1} (φ : ℝ → ℝ) (p η : I → ℝ) (s : Finset I),
+  (∀ (i : I), 0 < p i) →
+    s.Nonempty →
+      Project.GeneralLossCurvature.cellDistortion φ p η s =
+        ∑ i ∈ s, p i * Project.GeneralLossCurvature.bregman φ (η i) (Project.GeneralLossCurvature.centroid p η s)
+'Project.GeneralLossCurvature.cellDistortion_eq_bregman' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.cell_comparison : ∀ {I : Type u_1} (φ : ℝ → ℝ) (p η : I → ℝ) (s : Finset I),
+  (∀ (i : I), 0 < p i) →
+    s.Nonempty →
+      ∀ {a b m M : ℝ},
+        Project.GeneralLossCurvature.Curvature φ a b m M →
+          (∀ (i : I), η i ∈ Set.Icc a b) →
+            m / 2 * Project.GeneralLossCurvature.cellError p η s ≤ Project.GeneralLossCurvature.cellDistortion φ p η s ∧
+              Project.GeneralLossCurvature.cellDistortion φ p η s ≤ M / 2 * Project.GeneralLossCurvature.cellError p η s
+'Project.GeneralLossCurvature.cell_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.partition_comparison : ∀ {I : Type u_1} [inst : Fintype I] [inst_1 : DecidableEq I]
+  (φ : ℝ → ℝ) (p η : I → ℝ),
+  (∀ (i : I), 0 < p i) →
+    ∀ {a b m M : ℝ},
+      Project.GeneralLossCurvature.Curvature φ a b m M →
+        (∀ (i : I), η i ∈ Set.Icc a b) →
+          ∀ (P : Project.GeneralLossCurvature.Partition I),
+            m / 2 * Project.GeneralLossCurvature.squaredError p η P ≤ Project.GeneralLossCurvature.distortion φ p η P ∧
+              Project.GeneralLossCurvature.distortion φ p η P ≤ M / 2 * Project.GeneralLossCurvature.squaredError p η P
+'Project.GeneralLossCurvature.partition_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.fiberPartition_parts : ∀ {n k : ℕ} (f : Fin n → Fin k) (hf : Function.Surjective f),
+  (Project.GeneralLossCurvature.fiberPartition f hf).parts = Finset.image (fun j => {i | f i = j}) Finset.univ
+'Project.GeneralLossCurvature.fiberPartition_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.fiberPartition_card : ∀ {n k : ℕ} (f : Fin n → Fin k) (hf : Function.Surjective f),
+  (Project.GeneralLossCurvature.fiberPartition f hf).parts.card = k
+'Project.GeneralLossCurvature.fiberPartition_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.fiberPartition_refines : ∀ {n k l : ℕ} (f : Fin n → Fin k) (g : Fin n → Fin l)
+  (hf : Function.Surjective f) (hg : Function.Surjective g),
+  (∀ (i j : Fin n), f i = f j → g i = g j) →
+    Project.GeneralLossCurvature.fiberPartition f hf ≤ Project.GeneralLossCurvature.fiberPartition g hg
+'Project.GeneralLossCurvature.fiberPartition_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.canonicalLabel_surjective : ∀ {n : ℕ} (j : Fin n),
+  Function.Surjective (Project.GeneralLossCurvature.canonicalLabel j)
+'Project.GeneralLossCurvature.canonicalLabel_surjective' depends on axioms: [propext, Quot.sound]
+@Project.GeneralLossCurvature.canonicalPartition_card : ∀ {n : ℕ} (j : Fin n),
+  (Project.GeneralLossCurvature.canonicalPartition j).parts.card = ↑j + 1
+'Project.GeneralLossCurvature.canonicalPartition_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.canonicalPartition_refines : ∀ {n : ℕ} (i j : Fin n),
+  i ≤ j → Project.GeneralLossCurvature.canonicalPartition j ≤ Project.GeneralLossCurvature.canonicalPartition i
+'Project.GeneralLossCurvature.canonicalPartition_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.finiteMin_mul : ∀ {A : Type u_1} [inst : Fintype A] [inst_1 : Nonempty A] (c : ℝ),
+  0 ≤ c → ∀ (f : A → ℝ), (Project.PilotEnvelope.finiteMin fun i => c * f i) = c * Project.PilotEnvelope.finiteMin f
+'Project.GeneralLossCurvature.finiteMin_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.finiteSup_mul : ∀ {A : Type u_1} (s : Finset A) (hs : s.Nonempty) (c : ℝ),
+  0 ≤ c → ∀ (f : A → ℝ), (s.sup' hs fun i => c * f i) = c * s.sup' hs f
+'Project.GeneralLossCurvature.finiteSup_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.optimum_comparison : ∀ {n : ℕ} (D E : Project.GeneralLossCurvature.Partition (Fin n) → ℝ)
+  {A B : ℝ},
+  0 ≤ A →
+    0 ≤ B →
+      (∀ (P : Project.GeneralLossCurvature.Partition (Fin n)), A * E P ≤ D P ∧ D P ≤ B * E P) →
+        ∀ (j : Fin n),
+          A * Project.GeneralLossCurvature.optimum E j ≤ Project.GeneralLossCurvature.optimum D j ∧
+            Project.GeneralLossCurvature.optimum D j ≤ B * Project.GeneralLossCurvature.optimum E j
+'Project.GeneralLossCurvature.optimum_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.normalized_cost_comparison : ∀ {n : ℕ}
+  (D E : Project.GeneralLossCurvature.Partition (Fin n) → ℝ) {A B : ℝ},
+  0 < A →
+    0 < B →
+      (∀ (P : Project.GeneralLossCurvature.Partition (Fin n)), 0 ≤ E P) →
+        (∀ (P : Project.GeneralLossCurvature.Partition (Fin n)), A * E P ≤ D P ∧ D P ≤ B * E P) →
+          ∀ (j : Fin n),
+            0 < Project.GeneralLossCurvature.optimum E j →
+              ∀ (P : Project.GeneralLossCurvature.Partition (Fin n)),
+                A / B * (E P / Project.GeneralLossCurvature.optimum E j) ≤
+                    D P / Project.GeneralLossCurvature.optimum D j ∧
+                  D P / Project.GeneralLossCurvature.optimum D j ≤
+                    B / A * (E P / Project.GeneralLossCurvature.optimum E j)
+'Project.GeneralLossCurvature.normalized_cost_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.hierarchy_comparison : ∀ {n : ℕ}
+  (D E : Project.GeneralLossCurvature.Partition (Fin n) → ℝ) {A B : ℝ},
+  0 < A →
+    0 < B →
+      (∀ (P : Project.GeneralLossCurvature.Partition (Fin n)), 0 ≤ E P) →
+        (∀ (P : Project.GeneralLossCurvature.Partition (Fin n)), A * E P ≤ D P ∧ D P ≤ B * E P) →
+          ∀ (levels : Finset (Fin n)) (hn : levels.Nonempty),
+            (∀ j ∈ levels, 0 < Project.GeneralLossCurvature.optimum E j) →
+              A / B * Project.GeneralLossCurvature.hierarchyFactor E levels hn ≤
+                  Project.GeneralLossCurvature.hierarchyFactor D levels hn ∧
+                Project.GeneralLossCurvature.hierarchyFactor D levels hn ≤
+                  B / A * Project.GeneralLossCurvature.hierarchyFactor E levels hn
+'Project.GeneralLossCurvature.hierarchy_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.squaredError_nonneg : ∀ {I : Type u_1} [inst : Fintype I] [inst_1 : DecidableEq I]
+  (p η : I → ℝ),
+  (∀ (i : I), 0 < p i) →
+    ∀ (P : Project.GeneralLossCurvature.Partition I), 0 ≤ Project.GeneralLossCurvature.squaredError p η P
+'Project.GeneralLossCurvature.squaredError_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.bounded_curvature_full : ∀ {n : ℕ} (φ : ℝ → ℝ) (p η : Fin n → ℝ),
+  (∀ (i : Fin n), 0 < p i) →
+    ∑ i, p i = 1 →
+      ∀ {a b m M : ℝ},
+        Project.GeneralLossCurvature.Curvature φ a b m M →
+          (∀ (i : Fin n), η i ∈ Set.Icc a b) →
+            ∀ (levels : Finset (Fin n)) (hn : levels.Nonempty),
+              (∀ j ∈ levels,
+                  0 < Project.GeneralLossCurvature.optimum (Project.GeneralLossCurvature.squaredError p η) j) →
+                (∀ (P : Project.GeneralLossCurvature.Partition (Fin n)),
+                    m / 2 * Project.GeneralLossCurvature.squaredError p η P ≤
+                        Project.GeneralLossCurvature.distortion φ p η P ∧
+                      Project.GeneralLossCurvature.distortion φ p η P ≤
+                        M / 2 * Project.GeneralLossCurvature.squaredError p η P) ∧
+                  (∀ (j : Fin n),
+                      m / 2 * Project.GeneralLossCurvature.optimum (Project.GeneralLossCurvature.squaredError p η) j ≤
+                          Project.GeneralLossCurvature.optimum (Project.GeneralLossCurvature.distortion φ p η) j ∧
+                        Project.GeneralLossCurvature.optimum (Project.GeneralLossCurvature.distortion φ p η) j ≤
+                          M / 2 *
+                            Project.GeneralLossCurvature.optimum (Project.GeneralLossCurvature.squaredError p η) j) ∧
+                    (∀ j ∈ levels,
+                        0 < Project.GeneralLossCurvature.optimum (Project.GeneralLossCurvature.distortion φ p η) j) ∧
+                      m / M *
+                            Project.GeneralLossCurvature.hierarchyFactor (Project.GeneralLossCurvature.squaredError p η)
+                              levels hn ≤
+                          Project.GeneralLossCurvature.hierarchyFactor (Project.GeneralLossCurvature.distortion φ p η)
+                            levels hn ∧
+                        Project.GeneralLossCurvature.hierarchyFactor (Project.GeneralLossCurvature.distortion φ p η)
+                            levels hn ≤
+                          M / m *
+                            Project.GeneralLossCurvature.hierarchyFactor (Project.GeneralLossCurvature.squaredError p η)
+                              levels hn
+'Project.GeneralLossCurvature.bounded_curvature_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.GeneralLossCurvature.one_cell_parts : ∀ {n : ℕ} (P : Project.GeneralLossCurvature.Partition (Fin n)),
+  P.parts.card = 1 → P.parts = {Finset.univ}
+'Project.GeneralLossCurvature.one_cell_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.GeneralLossCurvature.quadratic_source_nonvacuous : Project.GeneralLossCurvature.Curvature (fun x => x ^ 2)
+    (1 / 4) (3 / 4) 2 2 ∧
+  (∀ (i : Fin 2), 0 < (fun x => 1 / 2) i) ∧
+    ∑ _i, 1 / 2 = 1 ∧
+      (∀ (i : Fin 2), (if i = 0 then 1 / 4 else 3 / 4) ∈ Set.Icc (1 / 4) (3 / 4)) ∧
+        0 <
+          Project.GeneralLossCurvature.optimum
+            (Project.GeneralLossCurvature.squaredError (fun x => 1 / 2) fun i => if i = 0 then 1 / 4 else 3 / 4) 0
+'Project.GeneralLossCurvature.quadratic_source_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]

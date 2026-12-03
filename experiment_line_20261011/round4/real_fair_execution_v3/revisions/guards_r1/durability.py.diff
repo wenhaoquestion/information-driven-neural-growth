@@ -1,0 +1,187 @@
+--- before/durability.py
++++ after/durability.py
+@@ -5,6 +5,8 @@
+ No call is automatically retried, including a call with a verified old receipt.
+ """
+ from diagnostics import exception_summary
++from bounded_events import (BoundExceeded, CheckedCounters, bounded_read,
++                            checked_scalar, CONTROL_BYTES, SOURCE_BYTES, EVENTS)
+ from contextlib import contextmanager
+ from functools import wraps
+ from pathlib import Path
+@@ -116,6 +118,7 @@
+         @wraps(method)
+         def owned(self, *args, **kwargs):
+             try:
++                EVENTS.take('journal_operation')
+                 self._access(mutating=mutating, audit=audit)
+                 result = method(self, *args, **kwargs)
+                 if self._access_mode == 'live' and method.__name__ != 'fail_stage':
+@@ -138,6 +141,18 @@
+             primary.add_note('secondary descriptor close failure: ' + type(secondary).__name__)
+         except BaseException:
+             pass
++
++
++class _CheckedObjectPool(ObjectPool):
++    """Keep even pool reset assignments inside the plain-scalar guard."""
++    @property
++    def io(self):
++        return self._checked_io
++    @io.setter
++    def io(self, values):
++        if hasattr(self, '_checked_io') and self._checked_io.failed:
++            raise BoundExceeded('failed pool counters cannot be reset')
++        self._checked_io = CheckedCounters(values)
+ 
+ 
+ class Journal:
+@@ -186,6 +201,7 @@
+                 pass
+ 
+     def _access(self, *, mutating=False, audit=False):
++        EVENTS.take('journal_access')
+         if self._poisoned:
+             raise Blocked('this live Journal is poisoned; audit only through outside authority')
+         if self._access_mode == 'live':
+@@ -242,6 +258,8 @@
+         if len(sources) > 128:
+             raise Blocked('source member quota')
+         self.sources = {}
++        self._source_sizes = {}
++        self._io_failure = None
+         for key, value in sources.items():
+             if not isinstance(key, (str, os.PathLike)) or not isinstance(value, str) or len(value) != 64 or any(x not in '0123456789abcdef' for x in value):
+                 raise Blocked('sources must map file paths to lowercase SHA256')
+@@ -265,7 +283,7 @@
+             raise Blocked('explicit E15 integrity contract missing')
+         snapshot_limits = dict(snapshot_limits or {})
+         snapshot_limits['max_metadata_bytes'] = min(snapshot_limits.get('max_metadata_bytes', self.metadata_limit), self.metadata_limit)
+-        self.pool = ObjectPool(self.root / 'objects', check=self._pool_check,
++        self.pool = _CheckedObjectPool(self.root / 'objects', check=self._pool_check,
+                                before_write=self._pool_before_write,
+                                after_write=self._pool_after_write,
+                                limits=snapshot_limits, fault_hook=self._pool_fault if fault_hook is not None else None)
+@@ -273,10 +291,10 @@
+         self._known_size_bytes = None
+         self._deadline_at = float('inf')
+         self._expires_monotonic = float('inf')
+-        self.io = {'read_bytes': 0, 'hashed_bytes': 0, 'written_bytes': 0,
++        self.io = CheckedCounters({'read_bytes': 0, 'hashed_bytes': 0, 'written_bytes': 0,
+                    'serialization_seconds': 0.0,
+                    'validation_seconds': 0.0, 'fsync_calls': 0, 'opens': 0, 'stats': 0,
+-                   'directory_scans': 0}
++                   'directory_scans': 0})
+         self._identity = {'schema': SCHEMA, 'root': str(self.root), 'sources': self.sources,
+                           'config': self.config, 'cap': self.cap, 'storage_limit': self.storage_limit,
+                           'deadline_seconds': self.deadline_seconds, 'control_dir': str(self.control_dir),
+@@ -330,6 +348,7 @@
+                 self._validate()
+ 
+     def _environment(self):
++        EVENTS.take('journal_environment')
+         if self._access_mode != 'live':
+             return  # Read-only evidence inspection does not admit scientific work.
+         self.io['stats'] += 1
+@@ -350,8 +369,10 @@
+             return
+         for name, expected in self.sources.items():
+             path = Path(name)
+-            if self._hash(self._bytes(path)) != expected:
++            raw = self._bytes(path)
++            if self._hash(raw) != expected:
+                 raise Blocked('source bytes changed or missing: ' + name)
++            self._source_sizes.setdefault(name, len(raw))
+         self._sources_checked = True
+ 
+     @contextmanager
+@@ -395,26 +416,30 @@
+                     pass
+ 
+     def _bytes(self, path):
+-        try:
+-            fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
+-            self.io['opens'] += 1
+-            handle = None
+-            primary = None
+-            try:
+-                handle = os.fdopen(fd, 'rb')
+-                self.io['stats'] += 1
+-                if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+-                    raise Blocked('nonregular artifact')
+-                payload = handle.read()
+-            except BaseException as exc:
+-                primary = exc
+-                raise
+-            finally:
+-                _close_preserving(handle.close if handle is not None else lambda: os.close(fd), primary)
+-            self.io['read_bytes'] += len(payload)
+-            return payload
+-        except OSError as exc:
+-            raise Blocked('missing/nonregular artifact: ' + str(path)) from exc
++        path = Path(path).absolute()
++        expected_size = None
++        if str(path) in self.sources:
++            cap = SOURCE_BYTES
++            expected_size = self._source_sizes.get(str(path))
++        elif path == self.control_dir / 'CONTROL.json':
++            EVENTS.take('control_read')
++            cap = CONTROL_BYTES
++        elif self.root in path.parents:
++            cap = self.index_limit if path.name in {'registry.json', 'completion.json'} else self.metadata_limit
++        else:
++            raise Blocked('unclassified Journal read')
++        def observed(key, value):
++            self.io[key] += value
++        try:
++            return bounded_read(path, cap, expected_size=expected_size,
++                on_open=lambda: observed('opens', 1),
++                on_stat=lambda: observed('stats', 1),
++                on_read=lambda count: observed('read_bytes', count))
++        except (OSError, BoundExceeded) as exc:
++            if self._io_failure is None:
++                self._io_failure = {'operation': 'bounded_read', 'failure_class': type(exc).__name__,
++                                    'unknown_failed_operation_residual': True}
++            raise Blocked('bounded Journal read failed: ' + str(path)) from exc
+ 
+     def _hash(self, payload):
+         self.io['hashed_bytes'] += len(payload)
+@@ -535,12 +560,25 @@
+             raise
+ 
+     def observed_io(self):
+-        result = dict(self.io)
+-        for key, value in self.pool.io.items():
+-            result['pool_' + key] = value
++        if self._io_failure is not None:
++            raise BoundExceeded('failed I/O has unknown residual')
++        result = self.io.checked_snapshot()
++        for key, value in self.pool.io.checked_snapshot().items():
++            result['pool_' + key] = checked_scalar(value)
+             if key in {'read_bytes', 'hashed_bytes', 'written_bytes', 'opens', 'stats', 'fsync_calls', 'directory_scans'}:
+-                result[key] = result.get(key, 0) + value
++                result[key] = checked_scalar(result.get(key, 0) + value)
+         return result
++
++    def _failure_io(self):
++        try:
++            return self.observed_io()
++        except BoundExceeded:
++            # Preserve last completed scalar values, plus explicit lost residual.
++            # No overflow can become a successful or saturated cost receipt.
++            return {'accounting_complete': False, 'unknown_rejected_residual': True,
++                    'journal': self.io.failure_snapshot(),
++                    'pool': self.pool.io.failure_snapshot(),
++                    'failed_operation': self._io_failure}
+ 
+     def _metadata_quota(self, path, payload):
+         limit = self.index_limit if path.name in {'registry.json', 'completion.json'} else self.metadata_limit
+@@ -992,7 +1030,7 @@
+                   'conservative_cohort_charge': core['committed_before'] + core['reserved'],
+                   'returned_charge_if_known': returned_charge,
+                   'work_status': 'lower bound plus conservative residual; not exact paid failure work',
+-                  'io_observed_before_failure_dump': self.observed_io()}
++                  'io_observed_before_failure_dump': self._failure_io()}
+         try:
+             self._fault('failure_before_marker', marker)
+             self._atomic(directory / 'failure.json', _json(marker), emergency=True)

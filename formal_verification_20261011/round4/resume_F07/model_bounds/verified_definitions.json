@@ -1,0 +1,230 @@
+{
+  "definition_count": 14,
+  "excluded_from_theorem_count": true,
+  "definitions": [
+    {
+      "name": "Project.BirthWitnessModel.oldState",
+      "module": "Project.BirthWitnessModel",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessModel.lean",
+      "line": 12,
+      "actual_type": "Project.BirthWitnessModel.oldState : Project.DuplicationConjugacy.State (Fin 3) Unit (Fin 3)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessModel.oldState : Project.DuplicationConjugacy.State (Fin 3) Unit (Fin 3) :=\n{ incoming := fun x x_1 => Project.OrdinaryDuplicationWitness.fresh 0,\n  outgoing := fun x k => Project.OrdinaryDuplicationWitness.fresh (Project.BirthWitnessGeometry.q₀ k),\n  bias := fun x => Project.OrdinaryDuplicationWitness.fresh 0, clock := 0 }",
+      "source_sha256": "ac87e47ccc64143fd406c955663d89bd8c509e3834b0669421e6d2b90da5756a",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessModel.outgoing",
+      "module": "Project.BirthWitnessModel",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessModel.lean",
+      "line": 18,
+      "actual_type": "Project.BirthWitnessModel.outgoing (v : Fin 3 → ℝ) : Fin 2 → Fin 3 → ℝ",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessModel.outgoing : (Fin 3 → ℝ) → Fin 2 → Fin 3 → ℝ :=\nfun v => ![Project.BirthWitnessGeometry.q₀, v]",
+      "source_sha256": "ac87e47ccc64143fd406c955663d89bd8c509e3834b0669421e6d2b90da5756a",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessModel.initial",
+      "module": "Project.BirthWitnessModel",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessModel.lean",
+      "line": 19,
+      "actual_type": "Project.BirthWitnessModel.initial (v : Fin 3 → ℝ) : Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessModel.initial : (Fin 3 → ℝ) → Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3) :=\nfun v =>\n  { incoming := fun x x_1 => Project.OrdinaryDuplicationWitness.fresh 0,\n    outgoing := fun j k => Project.OrdinaryDuplicationWitness.fresh (Project.BirthWitnessModel.outgoing v j k),\n    bias := fun x => Project.OrdinaryDuplicationWitness.fresh 0, clock := 0 }",
+      "source_sha256": "ac87e47ccc64143fd406c955663d89bd8c509e3834b0669421e6d2b90da5756a",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessModel.batch",
+      "module": "Project.BirthWitnessModel",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessModel.lean",
+      "line": 24,
+      "actual_type": "Project.BirthWitnessModel.batch : Project.DuplicationConjugacy.Batch (Fin 3) (Fin 3)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessModel.batch : Project.DuplicationConjugacy.Batch (Fin 3) (Fin 3) :=\n{ size := 3, positive := Project.BirthWitnessModel.batch._proof_1, inputs := Project.BirthWitnessGeometry.inputs,\n  labels := Project.BirthWitnessGeometry.labels }",
+      "source_sha256": "ac87e47ccc64143fd406c955663d89bd8c509e3834b0669421e6d2b90da5756a",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessModel.expectedGradient",
+      "module": "Project.BirthWitnessModel",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessModel.lean",
+      "line": 25,
+      "actual_type": "Project.BirthWitnessModel.expectedGradient (v : Fin 3 → ℝ) :\n  Project.DuplicationConjugacy.Gradient (Fin 3) (Fin 2) (Fin 3)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessModel.expectedGradient : (Fin 3 → ℝ) →\n  Project.DuplicationConjugacy.Gradient (Fin 3) (Fin 2) (Fin 3) :=\nfun v =>\n  { incoming := ![fun x => 0, Project.BirthWitnessGeometry.gradient v], outgoing := fun x x_1 => 0, bias := fun x => 0 }",
+      "source_sha256": "ac87e47ccc64143fd406c955663d89bd8c509e3834b0669421e6d2b90da5756a",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessModel.after",
+      "module": "Project.BirthWitnessModel",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessModel.lean",
+      "line": 90,
+      "actual_type": "Project.BirthWitnessModel.after (β₁ β₂ ε η : ℝ) (v : Fin 3 → ℝ) :\n  Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessModel.after : ℝ →\n  ℝ → ℝ → ℝ → (Fin 3 → ℝ) → Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3) :=\nfun β₁ β₂ ε η v =>\n  Project.DuplicationConjugacy.update β₁ β₂ ε η (Project.DuplicationConjugacy.clipFactor 5)\n    Project.BirthWitnessModel.batch (Project.BirthWitnessModel.initial v)",
+      "source_sha256": "ac87e47ccc64143fd406c955663d89bd8c509e3834b0669421e6d2b90da5756a",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessModel.sourceProposalScale",
+      "module": "Project.BirthWitnessModel",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessModel.lean",
+      "line": 192,
+      "actual_type": "Project.BirthWitnessModel.sourceProposalScale : ℝ",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessModel.sourceProposalScale : ℝ :=\nmin 2 (max (1 / 20) √(Project.BirthWitnessGeometry.normSq Project.BirthWitnessGeometry.q₀))",
+      "source_sha256": "ac87e47ccc64143fd406c955663d89bd8c509e3834b0669421e6d2b90da5756a",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessModel.sourceNormFloor",
+      "module": "Project.BirthWitnessModel",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessModel.lean",
+      "line": 199,
+      "actual_type": "Project.BirthWitnessModel.sourceNormFloor : ℝ",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessModel.sourceNormFloor : ℝ :=\n1 / 10 ^ 300",
+      "source_sha256": "ac87e47ccc64143fd406c955663d89bd8c509e3834b0669421e6d2b90da5756a",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessModel.floorAfter",
+      "module": "Project.BirthWitnessModel",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessModel.lean",
+      "line": 225,
+      "actual_type": "Project.BirthWitnessModel.floorAfter (β₁ β₂ ε η : ℝ) (v : Fin 3 → ℝ) :\n  Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessModel.floorAfter : ℝ →\n  ℝ → ℝ → ℝ → (Fin 3 → ℝ) → Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3) :=\nfun β₁ β₂ ε η v =>\n  Project.DuplicationConjugacy.update β₁ β₂ ε η\n    (Project.DuplicationConjugacy.floorClipFactor 5 Project.BirthWitnessModel.sourceNormFloor)\n    Project.BirthWitnessModel.batch (Project.BirthWitnessModel.initial v)",
+      "source_sha256": "ac87e47ccc64143fd406c955663d89bd8c509e3834b0669421e6d2b90da5756a",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessBounds.epsilon",
+      "module": "Project.BirthWitnessBounds",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessBounds.lean",
+      "line": 10,
+      "actual_type": "Project.BirthWitnessBounds.epsilon : ℝ",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessBounds.epsilon : ℝ :=\n1 / 100000000",
+      "source_sha256": "329827f3093e364350e4a2d2f9341e2a461026fd388c53792df73dc5b917c4e3",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessBounds.rate",
+      "module": "Project.BirthWitnessBounds",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessBounds.lean",
+      "line": 11,
+      "actual_type": "Project.BirthWitnessBounds.rate : ℝ",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessBounds.rate : ℝ :=\n3 / 1000",
+      "source_sha256": "329827f3093e364350e4a2d2f9341e2a461026fd388c53792df73dc5b917c4e3",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessBounds.updateVector",
+      "module": "Project.BirthWitnessBounds",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessBounds.lean",
+      "line": 12,
+      "actual_type": "Project.BirthWitnessBounds.updateVector (v : Fin 3 → ℝ) (a : Fin 3) : ℝ",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessBounds.updateVector : (Fin 3 → ℝ) → Fin 3 → ℝ :=\nfun v a => Project.BirthStep.phi Project.BirthWitnessBounds.epsilon (Project.BirthWitnessGeometry.gradient v a)",
+      "source_sha256": "329827f3093e364350e4a2d2f9341e2a461026fd388c53792df73dc5b917c4e3",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessBounds.width",
+      "module": "Project.BirthWitnessBounds",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessBounds.lean",
+      "line": 14,
+      "actual_type": "Project.BirthWitnessBounds.width (v : Fin 3 → ℝ) : ℝ",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessBounds.width : (Fin 3 → ℝ) → ℝ :=\nfun v => v 0 - v 1",
+      "source_sha256": "329827f3093e364350e4a2d2f9341e2a461026fd388c53792df73dc5b917c4e3",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    },
+    {
+      "name": "Project.BirthWitnessBounds.sourceAfter",
+      "module": "Project.BirthWitnessBounds",
+      "kind": "definition",
+      "source": "/Users/question/Desktop/信息论驱动的神经元分裂和结构自适应/formal_verification_20261011/lean/Project/BirthWitnessBounds.lean",
+      "line": 271,
+      "actual_type": "Project.BirthWitnessBounds.sourceAfter (v : Fin 3 → ℝ) : Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "kernel_definition": "def Project.BirthWitnessBounds.sourceAfter : (Fin 3 → ℝ) → Project.DuplicationConjugacy.State (Fin 3) (Fin 2) (Fin 3) :=\nfun v =>\n  Project.BirthWitnessModel.floorAfter (9 / 10) (999 / 1000) Project.BirthWitnessBounds.epsilon\n    Project.BirthWitnessBounds.rate v",
+      "source_sha256": "329827f3093e364350e4a2d2f9341e2a461026fd388c53792df73dc5b917c4e3",
+      "strict_success_receipt": "attempt_07/RECEIPT.json"
+    }
+  ]
+}

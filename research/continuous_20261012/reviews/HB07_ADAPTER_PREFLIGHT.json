@@ -1,0 +1,216 @@
+{
+  "review_id": "HB07-adapter-preflight",
+  "created_at_utc": "2026-10-13T07:10:44.418355+00:00",
+  "disposition": "moving_source_findings_received_followup_edits_final_delta_review_required_not_acceptance",
+  "source_bindings": {
+    "experiment_line_20261011/round4/adapter/engine.py": {
+      "sha256": "26b8fb1e116539827f8b89aa760ff11754c10eb7a2b31c71c348f061cde686e7",
+      "bytes": 22514
+    },
+    "experiment_line_20261011/round4/adapter/durability.py": {
+      "sha256": "b03748ab0644bc0b48ee53303088b27cab702fa1c2bc35f5ed0f1bd0fdbda296",
+      "bytes": 45319
+    },
+    "experiment_line_20261011/round4/adapter/numerics.py": {
+      "sha256": "6d50b72ab276f4c2ab47e01f6abeab26fb9568b31dacf41f4f810693e46aef11",
+      "bytes": 21684
+    },
+    "experiment_line_20261011/round4/adapter/synthetic.py": {
+      "sha256": "074cea10cce356ed6e724b84421bd0955c214ec47bdfef005af5614ed013f962",
+      "bytes": 2422
+    },
+    "experiment_line_20261011/round4/adapter/costs.py": {
+      "sha256": "5c6949a696ee4a3e938d5b85d5429d82f621ab6f7958e0797d042062bb09ece1",
+      "bytes": 13666
+    },
+    "experiment_line_20261011/round4/adapter/OPERATION_MAP.md": {
+      "sha256": "6db9920fab3567d5da969bb142522780b86123e52d0ed2581fcf84ab4cd5e424",
+      "bytes": 6900
+    },
+    "experiment_line_20261011/round4/adapter/RESOURCE_BOUNDS.md": {
+      "sha256": "9e413fe579a025ce9fc9a84b867f50f87cd3c04604633cf9ccf8dd17fa75cc03",
+      "bytes": 4738
+    },
+    "experiment_line_20261011/round4/adapter/tests/test_numerics.py": {
+      "sha256": "faaf009ef6e2a89d40be580cf453d37ec9de01185eecc7df0ad1b38443d74ab8",
+      "bytes": 15952
+    },
+    "experiment_line_20261011/round4/adapter/tests/test_durability.py": {
+      "sha256": "e0be5746106f59d5a61b0e2fc57ce5342caf3382c070e317ddb9ec7cf50ceafa",
+      "bytes": 19232
+    }
+  },
+  "line_anchors": {
+    "engine.py": {
+      "def make_journal": [
+        28
+      ],
+      "def __init__": [
+        77
+      ],
+      "self.cap =": [
+        94
+      ],
+      "selection_pair()": [
+        214
+      ],
+      "def run(self)": [
+        282
+      ],
+      "self.journal.guard()": [
+        291
+      ],
+      "def certify_complete_cohort": [
+        323
+      ],
+      "def run_utilities": [
+        346
+      ]
+    },
+    "durability.py": {
+      "def begin_stage": [
+        550
+      ],
+      "def finish_stage": [
+        584
+      ],
+      "def fail_stage": [
+        609
+      ],
+      "def guard(self)": [
+        638
+      ],
+      "def call(self": [
+        698
+      ]
+    },
+    "costs.py": {
+      "def selection_pair": [
+        184
+      ],
+      "def contest_extra": [
+        249
+      ],
+      "self.selection_pair(h, hp)": [
+        259
+      ],
+      "def candidate_fit_bound": [
+        275
+      ]
+    },
+    "synthetic.py": {
+      "def make_synthetic": [
+        48
+      ],
+      "def require_synthetic": [
+        61
+      ],
+      "def run_real_data": [
+        67
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "HB07-E03-01",
+      "severity": "source_acceptance_blocker_current_integration",
+      "topic": "Unenrolled fit/utility stages can disappear between closed numerical calls",
+      "source": "engine.py",
+      "evidence": "No begin_stage/finish_stage/fail_stage call in engine AST; Fitter.run and utility loops are not stage-scoped, while Journal provides those exact APIs. certify_complete_cohort only checks the caller supplied complete fit_names.",
+      "consequence": "An interruption between closed calls leaves no open numerical intent or enrolled fit stage, so reopen can accept other work and completeness can omit the interrupted fit. Existing stage guard is not effective until wired to actual engine entrypoints.",
+      "minimal_correction": "Enroll each fit/utility before its first operation, close only after its terminal receipt, latch outer exceptions through fail_stage, and require a predeclared full cohort roster for certification.",
+      "engine_stage_calls": [],
+      "status": "superseded_by_later_stage_wrapper_edits_pending_semantic_delta_review",
+      "latest_note": "Final captured AST contains stage calls in run, certify_complete_cohort, run_utilities and _utility_model; do not claim wrappers remain absent. Their final integration has not been validated by this bounded read."
+    },
+    {
+      "id": "HB07-E03-02",
+      "severity": "source_acceptance_blocker_current_integration",
+      "topic": "Fitter does not match actual fixture/configuration to journal identity",
+      "source": "engine.py",
+      "evidence": "make_journal binds data.specification() into config; Fitter.__init__ checks require_synthetic(data,seed) and journal.guard(), then uses caller data for all fitting without equality to journal.config fixture/algorithm.",
+      "consequence": "Two different valid generated fixtures A/B permit an A-enrolled journal with B numerical work; intent config/source identity then describes the wrong dataset. No raw data is needed for this discrepancy.",
+      "minimal_correction": "Before enrollment/first numerical call, require exact journal task/algorithm/fixture identity against actual data and bind fit request/roster; use the same check at utility entry.",
+      "status": "superseded_by_later_journal_config_check_edit_pending_semantic_delta_review",
+      "latest_note": "Final captured source now contains journal.config; exact final identity-guard semantics require bounded final delta review. Do not claim the check is still absent."
+    },
+    {
+      "id": "HB07-E03-03",
+      "severity": "source_acceptance_blocker_current_cost_integration",
+      "topic": "Default max-width pair-selection charge exceeds width-specific contest reservation",
+      "source": "engine.py and costs.py",
+      "evidence": "candidate_event pays cost.selection_pair() with omitted widths; Costs.selection_pair defaults both widths to48. Costs.contest_extra(h,hp,kind) reserves selection_pair(h,hp). extra_used increases the smaller contest_extra.",
+      "consequence": "The extra budget/tail reservation understates the paid selection charge. At the main d36/c6 geometry and h8/hp12, A(h)=528h+354 gives an unreserved40,128 proxy units; this is source algebra, not an executed scenario.",
+      "minimal_correction": "Pass actual parent/challenger widths into the paid call, or reserve and accumulate the same explicit max-width charge everywhere; preserve exact declared cost semantics.",
+      "status": "resolved_in_later_source_snapshot_no_execution_claim"
+    }
+  ],
+  "cost_version_warning": "engine cap and extra cap derive from newly amended Costs.fixed(16); OPERATION_MAP explicitly proposes this change. Added checks must be paid, but new operational cap amounts require a separately bound amendment/disposition and must not be labelled the unchanged R1 cap. Root is conducting/assigning separate narrow cost review; no broad cost audit performed here.",
+  "positive_scope": [
+    "run_real_data unconditionally raises; normal make_synthetic enforces tiny generated fixture sizes and reserves development seeds. This is an API guard, not tamperproof Python isolation.",
+    "Read p/m/v/age physical edits and global-clipped Adam source; no concrete finite-state transition divergence identified in this limited source reading. No numerical equivalence claimed.",
+    "Journal implements reserved intents, hash/receipt chains, partial failure preservation, no automatic call retry and new stage APIs; engine integration above remains missing."
+  ],
+  "synthetic_receipts_observed": [],
+  "scope": {
+    "source_hash_AST_reads_only": true,
+    "numerical_or_scalar_diagnostic_batches": 0,
+    "learner_optimizer_forward_training_calls": 0,
+    "raw_data_model_saved_arrays_prediction_test_reads": 0,
+    "worker_messages_or_writes": 0,
+    "final_acceptance": false
+  },
+  "control_mode": "active",
+  "stop_present": false,
+  "moving_snapshot": "Owner R04-E03 active. Findings apply to these byte hashes; do not require a duplicate task dispatch or claim completed implementation failed.",
+  "moving_source_pickup": {
+    "at_utc": "2026-10-13T07:12:42.711171+00:00",
+    "engine_sha256": "90ec9e1ce0541fc42259b2f1197f1dce33a0ef70961590e1981b9f4f129dbffe",
+    "engine_bytes": 24035,
+    "selection_calls": [
+      "self.cost.selection_pair(h, hp)"
+    ],
+    "stage_calls": [
+      "begin_stage",
+      "begin_stage",
+      "finish_stage",
+      "finish_stage",
+      "fail_stage",
+      "fail_stage"
+    ],
+    "journal_config_reference_present": false,
+    "finding03": "Source correction observed: actual-width selection_pair(h,hp) now paid, resolving the specific earlier mismatch; no execution claim.",
+    "finding01_02": "Superseded by final pickup below: fit/cohort stage wiring began landing during inspection.",
+    "durability_source_changed_during_review": true
+  },
+  "final_moving_source_pickup": {
+    "at_utc": "2026-10-13T07:13:46.598637+00:00",
+    "engine_sha256": "eeb8f6bbf12fed0ad58042699f98b7ebde9e174126d67d6ac4b2b1baaf9904ee",
+    "engine_bytes": 26205,
+    "stage_methods_by_function": {
+      "certify_complete_cohort": [
+        "begin_stage",
+        "finish_stage",
+        "fail_stage"
+      ],
+      "run_utilities": [
+        "begin_stage",
+        "fail_stage"
+      ],
+      "_utility_model": [
+        "begin_stage",
+        "finish_stage",
+        "fail_stage"
+      ],
+      "run": [
+        "begin_stage",
+        "finish_stage",
+        "fail_stage"
+      ]
+    },
+    "journal_config_reference_present": true,
+    "actual_width_pair_selection_present": true,
+    "scope": "Moving source; bounded reread only, no numerical execution.",
+    "conclusion": "Repair-shaped followup edits for all three original findings landed during inspection; final source is still moving. No current unresolved absence claim or final acceptance."
+  }
+}

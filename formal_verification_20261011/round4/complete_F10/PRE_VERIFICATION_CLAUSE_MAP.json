@@ -1,0 +1,134 @@
+{
+  "claim_id": "F09-round4-O3",
+  "source_path": "theory_line_20261011/round4/FORMALIZATION_DELTA_ORIENTATION.md",
+  "source_lines": [
+    32,
+    44
+  ],
+  "source_sha256": "af8d212e5a5c65629411ef7bae6f673460e3dad43a739dfcc3d8c291dfe641ba",
+  "original_statement_sha256": "277c7c953f65695caa6c53ea0bc928ceb9b52dd548cfa2f37e711411a5931090",
+  "phase": "pre-verification fidelity map; target declarations not yet proved",
+  "accepted_prerequisites": [
+    "B3 exact batch/moment/oldState and old_raw_gradient_zero",
+    "O1 actual birth/rawGradient/norm/floor-clipping/Adam update and rotation identities",
+    "O2 actual block Hessian and newborn_block_adam_remainder"
+  ],
+  "clauses": [
+    {
+      "clause": "Exact three-example three-class B3 tanh/mean-CE batch and valid one-old-neuron initialized state; append exactly two fresh units",
+      "existing": [
+        "BirthWitnessGeometry.inputs",
+        "BirthWitnessGeometry.labels",
+        "BirthWitnessModel.batch",
+        "BirthWitnessModel.oldState",
+        "OrthogonalBirthControl.birth"
+      ],
+      "new": [
+        "OrientationWitnessModel.initial",
+        "OrientationWitnessModel.initial_rawGradient"
+      ],
+      "bridge": "Use birth oldState v with hidden index Unit \u2295 Fin 2; no replacement by arbitrary gradient matrices"
+    },
+    {
+      "clause": "D=[q1,q2],s=1,Q=1/sqrt2[[1,-1],[1,1]],equal width/scale/outgoing subspace",
+      "existing": [
+        "BirthWitnessModel.source_proposal_scale_one",
+        "OrthogonalBirthControl.rotate_projector",
+        "OrthogonalBirthControl.rotate_linear_combinations",
+        "BirthWitnessSpectral.gram_basis"
+      ],
+      "new": [
+        "OrientationWitnessGeometry.D",
+        "OrientationWitnessGeometry.Q",
+        "OrientationWitnessGeometry.frame_D",
+        "OrientationWitnessGeometry.orthogonal_Q"
+      ],
+      "bridge": "Explicit orthonormal directions inherited from B3; derive rotated frame/projector/span with actual Q"
+    },
+    {
+      "clause": "Actual augmented gradient rows (2,0),(0,1),(0,0); rotated GQ; both complete norms sqrt5,source-floor clip5=1",
+      "existing": [
+        "BirthWitnessGeometry.actual_moment",
+        "OrthogonalBirthControl.birth_rawGradient",
+        "OrthogonalBirthControl.birth_norm",
+        "BirthWitnessModel.old_raw_gradient_zero",
+        "BirthWitnessModel.source_norm_floor_bounds"
+      ],
+      "new": [
+        "OrientationWitnessGeometry.g_eq",
+        "OrientationWitnessGeometry.gRot_eq",
+        "OrientationWitnessGeometry.gradient_squaredNorm",
+        "OrientationWitnessModel.actual_gradient_norm"
+      ],
+      "bridge": "Bind geometric gradients to rawGradient of initial network; include bias row and all old/outgoing/outputbias gradients"
+    },
+    {
+      "clause": "Old parameter updates vanish in actual valid initialization and complete step equals fixed-old block loss",
+      "existing": [
+        "BirthWitnessModel.old_raw_gradient_zero",
+        "OrthogonalBirthControl.newborn_first_step",
+        "OrthogonalBirthControl.old_first_step"
+      ],
+      "new": [
+        "OrientationWitnessModel.complete_step_loss"
+      ],
+      "bridge": "Derive zero parameter displacement from actual zero moments/gradient; ages still increment; no frozen-old hypothesis"
+    },
+    {
+      "clause": "Explicit score formulas and strict inequality for every finite real tau>=0,0 continuous score interpretation",
+      "existing": [
+        "OrthogonalBirthControl.blockScore_epsilon_limit"
+      ],
+      "new": [
+        "OrientationWitnessGeometry.score_D",
+        "OrientationWitnessGeometry.score_rotated",
+        "OrientationWitnessGeometry.score_strict"
+      ],
+      "bridge": "Prove exact gradients/formulas,denominators positive; do not run optimizer at epsilon0"
+    },
+    {
+      "clause": "Actual epsilon1e-8 gives score gap>1.24,update squared norms<=2/4",
+      "existing": [
+        "BirthStep.coefficient_lower"
+      ],
+      "new": [
+        "OrientationWitnessGeometry.epsilon_score_gap",
+        "OrientationWitnessGeometry.phi_norm_bounds"
+      ],
+      "bridge": "Analytic rational/radical inequalities,no numerical assumptions"
+    },
+    {
+      "clause": "AX16,s1,Hblock<26,strict combined remainder<78eta\u00b2",
+      "existing": [
+        "BirthWitnessGeometry.input_moment",
+        "OrthogonalBirthRemainder.newborn_block_hessian_norm",
+        "OrthogonalBirthRemainder.newborn_block_adam_remainder"
+      ],
+      "new": [
+        "OrientationWitnessBounds.curvature_bound",
+        "OrientationWitnessBounds.combined_remainder_strict"
+      ],
+      "bridge": "Instantiate accepted Hessian/remainder with actual batch,D,rotatedD and phi; constants derived"
+    },
+    {
+      "clause": "Complete source ordinary local-age Adam CE gap>.003018 at beta.9/.999,clip5,epsilon1e-8,eta.003",
+      "existing": [
+        "DuplicationConjugacy.update",
+        "DuplicationConjugacy.evaluationCE"
+      ],
+      "new": [
+        "OrientationWitnessBounds.source_adam_strict_CE_gap"
+      ],
+      "bridge": "Compose actual complete-step bridge with two strict remainders and exact scoregap; source hyperparameters explicit"
+    }
+  ],
+  "allowed_new_hypotheses": "None for concrete endpoint; generic intermediate lemmas may expose only assumptions later discharged by the exact witness. No smoothness,old-update,clipping,gradient,empirical or reachability assumptions accepted as final premises.",
+  "original_completion_gate": "All clauses,strict compile/export/axioms,independent fidelity pass,and one authorized successful scoped fresh replay. Otherwise remain pending with exact obstruction.",
+  "out_of_scope": [
+    "stored data or fixed-seed reachability",
+    "float64 equivalence",
+    "four/five/eight-unit performance",
+    "later-refit or generalization guarantee",
+    "global autonomous-growth or all-project gate completion"
+  ]
+}

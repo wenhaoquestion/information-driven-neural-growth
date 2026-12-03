@@ -1,0 +1,131 @@
+@Project.EntropyPerturbation.energy_nonneg : ∀ {I : Type u_1} [inst : Fintype I] (μ u : I → ℝ),
+  (∀ (i : I), 0 ≤ μ i) → 0 ≤ Project.EntropyPerturbation.energy μ u
+'Project.EntropyPerturbation.energy_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.energy_pos : ∀ {I : Type u_1} [inst : Fintype I] [Nonempty I] (μ u : I → ℝ),
+  (∀ (i : I), 0 < μ i) → (∀ (i : I), 0 < u i) → 0 < Project.EntropyPerturbation.energy μ u
+'Project.EntropyPerturbation.energy_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.continuous_energy : ∀ {I : Type u_1} [inst : Fintype I] (μ : I → ℝ),
+  Continuous (Project.EntropyPerturbation.energy μ)
+'Project.EntropyPerturbation.continuous_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.continuous_entropy : ∀ {I : Type u_1} [inst : Fintype I] (μ : I → ℝ),
+  Continuous (Project.EntropyPerturbation.entropy μ)
+'Project.EntropyPerturbation.continuous_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.continuous_rootEntropy : ∀ {I : Type u_1} [inst : Fintype I] (μ : I → ℝ),
+  Continuous (Project.EntropyPerturbation.rootEntropy μ)
+'Project.EntropyPerturbation.continuous_rootEntropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.energy_zero : ∀ {I : Type u_1} [inst : Fintype I] (μ : I → ℝ),
+  Project.EntropyPerturbation.energy μ 0 = 0
+'Project.EntropyPerturbation.energy_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.entropy_zero : ∀ {I : Type u_1} [inst : Fintype I] (μ : I → ℝ),
+  Project.EntropyPerturbation.entropy μ 0 = 0
+'Project.EntropyPerturbation.entropy_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.rootEntropy_zero : ∀ {I : Type u_1} [inst : Fintype I] (μ : I → ℝ),
+  Project.EntropyPerturbation.rootEntropy μ 0 = 0
+'Project.EntropyPerturbation.rootEntropy_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.entropy_normalized : ∀ {I : Type u_1} [inst : Fintype I] (μ u : I → ℝ),
+  0 < Project.EntropyPerturbation.energy μ u →
+    Project.EntropyPerturbation.entropy μ u =
+      ∑ i, μ i * u i ^ 2 * Real.log (u i ^ 2 / Project.EntropyPerturbation.energy μ u)
+'Project.EntropyPerturbation.entropy_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.normalized_mean : ∀ {I : Type u_1} [inst : Fintype I] (μ u : I → ℝ),
+  Project.EntropyPerturbation.energy μ u ≠ 0 → ∑ i, μ i * (u i ^ 2 / Project.EntropyPerturbation.energy μ u) = 1
+'Project.EntropyPerturbation.normalized_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.entropy_nonneg_of_energy_pos : ∀ {I : Type u_1} [inst : Fintype I] (μ u : I → ℝ),
+  (∀ (i : I), 0 ≤ μ i) →
+    ∑ i, μ i = 1 → 0 < Project.EntropyPerturbation.energy μ u → 0 ≤ Project.EntropyPerturbation.entropy μ u
+'Project.EntropyPerturbation.entropy_nonneg_of_energy_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.entropy_nonneg : ∀ {I : Type u_1} [inst : Fintype I] (μ u : I → ℝ),
+  (∀ (i : I), 0 ≤ μ i) → ∑ i, μ i = 1 → 0 ≤ Project.EntropyPerturbation.entropy μ u
+'Project.EntropyPerturbation.entropy_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.logarithmic_second_moment : ∀ {I : Type u_1} [inst : Fintype I] (μ u : I → ℝ) (γ : ℝ),
+  0 < γ →
+    γ ≤ 1 →
+      (∀ (i : I), γ ≤ μ i) →
+        ∑ i, μ i = 1 →
+          0 < Project.EntropyPerturbation.energy μ u →
+            ∑ i, μ i * u i ^ 2 * Real.log (u i ^ 2 / Project.EntropyPerturbation.energy μ u) ^ 2 ≤
+              (2 + Real.log (1 / γ)) * Project.EntropyPerturbation.entropy μ u
+'Project.EntropyPerturbation.logarithmic_second_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.logPairing_sq_le : ∀ {I : Type u_1} [inst : Fintype I] (μ u d : I → ℝ) (γ : ℝ),
+  0 < γ →
+    γ ≤ 1 →
+      (∀ (i : I), γ ≤ μ i) →
+        ∑ i, μ i = 1 →
+          0 < Project.EntropyPerturbation.energy μ u →
+            Project.EntropyPerturbation.logPairing μ u d ^ 2 ≤
+              (2 + Real.log (1 / γ)) * Project.EntropyPerturbation.entropy μ u * Project.EntropyPerturbation.energy μ d
+'Project.EntropyPerturbation.logPairing_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.logPairing_regularized_bound : ∀ {I : Type u_1} [inst : Fintype I] (μ u d : I → ℝ)
+  (γ δ : ℝ),
+  0 < γ →
+    γ ≤ 1 →
+      (∀ (i : I), γ ≤ μ i) →
+        ∑ i, μ i = 1 →
+          0 < Project.EntropyPerturbation.energy μ u →
+            0 < δ →
+              |Project.EntropyPerturbation.logPairing μ u d / √(Project.EntropyPerturbation.entropy μ u + δ)| ≤
+                √(2 + Real.log (1 / γ)) * √(Project.EntropyPerturbation.energy μ d)
+'Project.EntropyPerturbation.logPairing_regularized_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.hasDerivAt_entropy_path : ∀ {I : Type u_1} [inst : Fintype I] [Nonempty I] (μ : I → ℝ)
+  (w : I → ℝ → ℝ) (d : I → ℝ) (t : ℝ),
+  (∀ (i : I), 0 < μ i) →
+    (∀ (i : I), HasDerivAt (w i) (d i) t) →
+      (∀ (i : I), 0 < w i t) →
+        HasDerivAt (fun s => Project.EntropyPerturbation.entropy μ fun i => w i s)
+          (2 * Project.EntropyPerturbation.logPairing μ (fun i => w i t) d) t
+'Project.EntropyPerturbation.hasDerivAt_entropy_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.regularized_lipschitz_positive : ∀ {I : Type u_1} [inst : Fintype I] [Nonempty I]
+  (μ u v : I → ℝ) (γ δ : ℝ),
+  0 < γ →
+    γ ≤ 1 →
+      (∀ (i : I), γ ≤ μ i) →
+        ∑ i, μ i = 1 →
+          (∀ (i : I), 0 < u i) →
+            (∀ (i : I), 0 < v i) →
+              0 < δ →
+                |√(Project.EntropyPerturbation.entropy μ v + δ) - √(Project.EntropyPerturbation.entropy μ u + δ)| ≤
+                  √(2 + Real.log (1 / γ)) * √(Project.EntropyPerturbation.energy μ fun i => v i - u i)
+'Project.EntropyPerturbation.regularized_lipschitz_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.lipschitz_positive : ∀ {I : Type u_1} [inst : Fintype I] [Nonempty I] (μ u v : I → ℝ)
+  (γ : ℝ),
+  0 < γ →
+    γ ≤ 1 →
+      (∀ (i : I), γ ≤ μ i) →
+        ∑ i, μ i = 1 →
+          (∀ (i : I), 0 < u i) →
+            (∀ (i : I), 0 < v i) →
+              |Project.EntropyPerturbation.rootEntropy μ v - Project.EntropyPerturbation.rootEntropy μ u| ≤
+                √(2 + Real.log (1 / γ)) * √(Project.EntropyPerturbation.energy μ fun i => v i - u i)
+'Project.EntropyPerturbation.lipschitz_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.lipschitz_nonnegative_lower_bound : ∀ {I : Type u_1} [inst : Fintype I] [Nonempty I]
+  (μ u v : I → ℝ) (γ : ℝ),
+  0 < γ →
+    γ ≤ 1 →
+      (∀ (i : I), γ ≤ μ i) →
+        ∑ i, μ i = 1 →
+          (∀ (i : I), 0 ≤ u i) →
+            (∀ (i : I), 0 ≤ v i) →
+              |Project.EntropyPerturbation.rootEntropy μ v - Project.EntropyPerturbation.rootEntropy μ u| ≤
+                √(2 + Real.log (1 / γ)) * √(Project.EntropyPerturbation.energy μ fun i => v i - u i)
+'Project.EntropyPerturbation.lipschitz_nonnegative_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.EntropyPerturbation.energy_eq_zero_iff : ∀ {I : Type u_1} [inst : Fintype I] (μ u : I → ℝ),
+  (∀ (i : I), 0 < μ i) → (Project.EntropyPerturbation.energy μ u = 0 ↔ u = 0)
+'Project.EntropyPerturbation.energy_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.entropy_source_formula : ∀ {I : Type u_1} [inst : Fintype I] (μ u : I → ℝ),
+  (∀ (i : I), 0 < μ i) →
+    Project.EntropyPerturbation.entropy μ u =
+      ∑ i, μ i * u i ^ 2 * Real.log (u i ^ 2 / Project.EntropyPerturbation.energy μ u)
+'Project.EntropyPerturbation.entropy_source_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.EntropyPerturbation.square_root_entropy_perturbation : ∀ {I : Type u_1} [inst : Fintype I]
+  [inst_1 : Nonempty I] (μ u v : I → ℝ),
+  (∀ (i : I), 0 < μ i) →
+    ∑ i, μ i = 1 →
+      (∀ (i : I), 0 ≤ u i) →
+        (∀ (i : I), 0 ≤ v i) →
+          |Project.EntropyPerturbation.rootEntropy μ u - Project.EntropyPerturbation.rootEntropy μ v| ≤
+            √(2 + Real.log (1 / Finset.univ.inf' ⋯ μ)) * √(∑ i, μ i * (u i - v i) ^ 2)
+'Project.EntropyPerturbation.square_root_entropy_perturbation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

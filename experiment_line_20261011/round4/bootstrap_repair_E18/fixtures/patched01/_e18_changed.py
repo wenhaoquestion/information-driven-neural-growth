@@ -1,0 +1,1 @@
+raise AssertionError('UNAUTHENTICATED_BODY_EXECUTED')

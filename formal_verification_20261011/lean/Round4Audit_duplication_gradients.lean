@@ -1,0 +1,41 @@
+import Project.NeuralGradients
+import Project.DuplicationGradients
+set_option format.width 140
+#check @Project.NeuralGradients.exp_sum_pos
+#print axioms Project.NeuralGradients.exp_sum_pos
+#check @Project.NeuralGradients.softmax_sum
+#print axioms Project.NeuralGradients.softmax_sum
+#check @Project.NeuralGradients.crossEntropy_hasDerivAt
+#print axioms Project.NeuralGradients.crossEntropy_hasDerivAt
+#check @Project.NeuralGradients.tanh_hasDerivAt
+#print axioms Project.NeuralGradients.tanh_hasDerivAt
+#check @Project.NeuralGradients.logits_hasDerivAt
+#print axioms Project.NeuralGradients.logits_hasDerivAt
+#check @Project.NeuralGradients.network_crossEntropy_hasDerivAt
+#print axioms Project.NeuralGradients.network_crossEntropy_hasDerivAt
+#check @Project.NeuralGradients.augmented_logits_eq
+#print axioms Project.NeuralGradients.augmented_logits_eq
+#check @Project.NeuralGradients.mean_sum_pairing
+#print axioms Project.NeuralGradients.mean_sum_pairing
+#check @Project.NeuralGradients.mean_double_sum_pairing
+#print axioms Project.NeuralGradients.mean_double_sum_pairing
+#check @Project.NeuralGradients.batchLoss_hasDerivAt
+#print axioms Project.NeuralGradients.batchLoss_hasDerivAt
+#check @Project.DuplicationGradients.duplicate_logits
+#print axioms Project.DuplicationGradients.duplicate_logits
+#check @Project.DuplicationGradients.duplicate_inputGradient
+#print axioms Project.DuplicationGradients.duplicate_inputGradient
+#check @Project.DuplicationGradients.duplicate_outputGradient
+#print axioms Project.DuplicationGradients.duplicate_outputGradient
+#check @Project.DuplicationGradients.duplicate_batchInputGradient
+#print axioms Project.DuplicationGradients.duplicate_batchInputGradient
+#check @Project.DuplicationGradients.duplicate_batchOutputGradient
+#print axioms Project.DuplicationGradients.duplicate_batchOutputGradient
+#check @Project.DuplicationGradients.duplicate_batchBiasGradient
+#print axioms Project.DuplicationGradients.duplicate_batchBiasGradient
+#check @Project.DuplicationGradients.repeated_weighted_squaredNorm
+#print axioms Project.DuplicationGradients.repeated_weighted_squaredNorm
+#check @Project.DuplicationGradients.repeated_ordinary_squaredNorm
+#print axioms Project.DuplicationGradients.repeated_ordinary_squaredNorm
+#check @Project.DuplicationGradients.duplication_gradient_clipping_identities
+#print axioms Project.DuplicationGradients.duplication_gradient_clipping_identities

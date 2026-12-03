@@ -1,0 +1,102 @@
+{
+  "review": "HB09_E04_PREFLIGHT",
+  "time_utc": "2026-10-13T08:14:57.636445+00:00",
+  "scope": "bounded read-only source preflight; no tests/imports/compiler/numerics",
+  "control_mode": "active",
+  "stop_present": false,
+  "status": "active moving implementation; final manifest pending",
+  "bindings": {
+    "experiment_line_20261011/round4/adapter_io_v2/RESOURCE_ADMISSION.md": {
+      "sha256": "b8afedff253bdf75e3e07ef91687fffeabe72aa2c382b68eed346382e9ce1089",
+      "bytes": 3148
+    },
+    "experiment_line_20261011/round4/adapter_io_v2/TEST_PLAN.md": {
+      "sha256": "88cbe2ba2c60ba71b5897614bd3379d707b1983c1f803e780e1673ec001a7b00",
+      "bytes": 5731
+    },
+    "experiment_line_20261011/round4/adapter_io_v2/INTEGRITY_BOUNDARY.md": {
+      "sha256": "a514cfda99d8b55a0428545d4b19d0b79e30b18f405ccd7a0eac46d6e71e21ea",
+      "bytes": 3368
+    },
+    "experiment_line_20261011/round4/adapter_io_v2/BYTE_FORMAT.md": {
+      "sha256": "be8d297a3af413968fef6ec181a599157d9befcbf170c23eef8da8de7f06ba82",
+      "bytes": 11409
+    },
+    "experiment_line_20261011/round4/adapter_io_v2/io_bounds.py": {
+      "sha256": "4a8e33670eb20f4602e5c33d407ef959ff80056a2e814940433db52a8d24fbc9",
+      "bytes": 11027
+    },
+    "experiment_line_20261011/round4/adapter_io_v2/run_checks.py": {
+      "sha256": "0e863a402954afefbc353335da1e1780b97cc027f06f51a5539f11e0c59bfd1b",
+      "bytes": 12820
+    },
+    "experiment_line_20261011/round4/adapter_io_v2/durability.py": {
+      "sha256": "c47881e2bbafece7b855a70e326bc0e9ed573f74bc53caacd9655c8593a5681b",
+      "bytes": 51523
+    },
+    "experiment_line_20261011/round4/adapter_io_v2/engine.py": {
+      "sha256": "9e512a805309a398e3a3e712c3cdc34c597747b85a12370954e7b367b703ae57",
+      "bytes": 27554
+    },
+    "experiment_line_20261011/round4/adapter_io_v2/tests/test_io_bounds.py": {
+      "sha256": "9f1936b4e15cf36d95511962d67a75cb8af2bd4cc2a0d0b8ec7d496e6a6621c7",
+      "bytes": 5348
+    },
+    "experiment_line_20261011/round4/adapter_io_v2/tests/test_journal_v2.py": {
+      "sha256": "578dcdb17a440943063a786dd76347c95b03f055a8a6d3bce8b4b6b09e775a03",
+      "bytes": 26267
+    },
+    "experiment_line_20261011/round4/adapter_io_v2/tests/test_tracebench.py": {
+      "sha256": "406d09ae9df1c98ad09d77f2e843b4c4a1cca605d25846d7319add6a1c857a36",
+      "bytes": 6977
+    },
+    "experiment_line_20261011/round4/adapter_io_v2/tests/test_boundaries.py": {
+      "sha256": "3423327d16919006322bd486497443b0c9e753ace309678848d4d0be9289333e",
+      "bytes": 2969
+    }
+  },
+  "new_resource_limit_seconds": 120,
+  "new_artifact_limit_bytes": 134217728,
+  "reviewer_diagnostic_execution_seconds": 0,
+  "attempts_observed": [],
+  "findings": [
+    {
+      "id": "HB09-E04-unresolved-admission",
+      "severity": "required_before_retry_admission",
+      "source": "run_checks.py:58-73, subprocess start_new_session=True",
+      "issue": "A missing prior resource receipt adds reserved duration but does not block another launch, even though old worker status is unconfirmed. Recorded child_reaped=false correctly blocks now.",
+      "logical_witness": "Parent crashes after starting a --seconds=20 worker but before saving resource_receipt. Lock releases; next parent counts20 and can start remaining100 while prior new-session child may still live.",
+      "minimum_fix": "Block missing-receipt attempts until an explicit status/reap reconciliation is durably recorded; preserve reserved time. Do not infer termination from accounting."
+    },
+    {
+      "id": "HB09-E04-old-snapshot-opens",
+      "severity": "correct_baseline_before_reporting",
+      "source": "tests/test_tracebench.py old_model historical_snapshot_opens",
+      "issue": "Current8*N*N doubles the old two-full-validation snapshot file-open subtotal. With four snapshot files per prior call, sum4*((k-1)+k)=4*N*N for k1..N.",
+      "minimum_fix": "Use4*N*N for that exact category; separately count old intent/receipt/source/registry and explicit loads/extra guards."
+    }
+  ],
+  "transient_resolved_during_read": [
+    "Missing test_journal_v2 discovery pattern corrected",
+    "Known child_reaped=false now blocks later launch",
+    "Final receipt conservative2second charge added",
+    "Signal fixture replaced direct unaccounted child-file writes with accounted same-worker SIGTERM fixture; initial direct-write issue no longer current"
+  ],
+  "pending_scope": [
+    "Full object-pool implementation and focused sources being written",
+    "Reconcile TEST_PLAN old subprocess signal story with current same-worker SIGTERM behavior",
+    "Final source freeze and retained diagnostic evidence",
+    "Concrete pool and journal quotas exercised only in later authorized batch",
+    "Future12fit8utility byte envelope remains conditional no rollout or16GiB clearance"
+  ],
+  "source_envelope_check": {
+    "scratch_calls": 268,
+    "candidate_calls_upper": 322,
+    "screened_calls_upper": 772,
+    "utility_calls_at_width20": 108,
+    "twelve_fit_eight_utility_calls": 6312,
+    "control_record_slack": 88,
+    "computed_without_source_import": true
+  },
+  "disposition": "Preliminary only. Resolve remaining launcher unknown-child admission and old-baseline arithmetic before final freeze/claims; no current test result accepted."
+}

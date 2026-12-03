@@ -1,0 +1,401 @@
+@Project.Structural.Geometry.scale_pos : ∀ {m n : ℕ}, 0 < m → 0 < n → 0 < Project.Structural.Geometry.scale m n
+'Project.Structural.Geometry.scale_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Structural.Geometry.scale_sq : ∀ (m n : ℕ), Project.Structural.Geometry.scale m n ^ 2 = ↑m * ↑n
+'Project.Structural.Geometry.scale_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.inner_from_coordinates : ∀ {m n : ℕ} (u v : Fin m ⊕ Fin n → ℝ),
+  inner ℝ (WithLp.toLp 2 u) (WithLp.toLp 2 v) = Project.Structural.Geometry.coordinateDot u v
+'Project.Structural.Geometry.inner_from_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.old_inner_old : ∀ {m n : ℕ} (i k : Fin m),
+  inner ℝ (Project.Structural.Geometry.oldVector i) (Project.Structural.Geometry.oldVector k) = if i = k then 1 else 0
+'Project.Structural.Geometry.old_inner_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.old_inner_scaledNew : ∀ {m n : ℕ} (i : Fin m) (j : Fin n),
+  inner ℝ (Project.Structural.Geometry.oldVector i) (Project.Structural.Geometry.scaledNewVector j) = 1
+'Project.Structural.Geometry.old_inner_scaledNew' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.centered_indicator_inner : ∀ {n : ℕ},
+  0 < n →
+    ∀ (j k : Fin n),
+      ∑ i, ((if i = j then 1 else 0) - 1 / ↑n) * ((if i = k then 1 else 0) - 1 / ↑n) = (if j = k then 1 else 0) - 1 / ↑n
+'Project.Structural.Geometry.centered_indicator_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.scaledNew_inner_scaledNew : ∀ {m n : ℕ},
+  0 < n →
+    ∀ (j k : Fin n),
+      inner ℝ (Project.Structural.Geometry.scaledNewVector j) (Project.Structural.Geometry.scaledNewVector k) =
+        ↑m * ↑n * if j = k then 1 else 0
+'Project.Structural.Geometry.scaledNew_inner_scaledNew' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.new_inner_new : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (j k : Fin n),
+        inner ℝ (Project.Structural.Geometry.newVector j) (Project.Structural.Geometry.newVector k) =
+          if j = k then 1 else 0
+'Project.Structural.Geometry.new_inner_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.old_inner_new : ∀ {m n : ℕ} (i : Fin m) (j : Fin n),
+  inner ℝ (Project.Structural.Geometry.oldVector i) (Project.Structural.Geometry.newVector j) =
+    (Project.Structural.Geometry.scale m n)⁻¹
+'Project.Structural.Geometry.old_inner_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.vector_sum_apply : ∀ {m n : ℕ} {ι : Type u_1} (s : Finset ι)
+  (f : ι → Project.Structural.Geometry.Ambient m n) (k : Fin m ⊕ Fin n), (∑ i ∈ s, f i).ofLp k = ∑ i ∈ s, (f i).ofLp k
+'Project.Structural.Geometry.vector_sum_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Structural.Geometry.target_norm_sq : ∀ (m n : ℕ), ‖Project.Structural.Geometry.target m n‖ ^ 2 = ↑m
+'Project.Structural.Geometry.target_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Structural.Geometry.target_old_representation : ∀ (m n : ℕ),
+  Project.Structural.Geometry.target m n = ∑ i, Project.Structural.Geometry.oldVector i
+'Project.Structural.Geometry.target_old_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.target_scaledNew_representation : ∀ {m n : ℕ},
+  0 < n → Project.Structural.Geometry.target m n = (1 / ↑n) • ∑ j, Project.Structural.Geometry.scaledNewVector j
+'Project.Structural.Geometry.target_scaledNew_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.selected_sum : ∀ {n : ℕ} (P : Finset (Fin n)) (d : Fin n → ℝ),
+  (∑ k, if k ∈ P then d k else 0) = ∑ k ∈ P, d k
+'Project.Structural.Geometry.selected_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.selected_square_sum : ∀ {n : ℕ} (P : Finset (Fin n)) (d : Fin n → ℝ),
+  ∑ k, (if k ∈ P then d k else 0) ^ 2 = ∑ k ∈ P, d k ^ 2
+'Project.Structural.Geometry.selected_square_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.centered_selected_square_sum : ∀ {n : ℕ},
+  0 < n →
+    ∀ (P : Finset (Fin n)) (d : Fin n → ℝ),
+      ∑ k, ((if k ∈ P then d k else 0) - (∑ j ∈ P, d j) / ↑n) ^ 2 = ∑ k ∈ P, d k ^ 2 - (∑ k ∈ P, d k) ^ 2 / ↑n
+'Project.Structural.Geometry.centered_selected_square_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.old_residual_square_sum : ∀ {m : ℕ} (A : Finset (Fin m)) (c : Fin m → ℝ) (s : ℝ),
+  ∑ k, ((1 - if k ∈ A then c k else 0) - s) ^ 2 = ∑ k ∈ A, (1 - c k - s) ^ 2 + (↑m - ↑A.card) * (1 - s) ^ 2
+'Project.Structural.Geometry.old_residual_square_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.scaledFit_old_coordinate : ∀ {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))
+  (c : Fin m → ℝ) (d : Fin n → ℝ) (k : Fin m),
+  (Project.Structural.Geometry.scaledFit A P c d).ofLp (Sum.inl k) = (if k ∈ A then c k else 0) + ∑ j ∈ P, d j
+'Project.Structural.Geometry.scaledFit_old_coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.scaledFit_new_coordinate : ∀ {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))
+  (c : Fin m → ℝ) (d : Fin n → ℝ) (k : Fin n),
+  (Project.Structural.Geometry.scaledFit A P c d).ofLp (Sum.inr k) =
+    Project.Structural.Geometry.scale m n * ((if k ∈ P then d k else 0) - (∑ j ∈ P, d j) / ↑n)
+'Project.Structural.Geometry.scaledFit_new_coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.scaled_energy_decomposition : ∀ {m n : ℕ},
+  0 < n →
+    ∀ (A : Finset (Fin m)) (P : Finset (Fin n)) (c : Fin m → ℝ) (d : Fin n → ℝ),
+      Project.Structural.Geometry.scaledEnergy A P c d =
+        ∑ i ∈ A, (1 - c i - ∑ j ∈ P, d j) ^ 2 +
+          Project.Structural.Geometry.coefficientEnergyOn (↑m) (↑n) (↑m - ↑A.card) P d
+'Project.Structural.Geometry.scaled_energy_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.coefficient_cauchy_on : ∀ {n : ℕ} (P : Finset (Fin n)) (d : Fin n → ℝ),
+  (∑ j ∈ P, d j) ^ 2 ≤ ↑P.card * ∑ j ∈ P, d j ^ 2
+'Project.Structural.Geometry.coefficient_cauchy_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.coefficient_energy_on_lower_bound : ∀ {n : ℕ} {m n' q : ℝ} (P : Finset (Fin n)),
+  0 < m →
+    0 ≤ q →
+      ↑P.card < n' →
+        ∀ (d : Fin n → ℝ),
+          Project.Structural.deletionRisk m n' q ↑P.card ≤ Project.Structural.Geometry.coefficientEnergyOn m n' q P d
+'Project.Structural.Geometry.coefficient_energy_on_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.Structural.Geometry.coefficient_energy_on_attained : ∀ {n : ℕ} {m n' q : ℝ} (P : Finset (Fin n)),
+  0 < m →
+    0 ≤ q →
+      ↑P.card < n' →
+        (Project.Structural.Geometry.coefficientEnergyOn m n' q P fun x => q / (m * (n' - ↑P.card) + ↑P.card * q)) =
+          Project.Structural.deletionRisk m n' q ↑P.card
+'Project.Structural.Geometry.coefficient_energy_on_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.unitFit_eq_scaledFit : ∀ {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))
+  (c : Fin m → ℝ) (d : Fin n → ℝ),
+  Project.Structural.Geometry.unitFit A P c d =
+    Project.Structural.Geometry.scaledFit A P c fun j => d j / Project.Structural.Geometry.scale m n
+'Project.Structural.Geometry.unitFit_eq_scaledFit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.unitEnergy_eq_scaledEnergy : ∀ {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))
+  (c : Fin m → ℝ) (d : Fin n → ℝ),
+  Project.Structural.Geometry.unitEnergy A P c d =
+    Project.Structural.Geometry.scaledEnergy A P c fun j => d j / Project.Structural.Geometry.scale m n
+'Project.Structural.Geometry.unitEnergy_eq_scaledEnergy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.support_card_le : ∀ {m : ℕ} (A : Finset (Fin m)), ↑A.card ≤ ↑m
+'Project.Structural.Geometry.support_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.scaled_energy_lower_bound : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+        P.card < n →
+          ∀ (c : Fin m → ℝ) (d : Fin n → ℝ),
+            Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card ≤ Project.Structural.Geometry.scaledEnergy A P c d
+'Project.Structural.Geometry.scaled_energy_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.scaled_energy_minimizer : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+        P.card < n →
+          (Project.Structural.Geometry.scaledEnergy A P
+              (fun x => 1 - ↑P.card * Project.Structural.Geometry.minimizingCoefficient A P) fun x =>
+              Project.Structural.Geometry.minimizingCoefficient A P) =
+            Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card
+'Project.Structural.Geometry.scaled_energy_minimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.unit_energy_minimizer : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+        P.card < n →
+          (Project.Structural.Geometry.unitEnergy A P
+              (fun x => 1 - ↑P.card * Project.Structural.Geometry.minimizingCoefficient A P) fun x =>
+              Project.Structural.Geometry.scale m n * Project.Structural.Geometry.minimizingCoefficient A P) =
+            Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card
+'Project.Structural.Geometry.unit_energy_minimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.complete_new_energy_zero : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)),
+        (Project.Structural.Geometry.unitEnergy A Finset.univ (fun x => 0) fun x =>
+            Project.Structural.Geometry.scale m n / ↑n) =
+          0
+'Project.Structural.Geometry.complete_new_energy_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.unit_energy_attained_minimum : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+        ∃ c d,
+          Project.Structural.Geometry.unitEnergy A P c d = Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card ∧
+            ∀ (c' : Fin m → ℝ) (d' : Fin n → ℝ),
+              Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card ≤ Project.Structural.Geometry.unitEnergy A P c' d'
+'Project.Structural.Geometry.unit_energy_attained_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.refitRisk_eq_mixedRisk : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+        Project.Structural.Geometry.refitRisk A P = Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card
+'Project.Structural.Geometry.refitRisk_eq_mixedRisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project.Structural.Geometry.old_family_orthonormal : ∀ (m n : ℕ), Orthonormal ℝ Project.Structural.Geometry.oldVector
+'Project.Structural.Geometry.old_family_orthonormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.new_family_orthonormal : ∀ {m n : ℕ},
+  0 < m → 0 < n → Orthonormal ℝ Project.Structural.Geometry.newVector
+'Project.Structural.Geometry.new_family_orthonormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.scale_div_eq_sqrt_ratio : ∀ {m n : ℕ},
+  0 < m → 0 < n → Project.Structural.Geometry.scale m n / ↑n = √(↑m / ↑n)
+'Project.Structural.Geometry.scale_div_eq_sqrt_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.target_new_representation : ∀ {m n : ℕ},
+  0 < m → 0 < n → Project.Structural.Geometry.target m n = √(↑m / ↑n) • ∑ j, Project.Structural.Geometry.newVector j
+'Project.Structural.Geometry.target_new_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.resident_card : ∀ {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n)),
+  (Project.Structural.Geometry.resident A P).card = A.card + P.card
+'Project.Structural.Geometry.resident_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.every_resident_decomposes : ∀ {m n : ℕ} (S : Finset (Fin m ⊕ Fin n)),
+  Project.Structural.Geometry.resident S.toLeft S.toRight = S
+'Project.Structural.Geometry.every_resident_decomposes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.objective_eq : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (price : ℝ) (A : Finset (Fin m)) (P : Finset (Fin n)),
+        Project.Structural.Geometry.objective price A P =
+          Project.Structural.mixedRisk ↑m ↑n ↑A.card ↑P.card + price * (↑A.card + ↑P.card)
+'Project.Structural.Geometry.objective_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.old_objective : ∀ {m n : ℕ},
+  0 < m → 0 < n → ∀ (price : ℝ), Project.Structural.Geometry.objective price Finset.univ ∅ = price * ↑m
+'Project.Structural.Geometry.old_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.compact_objective : ∀ {m n : ℕ},
+  0 < m → 0 < n → ∀ (price : ℝ), Project.Structural.Geometry.objective price ∅ Finset.univ = price * ↑n
+'Project.Structural.Geometry.compact_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.objective_increment : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (price : ℝ) (A : Finset (Fin m)) (P : Finset (Fin n)),
+        Project.Structural.Geometry.objective price A P - Project.Structural.Geometry.objective price Finset.univ ∅ =
+          Project.Structural.increment (↑m) (↑n) (↑m - ↑A.card) (↑P.card) price
+'Project.Structural.Geometry.objective_increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.support_card_lt_of_ne_univ : ∀ {m : ℕ} {A : Finset (Fin m)}, A ≠ Finset.univ → A.card < m
+'Project.Structural.Geometry.support_card_lt_of_ne_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.strict_admissible_move : ∀ {m n b : ℕ},
+  2 ≤ n →
+    n < m →
+      b < n →
+        ∀ {price : ℝ},
+          0 < price →
+            price < Project.Structural.threshold ↑m ↑n ↑b →
+              ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+                P.card ≤ b →
+                  A ≠ Finset.univ ∨ P ≠ ∅ →
+                    Project.Structural.Geometry.objective price Finset.univ ∅ <
+                      Project.Structural.Geometry.objective price A P
+'Project.Structural.Geometry.strict_admissible_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.sharp_endpoint_objective : ∀ {m n b : ℕ},
+  2 ≤ n →
+    n < m →
+      b < n →
+        ∀ (price : ℝ) (P : Finset (Fin n)),
+          P.card = b →
+            Project.Structural.Geometry.objective price ∅ P -
+                Project.Structural.Geometry.objective price Finset.univ ∅ =
+              (Project.Structural.threshold ↑m ↑n ↑b - price) * (↑m - ↑b)
+'Project.Structural.Geometry.sharp_endpoint_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.endpoint_tie : ∀ {m n b : ℕ},
+  2 ≤ n →
+    n < m →
+      b < n →
+        ∀ (P : Finset (Fin n)),
+          P.card = b →
+            Project.Structural.Geometry.objective (Project.Structural.threshold ↑m ↑n ↑b) ∅ P =
+              Project.Structural.Geometry.objective (Project.Structural.threshold ↑m ↑n ↑b) Finset.univ ∅
+'Project.Structural.Geometry.endpoint_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.endpoint_improvement : ∀ {m n b : ℕ},
+  2 ≤ n →
+    n < m →
+      b < n →
+        ∀ {price : ℝ},
+          Project.Structural.threshold ↑m ↑n ↑b < price →
+            ∀ (P : Finset (Fin n)),
+              P.card = b →
+                Project.Structural.Geometry.objective price ∅ P <
+                  Project.Structural.Geometry.objective price Finset.univ ∅
+'Project.Structural.Geometry.endpoint_improvement' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.pure_deletion_risk : ∀ {m n q : ℝ},
+  0 < m → 0 < n → Project.Structural.deletionRisk m n q 0 = q
+'Project.Structural.Geometry.pure_deletion_risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.pure_deletion_tie_at_one : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (A : Finset (Fin m)),
+        Project.Structural.Geometry.objective 1 A ∅ = Project.Structural.Geometry.objective 1 Finset.univ ∅
+'Project.Structural.Geometry.pure_deletion_tie_at_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.compact_unique_global : ∀ {m n : ℕ},
+  2 ≤ n →
+    n < m →
+      ∀ {price : ℝ},
+        0 < price →
+          price < ↑m / ↑n →
+            ∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+              A ≠ ∅ ∨ P ≠ Finset.univ →
+                Project.Structural.Geometry.objective price ∅ Finset.univ <
+                  Project.Structural.Geometry.objective price A P
+'Project.Structural.Geometry.compact_unique_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.pure_addition_risk_zero : ∀ {m n : ℕ},
+  0 < m → 0 < n → ∀ (P : Finset (Fin n)), Project.Structural.Geometry.refitRisk Finset.univ P = 0
+'Project.Structural.Geometry.pure_addition_risk_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.single_old_deletion_cost : ∀ {m n : ℕ},
+  0 < m → 0 < n → ∀ (i : Fin m), Project.Structural.Geometry.refitRisk (Finset.univ.erase i) ∅ = 1
+'Project.Structural.Geometry.single_old_deletion_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.old_compact_objective_ratio : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ {price : ℝ},
+        0 < price →
+          Project.Structural.Geometry.objective price Finset.univ ∅ /
+              Project.Structural.Geometry.objective price ∅ Finset.univ =
+            ↑m / ↑n
+'Project.Structural.Geometry.old_compact_objective_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.scale_gt_one : ∀ {m n : ℕ}, 2 ≤ n → n < m → 1 < Project.Structural.Geometry.scale m n
+'Project.Structural.Geometry.scale_gt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.old_ne_new : ∀ {m n : ℕ},
+  2 ≤ n →
+    n < m → ∀ (i : Fin m) (j : Fin n), Project.Structural.Geometry.oldVector i ≠ Project.Structural.Geometry.newVector j
+'Project.Structural.Geometry.old_ne_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.dictionaryFeature_injective : ∀ {m n : ℕ},
+  2 ≤ n → n < m → Function.Injective Project.Structural.Geometry.dictionaryFeature
+'Project.Structural.Geometry.dictionaryFeature_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.dictionary_resident_card : ∀ {m n : ℕ} (hn : 2 ≤ n) (hmn : n < m) (A : Finset (Fin m))
+  (P : Finset (Fin n)),
+  (Finset.map { toFun := Project.Structural.Geometry.dictionaryFeature, inj' := ⋯ }
+        (Project.Structural.Geometry.resident A P)).card =
+    A.card + P.card
+'Project.Structural.Geometry.dictionary_resident_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.strict_trap_iff : ∀ {m n b : ℕ},
+  2 ≤ n →
+    n < m →
+      b < n →
+        ∀ {price : ℝ},
+          0 < price →
+            ((∀ (A : Finset (Fin m)) (P : Finset (Fin n)),
+                P.card ≤ b →
+                  A ≠ Finset.univ ∨ P ≠ ∅ →
+                    Project.Structural.Geometry.objective price Finset.univ ∅ <
+                      Project.Structural.Geometry.objective price A P) ↔
+              price < Project.Structural.threshold ↑m ↑n ↑b)
+'Project.Structural.Geometry.strict_trap_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.residentEnergy_pair : ∀ {m n : ℕ} (A : Finset (Fin m)) (P : Finset (Fin n))
+  (w : Fin m ⊕ Fin n → ℝ),
+  Project.Structural.Geometry.residentEnergy (Project.Structural.Geometry.resident A P) w =
+    Project.Structural.Geometry.unitEnergy A P (fun i => w (Sum.inl i)) fun j => w (Sum.inr j)
+'Project.Structural.Geometry.residentEnergy_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.residentEnergy_eq : ∀ {m n : ℕ} (S : Finset (Fin m ⊕ Fin n)) (w : Fin m ⊕ Fin n → ℝ),
+  Project.Structural.Geometry.residentEnergy S w =
+    Project.Structural.Geometry.unitEnergy S.toLeft S.toRight (fun i => w (Sum.inl i)) fun j => w (Sum.inr j)
+'Project.Structural.Geometry.residentEnergy_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.arbitrary_resident_minimum : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (S : Finset (Fin m ⊕ Fin n)),
+        ∃ w,
+          Project.Structural.Geometry.residentEnergy S w =
+              Project.Structural.mixedRisk ↑m ↑n ↑S.toLeft.card ↑S.toRight.card ∧
+            ∀ (w' : Fin m ⊕ Fin n → ℝ),
+              Project.Structural.Geometry.residentEnergy S w ≤ Project.Structural.Geometry.residentEnergy S w'
+'Project.Structural.Geometry.arbitrary_resident_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.residentObjective_eq : ∀ {m n : ℕ} (price : ℝ) (S : Finset (Fin m ⊕ Fin n)),
+  Project.Structural.Geometry.residentObjective price S = Project.Structural.Geometry.objective price S.toLeft S.toRight
+'Project.Structural.Geometry.residentObjective_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.residentObjective_pair : ∀ {m n : ℕ} (price : ℝ) (A : Finset (Fin m)) (P : Finset (Fin n)),
+  Project.Structural.Geometry.residentObjective price (Project.Structural.Geometry.resident A P) =
+    Project.Structural.Geometry.objective price A P
+'Project.Structural.Geometry.residentObjective_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.arbitrary_resident_strict_trap : ∀ {m n b : ℕ},
+  2 ≤ n →
+    n < m →
+      b < n →
+        ∀ {price : ℝ},
+          0 < price →
+            price < Project.Structural.threshold ↑m ↑n ↑b →
+              ∀ (S : Finset (Fin m ⊕ Fin n)),
+                S.toRight.card ≤ b →
+                  S ≠ Project.Structural.Geometry.resident Finset.univ ∅ →
+                    Project.Structural.Geometry.residentObjective price
+                        (Project.Structural.Geometry.resident Finset.univ ∅) <
+                      Project.Structural.Geometry.residentObjective price S
+'Project.Structural.Geometry.arbitrary_resident_strict_trap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.arbitrary_resident_compact_unique : ∀ {m n : ℕ},
+  2 ≤ n →
+    n < m →
+      ∀ {price : ℝ},
+        0 < price →
+          price < ↑m / ↑n →
+            ∀ (S : Finset (Fin m ⊕ Fin n)),
+              S ≠ Project.Structural.Geometry.resident ∅ Finset.univ →
+                Project.Structural.Geometry.residentObjective price
+                    (Project.Structural.Geometry.resident ∅ Finset.univ) <
+                  Project.Structural.Geometry.residentObjective price S
+'Project.Structural.Geometry.arbitrary_resident_compact_unique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Project.Structural.Geometry.resident_width_ratio : ∀ {m n : ℕ},
+  ↑(Project.Structural.Geometry.resident Finset.univ ∅).card /
+      ↑(Project.Structural.Geometry.resident ∅ Finset.univ).card =
+    ↑m / ↑n
+'Project.Structural.Geometry.resident_width_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.residentObjective_eq_infimum : ∀ {m n : ℕ},
+  0 < m →
+    0 < n →
+      ∀ (price : ℝ) (S : Finset (Fin m ⊕ Fin n)),
+        Project.Structural.Geometry.residentObjective price S =
+          sInf {r | ∃ w, Project.Structural.Geometry.residentEnergy S w = r} + price * ↑S.card
+'Project.Structural.Geometry.residentObjective_eq_infimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.threshold_le_one : ∀ {m n b : ℕ},
+  2 ≤ n → n < m → b < n → Project.Structural.threshold ↑m ↑n ↑b ≤ 1
+'Project.Structural.Geometry.threshold_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.compact_unique_in_strict_trap : ∀ {m n b : ℕ},
+  2 ≤ n →
+    n < m →
+      b < n →
+        ∀ {price : ℝ},
+          0 < price →
+            price < Project.Structural.threshold ↑m ↑n ↑b →
+              ∀ (S : Finset (Fin m ⊕ Fin n)),
+                S ≠ Project.Structural.Geometry.resident ∅ Finset.univ →
+                  Project.Structural.Geometry.residentObjective price
+                      (Project.Structural.Geometry.resident ∅ Finset.univ) <
+                    Project.Structural.Geometry.residentObjective price S
+'Project.Structural.Geometry.compact_unique_in_strict_trap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Project.Structural.Geometry.arbitrary_resident_strict_trap_iff : ∀ {m n b : ℕ},
+  2 ≤ n →
+    n < m →
+      b < n →
+        ∀ {price : ℝ},
+          0 < price →
+            ((∀ (S : Finset (Fin m ⊕ Fin n)),
+                S.toRight.card ≤ b →
+                  S ≠ Project.Structural.Geometry.resident Finset.univ ∅ →
+                    Project.Structural.Geometry.residentObjective price
+                        (Project.Structural.Geometry.resident Finset.univ ∅) <
+                      Project.Structural.Geometry.residentObjective price S) ↔
+              price < Project.Structural.threshold ↑m ↑n ↑b)
+'Project.Structural.Geometry.arbitrary_resident_strict_trap_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,53 @@
+--- frozen_v8/attempts.py
++++ delta/attempts.py
+@@ -617,17 +617,17 @@
+             raise AttemptBlocked('owned process handle belongs to another supervisor')
+         return self._proc
+ 
+-    def spawn(self, command, env=None):
++    def spawn(self, command, env=None, *, cwd=None):
+         if self._spawn_attempted:
+             raise AttemptBlocked('single child start already used')
+         self._spawn_attempted = True
+         try:
+-            return self._spawn_once(command, env)
++            return self._spawn_once(command, env, cwd=cwd)
+         except BaseException:
+             self._start_failed = True
+             raise
+ 
+-    def _spawn_once(self, command, env):
++    def _spawn_once(self, command, env, *, cwd=None):
+         self._live()
+         if list(command) != self.spec['command']:
+             raise AttemptBlocked('exact command mismatch')
+@@ -655,7 +655,7 @@
+                 raise AttemptBlocked('handoff write incomplete')
+             _close(write_fd); write_fd = None
+             child_env['ADAPTER_ATTEMPT_FD'] = str(read_fd)
+-            self._proc = self._process_factory(list(command), env=child_env, stdout=subprocess.PIPE,
++            self._proc = self._process_factory(list(command), env=child_env, cwd=cwd, stdout=subprocess.PIPE,
+                 stderr=subprocess.STDOUT, start_new_session=False, pass_fds=(read_fd, *extra_fds))
+             # E08 outside anchor owns this inherited group; retain actual Popen.
+             if os.getpgid(self._proc.pid) != os.getpgrp():
+--- frozen_v8/real_driver.py
++++ delta/real_driver.py
+@@ -38,7 +38,8 @@
+     aggregate = root/'attempt'
+     environment = dict(expected, ADAPTER_AGGREGATE_ROOT=str(aggregate))
+     command = resolved_command(a,'numeric',admission_path,admission_sha256,'')
+-    configure_worker(tree, allowed_subprocess=dict(argv=command,cwd=str(aggregate/'session'),environment=environment))
++    numeric_cwd = str(aggregate/'session')
++    configure_worker(tree, allowed_subprocess=dict(argv=command,cwd=numeric_cwd,environment=environment))
+     os.environ['ADAPTER_AGGREGATE_ROOT'] = str(aggregate)
+     verify_environment(environment, 'E15.W.before_numeric_spawn')
+     budget = AggregateBudget(aggregate)
+@@ -53,7 +54,7 @@
+         source_freeze_path=spec_pin['path'],source_freeze_sha256=spec_pin['sha256'],aggregate_root=str(aggregate),
+         runtime_admission_path=str(admission_path),runtime_admission_sha256=admission_sha256)
+     supervisor = Supervisor.reserve(aggregate/'session',spec,budget,check=check)
+-    process = supervisor.spawn(command)
++    process = supervisor.spawn(command, cwd=numeric_cwd)
+     began = time.monotonic_ns(); selector = selectors.DefaultSelector(); console = 0
+     failure = None
+     try:
