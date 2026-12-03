@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from time import sleep
 from urllib.parse import quote
 
 
@@ -37,10 +38,16 @@ DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 CHUNK = 1024 * 1024
 FORMAT = "workspace-assets-v1"
 SHA = re.compile(r"[0-9a-f]{64}")
+# Total backoff is five minutes. Sleeping never substitutes for a fresh API read.
+ASSET_POLL_DELAYS = (1, 2, 4, 8, 15) + (30,) * 9
 
 
 class AssetError(Exception):
     pass
+
+
+class AssetPending(AssetError):
+    """The remote upload could not yet be verified. The command can be retried."""
 
 
 def require(ok, message):
@@ -347,20 +354,39 @@ class Releases:
                         "--title",tag,"--notes","Content-addressed workspace artifacts. The checked-in portable manifest records the hashes and restore paths."],check=True)
         require(self.assets(tag,refresh=True) is not None, f"Release {tag} is unavailable after creation")
 
-    def present(self,r,refresh=False):
-        assets=self.assets(r["tag"],refresh)
-        actual=assets.get(r["name"]) if assets is not None else None
-        if actual is None:
-            return False
-        require(actual.get("state")=="uploaded" and actual.get("size")==r["size"]
-                and actual.get("digest")=="sha256:"+r["sha256"],
-                f"Remote asset digest, size or upload state differs: {r['tag']}/{r['name']}")
-        return True
+    def present(self, r, refresh=False, await_visibility=False):
+        name, tag = r["name"], r["tag"]
+        location = f"{tag}/{name}"
+        delays = iter(ASSET_POLL_DELAYS)
+        while True:
+            assets = self.assets(tag, refresh=refresh)
+            actual = (assets or {}).get(name)
+            if actual is None and not await_visibility:
+                return False
+            state = actual.get("state") if actual is not None else None
+            digest = actual.get("digest") if actual is not None else None
+            size = actual.get("size") if actual is not None else None
+            if state == "uploaded" and digest and size is not None:
+                require(digest == "sha256:" + r["sha256"] and size == r["size"],
+                        f"Final remote asset digest or size differs: {location} (digest={digest}, bytes={size})")
+                return True
+            if actual is not None:
+                require(state in ("open", "starter", "uploading", "processing", "pending", "uploaded"),
+                        f"Unexpected remote upload state {state!r}: {location}")
+            # An in-flight asset may temporarily disappear from a paginated listing.
+            await_visibility = True
+            delay = next(delays, None)
+            if delay is None:
+                raise AssetPending(f"Timed out waiting for final GitHub metadata for {location} "
+                                   f"(state={state!r}, bytes={size!r}, digest={digest!r}). "
+                                   "Retry this command after the upload settles.")
+            sleep(delay)
+            refresh = True
 
     def upload(self,r,file):
         result=subprocess.run(["gh","release","upload",r["tag"],str(file),"--repo",self.repo])
         # A concurrent upload, or a connection failure after acceptance, can still have succeeded.
-        require(self.present(r,refresh=True),
+        require(self.present(r,refresh=True,await_visibility=result.returncode == 0),
                 f"Upload did not produce the expected remote asset (gh exit {result.returncode}): {r['name']}")
 
     def download(self,r,directory):
@@ -589,6 +615,9 @@ def main(argv=None):
 if __name__=="__main__":
     try:
         main()
+    except AssetPending as exc:
+        print(f"workspace_assets: {exc}",file=sys.stderr)
+        sys.exit(75)
     except (AssetError, OSError, KeyError, ValueError, tarfile.TarError, subprocess.CalledProcessError) as exc:
         print(f"workspace_assets: {exc}",file=sys.stderr)
         sys.exit(1)
