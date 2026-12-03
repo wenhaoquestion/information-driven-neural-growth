@@ -4,6 +4,8 @@ A normal clone contains the research code, manuscripts, agent handoffs, and comp
 
 ## Restore on another computer
 
+Use `main` for the current working tree or `workspace-import-20261203` for the exact original import. The separate `workspace-data-20261203` tag was created early in the transfer to hold the downloads.
+
 Install Python 3.12 or newer, Git and the GitHub CLI (`gh`). Use `gh auth login` with an account that has access. This also works if the owner subsequently makes the repository private. Run the following from the root of the clone. The helper uses the Python standard library. Scientific numerical dependencies are needed for later research runs.
 
 ```sh

@@ -38,7 +38,7 @@ The specialist pause receipts were written after the last lead heartbeat. All fo
    .venv/bin/python -m pip install -r requirements.txt
    ```
 
-4. Check `git branch -a`, the latest commits and the shared status for pending specialist work. Desktop chats and scheduled automations are local to their original environment. Designate one lead and one owner for the real trial clock across computers. A fresh clone reads the pause state from the repository. With an explicit resume, record the change in STATUS and have the lead reconcile open commitments before starting another run.
+4. Check `git branch -a`, the latest commits and the shared status for pending specialist work. A Git clone carries the files and commit history. If the original desktop chats are unavailable, give the versioned role prompts to new agents. Scheduler state and live processes belong to their host. Designate one lead and one owner for the real trial clock across computers. A fresh clone reads the pause state from the repository. With an explicit resume, record the change in STATUS and have the lead reconcile open commitments before starting another run.
 
 ## How to carry work forward
 
