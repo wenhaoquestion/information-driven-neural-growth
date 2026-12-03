@@ -11,6 +11,8 @@ A research archive spanning mathematical limits, controlled synthetic learning s
 
 ## Start here
 
+For ongoing model research on any computer, read [START_HERE.md](START_HERE.md). It links the live checkpoint, agent prompts, data recovery and Git workflow. The original mathematical workspace has its own [overview](WORKSPACE_OVERVIEW.md).
+
 - [Paper catalogue](docs/PAPERS.md): English PDFs and complete LaTeX, organized by question and stage.
 - [Research map and current conclusions](docs/RESEARCH_MAP.md): what later stages settle, what earlier findings remain, and what is still open.
 - [Reproduce and audit](docs/REPRODUCING.md): clean builds, checks of saved evidence, and separately identified full experiments.

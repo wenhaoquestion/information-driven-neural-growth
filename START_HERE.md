@@ -1,0 +1,45 @@
+# Continue the self-growing model research
+
+Open this repository in Codex and say **“Read START_HERE.md and report the current checkpoint.”** If you want to resume scientific work, say **“Resume the research from START_HERE.md. Run theory and practical work in parallel, verify the result independently, and push each checkpoint.”**
+
+## Where to pick up
+
+The owner paused the research during **Round 27**. The last completed synthesis is Round 26. Round 27 asks whether learning to allocate a fixed loss allowance across hours improves real forecasts. The fixed bank remains the prospective comparator for Jersey City. The current decision, pending evidence, and dated trial action live in the [shared research status](research/growth_coordination_20261120/STATUS.md). Read the [Round 27 brief](research/growth_coordination_20261120/round_27/BRIEF.md) and [prototype pause checkpoint](research/growth_coordination_20261120/round_27/prototype/PAUSE_CHECKPOINT.md) before assigning work. Check which artifacts were actually sealed or completed around the pause. Mere presence of an output file is insufficient to mark a round complete.
+
+| What you want | Start here |
+|---|---|
+| Understand the original mathematical problem and papers | [Workspace overview](WORKSPACE_OVERVIEW.md) and [paper catalogue](docs/PAPERS.md) |
+| Find the latest model decision and unfinished checks | [STATUS.md](research/growth_coordination_20261120/STATUS.md) and the latest dated round brief |
+| Run a practical forecast from an existing fitted model | [Forecast application](research/continuation_20261120/application/shared_offset/README.md) |
+| Confirm when a real trial forecast can be issued or scored | [Prospective issuance schedule](research/growth_coordination_20261120/round_05/ISSUANCE.md) |
+| Coordinate agents across machines | [Agent instructions](AGENTS.md) and [copyable prompts](AGENT_PROMPTS.md) |
+| Recover archived evidence or check upload coverage | [Workspace transfer and verification](portable/README.md) |
+
+## Start on a new computer
+
+1. Clone the repository and open the clone as a Codex project. If a checkout already exists, inspect its changes and branch before pulling. On a clean main branch, use the following commands.
+
+   ```sh
+   git clone https://github.com/wenhaoquestion/information-driven-neural-growth.git
+   cd information-driven-neural-growth
+   git status --short --branch
+   git log -8 --oneline --decorate
+   ```
+
+2. The documents and code are readable directly from Git. Recover required large evidence using the [transfer instructions](portable/README.md). A hash receipt is sufficient for identifying a missing artifact. Reproducing its numerical result requires the original bytes or a separately recorded regeneration.
+3. For the Python research environment, use Python 3.12 and install the [recorded dependencies](requirements.txt). On macOS or Linux, use the commands below. On Windows use `py -3.12 -m venv .venv` and `.venv\Scripts\python.exe` for the second command. Lean and TeX are needed only for their respective lines. The [Lean toolchain](formal_verification_20261011/lean/lean-toolchain) and [Lake manifest](formal_verification_20261011/lean/lake-manifest.json) record the formal project's versions.
+
+   ```sh
+   python3.12 -m venv .venv
+   .venv/bin/python -m pip install -r requirements.txt
+   ```
+
+4. Check `git branch -a`, the latest commits and the shared status for pending specialist work. Desktop chats and scheduled automations are local to their original environment. Designate one lead and one owner for the real trial clock across computers. A fresh clone reads the pause state from the repository. With an explicit resume, record the change in STATUS and have the lead reconcile open commitments before starting another run.
+
+## How to carry work forward
+
+At an active checkpoint, give the theory agent an explicit claim to prove or refute. Give a practical agent a matched, costed experiment or a chronological field test, and give the verifier a separate path to the decisive evidence. Record at least one competing explanation, including circumstances in which a simpler model wins. Design, results, negative findings, costs and remaining evidence belong in versioned files. [Role prompts](AGENT_PROMPTS.md)
+
+For each meaningful step, stage the files explicitly, inspect the staged diff, run the appropriate check, commit and push the branch to this repository. Record the verification and any remaining dependency in the commit body or round note. Confirm the remote branch has that commit before handing off. Integrate reviewed specialist commits into main so another computer can resume from one place. Read `git log --oneline --decorate --graph --all` for the sequence and `git show <commit>` for a change.
+
+Update **this file** when the entry point, setup or handoff changes. Update **STATUS.md** when research advances, pauses or resumes. The owner can use the start prompt above from any computer.
