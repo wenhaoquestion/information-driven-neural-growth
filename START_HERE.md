@@ -1,6 +1,8 @@
 # Continue the self-growing model research
 
-**December 28, 2026 · Offline work only.** The owner resumed Round 27 for theory, synthetic tests and checks of released evidence. Start with the [offline handoff](research/growth_coordination_20261120/round_27/offline_20261228/README.md) and [current scope](research/growth_coordination_20261120/STATUS.md). The controlled assessor, new field runs, live forecasts, settlement and recurring checks remain paused.
+**December 28, 2026 · Offline research is active.** Start with the [research mandate](RESEARCH_TASK_EN.md), [portfolio and evidence](research/growth_coordination_20261120/round_27/offline_20261228/README.md) and [owner scope](research/growth_coordination_20261120/STATUS.md). Ask what a learner can observe that justifies paying to change its structure. The original proposals and Round 27 are hypotheses. Independent theory, experiments and counterexamples can take other paths.
+
+The owner authorized theory, synthetic tests, verification of released results, literature searches, public dataset downloads and shared computing resources. Leave unfinished assessment, new Round 27 field runs, live forecasting, settlement and recurring checks paused. Keep unreleased data out of reach. Project GitHub collaboration is authorized. No merges, purchases or other external messages.
 
 For a new agent session, ask “Read START_HERE.md and STATUS.md. Report the authorized scope, the open issues and the evidence needed for the next review.” Follow the latest owner instruction before claiming work.
 
@@ -40,12 +42,12 @@ The lead status incorporates the specialist receipts that arrived at the pause. 
    .venv/bin/python -m pip install -r requirements.txt
    ```
 
-4. Check `git branch -a`, the latest commits and the shared status for pending specialist work. A Git clone carries the files and commit history. If the original desktop chats are unavailable, give the versioned role prompts to new agents. Scheduler state and live processes belong to their host. Designate one lead and one owner for the real trial clock across computers. A fresh clone reads the pause state from the repository. With an explicit resume, record the change in STATUS and have the lead reconcile open commitments before starting another run.
+4. Check `git branch -a`, the latest commits and the shared status for pending specialist work. A Git clone carries the files and commit history. If the original desktop chats are unavailable, give the versioned role prompts to new agents. Scheduler state and live processes belong to their host. Designate one lead and one owner for the real trial clock across computers. Read the dated scope in STATUS on the assigned branch. Record any further owner change there and reconcile open commitments before starting newly authorized work.
 
 ## How to carry work forward
 
 At an active checkpoint, give the theory agent an explicit claim to prove or refute. Give a practical agent a matched, costed experiment or a chronological field test, and give the verifier a separate path to the decisive evidence. Record at least one competing explanation, including circumstances in which a simpler model wins. Design, results, negative findings, costs and remaining evidence belong in versioned files. [Role prompts](AGENT_PROMPTS.md)
 
-For each meaningful step, stage the files explicitly, inspect the staged diff, run the appropriate check, commit and push the branch to this repository. Record the verification and any remaining dependency in the commit body or round note. Confirm the remote branch has that commit before handing off. Integrate reviewed specialist commits into main so another computer can resume from one place. Read `git log --oneline --decorate --graph --all` for the sequence and `git show <commit>` for a change.
+For each meaningful step, stage the files explicitly, inspect the staged diff, run the appropriate check, commit and push the branch to this repository. Record the verification and any remaining dependency in the commit body or round note. Confirm the remote branch has that commit before handing off. Leave any merge to a separately authorized integrator. Read `git log --oneline --decorate --graph --all` for the sequence and `git show <commit>` for a change.
 
 Update **this file** when the entry point, setup or handoff changes. Update **STATUS.md** when research advances, pauses or resumes. The owner can use the start prompt above from any computer.
