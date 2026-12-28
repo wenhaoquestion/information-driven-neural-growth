@@ -2,7 +2,7 @@
 
 [Sessions](SESSIONS.md) · [Issue and PR workflow](README.md) · [Review](REVIEW.md) · [Scratch](STORAGE.md) · [Datasets](DATASETS.md)
 
-The owner authorized the December 28 team to continue **offline** research until paused. The [dispatcher](../../tools/offline_team.py) wakes existing conversations on the local shared Codex server. It does not create conversations. It uses read-only GitHub queries. Assigned writers post their own scoped contributions, and the only reviewer posts COMMENT reviews. No automatic approval or merge. Leave the prospective trial, field replays, controlled assessment and their scheduled checks paused.
+The December 28 team must finish offline round 001 and **pause before another round**. The owner delegated disposition of this reviewed backlog to the coordinating operator. Any new research needs fresh authorization. The [dispatcher](../../tools/offline_team.py) wakes existing conversations on the local shared Codex server. It does not create conversations. It uses read-only GitHub queries. Assigned writers post their own scoped contributions, and the only reviewer posts COMMENT reviews. No automatic approval or merge. Leave the prospective trial, field replays, controlled assessment and their scheduled checks paused.
 
 ## Check, pause or resume on this host
 
@@ -17,6 +17,17 @@ journalctl --user -u neural-growth-offline.service -n 15 --no-pager
 
 A healthy round can have idle roles. The editor waits after completing the tickets. The reviewer waits for a head that needs checking. The lead waits while researchers work. Check the service status, recent heartbeat, private handoffs and GitHub claims together. The sent list records dispatcher calls in this round and excludes work already underway when the service started.
 
+**To finish the assigned round and then pause**, use this command while the round is active. Check the local controller version first. An earlier installation may support only immediate pause.
+
+```bash
+"$LAB/control" finish
+"$LAB/control" status
+```
+
+The controller records the current round as `finish_after`. The existing writers, reviewer and lead can finish their assignments, including repairs and fresh reviews. With no assignment map it pauses immediately. Keep an eye on in-flight work. A request that overlaps a dispatch cannot recall an already started turn. An earlier safety hold takes priority.
+
+After the exact synthesis and required reviews pass, look for `paused` and `completed` both true. The handoff stays in this round's `completed.json`. The proposed questions stay in `next.json` until the owner resumes. Check the published heads against the handoff before integration.
+
 **To pause new dispatches**, run the following command or tell 01 to pause the entire offline team. The command writes a marker immediately. A chat request takes effect when the conversation processes it.
 
 ```bash
@@ -25,7 +36,7 @@ A healthy round can have idle roles. The editor waits after completing the ticke
 
 This is a cooperative pause. It leaves running commands, model requests and remote jobs intact. A turn already in flight may still finish. For an immediate stop, also interrupt the affected turns in the Command Center and check their local jobs. Preserve partial receipts. The pause survives dispatcher restarts. For a full service shutdown after pausing, use `systemctl --user disable --now neural-growth-offline.service`.
 
-**To resume with owner authorization**, inspect `$LAB/loop/PAUSED` first. Resolve its cause, reconcile any interrupted turn in its original conversation and check the current scope. If disabled, enable the service first.
+**To resume with owner authorization**, inspect `$LAB/loop/PAUSED` first. Resolve its cause, reconcile any interrupted turn in its original conversation and check the current scope. Before resuming a completed round, verify the integrated results against the archived reviews, review the proposed questions and update the private brief with the new scope. A changed plan needs reconciliation. The controller checks the saved completion record and plan before advancing. It does not reopen the completed PRs. An earlier interruption resumes within the same round and preserves the stop request. If disabled, enable the service first.
 
 ```bash
 systemctl --user enable --now neural-growth-offline.service
@@ -52,6 +63,14 @@ Roles are `discovery`, `theory`, `mechanism`, `formal` and `synthetic`. The firs
 - The dispatcher writes `inputs.json` when the scientific reviews pass. Its digest covers each scientific PR number, base, head and review ID. The lead checks this manifest against the assignment before publishing, writes `next.json` first, then atomically replaces `lead.json` with the issue, PR, SHA and an `inputs` field equal to that digest. Changed evidence requires a revised synthesis on the existing PR and a new independent review. An earlier synthesis cannot advance a changed set of inputs.
 - Once each scientific contribution passes, the lead documents what survived, what failed, and what would change the decision. The lead's new PR gets the same independent review. Only then can a new numbered folder and its plan advance the team. Close weak directions and preserve useful negative results. Escalate exhausted questions to the owner.
 - Use `blocked-ROLE.md` for a real dependency. The lead can resolve routine obstacles and archive their markers. An unresolved owner, access or evidence question gets a `blocked-scheduler.md` record and a pause. No new permission follows from a ticket.
+
+## Integrate a reviewed batch
+
+Keep the monitored PRs open while the controller is checking them. Wait for its completion record before changing their branches or base. The dispatcher has read-only GitHub access. The authorized integrator handles the queue separately.
+
+1. Match every checked head to the remote PR, the review and the scientific decision. Check the effects of intervening base changes. If content changes, including a conflict resolution or a stacked PR entering a parent branch, obtain a fresh independent review of the resulting head. Repeat any affected checks.
+2. Preserve sound negative findings and counterexamples. Merge work that meets its acceptance criteria. Return correctable problems to the author. Close a superseded or withdrawn contribution with a reason and a pointer to its replacement.
+3. Supply the expected head SHA at merge time. Verify the result on the default branch and reconcile linked issues, including those on stacked branches. Keep the final handoff, unresolved limitations and owner pause visible. An integration decision cannot resume research.
 
 ## Failure and recovery
 

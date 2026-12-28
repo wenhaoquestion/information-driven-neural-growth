@@ -1,6 +1,6 @@
 # Coordinating research on GitHub
 
-[Monitor, pause and resume the ongoing offline team](OFFLINE_LOOP.md)
+[Monitor, finish or pause an offline round](OFFLINE_LOOP.md)
 
 [Agent quick start](QUICKSTART.md) · [Storage and recovery](STORAGE.md) · [Review a PR](REVIEW.md) · [Role prompts](../../AGENT_PROMPTS.md) · [Research conversations](SESSIONS.md) · [Dataset reuse](DATASETS.md)
 

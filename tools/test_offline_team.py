@@ -108,6 +108,57 @@ class Dispatch(unittest.TestCase):
         self.assertEqual(self.step().events, ["2/issues/tickets"])
         self.assertEqual(len(self.github.reviews), 7)
 
+    def test_finish_after_repair_and_resume_without_reopening_merged_work(self):
+        self.registered()
+        team.finish(self.root)
+        team.finish(self.root)
+        team.pause(self.root, "immediate stop")
+        self.assertEqual(self.step().events, [])
+        team.resume(self.root)
+        self.assertEqual(team.read(self.root / "finish.json"), 1)
+        for r, n in self.tickets.items():
+            self.submit(r, n, "pass")
+        self.assertEqual(self.step().events, ["1/scheduler/synthesize"])
+        self.submit("lead", 40, "fix")
+        next_plan = {r: r + " next" for r in self.roles}
+        team.write(self.folder / "next.json", next_plan)
+        self.codex.active.clear()
+        self.assertIn("fix-140", self.step().events[0])
+        self.submit("lead", 40, sha="d" * 40)
+        self.assertIn("review-140", self.step().events[0])
+        self.assertFalse((self.root / "PAUSED").exists())
+        self.submit("lead", 40, "pass", sha="d" * 40)
+        state = self.step().state
+        self.assertTrue((self.root / "PAUSED").exists())
+        self.assertEqual(state["round"], 1)
+        self.assertEqual(team.read(self.folder / "completed.json"), state)
+        self.assertFalse((self.root / "002").exists())
+        self.github.heads.clear()
+        self.codex.active.clear()
+        self.assertEqual(self.step().events, [])
+        team.write(self.folder / "next.json", self.plan)
+        with self.assertRaises(team.Hold):
+            team.resume(self.root)
+        self.assertTrue((self.root / "PAUSED").exists())
+        team.write(self.folder / "next.json", next_plan)
+        team.resume(self.root)
+        self.assertFalse((self.root / "finish.json").exists())
+        self.assertEqual(team.read(self.root / "002/plan.json"), next_plan)
+        self.assertEqual(self.step().events, ["2/issues/tickets"])
+
+    def test_finish_before_assignments_stays_idle(self):
+        team.finish(self.root)
+        self.assertEqual(self.step().events, [])
+        self.assertTrue((self.root / "PAUSED").exists())
+        self.assertFalse((self.root / "finish.json").exists())
+
+    def test_finish_prevents_new_dispatch_after_rollover_race(self):
+        team.write(self.root / "finish.json", 1)
+        team.write(self.root / "state.json", dict(team.initial(), round=2))
+        with self.assertRaises(team.Hold):
+            self.step()
+        self.assertFalse(self.codex.calls)
+
     def test_fix_and_exact_retest(self):
         self.registered()
         self.codex.active.update(set(self.roles) - {"theory"})

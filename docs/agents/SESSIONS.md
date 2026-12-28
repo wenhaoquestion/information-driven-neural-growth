@@ -1,6 +1,6 @@
 # Run independent research conversations
 
-[Monitor, pause and resume the ongoing offline team](OFFLINE_LOOP.md)
+[Monitor, finish or pause an offline round](OFFLINE_LOOP.md)
 
 Start from the [research mandate](../../RESEARCH_TASK_EN.md). What can a learner observe that tells it which structural change is worth paying for? Treat old designs as hypotheses. A new team should have room to change the question, disprove a proposal and find a better fixed model.
 
@@ -19,7 +19,7 @@ Open the Codex Command Center on the same host and account with `codex agents`. 
 | formal | Look for a gap in a proof, formalize a tractable claim or independently replicate it | A buildable proof with assumptions and axioms, or a precise replication report |
 | synthetic | Stress the most fragile premise with a controlled shift | Frozen design, threshold or failure case and a runnable check |
 
-For this team, the owner authorized offline research and project GitHub collaboration. Keep live predictions, settlement, recurring checks and unfinished controlled assessments paused. See [the scheduler assignment](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/7). Reconfirm the latest owner instruction and [status](../../research/growth_coordination_20261120/STATUS.md) each time. A copied brief conveys no new permission.
+The current authorization ends with offline round 001 and its reviewed backlog. Pause before any new research. Keep live predictions, settlement, recurring checks and unfinished controlled assessments paused. See [the scheduler assignment](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/7). Reconfirm the latest owner instruction and [status](../../research/growth_coordination_20261120/STATUS.md) each time. A copied brief conveys no new permission.
 
 On the original host, after [configuring scratch](STORAGE.md), inspect the private handoffs. Keep IDs and absolute paths local.
 

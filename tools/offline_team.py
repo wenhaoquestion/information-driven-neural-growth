@@ -231,6 +231,9 @@ class Loop:
         try:
             self.codex.refresh()
             ready = self.codex.ready(role) and not (self.root / "PAUSED").exists()
+            limit = read(self.root / "finish.json")
+            if limit is not None and (self.round != limit or role == "issues"):
+                ready = False
         finally:
             if not ready:
                 if record:
@@ -300,11 +303,19 @@ class Loop:
                       "If the head should stand, document your evidence and flag a blocker for 01.")
             return False
         self.state["accepted"][role] = dict(pr=pr, sha=sha, base=base_sha, review=rid)
+        if role == "lead":
+            self.state["accepted"][role]["issue"] = n
         return True
 
     def tick(self):
         if (self.root / "PAUSED").exists():
             return
+        if "parked_plan" in self.state:
+            raise Hold("Completed round awaits explicit owner resumption")
+        limit = read(self.root / "finish.json")
+        if limit is not None:
+            check(limit == self.round and (self.folder / "issues.json").is_file(),
+                  "No new assignments after the requested stopping point")
         blocks = sorted(self.folder.glob("blocked-*.md"))
         if blocks:
             check(not any(p.name == "blocked-scheduler.md" for p in blocks),
@@ -401,7 +412,8 @@ class Loop:
                       f"sha and an inputs field equal to {digest}. "
                       "Both go in this round folder. Keep the five roles independent and pursue competing "
                       "directions. If no meaningful research remains, record a blocker instead of churning. "
-                      "Do not dispatch sessions. The controller starts the next round after review.")
+                      "Do not dispatch sessions. If finish.json exists, document the stop and keep "
+                      "the next questions as dormant handoff notes only.")
             return
         check(valid_plan(next_plan) and not set(plan.values()).intersection(next_plan.values()),
               "Next plan missing or repeated")
@@ -414,13 +426,56 @@ class Loop:
             check((self.folder / "operations.json").is_file(), "Supply missing operations receipt")
             return
         check(not (self.root / "PAUSED").exists(), "Owner pause")
-        dest = self.root / f"{self.round + 1:03}"
-        dest.mkdir(exist_ok=True)
-        check(read(dest / "plan.json", next_plan) == next_plan, "Different next plan exists")
-        write(dest / "plan.json", next_plan)
+        limit = read(self.root / "finish.json")
+        if limit is not None:
+            check(limit == self.round, "Reconcile the requested stopping point")
+            self.state["parked_plan"] = next_plan
+            write(self.folder / "completed.json", self.state)
+            self.save()
+            pause(self.root, f"Owner pause after completed offline round {self.round:03}")
+            return
         write(self.folder / "completed.json", self.state)
-        self.state = dict(initial(), round=self.round + 1,
-                          seen=self.state["seen"] + list(tickets.values()) + [n])
+        self.state = advance(self.root, self.state, next_plan)
+
+
+def advance(root, state, plan):
+    dest = root / f"{state['round'] + 1:03}"
+    dest.mkdir(exist_ok=True)
+    check(read(dest / "plan.json", plan) == plan, "Different next plan exists")
+    write(dest / "plan.json", plan)
+    seen = state["seen"] + list(state["tickets"].values()) + [state["accepted"]["lead"]["issue"]]
+    return dict(initial(), round=state["round"] + 1, seen=seen)
+
+
+def finish(root):
+    current = read(root / "state.json", initial())["round"]
+    if not (root / f"{current:03}" / "issues.json").is_file():
+        pause(root, "Owner pause before assignments")
+        return
+    limit = root / "finish.json"
+    check(read(limit, current) == current, "Reconcile existing stopping point")
+    write(limit, current)
+
+
+def resume(root):
+    marker = root / "PAUSED"
+    if not marker.exists():
+        return
+    path = root / "state.json"
+    state = read(path, initial())
+    limit = root / "finish.json"
+    if "parked_plan" in state:
+        folder = root / f"{state['round']:03}"
+        plan = state["parked_plan"]
+        check(read(limit) == state["round"] and read(folder / "completed.json") == state
+              and valid_plan(plan) and read(folder / "next.json") == plan,
+              "Reconcile completed handoff before resuming")
+        state = advance(root, state, plan)
+        write(path, state)
+    # An earlier safety pause must not cancel a pending round-end stop.
+    if read(limit) is not None and read(limit) < state["round"]:
+        limit.unlink()
+    marker.unlink(missing_ok=True)
 
 
 def pause(root, reason):
@@ -475,7 +530,7 @@ def run(lab):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lab", required=True, type=Path)
-    parser.add_argument("action", choices=["status", "pause", "resume", "pin", "run"],
+    parser.add_argument("action", choices=["status", "pause", "finish", "resume", "pin", "run"],
                         default="status", nargs="?")
     args = parser.parse_args()
     os.umask(0o077)
@@ -488,15 +543,20 @@ def main():
         run(lab)
     elif args.action == "pause":
         pause(root, "Owner pause")
-    elif args.action == "pin":
+    elif args.action in ("pin", "finish", "resume"):
         try:
-            pin(lab)
+            if args.action == "pin":
+                pin(lab)
+            elif args.action == "finish":
+                finish(root)
+            else:
+                resume(root)
         except Hold as e:
             sys.exit(str(e))
-    elif args.action == "resume":
-        marker.unlink(missing_ok=True)
     state = read(root / "state.json", initial())
     print(json.dumps({"paused": marker.exists(), "round": state["round"],
+                      "finish_after": read(root / "finish.json"),
+                      "completed": "parked_plan" in state,
                       "health": read(root / "health.json"), "sent": list(state["sent"]),
                       "accepted": list(state["accepted"])}, indent=2))
     if marker.exists():
