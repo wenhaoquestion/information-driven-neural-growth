@@ -2,7 +2,7 @@
 
 These prompts work in a fresh agent session with a checkout and ordinary Git. The lead can deliver handoffs through the owner or the approved collaboration channel. Start with the shared assignment below and append one role. Replace the bracketed fields. Current authority and the pause are documented in [START_HERE.md](START_HERE.md), [AGENTS.md](AGENTS.md) and [STATUS.md](research/growth_coordination_20261120/STATUS.md).
 
-For a GitHub handoff, include the [issue, writable paths and PR](docs/agents/README.md) with the assignment. Give the checker the [review format](docs/agents/REVIEW.md) and exact commit.
+For a read-only orientation, use the [quick start prompt](docs/agents/QUICKSTART.md). For a GitHub handoff, include the [issue, writable paths and PR](docs/agents/README.md) with the assignment. Give the checker the [review format](docs/agents/REVIEW.md) and exact commit.
 
 ## Shared assignment
 
