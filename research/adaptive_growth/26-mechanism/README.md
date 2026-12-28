@@ -16,6 +16,8 @@ This is a fresh paired synthetic regression problem. The earlier [input gate stu
 
 The table gives comparator minus hard on the nominal law, mean ± three paired seed standard errors. Positive favors hard. Each arm issued 64 deployments of 512 installations with 16 paired service responses each, or 1,048,576 scalar targets. No missing observations. Absolute tie tolerance 1e−12. The descriptive bands condition on the development lock. They offer no joint coverage guarantee.
 
+In the [score summary](evidence/summary.json), `arms.hard.verdict` reads `defeated` under every law. This is the diagonal entry. Subtracting `hard` from itself gives zero on all 64 seeds, and the [scoring rule](experiment.py#L197-L202) counts an all-tie result as a defeat for the claim of strict advantage. The [joint test](experiment.py#L245-L247) uses `METHODS[1:]` to skip `hard`, the [first method](policy.py#L9-L13), and counts only the 15 opponents.
+
 | Comparison | Difference in J | Hard wins / ties / losses | Interpretation |
 |---|---:|---:|---|
 | Never buy with the same rule | +0.008334 ± 0.006153 | 45 / 0 / 19 | Buying selectively helped |
