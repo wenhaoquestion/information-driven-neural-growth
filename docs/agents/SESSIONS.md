@@ -1,5 +1,7 @@
 # Run independent research conversations
 
+[Monitor, pause and resume the ongoing offline team](OFFLINE_LOOP.md)
+
 Start from the [research mandate](../../RESEARCH_TASK_EN.md). What can a learner observe that tells it which structural change is worth paying for? Treat old designs as hypotheses. A new team should have room to change the question, disprove a proposal and find a better fixed model.
 
 ## Find the existing team first
