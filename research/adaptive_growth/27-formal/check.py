@@ -1,5 +1,6 @@
 """Exhaust the decision trees and fixed subsets, using only feasible worlds."""
 
+import sys
 from functools import cache
 from itertools import combinations, product
 
@@ -58,14 +59,22 @@ def predict(widths, fees, t):
     return min(stop, scan), (() if stop <= scan else subset)
 
 
-def panel():
+def compare(rows, end, first, adaptive):
+    if rows is not None:
+        expected = (min(end), adaptive, *first)
+        observed = tuple(map(int, next(rows).split()))
+        assert observed == expected, (observed, expected)
+
+
+def panel(rows):
     for n in range(4):
         cases = saves = ties = 0
         for widths in product(range(4), repeat=n):
             worlds = box(widths)
             for fees in product(range(3), repeat=n):
                 for t in range(-1, sum(widths) + 2):
-                    end, _, adaptive, fixed = solve(worlds, fees, t)
+                    end, first, adaptive, fixed = solve(worlds, fees, t)
+                    compare(rows, end, first, adaptive)
                     value, subset = predict(widths, fees, t)
                     assert adaptive == min(fixed.values()) == fixed[subset] == value, (
                         widths, fees, t, adaptive, fixed, value, subset)
@@ -92,18 +101,29 @@ def boundary():
             assert first[0] == adaptive == 2 and min(fixed.values()) == 3
 
 
-def arithmetic():
+def arithmetic(rows):
     widths, fees = (4, 3, 2), (1, 2, 1)
     for t in (4, 1):
         end, first, adaptive, fixed = solve(box(widths), fees, t)
+        compare(rows, end, first, adaptive)
         value, subset = predict(widths, fees, t)
         assert adaptive == min(fixed.values()) == fixed[subset] == value
         print(f"T={t} keep_edit={end} stop={min(end)} first={first} optimum={adaptive}")
 
 
+def run(rows=None):
+    panel(rows)
+    boundary()
+    arithmetic(rows)
+    if rows is not None:
+        assert next(rows, None) is None
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable Python assertions")
-    panel()
-    boundary()
-    arithmetic()
+    if len(sys.argv) == 1:
+        run()
+    else:
+        with open(sys.argv[1], encoding="ascii") as table:
+            run(table)
