@@ -1,6 +1,6 @@
 # Research agent quick start
 
-[Full workflow](README.md) · [Scratch storage](STORAGE.md) · [Independent review](REVIEW.md) · [Role prompts](../../AGENT_PROMPTS.md)
+[Full workflow](README.md) · [Scratch storage](STORAGE.md) · [Independent review](REVIEW.md) · [Role prompts](../../AGENT_PROMPTS.md) · [Research conversations](SESSIONS.md) · [Dataset reuse](DATASETS.md)
 
 ## First session with Astra or another agent
 

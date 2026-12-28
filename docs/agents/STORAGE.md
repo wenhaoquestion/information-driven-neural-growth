@@ -15,6 +15,11 @@ mkdir -p "$GROWTH_HOME"/{cache,tmp,runs,worktrees}
 export TMPDIR="$GROWTH_HOME/tmp"
 export XDG_CACHE_HOME="$GROWTH_HOME/cache"
 export PIP_CACHE_DIR="$XDG_CACHE_HOME/pip"
+export UV_CACHE_DIR="$XDG_CACHE_HOME/uv"
+export HF_HOME="$XDG_CACHE_HOME/huggingface"
+export HF_HUB_CACHE="$HF_HOME/hub"
+export HF_DATASETS_CACHE="$HF_HOME/datasets"
+export TORCH_HOME="$XDG_CACHE_HOME/torch"
 ```
 
 Only for a new checkout, clone into this directory.
@@ -31,6 +36,8 @@ For an existing checkout, enter its root. An optional shortcut can point to the 
 | `repo/` | Primary checkout and verified released evidence at original relative paths |
 | `worktrees/` | One directory per writer or independent review |
 | `runs/` | New outputs under distinct issue, role and attempt directories |
+| `data/`, `venv-*/` | [Versioned datasets](DATASETS.md) and local environments |
+| `team-*/` | Private [conversation briefs and handoffs](SESSIONS.md) |
 | `cache/`, `tmp/` | Disposable caches and temporary downloads |
 
 A worktree starts without ignored release files. Restore the subset required by its protocol from **that worktree's root**. Allow space for Git, the selected expanded data, one temporary archive per transfer and any optional cache. Check scratch retention locally. A scratch copy alone is insufficient for preserving a new result.

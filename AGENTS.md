@@ -4,7 +4,7 @@ Start with [START_HERE.md](START_HERE.md) for the repository map and [STATUS.md]
 
 Use English for new agent handoffs, GitHub issues, pull requests and reviews. Keep original evidence in its source language. See the [agent quick start](docs/agents/QUICKSTART.md) for a session prompt and handoff templates.
 
-For GitHub assignments, follow the [issue and PR workflow](docs/agents/README.md). Identify the writer and independent checker, use [scratch storage](docs/agents/STORAGE.md) for large files, and [review the exact PR revision](docs/agents/REVIEW.md). A ticket or merge cannot lift a research pause.
+For GitHub assignments, follow the [issue and PR workflow](docs/agents/README.md). Identify the writer and independent checker, use [scratch storage](docs/agents/STORAGE.md) for large files, and [review the exact PR revision](docs/agents/REVIEW.md). Check the [existing conversations](docs/agents/SESSIONS.md) and [dataset receipts](docs/agents/DATASETS.md) before starting new work. A ticket or merge cannot lift a research pause.
 
 ## Start a session
 

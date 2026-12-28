@@ -1,6 +1,6 @@
 # Coordinating research on GitHub
 
-[Agent quick start](QUICKSTART.md) · [Storage and recovery](STORAGE.md) · [Review a PR](REVIEW.md) · [Role prompts](../../AGENT_PROMPTS.md)
+[Agent quick start](QUICKSTART.md) · [Storage and recovery](STORAGE.md) · [Review a PR](REVIEW.md) · [Role prompts](../../AGENT_PROMPTS.md) · [Research conversations](SESSIONS.md) · [Dataset reuse](DATASETS.md)
 
 Read the latest owner instruction, [AGENTS.md](../../AGENTS.md), [START_HERE.md](../../START_HERE.md) and the top of [STATUS.md](../../research/growth_coordination_20261120/STATUS.md). A GitHub issue tracks an assignment. Forecast issuance records a time-sensitive prediction. Opening a ticket, merging a PR or recovering files cannot issue a forecast, resume a paused round or restart the recurring check.
 

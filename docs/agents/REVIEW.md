@@ -51,7 +51,9 @@ Decision and next owner
 Before submitting, repeat the revision query and compare both SHAs with the saved pair. If either changed, refresh the diff and repeat affected checks. With permission to post, use the GitHub review UI or one of the following commands with a completed review file.
 
 ```bash
-gh pr comment "$pr" --body-file "$review"                 # shared login or advisory note
+# Shared login, including blockers. Pin the COMMENT to the checked revision.
+gh api "repos/{owner}/{repo}/pulls/$pr/reviews" -f event=COMMENT -f commit_id="$sha" -F body=@"$review"
+# Separate, eligible reviewer only
 gh pr review "$pr" --request-changes --body-file "$review" # blocking issue
 gh pr review "$pr" --approve --body-file "$review"         # eligible independent reviewer
 ```
