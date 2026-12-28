@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,xcolor,hyperref}
+\definecolor{ink}{RGB}{17,58,89}
+\definecolor{accent}{RGB}{0,103,96}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=ink,
+  pdftitle={When is a new ReLU worth its price?},
+  pdfauthor={Information-driven neural growth}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.045}
+\newcommand{\heading}[1]{\par\medskip{\large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\topline}[1]{\noindent{\small\sffamily\bfseries\color{accent}INFORMATION-DRIVEN NEURAL GROWTH\hfill #1}\par
+  \vspace{5pt}{\color{accent}\hrule height .7pt}\vspace{9pt}}
+\newcommand{\relu}{\operatorname{ReLU}}
+\newcommand{\Z}{\mathbb Z}
+\begin{document}
+\topline{FORMAL METHODS \quad / \quad 28 DEC 2026}
+{\LARGE\sffamily\bfseries\color{ink}When is a new ReLU worth its price?}\par
+{\large\sffamily Exact interpolation with reusable grid units}
+
+\textbf{Abstract.}
+A scalar readout can refit its existing hinges or buy new ones between samples. For integer
+labels on a unit grid, we characterize exactly when the cheapest fit can be found by pairing
+adjacent slope changes of like sign. The rule works for every sample vector and horizon
+if and only if each gap costs at least as much as either endpoint separately.
+Overlapping units can beat the rule whenever that condition fails. A Lean proof recovers
+the published unit-price count in this discrete model. Free reuse can erase every saving
+from placing knots between samples.
+
+\heading{1 \quad Observable information and feasible changes}
+The learner knows all labels $y_0,\ldots,y_{n+1}\in\Z$ at inputs $0,\ldots,n+1$, with
+$n\geq 0$. It may choose an integer affine skip $r+mx$ for free and add any finite list
+of units, including repetitions. At site $i\geq 0$ a unit computes
+\[
+ h(x)=s\,\relu\big((u+v)(x-i-1)-v\big),\quad
+ s\in\{-1,1\},\quad u,v\in\Z,\quad u>0,\quad v\geq 0.
+\]
+Here $\relu(t)=\max(0,t)$. The knot is at $i+1+v/(u+v)$. A grid unit ($v=0$)
+costs $c_i$ and a gap unit ($v>0$) costs $g_i$. Both price sequences consist of known
+nonnegative integers. Each copy incurs its fee. Zero grid price models a reusable hinge
+with freely refittable signed integer coefficient. All copies at that site combine into
+one coefficient, possibly zero. An existing unit with a fixed off-grid knot would require
+a different model.
+
+\heading{2 \quad The price rule}
+Write $d_i=y_{i+2}-2y_{i+1}+y_i$ for $0\leq i<n$ and let $q_i$ equal $c_i$ if
+$d_i\ne 0$, zero otherwise. Set $P_0=0$, $P_1=q_0$ when $n\geq 1$, and compute
+\[
+ P_{i+2} =
+ \begin{cases}
+ \min(P_{i+1}+q_{i+1},\,P_i+g_i) & d_i d_{i+1}>0,\\
+ P_{i+1}+q_{i+1} & \text{otherwise}.
+ \end{cases}
+\]
+A last step either handles the final site alone or buys the last two sites together.
+This exhausts the partitions into singletons and adjacent like-signed pairs. Skip zero
+sites and prefer the singleton on a tie. Storing one choice per prefix takes linear
+space and the forward pass uses a linear number of arithmetic operations.
+
+\textbf{Example.} For $d=(1,1,1)$, $c=(1,2,3)$ and $g=(2,3)$, grid units cost
+$6$. Pairing the first two sites costs $2+3=5$. Pairing the last two instead costs
+$1+3=4$. The signs and prices determine the choice. The magnitudes determine how
+to set the selected units.
+
+\newpage
+\topline{RESULT \quad / \quad PROOF}
+\heading{3 \quad A sharp condition for the partition rule}
+\textbf{Theorem.} Fix the price sequences. The minimum cost of exact interpolation
+equals $P_n$ for every $n$ and every label vector if and only if
+\[
+                  g_i\geq\max(c_i,c_{i+1})\quad\text{for every }i\geq 0. \tag{1}
+\]
+The grid-only optimum is always $\sum_{i<n}q_i$. At unit prices the
+minimum width is $\sum_R\lceil |R|/2\rceil$, over maximal consecutive nonzero
+runs $R$ of constant sign.
+
+\textbf{Realization.}
+The unit vanishes at all integer $x\leq i+1$ and follows its signed affine branch
+at $x\geq i+2$. Its only possible nonzero second differences are $su$ at $i$
+and $sv$ at $i+1$, with only sites below $n$ observed. For a singleton take
+$u=|d_i|$, $v=0$ and $s=\operatorname{sign}(d_i)$. For a pair use the same $u,s$
+and $v=|d_{i+1}|$. This realizes the chosen jumps exactly. The skip
+$y_0+(y_1-y_0)x$ fixes the first two values. The recurrence defining $d_i$ then
+forces every remaining label. Grid-only fits must pay for every nonzero site
+since no other grid hinge contributes there. Buying those sites once attains the bound.
+
+\textbf{Lower bound with cancellation.}
+Under (1), $P_{i+1}\geq P_i$. Indeed a last singleton has nonnegative price,
+and replacing a final pair by its first endpoint never costs more. Write
+$w_i=P_{i+1}-P_i$. The recurrence gives
+\[
+ 0\leq w_i\leq q_i,\qquad
+ w_i+w_{i+1}\leq g_i\quad\text{if }d_i d_{i+1}>0.
+\]
+Credit each unit $w_i$ wherever its second difference has the strict sign of
+$d_i$. For each nonzero $d_i$, at least one summand contributes its sign,
+even after cancellation. Total credit therefore reaches at least $\sum_i w_i=P_n$.
+A grid unit earns at most $c_i$. A gap unit earning credit at only one endpoint
+is covered by (1). If both endpoints earn credit, the target signs agree and the
+pair inequality applies. This argument includes a gap cut off at the right boundary.
+Each unit’s fee covers its credit, proving the bound.
+
+\textbf{Necessity.}
+Choose $n=i+2$ and set all jumps to zero except $(d_i,d_{i+1})=(1,-1)$.
+The rule pays $c_i+c_{i+1}$. Yet the same two jumps decompose as
+\[
+ (1,1)+(0,-2) \qquad\text{or}\qquad (2,0)+(-1,-1).
+\]
+These fits cost $g_i+c_{i+1}$ and $c_i+g_i$ respectively. Either violation
+of (1) gives a strict improvement. This is a universal condition. A particular
+vector can still be priced correctly under a violating tariff.
+
+\textbf{Unit prices.}
+Each run of length $L$ needs at least $\lceil L/2\rceil$ parts and consecutive
+pairing attains it. In Lean the count charges the odd positions in each run.
+Equivalently, the prefix increment starts at one in a run and alternates between
+zero and one until a break. \hfill$\square$
+
+\newpage
+\topline{EVIDENCE \quad / \quad SCOPE}
+\heading{4 \quad Replication and comparison}
+Debarre et al.\ [1, Eqs.\ (21), (31)--(33), Theorem 4 and Algorithm 1] obtain
+the run count for sparsest interpolants among minimizers of second-derivative
+total variation. Their saturation intervals connect like-signed consecutive
+slope changes. A run with $L$ sites spans $L-1$ such intervals. Aziznejad
+et al.\ [2, Theorem 4 and Appendix C] establish optimality among all continuous
+piecewise-linear interpolants on ordered real inputs. Our width result replicates
+the count on the integer grid with explicit integer parameters.
+
+Boursier and Flammarion [3, Theorem 1] weight variation by $\sqrt{1+x^2}$,
+so the cost depends on the size of each slope change. Nakhleh and Nowak
+[4, Proposition 3.1, Eqs.\ (5)--(6)] recover knot count at $p=0$ and variation
+based on powers of slope changes for $0<p\leq1$. Here each unit pays a fixed
+location-dependent fee, independent of magnitude. The weighted partition is
+ordinary matching on a path with savings $c_i+c_{i+1}-g_i$ on eligible edges.
+The specific result is the equivalence in (1) for arbitrary overlapping fits.
+We make no claim of priority for the optimization method.
+
+\heading{5 \quad Exact checks and limits}
+Lean 4.34.1 checked the sampled hinge, construction, lower bound, converse,
+width and grid comparator. Kernel replay succeeded. For each tariff, a separate
+Python enumeration compared all disjoint pair choices with Lean's prices for
+every $d\in\{-1,0,1\}^n$ with $0\leq n\leq6$. Both constructed networks
+reproduced every sample with $y_0=y_1=0$. Let $t_i=1+(i\bmod 3)$.
+
+\begin{center}
+\begin{tabular}{llrr}
+\hline
+Grid $c_i$ & Gap $g_i$ & Strict savings & Grid ties\\
+\hline
+$1$ & $1$ & 686 & 407\\
+$i\bmod 2$ & $1$ & 0 & 1,093\\
+$t_i$ & $\max(t_i,t_{i+1})$ & 686 & 407\\
+$t_i$ & $t_i+t_{i+1}$ & 0 & 1,093\\
+\hline
+\end{tabular}
+\end{center}
+
+With free even sites, every pair costs the same as its two singletons. Under
+$c_i=3$, $g_i=1$, the separate cancellation search found
+$\relu(2x-3)-\relu(2x-5)$ on $(0,0,1,2,2)$. Its jumps are $(1,0,-1)$.
+It pays 2 against the partition's 6. The experiment measures exact representation
+cost on known labels. It gives no prediction guarantee, training procedure or
+wall-time comparison.
+
+\heading{References}
+{\small\raggedright
+[1] T. Debarre, Q. Denoyelle, M. Unser and J. Fageot.
+\href{https://arxiv.org/pdf/2003.10112v3}{Sparsest Piecewise-Linear Regression of One-Dimensional Data}. arXiv:2003.10112v3, 2021.\par
+[2] S. Aziznejad, T. Debarre and M. Unser.
+\href{https://doi.org/10.1109/OJSP.2022.3157082}{Sparsest Univariate Learning Models Under Lipschitz Constraint}. IEEE Open Journal of Signal Processing 3, 2022.\par
+[3] E. Boursier and N. Flammarion.
+\href{https://proceedings.neurips.cc/paper_files/paper/2023/file/b444ad72520a5f5c467343be88e352ed-Paper-Conference.pdf}{Penalising the biases in norm regularisation enforces sparsity}. NeurIPS, 2023.\par
+[4] J. Nakhleh and R. D. Nowak.
+\href{https://papers.nips.cc/paper_files/paper/2025/file/83f74821c4b7b35219f463913dedc94d-Paper-Conference.pdf}{Global Minimizers of $\ell_p$-Regularized Objectives Yield the Sparsest ReLU Neural Networks}. NeurIPS, 2025.\par}
+\end{document}
