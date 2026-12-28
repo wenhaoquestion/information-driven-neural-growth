@@ -263,22 +263,27 @@ theorem lower (hp : Admissible p) (y : Signal) (n : Nat) (r m : Int)
 
 /- The reverse inequality constructs an interpolant. Outside the prefix its
 second differences vanish, so that the next unit can be added directly. -/
-private def Built (n v : Nat) : Prop :=
-  ∃ hs, cost p hs = v ∧ ∀ i, jump (hidden hs) i = if i < n then d i else 0
+def OnGrid (hs : List Hinge) : Prop := ∀ h ∈ hs, h.b = 0
 
-private theorem empty : Built p d 0 0 := by
-  exact ⟨[], rfl, by simp [jump, hidden]⟩
+private def Built (n v : Nat) (gridOnly : Prop := False) : Prop :=
+  ∃ hs, (gridOnly → OnGrid hs) ∧ cost p hs = v ∧
+    ∀ i, jump (hidden hs) i = if i < n then d i else 0
 
-private theorem add_one (n v : Nat) (prev : Built p d n v) :
-    Built p d (n+1) (v + single p d n) := by
-  obtain ⟨hs, hc, hj⟩ := prev
+private theorem empty (gridOnly : Prop := False) : Built p d 0 0 gridOnly := by
+  exact ⟨[], by simp [OnGrid], rfl, by simp [jump, hidden]⟩
+
+private theorem add_one {gridOnly : Prop} (n v : Nat) (prev : Built p d n v gridOnly) :
+    Built p d (n+1) (v + single p d n) gridOnly := by
+  obtain ⟨hs, hg, hc, hj⟩ := prev
   by_cases hz : d n = 0
-  · refine ⟨hs, by simp [hc, single, hz], ?_⟩
+  · refine ⟨hs, hg, by simp [hc, single, hz], ?_⟩
     intro i
     rw [hj]
     grind
   · let h : Hinge := ⟨n, d n, 0, hz, Or.inl rfl⟩
-    refine ⟨h :: hs, by simp [cost, hc, fee, h, single, hz, Nat.add_comm], ?_⟩
+    refine ⟨h :: hs, ?_, by simp [cost, hc, fee, h, single, hz, Nat.add_comm], ?_⟩
+    · intro onlyGrid
+      simpa [OnGrid, h] using hg onlyGrid
     intro i
     rw [jump_cons, jump_eval, hj]
     dsimp [h]
@@ -287,11 +292,11 @@ private theorem add_one (n v : Nat) (prev : Built p d n v) :
 private theorem add_pair (n v : Nat) (prev : Built p d n v)
     (ha : Agrees (d n) (d (n+1))) :
     Built p d (n+2) (v + p.gap n) := by
-  obtain ⟨hs, hc, hj⟩ := prev
+  obtain ⟨hs, _, hc, hj⟩ := prev
   have hl : d n ≠ 0 := by unfold Agrees at ha; omega
   have hr : d (n+1) ≠ 0 := by unfold Agrees at ha; omega
   let h : Hinge := ⟨n, d n, d (n+1), hl, Or.inr ha⟩
-  refine ⟨h :: hs, by simp [cost, hc, fee, h, hr, Nat.add_comm], ?_⟩
+  refine ⟨h :: hs, False.elim, by simp [cost, hc, fee, h, hr, Nat.add_comm], ?_⟩
   intro i
   rw [jump_cons, jump_eval, hj]
   dsimp [h]
@@ -356,7 +361,7 @@ private theorem from_jumps (y : Signal) (n : Nat) (hs : List Hinge)
 /-- The prefix recurrence always has a realizing network, even for bad tariffs. -/
 theorem attain (y : Signal) (n : Nat) :
     ∃ hs, Interpolates y n (y 0) (y 1 - y 0) hs ∧ cost p hs = price p (jump y) n := by
-  obtain ⟨hs, hc, hj⟩ := build p (jump y) n
+  obtain ⟨hs, _, hc, hj⟩ := build p (jump y) n
   exact ⟨hs, from_jumps y n hs (fun i hi => by rw [hj, ite_eq_left hi]), hc⟩
 
 /-- Exact decision for every nonnegative integer budget and all n+2 labels, including n = 0. -/
@@ -370,9 +375,169 @@ theorem affordable (hp : Admissible p) (y : Signal) (n budget : Nat) :
     obtain ⟨hs, fit, hc⟩ := attain p y n
     exact ⟨_, _, hs, fit, hc ▸ ok⟩
 
+/- Converse. Use opposite target jumps (+1, -1) at any chosen edge.
+Each of two overlapping fits can replace one expensive grid unit by a gap. -/
+private theorem zero_prefix (n : Nat) (hz : ∀ j, j < n → d j = 0) :
+    price p d n = 0 := by
+  induction n with
+  | zero => rfl
+  | succ j ih =>
+    have prev := ih (fun k hk => hz k (by omega))
+    have hs := step_le p d j
+    simp [prev, single, hz j (by omega)] at hs
+    exact hs
+
+private theorem opposite (i : Nat) (hz : ∀ j, j < i → d j = 0)
+    (hl : d i = 1) (hr : d (i+1) = -1) :
+    price p d (i+2) = p.grid i + p.grid (i+1) := by
+  have hi : price p d (i+1) = p.grid i := by
+    cases i with
+    | zero => simp [price, single, hl]
+    | succ j =>
+      rw [price.eq_3]
+      simp [zero_prefix p d (j+1) hz, hz j (by omega), single, hl, Agrees]
+  rw [price.eq_3]
+  simp [hi, single, hl, hr, Agrees]
+
+/-- Exactly which tariffs make the rule valid for all sample vectors and horizons? -/
+theorem sharp :
+    Admissible p ↔ ∀ y n r m hs, Interpolates y n r m hs →
+      price p (jump y) n ≤ cost p hs := by
+  refine ⟨lower p, ?_⟩
+  intro allFits i
+  have test (hs : List Hinge) (hz : ∀ j, j < i → jump (hidden hs) j = 0)
+      (hl : jump (hidden hs) i = 1) (hr : jump (hidden hs) (i+1) = -1) :
+      p.grid i + p.grid (i+1) ≤ cost p hs := by
+    have h := allFits (network 0 0 hs) (i+2) 0 0 hs (fun _ _ => rfl)
+    have eq : jump (network 0 0 hs) = jump (hidden hs) :=
+      funext (jump_network 0 0 hs)
+    rwa [eq, opposite p _ i hz hl hr] at h
+  let left : Hinge := ⟨i, 2, 0, by decide, Or.inl rfl⟩
+  let right : Hinge := ⟨i+1, -2, 0, by decide, Or.inl rfl⟩
+  let up : Hinge := ⟨i, 1, 1, by decide, by decide⟩
+  let down : Hinge := ⟨i, -1, -1, by decide, by decide⟩
+  have nil (j : Nat) : jump (hidden []) j = 0 := by simp [jump, hidden]
+  constructor
+  · have h := test [up, right]
+      (by intro j hj; simp [jump_cons, jump_eval, up, right, nil, show j ≠ i by omega,
+        show j ≠ i+1 by omega, show j ≠ i+1+1 by omega])
+      (by simp [jump_cons, jump_eval, up, right, nil])
+      (by simp [jump_cons, jump_eval, up, right, nil])
+    simp [cost, fee, up, right] at h
+    omega
+  · have h := test [left, down]
+      (by intro j hj; simp [jump_cons, jump_eval, left, down, nil, show j ≠ i by omega,
+        show j ≠ i+1 by omega])
+      (by simp [jump_cons, jump_eval, left, down, nil])
+      (by simp [jump_cons, jump_eval, left, down, nil])
+    simp [cost, fee, left, down] at h
+    omega
+
+def unitPrice : Tariff := ⟨fun _ => 1, fun _ => 1⟩
+
+/-- Length of the uninterrupted nonzero same-sign run ending at site i. -/
+def trailing : Nat → Nat
+  | 0 => if d 0 = 0 then 0 else 1
+  | i+1 =>
+    if Agrees (d i) (d (i+1)) then trailing i + 1
+    else if d (i+1) = 0 then 0 else 1
+
+/-- Count one unit on the first, third, fifth, ... sites of each run. -/
+def runCount : Nat → Nat
+  | 0 => 0
+  | i+1 => runCount i + trailing d i % 2
+
+private theorem parity_step (i : Nat) :
+    price unitPrice d (i+1) = price unitPrice d i + trailing d i % 2 := by
+  induction i with
+  | zero =>
+    simp [price, single, trailing, unitPrice]
+    split <;> decide
+  | succ i ih =>
+    rw [price.eq_3, trailing.eq_2]
+    by_cases ha : Agrees (d i) (d (i+1))
+    · have hn : d (i+1) ≠ 0 := by unfold Agrees at ha; omega
+      simp only [ite_eq_left ha, single, ite_eq_right hn, unitPrice] at *
+      omega
+    · simp only [ite_eq_right ha, single, unitPrice]
+      split <;> omega
+
+theorem uniform_count (n : Nat) : price unitPrice d n = runCount d n := by
+  induction n with
+  | zero => rfl
+  | succ i ih => rw [parity_step, ih, runCount]
+
+/-- The number of hidden units suffices exactly when it covers the odd positions of each run. -/
+theorem width (y : Signal) (n k : Nat) :
+    (∃ r m hs, Interpolates y n r m hs ∧ hs.length ≤ k) ↔ runCount (jump y) n ≤ k := by
+  have hc (hs : List Hinge) : cost unitPrice hs = hs.length := by
+    induction hs with
+    | nil => rfl
+    | cons h hs ih =>
+      rw [cost, ih]
+      simp [fee, unitPrice, Nat.add_comm]
+  have hp : Admissible unitPrice := by simp [Admissible, unitPrice]
+  simpa only [hc, uniform_count] using affordable unitPrice hp y n k
+
+/- The grid-only baseline allows arbitrary coefficients and duplications. -/
+def gridPrice : Nat → Nat
+  | 0 => 0
+  | i+1 => gridPrice i + single p d i
+
+private def noSavings : Tariff :=
+  ⟨p.grid, fun i => p.grid i + p.grid (i+1)⟩
+
+private theorem separate (n : Nat) : price (noSavings p) d n = gridPrice p d n := by
+  induction n with
+  | zero => rfl
+  | succ j ih =>
+    rw [gridPrice, ← ih]
+    cases j with
+    | zero => simp [price, single, noSavings]
+    | succ i =>
+      have h := step_le (noSavings p) d i
+      rw [price.eq_3]
+      simp only [single, noSavings] at h ⊢
+      split at h <;> split <;> (try split) <;> omega
+
+private theorem grid_build (n : Nat) : Built p d n (gridPrice p d n) True := by
+  induction n with
+  | zero => exact empty p d True
+  | succ i ih => exact add_one p d i _ ih
+
+theorem grid_affordable (y : Signal) (n budget : Nat) :
+    (∃ r m hs, OnGrid hs ∧ Interpolates y n r m hs ∧ cost p hs ≤ budget) ↔
+      gridPrice p (jump y) n ≤ budget := by
+  constructor
+  · rintro ⟨r, m, hs, onGrid, fit, paid⟩
+    have eq (net : List Hinge) (hg : OnGrid net) : cost (noSavings p) net = cost p net := by
+      induction net with
+      | nil => rfl
+      | cons h rest ih =>
+        have hz := hg h (by simp)
+        have hr : OnGrid rest := fun k hk => hg k (by simp [hk])
+        rw [cost, cost, ih hr]
+        simp [fee, hz, noSavings]
+    have hp : Admissible (noSavings p) := by
+      intro i
+      simp only [noSavings]
+      omega
+    have bound := lower (noSavings p) hp y n r m hs fit
+    rw [eq hs onGrid, separate] at bound
+    exact Nat.le_trans bound paid
+  · intro ok
+    obtain ⟨hs, onGrid, hc, hj⟩ := grid_build p (jump y) n
+    have fit := from_jumps y n hs (fun i hi => by rw [hj, ite_eq_left hi])
+    exact ⟨_, _, hs, onGrid trivial, fit, hc ▸ ok⟩
+
 end ReLUPrice
 
 #print axioms ReLUPrice.jump_eval
+#print axioms ReLUPrice.jump_network
 #print axioms ReLUPrice.lower
 #print axioms ReLUPrice.attain
 #print axioms ReLUPrice.affordable
+#print axioms ReLUPrice.sharp
+#print axioms ReLUPrice.uniform_count
+#print axioms ReLUPrice.width
+#print axioms ReLUPrice.grid_affordable
