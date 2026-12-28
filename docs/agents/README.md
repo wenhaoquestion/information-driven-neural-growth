@@ -32,7 +32,7 @@ Comment on the issue before editing. If several agents share a login, use stable
 Use the [scratch layout](STORAGE.md) first. Set `issue` to the ticket number and `role` to a short unique name. Start from the agreed base. This example assumes the lead selected the updated `origin/main`.
 
 ```bash
-gh issue view "$issue" --comments
+gh issue view "$issue" --json title,body,comments
 branch="task/${issue}-${role}"
 base=$(git rev-parse origin/main)
 git worktree add -b "$branch" "$GROWTH_HOME/worktrees/$issue-$role" "$base" || exit 1

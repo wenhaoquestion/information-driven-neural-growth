@@ -8,11 +8,12 @@ Set `pr` to the PR number and [configure scratch](STORAGE.md). From an existing 
 
 ```bash
 set -e
-gh pr view "$pr" --json title,body,baseRefOid,headRefOid,files
-gh pr diff "$pr"
-sha=$(gh pr view "$pr" --json headRefOid --jq .headRefOid)
-git fetch origin "refs/pull/$pr/head"
+gh pr view "$pr" --json title,body
+revisions=$(gh pr view "$pr" --json baseRefOid,headRefOid --jq '[.baseRefOid,.headRefOid] | @tsv')
+read -r base sha <<< "$revisions"
+git fetch origin "refs/pull/$pr/head" "$base"
 test "$(git rev-parse FETCH_HEAD)" = "$sha" || exit 1
+git diff "$base...$sha"
 review_dir="$GROWTH_HOME/worktrees/review-$pr-${sha:0:12}"
 git worktree add --detach "$review_dir" "$sha"
 cd "$review_dir"
@@ -47,7 +48,7 @@ Unchecked claims or missing evidence
 Decision and next owner
 ```
 
-Before submitting, recheck the PR head. If it changed, review the delta and rerun affected checks. With permission to post, use the GitHub review UI or one of the following commands with a completed review file.
+Before submitting, repeat the revision query and compare both SHAs with the saved pair. If either changed, refresh the diff and repeat affected checks. With permission to post, use the GitHub review UI or one of the following commands with a completed review file.
 
 ```bash
 gh pr comment "$pr" --body-file "$review"                 # shared login or advisory note
