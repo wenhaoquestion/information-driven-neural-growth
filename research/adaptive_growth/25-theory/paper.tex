@@ -1,0 +1,441 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=0.90in,bottom=0.97in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{teal}{HTML}{00665A}
+\definecolor{rust}{HTML}{AD491A}
+\definecolor{ink}{HTML}{263A50}
+\definecolor{grid}{HTML}{D4DFE5}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={What is a repeat observation worth before opening a route?}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\pp}{\mathbb P}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{teal} ADAPTIVE GROWTH \quad / \quad THEORY \quad / \quad 28 DECEMBER 2026}
+\par\vspace{6pt}
+{\sffamily\LARGE\bfseries What is a repeat observation worth\\[3pt] before opening a route?}
+\par\vspace{6pt}
+\textbf{Abstract.}
+A learner can pay for past examples before deciding whether to connect
+a feature to a predictor. Each example in isolation looks like noise.
+We derive the critical price per example up to universal factors when
+the alternative has a hidden sign that can persist or switch. The bound
+allows the learner to revisit promising histories and abandon others.
+A fixed collection of short blocks achieves the same order. Under a hard
+budget we also identify the first point at which any positive probe price
+can pay. In a four-probe example, stopping after disagreement makes a
+purchase worthwhile when every schedule fixed in advance fails.
+
+\section{A decision with two separate bills}
+There are two possible worlds with equal prior probabilities. The world
+is fixed across all histories and service. Under $P_0$, the signs $Z_i$
+are independent and fair. Under $P_1$, each history has its own fair
+initial sign $S_1$. Write
+\[
+ S_{i+1}=S_i B_i,\qquad Z_i=S_i E_i,\qquad
+ \E B_i=r,\qquad \E E_i=d .
+\]
+Every sign takes values in $\{-1,1\}$. Here $0<d\le 1/2$, $0<r\le1$, and the $B_i,E_i$ are independent signs
+independent of $S_1$. The flip probability is $(1-r)/2$. Histories are
+independent given the world. At each position an independent fair input
+$X_i$ gives a label $Y_i=X_iZ_i$. The learner knows $d,r$ and both
+candidate laws. Only the pairs $(X_i,Y_i)$ are revealed. Each gives
+$Z_i$ and an irrelevant fair coin. In either world a single pair is uniform.
+
+The distinction appears on repeats. For $i<j$ in the same history,
+$S_i S_j$ is the product of the intervening flips, giving
+$\E_1[Z_iZ_j]=d^2 r^{j-i}$ and $\E_0[Z_iZ_j]=0$. Across histories the
+correlation vanishes under both laws. What transfers to service is
+knowledge of persistence, never the realized sign of an old task.
+
+\textbf{Probe cost.}
+Buy the next pair in a chosen archival history for $\lambda\ge0$.
+A history is an ordered record with at most $m\ge1$ accessible positions.
+One may interleave prefixes, return to unfinished records or start
+independent records without limit. No skipping, preview or separate delay
+cost is allowed. Stop at $N$ of finite expectation in each world.
+Randomization independent of the data is allowed.
+
+\textbf{Edit cost.}
+A fresh two-position history follows. Before seeing it, either keep the
+incumbent or connect the second input to a two-route readout for
+$c=a^2/2$, where $a=d^2r$. Both actions may update arbitrarily using
+the whole archive transcript and the fresh first pair. Only the new
+connection exposes $X_2$ before predicting $Y_2$. Choose a real prediction to minimize
+expected squared error on signs plus both bills under the prior. Keep on a tie. There is no
+performance claim for a change of parameter count with unchanged access.
+
+\clearpage
+\section{When can the first purchase pay?}
+Let $t$ be the posterior probability of $P_1$ at stopping.
+The first service pair leaves $t$ unchanged. The best predictor without
+$X_2$ is zero even after updating, since $X_2$ is independent and fair.
+Under $P_1$ the fair signs $Z_1,Z_2$ have correlation $a$, hence
+$\E_1[Z_2\mid Z_1]=a Z_1$. Under $P_0$ this conditional mean vanishes.
+With the connection the optimal prediction is $taX_2X_1Y_1$.
+The squared-error reduction is its expected square, so the gross saving
+over keeping, after the edit charge and before the probe bill, is
+\[
+        a^2 g(t),\qquad g(t)=(t^2-1/2)_+ .                         \tag{1}
+\]
+The incumbent attains loss one. With no probes $t=1/2$, and forcing even
+the optimally shrunk edit costs an extra $a^2/4$. Knowing the world would
+favor keeping under $P_0$ and editing under $P_1$, with a gap $a^2/2$
+in each. This gap concerns the best prediction available within each action.
+
+If $m=1$, every adaptive transcript has the same law in the two worlds.
+No number of probes helps. If $r=0$ the entire sequence laws agree and
+the service advantage and charge are both zero. For the remaining results
+take $a>0$. Define $V_n$ as the supremum of prices admitting a strict
+improvement with $N\le n$, setting the threshold to zero if none exists.
+
+\begin{theorem}[Exact onset]\label{thm:onset}
+Let $u_0=0$, $A_0=1$, and
+\[
+ u_{j+1}=r\,\frac{u_j+d}{1+du_j},\qquad A_{j+1}=A_j(1+du_j).
+\]
+For $n=km+b$, $0\le b<m$, put $R=A_m^k A_b$. Then $V_n>0$
+if and only if $R^2>2R+1$. The criterion is the same for a fixed schedule.
+\end{theorem}
+\begin{proof}
+Within a history, write $u$ for the conditional mean under $P_1$ of
+the next hidden sign. The likelihood increment against $P_0$ for
+observation $z$ is $1+dzu$. Bayes' rule gives the next mean
+$r(u+dz)/(1+dzu)$. Thus $A_j$ is the likelihood ratio for $j$ positive
+observations. It is maximal. Indeed the ratio for a string $z$ is
+$\E_1\prod_i(1+dz_i S_i)$. In the expansion the odd sign moments
+vanish by symmetry. Every even moment is nonnegative, since products
+of the $S_i$ reduce to products of independent flips with mean $r$.
+Taking all $z_i=1$ maximizes each term.
+
+The positive update is increasing on $[0,1]$ and maps it into itself.
+Starting at zero, $u_j$ is nondecreasing. Thus $A_{j+1}/A_j$ is
+nondecreasing and at least one. Moving one probe from a shorter positive
+length to a longer uncapped length can only increase the product, including
+when the two lengths tie. Filling the budget and repeating proves the
+maximum $R$. Policy choices and stopping contribute identical factors
+conditional on the transcript in each world. The bound therefore applies
+pathwise to adaptive policies too. By (1) a positive saving requires
+$(R/(1+R))^2>1/2$. Conversely the packed schedule attains this ratio
+on a positive-probability event, enough for some small positive price.
+\end{proof}
+
+\clearpage
+\section{A uniform threshold for reliable decisions}
+Assume $m\ge2$. Define the effective number of repeats and information scale
+\[
+ H=\min\{m-1,(1-r^2)^{-1},d^{-2}\},\qquad I=d^4r^2 H=a^2 H ,
+\]
+taking the middle term as infinity at $r=1$. Let $V$ denote the same
+price threshold as before without a hard total cap. Let $C_\epsilon$ be
+the infimum of $\max(\E_0 N,\E_1 N)$ over procedures choosing edit
+under $P_1$ and keep under $P_0$ with each error probability at most
+$\epsilon$.
+
+\begin{theorem}[Testing and buying]\label{thm:rates}
+For $0<\epsilon\le1/4$, with universal constants,
+\[
+ C_\epsilon=\Theta\!\left(\frac{\log(1/\epsilon)}{I}\right),
+ \qquad
+ \frac{3}{16\cdot20482}\,a^2 I\ \le V\le\ 4a^2 I .
+\]
+A nonadaptive block schedule suffices for both upper sample and lower
+price bounds. The constants in the price interval are conservative.
+\end{theorem}
+
+For example at $r=1$, increasing the repeat cap improves the order until
+$m-1$ reaches $d^{-2}$. At smaller persistence the correlation can decay
+before that many repeats become useful. A cap of two still permits testing
+for every $r>0$, even though a cap of one makes testing impossible.
+
+\subsection*{An information budget valid under selective continuation}
+Let $P_i^T$ be the law of the stopped transcript, including any private
+random seed. We prove
+\[
+    \KL(P_0^T\|P_1^T)\le4 I \E_0 N .                               \tag{2}
+\]
+A selected record can have unusually strong past agreement. Bounding the
+unconditional information in a fixed record would miss this selection.
+
+For each history use the predictive mean $u$ under $P_1$ computed from
+its prefix. It remains the correct conditional state given the entire
+transcript under $P_1$, since the likelihood of the hidden paths factors
+by history once the observed path and seed are fixed. Under $P_0$ the
+next sign is fair conditionally on this same past. Its conditional
+divergence is $-\log(1-d^2u^2)/2\le d^2u^2$, using $d\le1/2$.
+For $z$ fair write the new mean as $u'=r(u+D)$ with
+\[
+ D=\frac{dz(1-u^2)}{1+dzu},\qquad
+ \E_0[D\mid\text{past}]=-\frac{d^2u(1-u^2)}{1-d^2u^2}.
+\]
+The cross term with $u$ is nonpositive and $|D|\le2d$.
+Consequently $\E_0[(u')^2\mid\text{past}]\le r^2(u^2+4d^2)$.
+The remaining number of slots determines how long this information
+could influence a later observation.
+
+\clearpage
+Set $w_j=\sum_{i=0}^{j-1}r^{2i}$ including $w_0=0$. Give each record
+with $j$ slots left potential $w_j u^2$. Unopened histories contribute
+zero. Only the chosen record changes, and its conditional expected
+change is at most
+\[
+ w_{j-1}r^2(u^2+4d^2)-w_j u^2
+   \le -u^2+4d^2r^2w_{m-1}.
+\]
+Sum until $N\wedge k$. The final potential is nonnegative, and initial
+potential is zero. Let $k$ increase by monotone convergence for the sums
+of squared means and the counts. This bounds the expected sum of the
+queried $u^2$ by $4d^2r^2w_{m-1}\E_0N$. We also have $|u|\le r$
+at every query because the update multiplies a posterior mean by $r$.
+Combining these two bounds and $w_{m-1}\le\min(m-1,(1-r^2)^{-1})$
+gives (2) after multiplying by $d^2$. Indeed the stopped log likelihood
+ratio is a sum of increments bounded in absolute value by $\log 2$.
+Integrability of $N$ permits summing their conditional expectations.
+
+Mapping to the chosen action and applying the log-sum inequality gives
+a lower bound on this divergence of
+$(1-2\epsilon)\log((1-\epsilon)/\epsilon)$, since the binary divergence
+is smallest at the closest allowed error probabilities. This is at least
+$\log(1/\epsilon)/4$ for $\epsilon\le1/4$. Thus
+$C_\epsilon\ge\log(1/\epsilon)/(16 I)$.
+
+\subsection*{A matching collection of fixed blocks}
+Use blocks of length $L=1+\floor H$ on independent histories, with
+\[
+ U=\sum_{i<j} Z_iZ_j
+   =\frac{(\sum_i Z_i)^2-L}{2}.
+\]
+The null mean is zero. The alternative mean is
+\[
+ \mu=d^2\sum_{j=1}^{L-1}(L-j)r^j\ge d^2r L^2/8 .
+\]
+For $L=2$ this is direct. Otherwise $L-2\le r^2/(1-r^2)$ for $r<1$,
+so $r^{L-2}\ge e^{-1/2}$ by $-\log r^2\le(1-r^2)/r^2$.
+The bound holds also at $r=1$, and there are at least $L^2/4$ pairs.
+
+Under either law $\E U^2\le5L^2$. In the expansion, identical pairs
+contribute at most $L^2/2$, ordered pairs sharing one index at most
+$L^3d^2$, and disjoint ones at most $L^4d^4/4$. For the last two bounds,
+two or four independent emission noises remain after cancellations under
+$P_1$. The corresponding null cross terms vanish. Use $Ld^2\le1+d^2$.
+
+Average $\lceil20480/(a^2L^2)\rceil$ blocks, declaring $P_1$ above
+$\mu/2$. Chebyshev's inequality gives both errors at most $1/16$.
+The number $B$ of probes is at most $20482/I$ since $L\ge H$ and
+$LI=d^4r^2 LH\le 5/4$. Repeat this test independently an odd number
+$k$ of times. By a union bound over subsets of at least half the votes,
+majority error is at most $2^k(1/16)^{k/2}=2^{-k}$. This proves the
+claimed sample order.
+
+\clearpage
+\subsection*{Convert information to a purchase price}
+A testing bound alone leaves open the possibility that an exceptionally
+favorable but rare history can justify a much higher unit price.
+Under the fair mixture $M=(P_0^T+P_1^T)/2$, the best net improvement
+for a given sampling rule is
+\[
+            a^2 \E_M g(t)-\lambda\E_M N.                          \tag{3}
+\]
+Thus $V$ is the supremum of the ratios of expected gross saving to
+expected probe count over rules with positive count. At that price
+no rule makes a strict improvement.
+
+The upper bound uses $g(t)\le 2(t-1/2)^2$, since
+$2(t-1/2)^2-(t^2-1/2)=(1-t)^2$. Write $p_i$ for transcript densities
+against any common dominating measure. By direct substitution of the
+posterior,
+\begin{align*}
+ \E_M(t-1/2)^2
+ &=\frac18\int\frac{(p_1-p_0)^2}{p_1+p_0}
+ \le \frac14\int(\sqrt{p_1}-\sqrt{p_0})^2
+ \le \frac14\KL(P_0^T\|P_1^T).
+\end{align*}
+For the first inequality use $(\sqrt{p_1}+\sqrt{p_0})^2\le2(p_1+p_0)$.
+For the second, Jensen's inequality bounds the divergence below by
+$-2\log\int\sqrt{p_0p_1}$, which is at least $2(1-\int\sqrt{p_0p_1})$. Combining with (2) and $\E_0 N\le2\E_M N$ gives
+$V\le4a^2 I$. This controls rare opportunities even with selective stopping.
+
+For the lower bound take the single $B$-probe test above. Keep on its
+null decision. On an alternative decision, pay the edit charge and use
+$aX_2Z_1$ on the service task. Under $P_1$ this saves $a^2/2$ when
+used. Under $P_0$ it costs $3a^2/2$ when used, including the prediction
+error from an unnecessary coefficient. Expected saving before the probe
+bill is at least
+\[
+     \frac{a^2}{4}\left(\frac{15}{16}-3\frac{1}{16}\right)
+       =\frac{3a^2}{16}.
+\]
+The posterior action can only improve this. Dividing by $B$ completes
+Theorem~\ref{thm:rates}. \hfill$\square$
+
+\subsection*{What the price buys}
+If a fixed predictor already sees $X_2$, it can implement the same update
+for free. With identical archival evidence its gross saving is $a^2 t^2$,
+which dominates (1) pointwise. In fact even with no evidence that predictor
+saves $a^2/4$, matching the average gross benefit of the charged route
+with the world revealed. This follows because the informed buyer would
+edit only in $P_1$ and save $a^2/2$ there. A strictly positive probe
+bill therefore rules out beating this stronger no-probe control. The
+structural premise is a real restriction on communicating an input to the
+readout. A dense readout with the same connection at no extra cost
+invalidates the business case for the edit.
+
+\clearpage
+\section{An exact separation with four probes}
+Take $r=1$, $d=1/2$ and $m\ge4$. Measure prices and savings in units
+of $a^2=1/16$. A history with $j$ matching signs has ratio
+$A_j=(3^j+1)/2^{j+1}$ by conditioning on its constant hidden sign.
+Then $A_3=7/4$ and $A_4=41/16$. Only the latter exceeds $1+\sqrt2$.
+On a budget of four, an edit requires all four signs to agree
+within one history. In fact the split schedules have ratio at most
+$\max(A_3,A_2^2)=7/4$, and a mixed length-four string with $h$ positive
+observations has ratio $(3^h+3^{4-h})/32\le30/32$ for $1\le h\le3$.
+
+Four matches have probability $57/256$ under the mixture and give
+$t=41/57$. The expected gross saving is
+\[
+          G=\frac{57}{256}\left((41/57)^2-1/2\right)
+            =\frac{113}{29184}.
+\]
+The fixed plan needs all four probes. A sequential buyer stops as soon
+as success is impossible. Agreement through positions two and three has
+probability $9/16$ and $11/32$ respectively, so its expected count is
+$2+9/16+11/32=93/32$. No deterministic policy can improve the ratio:
+conditional on the first sign, there is just one successful continuation,
+and a rule pursuing it must pay for every probe along matching prefixes.
+Either first sign gives the same conditional problem. Quitting
+on one of them still costs the initial probe. Randomization averages the bills
+and benefits. Thus the two critical unit prices are exactly
+\[
+        G/4=113/116736,\qquad G/(93/32)=113/84816.
+\]
+At $1/1024$ only the sequential purchase improves over no probes.
+Its net normalized saving is $1931/1867776$. The gain here comes
+entirely from early stopping. The choice of which history to probe
+needs no adaptation.
+
+\begin{center}
+\input{plot.tex}
+\end{center}
+{\small\textbf{Figure 1.} Critical price per probe in units of $10^{-3}a^2$,
+for $d=1/2$, $r=1$, $m=8$. The points use exact schedule enumeration
+and optimal stopping with adaptive allocation. Lines connect integer budgets.
+The dashed level is the registered price $a^2/1024$.}
+
+\clearpage
+\section{Computational challenge}
+The algebra preceded the frozen protocol. These are exact finite-law
+checks. Every decision uses observed prefixes, a prior and public models.
+The evaluator can sum over hidden paths, but no policy sees them.
+
+\textbf{Fixed schedules.}
+Enumerate every integer partition of every total up to $n$ with parts at
+most $m$. Exchangeability of histories makes this exhaustive for sampling
+plans chosen before the observations. Given a plan, sum the likelihood
+ratio distribution under the null by multiplying independent history
+ratios, computed by enumerating the hidden paths. A ratio $R$ reweights
+the null probability by $(1+R)/2$ under the prior, with posterior
+$R/(1+R)$. Use (1) on each outcome.
+
+\textbf{Adaptive sampling.}
+Use the sorted multiset of strings already sampled, retaining even
+exhausted strings. Reflect each history to start positive, which preserves
+both laws and exchanges the corresponding future sign labels.
+At each state compute the posterior from the product of history ratios
+using the filtering recursion in Theorem~\ref{thm:onset}. For a history
+of current predictive mean $u$, the next positive sign has probability
+$(1+tdu)/2$ in its reflected coordinates. Try each unfinished string
+type and a new history. Compare the expected child value less one probe
+charge to stopping now, starting from (1) at zero remaining budget.
+This covers all possible next actions. Linearity makes randomization
+unnecessary. Break value ties in favor of fewer expected purchases.
+
+For exact critical prices start at zero. For each maximizing policy
+with strict net gain, replace the price by its gross gain divided by
+expected purchases. This strictly increases the price and never exceeds
+the largest feasible ratio. Since there are finitely many different
+deterministic decision trees after the symmetry reductions, the process
+ends at a price with no strict gain. That price is optimal. Each positive
+threshold was checked at equality and at half price.
+
+\textbf{Results.}
+Both methods agreed with the onset criterion in all 216 cases crossing
+$d\in\{1/4,1/2\}$, $r\in\{0,1/2,1\}$, $m\in\{1,2,3,8\}$ and
+$n=0,\ldots,8$, including the zero-signal control. Only 13 cases admitted
+any strictly profitable price, all with a higher threshold for the
+sequential policy. All other 203 were ties at zero threshold. In
+particular, for $r=1/2$ and $d=1/2$ even cap eight needs seven observations
+to cross. With $d=1/4$ and $r=1/2$ no tested horizon sufficed.
+
+Among 954 distinct parameter and price rows, including zero and removing
+duplicate prices, 933 gave both policies zero net saving. The fixed plan
+improved on keeping in 20, the sequential policy in 21. The latter
+strictly beat the fixed plan in eight rows. All eight used $r=1$ and
+price $a^2/1024$. Only the four-probe row of Section 4 had a strict
+sequential gain and zero fixed gain. No tested buyer beat access for free.
+These counts describe a chosen grid, not frequencies under a task population.
+
+A supplemental check in \texttt{boundary.py} marginalizes the two service
+signs directly given the world. Summing all sixteen length-four archive
+strings independently recovers both bills and the value in Section 4.
+
+\clearpage
+\section{Prior results, interpretation and boundaries}
+\textbf{Per-observation information.}
+\href{https://arxiv.org/pdf/2106.12936v3}{Abraham, Gassiat and Naulet,
+\emph{Fundamental limits for learning hidden Markov model parameters}},
+Propositions 1 and 2 and (10)--(11), give a close precedent for a fixed
+sequence in the weak dependence regime. In their coordinates the
+symmetric binary model has $\phi_1=0$, $\phi_2=r$ and
+$\phi_3=\sqrt2 d$. Their first moment coordinate is $rd^2/2$ and
+the second is $r^2d^2/2$. With the same emissions and transition
+eigenvalue tending to zero in the comparison law, the distance in (11)
+tends to $rd^2/2$. Emission probabilities are at least $1/4$.
+For sufficiently small $r$, Proposition 2 therefore already gives
+an $O(nd^4r^2)$ divergence bound for a fixed record, taking the
+independent limit by continuity on finite strings.
+
+\href{https://mural.maynoothuniversity.ie/id/eprint/12722/1/SD_error.pdf}{Leong,
+Dey and Evans, \emph{Error Exponents for Neyman--Pearson Detection
+of Markov Chains in Noise}}, sections II--III, (3)--(6), use a
+predictive likelihood recursion under the null for Gaussian observations
+of a two-state signal. The present binary channel makes even the
+one-time law identical. Our calculation needs a bound uniform up to
+perfect persistence, including adaptive stopping across many records.
+
+\textbf{Paying for sequential observations.}
+\href{https://www.cs.purdue.edu/homes/pvaliant/cleaning.pdf}{Lee and
+Valiant, \emph{Uncertainty about Uncertainty}}, Theorem 1.3 and Lemma 5.2,
+study fully adaptive sampling from mixtures of coins. Their hard pair
+changes mixing proportions of fixed biased coins. At $r=1$ our alternative
+is a symmetric coin mixture, but the null consists of fair coins and a
+cap limits repeat observations. For $r<1$ the hidden bias itself changes.
+
+\href{https://arxiv.org/pdf/1211.2291}{Naghshvar and Javidi,
+\emph{Sequentiality and Adaptivity Gains in Active Hypothesis Testing}},
+sections II and V, Corollary 8, distinguish sequential stopping from
+adaptive choice among sensing actions with fixed observation channels.
+Here each channel depends on the observed prefix.
+\href{https://arxiv.org/pdf/2603.28563}{Huang et al.,
+\emph{Learning Where to Look}}, Theorem 2, (21), derive first-order
+delay optimality under a false-alarm constraint for controlled change
+detection. Our alternatives describe different persistence laws throughout
+the archive. There is no unknown date of onset.
+
+\textbf{Scope.}
+The project's \href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/19}{earlier fixed-channel theorem}
+compares retrained partitions from the population law of one log entry.
+Here single-entry laws coincide, and the mechanism is dependence across
+entries. The proposed contribution is the joint effect of cap, persistence
+and noise on the adaptive information budget, the resulting price bounds
+and exact onset for this edit. We have not established priority beyond
+the comparisons above. Unknown parameters, cross-task drift, inspection
+of arbitrary interior positions, and a different relative edit fee can
+alter the result. The calculation supplies neither an empirical estimate
+of these costs nor evidence that a deployed model should grow.
+\end{document}
