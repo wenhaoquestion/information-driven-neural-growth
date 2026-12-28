@@ -4,6 +4,7 @@ Only 'run' starts turns. GitHub access by this process is read-only.
 """
 import argparse
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -58,21 +59,49 @@ def valid_plan(plan):
             and len(set(plan.values())) == len(WRITERS))
 
 
+def role_ids(lab):
+    ids = {r: (lab / "status" / (r + ".id")).read_text().strip() for r in ROLES}
+    check(all(ids.values()) and len(set(ids.values())) == len(ROLES), "Missing or duplicate role ID")
+    return ids
+
+
+def pin(lab):
+    root = lab / "loop"
+    check((root / "PAUSED").exists(), "Pause dispatch and verify all role IDs before pinning")
+    ids = role_ids(lab)
+    try:
+        with (root / "bindings.json").open("x") as f:
+            json.dump(ids, f)
+    except FileExistsError:
+        raise Hold("Existing role bindings must be reconciled manually") from None
+
+
 class Codex:
     def __init__(self, lab, socket):
+        self.lab = lab
         self.socket = socket
-        self.ids = {r: (lab / "status" / (r + ".id")).read_text().strip() for r in ROLES}
-        check(len(set(self.ids.values())) == len(ROLES), "Duplicate role ID")
+        self.ids = role_ids(lab)
         self.call("initialize", {"clientInfo": {"name": "growth_team", "version": "1"},
                                  "capabilities": {"experimentalApi": True}})
         self.socket.send(json.dumps({"method": "initialized", "params": {}}))
+        self.refresh()
+
+    def refresh(self):
+        check(read(self.lab / "loop" / "bindings.json") == self.ids == role_ids(self.lab),
+              "Conversation bindings changed or missing. Reconcile all roles before resuming.")
         rows = self.call("thread/list", {"includedThreadIds": list(self.ids.values()),
                                          "currentAccountOnly": True, "archived": False, "limit": 8})["data"]
         self.threads = {row["id"]: row for row in rows}
         check(set(self.ids.values()) == set(self.threads), "Account or thread list changed")
-        for role, tid in self.ids.items():
+        for index, role in enumerate(ROLES, start=1):
+            tid = self.ids[role]
             t = self.threads[tid]
-            check(Path(t["cwd"]).resolve() == lab.parent / "repo"
+            prefix = f"ING · {index:02} {role.title()}"
+            name = t.get("name") or ""
+            check((name == prefix or name.startswith(prefix + " · "))
+                  and t.get("parentThreadId") is None,
+                  f"Verify conversation binding for {role}")
+            check(Path(t["cwd"]).resolve() == self.lab.parent / "repo"
                   and t["source"] == "cli" and t["model"] == MODEL
                   and t["reasoningEffort"] == "ultra", f"Check workspace or model for {role}")
 
@@ -99,11 +128,11 @@ class Codex:
             return False
         if self.call("thread/queue/list", {"threadId": tid, "limit": 1})["data"]:
             return False
-        latest = self.call("thread/turns/list", {"threadId": tid, "limit": 1,
+        latest = self.call("thread/turns/list", {"threadId": tid, "limit": 1, "sortDirection": "desc",
                                                  "itemsView": "summary"})["data"]
         if latest and latest[0]["status"] == "interrupted":
             raise Hold(f"Interrupted {role}. Check with the owner before resuming.")
-        return True
+        return not latest or latest[0]["status"] in ("completed", "failed")
 
     def start(self, role, prompt, nonce):
         turn = self.call("turn/start", {"threadId": self.ids[role], "model": MODEL,
@@ -196,12 +225,20 @@ class Loop:
         nonce = str(uuid.uuid4())
         sent[key] = dict(time=int(time.time()), pending=nonce, count=count + 1)
         self.save()
-        if (self.root / "PAUSED").exists():
-            if record:
-                sent[key] = record
-            else:
-                del sent[key]
-            self.save()
+        # A slow journal write can outlast an idle snapshot. Recheck just
+        # before delivery. An uncertain start still leaves the pending nonce.
+        ready = False
+        try:
+            self.codex.refresh()
+            ready = self.codex.ready(role) and not (self.root / "PAUSED").exists()
+        finally:
+            if not ready:
+                if record:
+                    sent[key] = record
+                else:
+                    del sent[key]
+                self.save()
+        if not ready:
             return
         turn = self.codex.start(role, prompt, nonce)
         sent[key].pop("pending")
@@ -223,10 +260,10 @@ class Loop:
         base_sha, head = self.gh.pull(pr, branch, base)
         self.state["accepted"].pop(role, None)
         if sha != head:
-            if label != "operations":
-                self.send(label, f"check-{pr}-{head}",
-                          f"Reconcile your PR #{pr} remote revision and {role}.json. "
-                          "Do not overwrite divergence. Update the receipt only after verification.")
+            check(label != "operations", "Reconcile the operations PR head and operations.json")
+            self.send(label, f"check-{pr}-{head}",
+                      f"Reconcile your PR #{pr} remote revision and {role}.json. "
+                      "Do not overwrite divergence. Update the receipt only after verification.")
             return False
         key = f"review-{pr}-{base_sha}-{sha}"
         filename = key + ".json"
@@ -259,6 +296,7 @@ class Loop:
                       f"Resolve independent review {rid} on your PR #{pr} at {sha}. "
                       "Verify the finding. Address it on your existing branch, retest, push, "
                       f"reply on GitHub and update {role}.json with the verified new head. "
+                      "For the synthesis, preserve the inputs digest after checking inputs.json. "
                       "If the head should stand, document your evidence and flag a blocker for 01.")
             return False
         self.state["accepted"][role] = dict(pr=pr, sha=sha, base=base_sha, review=rid)
@@ -289,10 +327,10 @@ class Loop:
                 self.send("scheduler", "history", "Finish the existing #22 study on task/22-history. "
                           "Do not duplicate it. Write scheduler.json in this round folder "
                           'with {"issue":22,"pr":NUMBER,"sha":"full lowercase PR head"}.')
+        operations_ready = True
         if self.bootstrap.get("operations"):
             doc = read(self.folder / "operations.json")
-            if doc is not None:
-                self.assess("operations", 23, doc)
+            operations_ready = doc is not None and self.assess("operations", 23, doc)
         tickets = read(self.folder / "issues.json")
         if tickets is None:
             self.send("issues", "tickets", "Read plan.json in this round. Search prior work and "
@@ -326,21 +364,41 @@ class Loop:
             elif not self.assess(role, n, doc):
                 complete = False
         if complete and history_ready:
-            self.integrate(plan, tickets)
+            self.integrate(plan, tickets, operations_ready)
         self.save()
 
-    def integrate(self, plan, tickets):
+    def integrate(self, plan, tickets, operations_ready):
         lead = read(self.folder / "lead.json")
         next_plan = read(self.folder / "next.json")
-        if lead is None or next_plan is None:
-            self.send("scheduler", "synthesize",
-                      "As 01, evaluate the current verified writer PRs and receipt files. "
-                      "Publish an English offline decision record and evidence index in your own "
-                      "new issue, branch task/NUMBER-scheduler and research/adaptive_growth/NUMBER-scheduler/ "
-                      "using the round worktree helper. Link the exact scientific PRs and checks. "
+        roles = list(WRITERS)
+        if self.bootstrap.get("history"):
+            roles.append("scheduler")
+        sources = {r: self.state["accepted"][r] for r in roles}
+        digest = hashlib.sha256(json.dumps(sources, sort_keys=True).encode()).hexdigest()
+        manifest = self.folder / "inputs.json"
+        inputs = read(manifest, {})
+        if inputs.get("digest") != digest:
+            inputs = {"digest": digest, "sources": sources,
+                      "previous_head": lead.get("sha") if lead else None}
+            write(manifest, inputs)
+        check(inputs["sources"] == sources, "Reconcile the lead input manifest")
+        stale = lead and (lead.get("inputs") != digest or lead.get("sha") == inputs["previous_head"])
+        if lead is None or next_plan is None or stale:
+            self.state["accepted"].pop("lead", None)
+            key = "refresh-" + digest if stale else "synthesize"
+            self.send("scheduler", key,
+                      f"As 01, use inputs.json with digest {digest}. Recheck it before publication. "
+                      "If superseded, end this turn without submitting a stale receipt. "
+                      "For changed inputs revise the existing synthesis on the same PR, push a "
+                      "new head and update the next questions. Never reuse an outdated decision. "
+                      "Publish an English offline decision record and evidence index. If starting "
+                      "from scratch, create your issue and use the round worktree helper for branch "
+                      "task/NUMBER-scheduler and research/adaptive_growth/NUMBER-scheduler/. "
+                      "Link the exact scientific PRs and checks. "
                       "Draw the strongest supported conclusion and specify the next discriminating tests. "
-                      'Write lead.json with {"issue":NUMBER,"pr":NUMBER,"sha":"full 40-hex head"} '
-                      "and next.json with the same five role keys as plan.json and distinct new questions. "
+                      "Atomically write next.json with five distinct new questions keyed as in plan.json. "
+                      "Finally replace lead.json atomically with numeric issue and pr, the full 40-hex "
+                      f"sha and an inputs field equal to {digest}. "
                       "Both go in this round folder. Keep the five roles independent and pursue competing "
                       "directions. If no meaningful research remains, record a blocker instead of churning. "
                       "Do not dispatch sessions. The controller starts the next round after review.")
@@ -351,6 +409,9 @@ class Loop:
         check(number(n) and n > 23 and n not in tickets.values() and n not in self.state["seen"],
               "Invalid lead ticket")
         if not self.assess("lead", n, lead):
+            return
+        if not operations_ready:
+            check((self.folder / "operations.json").is_file(), "Supply missing operations receipt")
             return
         check(not (self.root / "PAUSED").exists(), "Owner pause")
         dest = self.root / f"{self.round + 1:03}"
@@ -414,7 +475,7 @@ def run(lab):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lab", required=True, type=Path)
-    parser.add_argument("action", choices=["status", "pause", "resume", "run"],
+    parser.add_argument("action", choices=["status", "pause", "resume", "pin", "run"],
                         default="status", nargs="?")
     args = parser.parse_args()
     os.umask(0o077)
@@ -427,6 +488,11 @@ def main():
         run(lab)
     elif args.action == "pause":
         pause(root, "Owner pause")
+    elif args.action == "pin":
+        try:
+            pin(lab)
+        except Hold as e:
+            sys.exit(str(e))
     elif args.action == "resume":
         marker.unlink(missing_ok=True)
     state = read(root / "state.json", initial())

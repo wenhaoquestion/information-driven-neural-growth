@@ -4,7 +4,7 @@ import tempfile
 import subprocess
 import os
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import offline_team as team
 
@@ -13,6 +13,9 @@ class FakeCodex:
     def __init__(self):
         self.active = set()
         self.calls = []
+
+    def refresh(self):
+        pass
 
     def ready(self, role):
         return role not in self.active
@@ -65,7 +68,10 @@ class Dispatch(unittest.TestCase):
 
     def submit(self, role, n, verdict=None, sha="b" * 40):
         pr = n + 100
-        team.write(self.folder / (role + ".json"), dict(issue=n, pr=pr, sha=sha))
+        doc = dict(issue=n, pr=pr, sha=sha)
+        if role == "lead" and self.folder.joinpath("inputs.json").exists():
+            doc["inputs"] = team.read(self.folder / "inputs.json")["digest"]
+        team.write(self.folder / (role + ".json"), doc)
         self.github.heads[pr] = sha
         if verdict:
             team.write(self.folder / f"review-{pr}-{self.github.base}-{sha}.json",
@@ -152,6 +158,49 @@ class Dispatch(unittest.TestCase):
         self.assertIn("check-122", self.step().events[0])
         self.assertNotIn("scheduler", self.step().state["accepted"])
 
+    def test_changed_evidence_after_synthesis_invalidates_lead(self):
+        self.registered()
+        for r, n in self.tickets.items():
+            self.submit(r, n, "pass")
+        self.step()
+        self.submit("lead", 40, "pass")
+        team.write(self.folder / "next.json", {r: r + " next" for r in self.roles})
+        self.submit("theory", 25, "pass", sha="e" * 40)
+        self.codex.active.clear()
+        step = self.step()
+        self.assertEqual(step.state["round"], 1)
+        self.assertFalse((self.root / "002").exists())
+        self.assertEqual(self.codex.calls[-1][0], "scheduler")
+        self.assertIn("refresh", step.events[0])
+        self.submit("lead", 40, "pass")  # Relabelling an old head is insufficient.
+        self.assertEqual(self.step().state["round"], 1)
+        self.submit("lead", 40, sha="c" * 40)
+        self.assertIn("review-140", self.step().events[0])
+        self.submit("lead", 40, "pass", sha="c" * 40)
+        self.assertEqual(self.step().state["round"], 2)
+
+    def test_busy_after_journal_write(self):
+        with patch.object(self.codex, "ready", side_effect=[True, False, False]):
+            loop = self.step()
+        self.assertEqual(self.codex.calls, [])
+        self.assertEqual(team.read(loop.file)["sent"], {})
+
+    def test_in_progress_turn_wins_over_stale_idle(self):
+        session = object.__new__(team.Codex)
+        session.ids = {"review": "id"}
+        session.threads = {"id": {"status": {"type": "idle"}}}
+        def call(method, params):
+            if method == "thread/turns/list":
+                return {"data": [{"status": "inProgress"}]}
+            return {"data": []}
+        with patch.object(session, "call", side_effect=call):
+            self.assertFalse(session.ready("review"))
+        with patch.object(session, "call", side_effect=[{"data": []}, {"data": [{"status": "interrupted"}]}]):
+            with self.assertRaises(team.Hold):
+                session.ready("review")
+        with patch.object(session, "call", side_effect=[{"data": []}, {"data": [{"status": "completed"}]}]):
+            self.assertTrue(session.ready("review"))
+
     def test_ambiguous_send_is_never_replayed(self):
         with patch.object(self.codex, "start", side_effect=TimeoutError):
             with self.assertRaises(TimeoutError):
@@ -166,6 +215,80 @@ class Dispatch(unittest.TestCase):
         self.registered()
         with self.assertRaises(team.Hold):
             self.step()
+
+    def test_role_pins_survive_restart_and_permutation(self):
+        ids = {r: "test-" + r for r in team.ROLES}
+        rows = [dict(id=ids[r], name=f"ING · {i:02} {r.title()} · context",
+                     cwd=str(self.lab.parent / "repo"), source="cli", model=team.MODEL,
+                     reasoningEffort="ultra") for i, r in enumerate(team.ROLES, start=1)]
+        (self.lab / "status").mkdir()
+
+        def register():
+            for role, tid in ids.items():
+                (self.lab / "status" / (role + ".id")).write_text(tid)
+
+        register()
+        team.pause(self.root, "test")
+        team.pin(self.lab)
+        with self.assertRaises(team.Hold):
+            team.pin(self.lab)
+        (self.root / "PAUSED").unlink()
+        with patch.object(team.Codex, "call", return_value={"data": rows}):
+            session = team.Codex(self.lab, Mock())
+            rows.reverse()
+            session.refresh()
+            team.Codex(self.lab, Mock())
+            ids["review"], ids["theory"] = ids["theory"], ids["review"]
+            register()
+            with self.assertRaisesRegex(team.Hold, "bindings changed"):
+                team.Codex(self.lab, Mock())
+            ids["theory"] = "test-theory"
+            ids["review"] = "alternate"
+            next(r for r in rows if r["id"] == "test-review")["id"] = "alternate"
+            register()
+            with self.assertRaisesRegex(team.Hold, "bindings changed"):
+                team.Codex(self.lab, Mock())
+
+    def test_operations_survives_pending_lead_and_late_fix(self):
+        self.registered()
+        team.write(self.folder / "bootstrap.json", dict(history=True, operations=True))
+        self.submit("operations", 23)
+        for r, n in self.tickets.items():
+            self.submit(r, n, "pass")
+        self.assertIn("review-123", self.step().events[0])
+        self.submit("lead", 40, "pass")
+        team.write(self.folder / "next.json", {r: r + " next" for r in self.roles})
+        self.assertEqual(self.step().state["round"], 1)
+        self.submit("operations", 23, "fix")
+        with self.assertRaisesRegex(team.Hold, "Operations must address"):
+            self.step()
+        self.github.heads[123] = "c" * 40
+        with self.assertRaisesRegex(team.Hold, "operations PR head"):
+            self.step()
+        self.codex.active.clear()
+        self.submit("operations", 23, sha="c" * 40)
+        self.assertIn("review-123", self.step().events[0])
+        self.assertFalse((self.root / "002").exists())
+        self.submit("operations", 23, "pass", sha="c" * 40)
+        self.assertEqual(self.step().state["round"], 2)
+
+    def test_new_base_during_lead_review_requires_reconciliation(self):
+        self.registered()
+        for r, n in self.tickets.items():
+            self.submit(r, n, "pass")
+        self.step()
+        self.submit("lead", 40)
+        team.write(self.folder / "next.json", {r: r + " next" for r in self.roles})
+        self.assertIn("review-140", self.step().events[0])
+        self.github.base = "f" * 40
+        self.registered()
+        for r, n in self.tickets.items():
+            self.submit(r, n, "pass")
+        self.submit("lead", 40, "pass")
+        self.codex.active.clear()
+        self.assertIn("refresh-", self.step().events[0])
+        self.assertEqual(self.step().state["round"], 1)
+        self.assertFalse((self.root / "002").exists())
 
     def test_identity_and_review_binding(self):
         with patch.object(team, "gh", return_value={"login": "somebody"}):
