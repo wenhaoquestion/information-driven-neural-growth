@@ -1,0 +1,220 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.93in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\definecolor{ocean}{RGB}{0,93,105}
+\definecolor{rust}{RGB}{163,61,22}
+\newcommand{\E}{\mathbb E}
+\newcommand{\wire}{\texttt{wire}}
+\newcommand{\axis}{\texttt{axis}}
+\newcommand{\heading}[1]{\par\medskip{\large\bfseries\color{ocean}#1}\par\smallskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1em}
+\pagestyle{plain}
+\begin{document}
+{\small\color{ocean} STRUCTURAL LEARNING \hfill EXPERIMENT 13 \quad / \quad 28 DEC 2026}
+\par\medskip
+{\LARGE\bfseries Which inputs should a neuron keep\\[3pt] before learning a new task?}\par
+\smallskip
+{\large A one-bit test of structural adaptation under changing polarity}
+\medskip
+
+\textbf{Abstract.} A connection can matter even when its expected signed update is zero.
+If a short calibration will reveal the sign, its value depends on the second moment
+of the response projected onto the hidden feature. We derive the exact one-task
+criterion and reduce all nonconstant binary encoders on three signs to a minimal set of 25
+directions under arbitrary support fees. On 48 simulated deployments with persistent
+task directions, editing a threshold neuron's inputs beat seven fixed-wiring
+controls at specified prices. A fixed neuron replicated every prediction.
+A cheaper selector choosing among just three input coordinates beat the larger
+search on all 48 priced comparisons. An exploratory repricing retained its mean
+advantage even when every address change required two physical edits.
+
+\heading{1 \quad A choice before calibration}
+Imagine a sensor circuit whose connections are set before eight calibration
+measurements arrive. Its output scale can still adjust afterwards. Repeated
+tasks may reverse polarity while continuing to use the same sensors. Averaging
+the gradients of the calibration fits would then forget a useful sensor.
+Conversely, searching many possible combinations may hide a reliable single input.
+
+Condition throughout on available history. Let $X$ be uniform on $n=2^d$ vertices
+of the sign cube. A task draws $\beta$ with finite second moment
+$M=\E[\beta\beta^\top]$. Its response is $Y=X^\top\beta+\epsilon$.
+Calibration observes one response at each vertex, service uses fresh noise.
+All noises are independent, centered and of common variance $\sigma^2$,
+independent of the task. For a nonconstant binary event $A$ of probability $p$,
+write
+\[
+ h=(1_A-p)/\sqrt{p(1-p)},\qquad v=\E_X[Xh(X)],\quad
+ z=n^{-1}\sum_x h(x)Y_{\rm cal}(x).
+\]
+Choose $h$ before calibration and predict $sz h(X)$ afterwards with fixed
+$0<s\le1$. The one-bit communication constraint allows two decoder values.
+We restrict them to the centered fit above. A zero predictor can be priced separately.
+
+\textbf{Proposition 1.} Expected reduction in squared loss relative to predicting zero is
+\[
+                 (2s-s^2)v^\top Mv-s^2\sigma^2/n.                 \tag{1}
+\]
+\emph{Proof.} Given $\beta$, $z=v^\top\beta+\eta$ with centered noise of variance
+$\sigma^2/n$ since $\sum h^2=n$. The cross term in reduction has expectation
+$2s(v^\top\beta)^2$ and the fitted square costs $s^2((v^\top\beta)^2+\sigma^2/n)$.
+Average their difference over tasks. \hfill$\square$
+
+\textbf{Decision.} With per-task fee $c$, replace $h$ by $g$ only if
+$(2s-s^2)(v_g^\top Mv_g-v_h^\top Mv_h)>c(g)-c(h)$ for strict one-step
+improvement. For instance, if $\beta$ is equally likely to be $e_1$ or $-e_1$,
+the expected signed fit is zero for every gate. With $s=1$, switching from
+$x_2$ to $x_1$ still saves one unit of expected loss before fees.
+
+\newpage
+\heading{2 \quad How many gates can ever be needed?}
+Price each exact set $S$ of essential coordinates by an arbitrary finite fee
+$c(S)$, possibly conditional on yesterday's support. This allows expensive
+disconnections. A coordinate is essential if changing it alone can change the bit.
+
+\textbf{Proposition 2.} For each nonempty $S$ take the convex hull of $v$ over
+bits of exact support $S$. Retain one bit per antipodal pair of vertices.
+This is a minimum universal menu for maximizing (1) less the fee over all
+second moments and support fees.
+
+\emph{Proof.} Complementing a bit negates its vector. Positive semidefiniteness makes
+$v^\top Mv$ convex, so a vertex attains the maximum within each support.
+For necessity, any vertex $v$ lies strictly outside the compact hull of the
+other distinct points. If $w$ is the closest point of that hull, then
+$a=v-w$ has $a^\top u\le a^\top w<a^\top v$ there, by differentiating squared
+distance along the segment from $w$ to $u$. Thus only $\pm v$ maximize
+$(a^\top u)^2$ by symmetry. Take $\beta=\pm a$ equiprobably and raise other
+support fees sufficiently. A singleton hull simply needs a representative.
+This establishes necessity among menus of actual bits. \hfill$\square$
+
+\textbf{Corollary for three inputs.} The minimum is 25. The table lists
+representatives up to permutation, input signs and vector reversal.
+The last column gives a teacher exposing the representative among all 25
+at zero fee. The third family implements $x_1$ AND $(x_2$ OR $x_3)$ on positive literals.
+\begin{center}
+\begin{tabular}{lrll}
+\toprule
+Event & Count & $v$ & Teacher direction\\
+\midrule
+One literal &3&$(1,0,0)$&$(1,0,0)$\\
+Two-literal AND &6&$(1,1,0)/\sqrt{3}$&$(1,1,0)$\\
+Three vertices of a face &12&$(3,1,1)/\sqrt{15}$&$(2,1,1)$\\
+Majority &4&$(1,1,1)/2$&$(1,1,1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\emph{Proof.} Complement to $k=|A|\le4$, so $v=q/\sqrt{k(8-k)}$ for
+$q=\sum_{x\in A}x$. One input forces an axis. Two inputs give a conjunction
+or a parity with zero vector. For full support and $k=1$, $v$ lies in the
+majority cube $[-1/2,1/2]^3$. For $k=2$, adjacent vertices would drop one
+input. Other pairs give zero or a signed axis of length $1/\sqrt3$,
+in the hull of the third family by averaging the two minor signs and shrinking
+toward zero. For $k=3$, two sums of absolute value three would leave only two
+possible vertices. One such sum gives a face missing one corner, and none
+puts $v$ in the majority cube. For $k=4$, an absolute sum four would force an
+axis. The remaining even sums put $v$ in the same cube. Finally, direct substitution
+of the four teachers gives respective unique winning squared projections
+$1,4/3,64/15,9/4$ modulo reversal. Signed permutations expose every listed
+direction. \hfill$\square$
+
+These are population equivalences. Different gates with equal quadratic scores
+can give different noisy fits. Enumeration in \texttt{test\_neuron.py} checks all
+127 complementary pairs using rational arithmetic for the witnesses.
+
+\newpage
+\heading{3 \quad A chronological test with real alternatives}
+The simulation chooses a random unit direction by normalizing three independent
+standard normals, half the time attenuating two randomly chosen coordinates by
+0.12 first. At each successive task the direction resets with probability $1/16$.
+An independent fair sign multiplies it every task. Noise is standard normal.
+At every task, $\E[z^2]=v^\top Mv+1/8$ for a fixed gate given history. We use
+the past exponentially weighted average of $z^2$ as a proxy, without assuming
+unbiasedness for tomorrow. Each task refits the scalar from scratch.
+
+Starting after four warm tasks, \wire{} picks the gate maximizing the proxy
+times $2s-s^2$, less 0.025 per input and 0.04 per added or removed wire.
+Initial installation is free. A gate update on unchanged support has no edit fee.
+The rule is myopic. We selected $s=0.8$ and update fraction 0.33 on eight
+development seeds. Each of 48 fresh seeds supplies 96 sequential tasks with
+256 service requests each. Only calibration labels are fed back. Predictions
+were sealed before generating service noise. No examples were dropped.
+
+All comparators have at most one hidden bit, three input reads per request,
+127 projections per task and 12 tuning settings. Let $L$ be mean squared error,
+$R$ serving reads, $E$ flips, $P$ eight-point projections including warm-up.
+The price is $J=L+C+C_{\rm tune}/48$, where
+\[
+ C=0.025R/24576+(0.04E+0.0001P)/96.
+\]
+Sum $C$ over all tuning trials for $C_{\rm tune}$. These are hypothetical
+accounting rates. All learners get all calibration inputs. A physical implementation
+may have different training, routing or memory costs.
+
+\begin{center}
+\input{intervals.tex}
+\end{center}
+{\small\textbf{Figure 1.} Selected paired prices on drift, comparator minus \wire.
+Dots show means, lines extend three seed standard errors each way. Positive
+values favor \wire. Full estimates, unpriced loss and counts accompany the code.
+The bands describe simulation uncertainty conditional on one tuning run.}
+
+\textbf{Registered outcome.} At $J=1.57884$, \wire{} cleared the prespecified
+positive lower endpoint against zero, a warm fixed axis, an updating fixed pair,
+a dense threshold using history and current labels, a per-task threshold restart,
+a per-task exhaustive lookup refit and an exact dense mirror. The smallest
+mean gain was 0.05093 against the mirror. Replacing second moments by squared
+signed means cost 0.16609. A free index into a single input beat \wire{} by
+0.12208 on average and won all 48 pairs. The direct-wiring criterion failed
+on stationary, every-task reset, null and parity laws. It passed under persistent
+drift with positive polarity. These secondary laws use the primary tuning.
+
+\newpage
+\heading{4 \quad Identical predictions, different bills}
+A fixed three-input threshold neuron can execute every chosen gate. Use integer
+weights of magnitude one on each literal, except magnitude two on the first
+literal of the three-vertex gate. Compare strictly against one for conjunctions
+and the three-vertex gate, zero otherwise. The distance to threshold is at least
+one. Filling unused inputs with weights $1/8$ perturbs the sum by at most $1/4$.
+Even with all weights nonzero the bit and refit agree exactly.
+
+The mirror paid for three reads throughout. On drift, \wire{} used one, two
+and three inputs on 2,967, 440 and 1,201 tasks respectively. Its mean of
+25.40 flips per deployment offset part of the read savings. Including tuning,
+the mirror saving disappears at 0.08472 per flip on these paths. A fixed indexed
+circuit matching every choice and paying no physical edits wins by 0.04556.
+Physical rewiring has no predictive advantage over either emulation.
+
+\textbf{Exploratory diagnosis after scoring.} Repricing the simpler three-axis
+search at two physical flips per change still saves 0.08760 on average, including
+3,024 tuning flips. With the same shrinkage its mean squared error was 1.3808
+against 1.3970 for \wire. We integrated over fresh current noises conditional on
+each encountered history and teacher. By (1), the advantage attainable from the
+larger menu with known direction was 0.02909. Its gap to that optimum exceeded
+the axis rule's gap to its own optimum by 0.04357. The difference, 0.01448,
+favors the simpler search. These gaps include estimation, lag and deliberate
+cost penalties. They isolate no single cause. The exercise used no extra outcomes.
+
+\heading{5 \quad Relation to prior work and limits}
+Tripuraneni, Jin and Jordan's \href{https://proceedings.mlr.press/v139/tripuraneni21a.html}{Algorithms 1--2}
+use moments to learn a linear subspace before regression on a new task.
+Doubchak et al., \href{https://arxiv.org/pdf/2409.06839}{Sec. I-C and Lemma 2},
+study indirect quantization with threshold restrictions. O'Donnell and Servedio,
+\href{https://www.cs.cmu.edu/~odonnell/papers/chow-params.pdf}{Def. 2.9 and Thm. 2.11},
+describe low-order moments that identify a threshold function. Here the
+normalized first moments give a minimal decision menu under support fees and
+subsequent calibration. The projection identity and moment principle are familiar.
+
+Jin et al., \href{https://arxiv.org/pdf/2611.39137v1}{ROOTS, Eq. 6 and Table 1},
+choose widening sites and retrain the architecture. Their ResNet-20 results on
+CIFAR-100 round to 70.4\% both ways. Saad et al.,
+\href{https://arxiv.org/pdf/2612.01595v2}{Table 1}, report positive cross-entropy
+growth penalties in four matched-budget configurations. Our exact emulator
+holds predictions fixed and changes the price of delivering them.
+
+The result covers a small balanced simulation. The minimality argument requires
+a pre-calibration bit and a fixed centered readout rule. Selection after calibration
+creates noise dependence, and parity can defeat the entire linear-teacher menu.
+The experiment offers no field evidence or measured hardware savings.
+\end{document}
