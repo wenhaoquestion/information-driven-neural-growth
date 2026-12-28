@@ -1,0 +1,465 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.02in,top=.9in,bottom=.94in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\definecolor{ink}{HTML}{193754}
+\definecolor{teal}{HTML}{007469}
+\definecolor{rust}{HTML}{AD471B}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+  pdftitle={How much can one split buy?},pdfauthor={ING discovery}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\C}{\mathcal C}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\Q}{\mathcal Q}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+{\small\color{teal}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 11}}
+\par\vspace{6pt}
+{\LARGE\bfseries\color{ink} How much can one split buy?}\par
+{\large A sharp marginal guarantee for scalar squared error}\par
+{\small Research note \quad 28 December 2026}
+\medskip
+
+\textbf{Abstract.} Suppose a learned code is optimal for its present number of
+states. Adding one state can either preserve every existing distinction or
+change the code completely. For a finite scalar prediction problem with
+squared loss, the best split always captures \emph{more than one fifth} of
+the gain from unrestricted redesign. The constant is sharp even with unique
+optima at both capacities. An argument about the masses on opposite sides
+of successive cuts prevents small local gains from accumulating without
+limit. A construction certifies the opposite extremum using only triples.
+Strict nearest-centroid stability, even together with arbitrarily good
+relative accuracy, gives no such guarantee for improvement from the current code.
+
+\heading{1. A budget for one more state}
+A downstream computation may depend on the old state. Keeping its distinctions
+means the old label must be recoverable from the new one. With one extra
+nonempty label, exactly one old cell can split. The encoder still has access
+to the input. Access only to an old label would prevent deterministic
+subdivision. We ask what the compatibility constraint costs when the
+underlying prediction problem is already known.
+
+Take $n\ge2$ distinct sites $x_1<\cdots<x_n$ with masses $w_i>0$.
+For a cell $A$ write $m_A=\sum_{i\in A}w_i$ and
+$\mu_A=\sum_{i\in A}w_i x_i/m_A$. For a deterministic partition $\Pp$ set
+\[
+ C(A)=\sum_{i\in A}w_i(x_i-\mu_A)^2,\qquad
+ \C(\Pp)=\sum_{A\in\Pp}C(A),\qquad V_j=\min_{|\Pp|=j}\C(\Pp).
+\]
+Partitions use nonempty cells and can group arbitrary indices.
+For regression take the sites to be distinct conditional means of the
+response given a finite input, and the weights to be probabilities.
+With finite second moments the residual about each conditional mean has
+conditional expectation zero. Expanding the square therefore adds the same
+irreducible variance to every partition cost. The optimal report is the cell mean.
+
+\begin{theorem}\label{thm}
+Fix $1\le k<n$ and \emph{any} minimizer $\Pp$ at $k$. Let $B$ be the
+largest reduction in $\C$ from splitting one cell into two and refitting.
+Let $D=V_k-V_{k+1}$. Then
+\[
+                     0<B\le D<5B .
+\]
+The supremum of $D/B$ over such instances is five.
+\end{theorem}
+The ratios concern gross improvements. Both actions add exactly one state.
+The local search can inspect every unused cut, while redesign may change
+every boundary. We leave search time and reassignment unpriced. Section 5
+separates the decision to buy a state from how to implement it.
+
+\newpage
+\heading{2. Where can the extra state go?}
+The cost of merging disjoint cells follows by expanding around each mean,
+\[
+ \W(A,B)=C(A\cup B)-C(A)-C(B)
+   =\frac{m_A m_B}{m_A+m_B}(\mu_A-\mu_B)^2.                 \tag{1}
+\]
+Every optimum consists of intervals. Indeed the optimal value strictly
+decreases up to $n$ by splitting any nonsingleton at its first site.
+Coincident cell means would allow a cost-free merge. Given distinct means,
+any strict improvement by assigning a site to a nearer mean and refitting
+is impossible, even if a cell empties. The nearest-mean rule is monotone
+on the line, including any choices at isolated midpoints. This argument
+also applies inside a cell. Thus $B$ is the best of $n-k$ extra cuts.
+It is positive and at most $D$.
+
+For ordered consecutive nonempty blocks $A,L,R$, appending $A$ on the left
+strictly increases $\W(L,R)$ because the left mass and distance to the
+right mean both increase. Hence
+\[
+ C(A\cup L\cup R)+C(L)>C(A\cup L)+C(L\cup R).              \tag{2}
+\]
+This is the strict Monge inequality. We give the path exchange
+\cite{ast} to make the handling of ties explicit.
+
+\begin{lemma}\label{chain}
+For any optimal $\Pp,\Q$ with $k,k+1$ cells, there is an interval
+bounded by common cuts (allowing the two ends) on which the cells have
+the following form, writing juxtaposition for union of successive pieces,
+\[
+\begin{array}{ll}
+ \Pp & A_1 R_1,\ A_2 R_2,\ \ldots,\ A_m R_m,\\
+ \Q  & A_1,\ R_1 A_2,\ \ldots,\ R_{m-1} A_m,\ R_m .
+\end{array}
+\]
+Each piece is nonempty. The cost difference on this interval equals $D$.
+\end{lemma}
+\begin{proof}
+View partitions as paths on cuts $0,\ldots,n$, with an edge for each cell.
+If edges $(u,t),(v,s)$ of different paths satisfy $u<v<s<t$, replace them
+by $(u,s),(v,t)$ and exchange the two tails. This preserves the total
+edge count and strictly reduces total cost by (2). Allow individual counts
+to vary temporarily. Repetition ends since there are finitely many paths.
+Between successive common cuts, exclusive cuts must now alternate, since
+two consecutive cuts of the same path strictly inside an edge of the other
+would permit another exchange. Thus the counts there differ by at most one.
+An odd number of regions have unequal counts since the total is $2k+1$.
+Exchanging the two restrictions in selected regions can therefore recover
+counts $k,k+1$. Any strict exchange would contradict joint optimality.
+Consequently the original paths already alternate within each region.
+
+Pick a region where $\Q$ has one more cell. Its exclusive cuts start and end
+with $\Q$, giving the displayed pieces. Outside this region the two counts
+agree in total. Either exterior can replace the other without changing the
+respective count. Optimality in both directions forces identical exterior cost.
+\end{proof}
+
+\newpage
+\heading{3. A restriction on consecutive masses}
+Divide all masses by $B$. On the interval of Lemma~\ref{chain}, this gives
+$B=1$ and $D$ now denotes the normalized gain. Put
+\[
+ p_i=\W(A_i,R_i)\le1,\qquad c_i=\W(R_i,A_{i+1}),\qquad
+ d_i=\sum_{j=1}^i p_j-\sum_{j=1}^{i-1}c_j .
+\]
+Costs within pieces cancel. The gain $d_i$ comes from replacing the first
+$i$ pairs by the shifted pairs between them and the two endpoint singletons.
+In particular $d_1=p_1$, $d_m=D$, and $d_{i+1}=d_i+p_{i+1}-c_i$.
+For $i<m$, merging the final $R_i$ of this prefix into the next
+unchanged pair restores the old count. Doing the corresponding operation
+from the other end gives
+\[
+ d_i\le\W(R_i,A_{i+1}R_{i+1}),\qquad
+ D-d_i+c_i\le\W(A_iR_i,A_{i+1}).                           \tag{3}
+\]
+Indeed the suffix of pairs $i+1,\ldots,m$ has gain $D-d_i+c_i$ before
+its initial singleton $A_{i+1}$ is absorbed into the preceding pair.
+Both inequalities use optimality at $k$.
+
+\textbf{Triple calculation.}
+Three ordered pieces of masses $a,b,c$ have adjacent merge costs $p,q$.
+Define $\rho=\sqrt{ac/((a+b)(b+c))}\in(0,1)$.
+The cost of attaching the last piece to the first pair is
+\[
+             \frac{(\sqrt q+\rho\sqrt p)^2}{1-\rho^2}.      \tag{4}
+\]
+In (1) the distance from the first pair's mean to the last mean is
+$\sqrt{q(1/b+1/c)}+\frac{a}{a+b}\sqrt{p(1/a+1/b)}$.
+Multiplication by $\sqrt{(a+b)c/(a+b+c)}$ gives (4) after squaring.
+Reversal exchanges $p,q$.
+
+Write
+\[
+ z_i=\frac{m_{R_i}}{m_{A_i}+m_{R_i}},\qquad
+ v_i=\frac{m_{R_i}}{m_{R_i}+m_{A_{i+1}}}.
+\]
+For the triples $A_i,R_i,A_{i+1}$ and $R_i,A_{i+1},R_{i+1}$ the two
+values of $\rho$ are $u=\sqrt{(1-z_i)(1-v_i)}$ and
+$v=\sqrt{v_i z_{i+1}}$. In particular
+\[
+             \frac{u^2}{1-z_i}+\frac{v^2}{z_{i+1}}=1 .      \tag{5}
+\]
+Subtract $c_i$ from both inequalities in (3). From (4), with
+$H(t,p,c)=(t^2(p+c)+2t\sqrt{pc})/(1-t^2)$, we get
+\[
+ D-d_i\le H(u,p_i,c_i),\qquad
+ d_{i+1}-p_{i+1}\le H(v,p_{i+1},c_i).                       \tag{6}
+\]
+Equation (5) limits how large the two right sides can simultaneously be.
+Adding individual split gains misses this constraint.
+
+\textbf{A small example.} For sites $(0,2,3,5)$ with masses $(3,1,1,3)$,
+the best two cells are the two consecutive pairs. Their costs are $3,3$,
+while either alternative interval cut costs $8$. At three cells the
+middle pair costs $1/2$, with both endpoints isolated. Before normalization
+the available improvement is $11/2$, although either individual split
+saves only $3$.
+
+\newpage
+\heading{3.1. A barrier that the gain cannot cross}
+Suppose $D\ge5$. Set $f(d)=\tfrac12+\tfrac34(d-3)$.
+Since $d_1\le1$ and $d_m\ge5$, the sequence must cross from
+$z_i\ge f(d_i)$ to $z_{i+1}<f(d_{i+1})$ for some $i<m$.
+The case $m=1$ is already impossible. At such a crossing put
+\[
+ x=3-d_i,\quad y=d_{i+1}-3,\quad
+ L(t)=\tfrac12+\tfrac34t,\quad c=1-x-y .
+\]
+Then $L(x)=1-f(d_i)\ge1-z_i>0$ and $L(y)=f(d_{i+1})>z_{i+1}>0$.
+Also $c_i=p_{i+1}-x-y\le c$. Hence $c>0$ and $-2/3<x,y<5/3$.
+By (5),
+\[
+                     \frac{u^2}{L(x)}+\frac{v^2}{L(y)}<1 .  \tag{7}
+\]
+On the other hand $H$ increases in each positive argument for $0<t<1$.
+Using (6) with $p_i,p_{i+1}\le1$ gives
+\[
+ 2+x\le H(u,1,c),\qquad 2+y\le H(v,1,c).
+\]
+Solving $(3+x+c)u^2+2\sqrt c\,u-(2+x)\ge0$ for its positive root yields
+\[
+ u\ \ge\
+ \frac{2+x}{\sqrt{(3+x)(3-y)}+\sqrt{1-x-y}}
+ \ \ge\ \frac{2+x}{4-y}.
+\]
+The last denominator bound follows from
+$\sqrt{(3+x)(3-y)}\le3+(x-y)/2$ and
+$\sqrt{1-x-y}\le1-(x+y)/2$. Symmetry gives $v\ge(2+y)/(4-x)$.
+
+For $t=x,y$ one has
+\[
+ \frac{(2+t)^2}{L(t)(4-t)^2}\ge\frac12,\qquad
+ 8(2+t)^2-(2+3t)(4-t)^2=3t^2(10-t)\ge0 .
+\]
+Multiplying the lower bounds for $u^2/L(x)$ and $v^2/L(y)$ therefore
+gives at least $1/4$, since the crossed denominators just exchange
+places in the product. Their sum is at least one by the arithmetic--geometric
+mean inequality. This contradicts (7), proving $D<5$ in normalized units.
+\hfill$\square$
+
+\textbf{Why this threshold?}
+One can look for a linear boundary in the two coordinates
+$(d_i,z_i)$. At the symmetric value $d_i=d_{i+1}=3$ with $p_i=p_{i+1}=c_i=1$,
+(6) at $D=5$ requires $u,v\ge1/2$. Equality in (5) is then possible
+with $z_i=z_{i+1}=1/2$. The function
+$2(2+t)^2/(4-t)^2$ has value $1/2$ and derivative $3/4$ at zero.
+Its tangent is exactly $L$. The polynomial above certifies that the tangent
+stays below the function throughout the required interval.
+
+\newpage
+\heading{4. Sharpness with unique optima}
+Fix any $1<T<5$ and set
+\[
+ s=\frac{5-T}{2(T+3)},\qquad k=1+\left\lceil 2(T-1)/s\right\rceil,\qquad
+ e=\frac{T-1}{k-1},\qquad F(t)=\frac{t-1}{t+1}.
+\]
+Then $0<e\le s/2$. Form $2k$ ordered singletons $A_1,R_1,\ldots,A_k,R_k$.
+For $d_i=1+(i-1)e$ and $z_i=F(d_i)+s$, give $A_i,R_i$ masses
+$1,z_i/(1-z_i)$. These are positive and finite because concavity of $F$
+on $[1,T]$ gives
+\[
+ F(d_i)+F(T+1-d_i)\le2F((T+1)/2)=1-2s.
+\]
+Prescribe adjacent merge costs $p_i=1$ within pairs and $c_i=1-e$ between
+pairs. Starting at zero, realize each consecutive cost $q$ between masses
+$a,b$ by a gap $\sqrt{q(1/a+1/b)}$.
+
+\textbf{Certificate.} Allocate numbers $h(A_i)=T+1-d_i$, $h(R_i)=d_i$.
+We claim that for each nonempty interval $I$,
+\[
+                  \sum_{j\in I}h(j)\le C(I)+T .             \tag{8}
+\]
+Equality holds for the two endpoint singletons and for all consecutive
+pairs. All other singletons have strict inequality. To check a triple,
+start with its pair of cost $1-e$ and attach the remaining singleton.
+Its merge cost from (4) is $(1+\rho\sqrt{1-e})^2/(1-\rho^2)$.
+For $A_i,R_i,A_{i+1}$ the singleton allocation is $t=T+1-d_i$ and
+$\rho=1-z_i\ge F(t)+s$. For $R_i,A_{i+1},R_{i+1}$ it is
+$t=d_{i+1}$ and $\rho=\sqrt{z_i z_{i+1}}\ge z_i\ge F(t)+s-e/2$
+since $F'\le1/2$ on $[1,T]$. In both cases $\rho>F(t)+e$, so
+\[
+ \rho\sqrt{1-e}\ge\rho-e>F(t),\qquad
+ \frac{(1+\rho\sqrt{1-e})^2}{1-\rho^2}>
+ \frac{(1+F(t))^2}{1-F(t)^2}=t .
+\]
+Triple inequalities are strict. For a longer interval append its last point
+to the preceding interval. The merge cost is at least that of attaching it
+to just the preceding two points by (1). The latter cost exceeds its
+allocation by the triple inequality and pair equality. Induction proves (8).
+
+Sum (8) over a partition with $j$ intervals to get the lower bound
+$\sum h-jT$. The $k$ original pairs meet it, as do the two endpoint
+singletons and the $k-1$ shifted pairs at $k+1$. They are the unique
+tilings by tight cells at the respective counts. All optima are intervals,
+so $B=1$ and $D=k-(k-1)(1-e)=T$. Letting $T$ increase to five proves
+sharpness and completes Theorem~\ref{thm}. \hfill$\square$
+
+\textbf{Equal masses also suffice for the supremum.}
+Choose rational $T$ tending to five. All masses are rational, so after
+a common rescaling each site can be replaced by an integer number of
+unit-mass copies. At either budget the optimal value still strictly
+decreases from the preceding budget, since there are more distinct values
+than preceding cells. Thus optimal means are distinct. Copies at one
+site must stay together. Otherwise two different nearest means tie there,
+and moving a copy between them and refitting strictly improves the cost.
+The donor cannot be a singleton, since its distance would be zero.
+Hence the expanded optima are unique and the best split still separates
+the two values of an old pair. Now perturb the copies to distinct sites.
+There are finitely many partitions, so strict optimality persists under
+sufficiently small perturbations, and the maximum over the finitely many
+split gains is continuous. The ratio can approach $T$ arbitrarily closely.
+Affine rescaling into $(0,1)$ also leaves the ratio unchanged.
+
+\newpage
+\heading{5. What can the system decide?}
+Suppose a state costs $\lambda\ge0$ in the units of $\C$, and retaining
+the current code wins a tie. At an exact optimum $B>\lambda$ certifies a
+profitable compatible expansion. If $\lambda\ge5B$, even full redesign
+cannot pay. In the middle, the observations available to a planner matter.
+
+\begin{corollary}
+For every $1\le\lambda<5$ there are two instances with identical ordered
+lists of within-cell centered weighted data at their unique $k$-optima,
+both with $B=1$. Redesign is profitable on exactly one.
+\end{corollary}
+\begin{proof}
+Use Section 4 with $T>\lambda$. For the second instance translate the
+pairs separately in order, preserving all internal gaps, until every
+two sites from different pairs have two-site cost greater than $k$.
+This is possible since there are finitely many positive masses.
+A cell containing such sites costs at least that much by minimizing first
+over just those two observations. Thus the old pairs are still uniquely
+optimal at $k$, and at $k+1$ exactly one pair splits, giving $D=1$.
+\end{proof}
+This separates local residual information from absolute positions. A planner
+that sees the cell means as well can distinguish the two cases. The guarantee
+does not estimate $B$ from compressed labels. With sorted sites and cumulative
+moments of orders zero through two, testing a cut takes constant arithmetic
+work. A direct interval dynamic program for unrestricted redesign considers
+up to $O((k+1)n^2)$ transitions. Faster Monge methods exist \cite{ast}.
+
+\textbf{Stability and relative error.}
+For a possibly suboptimal $\Pp$ define $G=\C(\Pp)-V_{k+1}$.
+Take $k\ge2$ unit-mass pairs, with gaps $1$ inside and $1/k$ between.
+Each site lies strictly closer to its own pair mean than to any other.
+The current cost is $k/2$ and $B=1/2$. Switching to endpoint singletons
+and shifted pairs costs $(k-1)/(2k^2)$, so
+\[
+             G/B\ge k-(k-1)/k^2\longrightarrow\infty .
+\]
+This example concerns the gain available \emph{from the current code}.
+It includes the repair of old mistakes.
+
+Even relative near-optimality does not suffice. Add $m=k^2$ more unit-mass
+pairs with internal gap one, each separated from all other components
+by more than $\sqrt{m+k}$. Here the original chain is one component.
+At budget $m+k$ a mixed cell alone would cost more than the whole current
+partition. At least one state serves the chain, so at most $k-1$ added
+pairs split. Hence the current-to-optimal ratio is at most
+$(m+k)/(m-k+1)\to1$. Stability and $B$ persist, and the same change
+inside the chain still gives the divergent lower bound on $G/B$.
+
+\newpage
+\heading{6. Exact computational challenges}
+The checks were fixed after deriving the candidate bound and before running
+the code. All weights, costs and comparisons in the checks use integers and
+rational arithmetic. The tests stress the argument and do not replace it.
+
+\textbf{Exhaustive grid.}
+For $2\le n\le7$ we used every vector of gaps in $\{1,2\}^{n-1}$ and
+weights in $\{1,3\}^n$. For each $k<n$ we tested every interval
+minimizer. For $n\le5$ we also enumerated all set partitions, checked the
+optimal sets and compared all binary refinements. No discrepancy occurred.
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Sites & 2 & 3 & 4 & 5 & 6 & 7\\
+\midrule
+Inputs & 8 & 32 & 128 & 512 & 2,048 & 8,192\\
+Optima tested & 8 & 72 & 432 & 2,472 & 12,690 & 64,310\\
+Largest $D/B$ & 1 & 1 & $11/6$ & $11/6$ & $232/121$ & $187/84$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The grid reached only $187/84$ despite 79,984 optimal starting partitions.
+Its maximizing example has sites $(0,1,2,3,5,6,8)$ and weights
+$(1,3,3,3,1,1,3)$. Grouping the first three sites and then the next
+two and last two gives $B=3$ and $D=187/28$.
+
+\begin{center}
+\input{figure.tex}
+\end{center}
+{\small\textbf{Figure 1.} Each point is a separate instance. Circles use
+$B/D$ from Section 4. Squares use $B/G$ from the unpadded examples of
+Section 5. The horizontal line is the limit for the optimal starts.
+Vertical distance from the line at the largest circle is only about
+$0.040$ percentage points.}
+
+\textbf{Deliberate stress tests.}
+The five values $T=3,4,4.5,4.9,4.99$ give $k=25,85,211,1234,12754$.
+The code checks (8) on every singleton, pair and triple using pairwise
+squared distances. For adjacent squared gaps $u,v$, the outer squared
+distance is $u+v+2\sqrt{uv}$. Isolating the radical and checking signs
+before squaring avoids rounding. The largest case has 25,506 triples.
+For stable starts a separate interval dynamic program gives $G/B$ of
+$1.75,4.84,9.91,49.9804$ for $k=2,5,10,50$. The last two refute
+a factor of five under stability alone.
+
+\newpage
+\heading{7. What changes relative to earlier results?}
+\textbf{Choice of question.} Exact communication across a one-way interface
+can be studied by counting distinct downstream response patterns
+\cite{lut}. That already settles a natural zero-error question. Successive
+refinement of an information bottleneck \cite{ib} asks for compatible
+optimal representations at multiple tradeoffs. Here we fix the current code,
+use hard cardinality, and measure the fraction of the next improvement
+still accessible when no optimal refinement exists.
+
+\textbf{Closest ingredients.} Nobel's local rule and best-leaf selection
+\cite{nobel} implement the split operation. His Theorem 2 concerns
+convergence of distortion along repeated growth. Bateni et al.\ \cite{bateni}
+prove submodularity of sorted cuts for binary mutual information.
+Their convex-function argument applies to the square. Directly from (1),
+additional cuts shrink the two sides of a proposed cut towards it, reducing
+masses and the distance between their means. Overlaying the $k$ cuts of a
+finer optimum therefore saves at most $kB$ and at least $D$. Path exchange
+and convexity of optimal interval costs are classical \cite{ast}. Our use
+of consecutive mass fractions in (5)--(7) and the matching certificate (8)
+address the gap between a bound growing with $k$ and a sharp constant.
+
+\textbf{Different objectives.} The price of hierarchy \cite{price} compares
+whole levels of a jointly chosen hierarchy with their optima. Bisecting
+$k$-means also has guarantees for a sum of pair revenues over a tree
+\cite{rev}. Neither comparison directly bounds a difference of adjacent
+optimal distortions from a prescribed start. Our sharp examples make this
+visible. The compatible cost ratio $(k-1)/(k-T)$ tends to one as $T$
+increases to five, even as the fraction of gain tends to one fifth.
+This is a one-step result for a scalar conditional mean. It gives no bound
+for hidden vectors, noisy estimates of the means, or a sequence of greedy
+steps that leaves the set of exact optima.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{lut} S. Ray et al.
+\href{https://people.eecs.berkeley.edu/~alanmi/publications/2012/date12_lut.pdf}{Mapping into LUT Structures}.
+DATE, 2012, Lemma 1.
+\bibitem{ib} H. Charvin, N. Catenacci Volpi and D. Polani.
+\href{https://doi.org/10.3390/e25091355}{Exact and Soft Successive Refinement of the Information Bottleneck}.
+Entropy 25, 1355, 2023, Definition 5.
+\bibitem{nobel} A. B. Nobel.
+\href{https://nobel.web.unc.edu/wp-content/uploads/sites/13591/2017/01/recptn_new.pdf}{Recursive Partitioning to Reduce Distortion}.
+IEEE Trans.\ Inf.\ Theory 43, 1122--1133, 1997, Sections 3.2--3.3 and Theorem 2.
+\bibitem{bateni} M. Bateni et al.
+\href{https://proceedings.mlr.press/v97/bateni19a.html}{Categorical Feature Compression via Submodular Optimization}.
+ICML, 2019, Section 2.2, Corollaries 3--4, Lemma 5 and Theorem 6.
+\bibitem{ast} A. Aggarwal, B. Schieber and T. Tokuyama.
+\href{https://doi.org/10.1007/BF02574380}{Finding a Minimum-Weight $k$-Link Path in Graphs with the Concave Monge Property and Applications}.
+Discrete Comput.\ Geom.\ 12, 263--280, 1994, Lemmas 4--6, Corollary 7 and Application V.
+\bibitem{price} A. Arutyunova and H. R\"oglin.
+\href{https://arxiv.org/abs/2205.01417}{The Price of Hierarchical Clustering}.
+arXiv:2205.01417, Section 1.
+\bibitem{rev} Y. Wang and B. Moseley.
+\href{https://ojs.aaai.org/index.php/AAAI/article/view/6099}{An Objective for Hierarchical Clustering in Euclidean Space and Its Connection to Bisecting K-means}.
+AAAI, 2020, Theorem 5.1.
+\end{thebibliography}
+\endgroup
+\end{document}
