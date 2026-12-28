@@ -146,6 +146,74 @@ class Dispatch(unittest.TestCase):
         self.assertEqual(team.read(self.root / "002/plan.json"), next_plan)
         self.assertEqual(self.step().events, ["2/issues/tickets"])
 
+    def test_immediate_resume_survives_end_of_tick_and_stale_snapshot(self):
+        self.registered()
+        team.finish(self.root)
+        for role, n in self.tickets.items():
+            self.submit(role, n, "pass")
+        self.step()
+        self.submit("lead", 40, "pass")
+        plan = {r: r + " next" for r in self.roles}
+        team.write(self.folder / "next.json", plan)
+        pause = team.pause
+        stale = []
+
+        def immediate_resume(root, reason):
+            pause(root, reason)
+            stale.append(team.Loop(self.lab, self.codex, self.github))
+            team.resume(root)
+            self.assertEqual(team.read(root / "state.json")["round"], 2)
+
+        with patch.object(team, "pause", side_effect=immediate_resume):
+            self.step()
+        state = team.read(self.root / "state.json")
+        self.assertEqual(state["round"], 2)
+        self.assertFalse((self.root / "PAUSED").exists())
+        stale[0].tick()
+        self.assertEqual(team.read(self.root / "state.json"), state)
+        self.assertEqual(stale[0].events, [])
+        self.github.heads.clear()
+        self.codex.active.clear()
+        self.assertEqual(self.step().events, ["2/issues/tickets"])
+        self.assertEqual(self.step().events, [])
+
+    def test_interrupted_resume_rechecks_handoff_and_both_plans(self):
+        self.registered()
+        team.finish(self.root)
+        for r, n in self.tickets.items():
+            self.submit(r, n, "pass")
+        self.step()
+        plan = {r: r + " accepted" for r in self.roles}
+        team.write(self.folder / "next.json", plan)
+        self.submit("lead", 40, "pass")
+        self.step()
+        original_write = team.write
+
+        def stop_after_advance(path, data):
+            original_write(path, data)
+            if path == self.root / "state.json":
+                raise InterruptedError()
+
+        with patch.object(team, "write", side_effect=stop_after_advance):
+            with self.assertRaises(InterruptedError):
+                team.resume(self.root)
+        self.assertEqual(team.read(self.root / "state.json")["round"], 2)
+        new_plan = self.root / "002/plan.json"
+        for path in (new_plan, self.folder / "next.json", self.folder / "completed.json"):
+            original = team.read(path)
+            team.write(path, self.plan)
+            with self.assertRaisesRegex(team.Hold, "handoff"):
+                team.resume(self.root)
+            self.assertTrue((self.root / "PAUSED").exists())
+            self.assertEqual(self.step().events, [])
+            team.write(path, original)
+        team.resume(self.root)
+        team.write(new_plan, self.plan)
+        with self.assertRaisesRegex(team.Hold, "handoff"):
+            self.step()
+        team.write(new_plan, plan)
+        self.assertEqual(self.step().events, ["2/issues/tickets"])
+
     def test_finish_before_assignments_stays_idle(self):
         team.finish(self.root)
         self.assertEqual(self.step().events, [])

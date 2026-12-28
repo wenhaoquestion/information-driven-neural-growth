@@ -311,11 +311,15 @@ class Loop:
         if (self.root / "PAUSED").exists():
             return
         if "parked_plan" in self.state:
+            # A resume can advance the journal between loading it and this check.
+            if read(self.file) != self.state:
+                return
             raise Hold("Completed round awaits explicit owner resumption")
         limit = read(self.root / "finish.json")
         if limit is not None:
             check(limit == self.round and (self.folder / "issues.json").is_file(),
                   "No new assignments after the requested stopping point")
+        verify_resumption(self.root, self.state)
         blocks = sorted(self.folder.glob("blocked-*.md"))
         if blocks:
             check(not any(p.name == "blocked-scheduler.md" for p in blocks),
@@ -377,6 +381,10 @@ class Loop:
         if complete and history_ready:
             self.integrate(plan, tickets, operations_ready)
         self.save()
+        # A resumer can advance the journal as soon as the marker appears.
+        # Never write this snapshot again after making the pause visible.
+        if "parked_plan" in self.state:
+            pause(self.root, f"Owner pause after completed offline round {self.round:03}")
 
     def integrate(self, plan, tickets, operations_ready):
         lead = read(self.folder / "lead.json")
@@ -431,8 +439,6 @@ class Loop:
             check(limit == self.round, "Reconcile the requested stopping point")
             self.state["parked_plan"] = next_plan
             write(self.folder / "completed.json", self.state)
-            self.save()
-            pause(self.root, f"Owner pause after completed offline round {self.round:03}")
             return
         write(self.folder / "completed.json", self.state)
         self.state = advance(self.root, self.state, next_plan)
@@ -444,7 +450,23 @@ def advance(root, state, plan):
     check(read(dest / "plan.json", plan) == plan, "Different next plan exists")
     write(dest / "plan.json", plan)
     seen = state["seen"] + list(state["tickets"].values()) + [state["accepted"]["lead"]["issue"]]
-    return dict(initial(), round=state["round"] + 1, seen=seen)
+    new_state = dict(initial(), round=state["round"] + 1, seen=seen)
+    if "parked_plan" in state:
+        new_state["resumed_from"] = hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
+    return new_state
+
+
+def verify_resumption(root, state):
+    # After a crash the round may already have advanced while PAUSED remains.
+    if "resumed_from" not in state:
+        return
+    previous = root / f"{state['round'] - 1:03}"
+    current = root / f"{state['round']:03}"
+    archive = read(previous / "completed.json")
+    digest = hashlib.sha256(json.dumps(archive, sort_keys=True).encode()).hexdigest()
+    check(digest == state["resumed_from"] and valid_plan(archive["parked_plan"])
+          and archive["parked_plan"] == read(previous / "next.json") == read(current / "plan.json"),
+          "Reconcile the resumed handoff and both plans before continuing")
 
 
 def finish(root):
@@ -472,6 +494,7 @@ def resume(root):
               "Reconcile completed handoff before resuming")
         state = advance(root, state, plan)
         write(path, state)
+    verify_resumption(root, state)
     # An earlier safety pause must not cancel a pending round-end stop.
     if read(limit) is not None and read(limit) < state["round"]:
         limit.unlink()
