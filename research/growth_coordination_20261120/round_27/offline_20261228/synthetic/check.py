@@ -105,6 +105,33 @@ def sensitivity(rows, g, expected):
     return table
 
 
+def exploratory(rows, g):
+    """Scan every support size on each rare panel after the frozen grid."""
+    crossings = {}
+    for delta in DELTAS:
+        prices = [minimum(rows, g, s, delta)[0] for s in range(65)]
+        assert all(b <= a + TOL for a, b in zip(prices, prices[1:]))
+
+        # Independently price both endpoints per hour, without assuming symmetry.
+        # Each prefix of the sorted reductions gives the optimum at that support.
+        reductions = []
+        for (quiet, busy), c in zip(rows, g, strict=True):
+            nominal = (1 - c) * quiet + c * busy
+            worst = min((1 - r) * quiet + r * busy
+                        for r in (max(0, c - delta), min(1, c + delta)))
+            reductions.append(nominal - worst)
+        ranked = gain(rows, g)
+        assert abs(ranked - prices[0]) <= TOL
+        for s, reduction in enumerate(sorted(reductions, reverse=True), 1):
+            ranked -= reduction
+            assert abs(ranked - prices[s]) <= TOL, (delta, s, ranked, prices[s])
+
+        first = next(i for i, price in enumerate(prices) if price < -TOL)
+        assert 0 < first < 64 and prices[first - 1] > TOL
+        crossings[delta] = first, prices[first - 1:first + 2]
+    return crossings
+
+
 def main():
     panels, reference = check_inputs()
     sys.path.insert(0, str(PROTO))
@@ -112,6 +139,7 @@ def main():
 
     assert [p["id"] for p in panels] == ["near_uniform", "rare_aligned", "rare_reversed"]
     tables = {}
+    crossings = {}
     for panel in panels:
         name = panel["id"]
         ref = reference[name]
@@ -143,12 +171,21 @@ def main():
             print("  identical at all rates, no strict reversal")
         else:
             tables[name] = sensitivity(rows, center, ref)
+            crossings[name] = exploratory(rows, center)
 
     assert tables["rare_aligned"] == tables["rare_reversed"]
+    assert crossings["rare_aligned"] == crossings["rare_reversed"]
     print("Both rare panels. Support witnesses are (hour 0 included, weak count).")
     print("s  gain(.001)       gain(.01)        tie radius       .001       .01        tie")
     for s, (small, large, tie, w1, w2, wt) in zip(SUPPORTS, tables["rare_aligned"], strict=True):
         print(f"{s:2} {small:+.12f}  {large:+.12f}  {tie:.12f}   {w1}    {w2}    {wt}")
+
+    print("Exploratory scan over s=0..64. Strict loss means gain below -1e-12 nats.")
+    print("Near uniform has no strict loss at either delta. Both rare panels agree.")
+    for delta, (first, neighbors) in crossings["rare_aligned"].items():
+        print(f"  exploratory delta={delta} first strict loss at s={first}")
+        for s, price in enumerate(neighbors, first - 1):
+            print(f"    s={s} gain={price:+.12f}")
 
 
 if __name__ == "__main__":

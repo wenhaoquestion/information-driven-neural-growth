@@ -4,7 +4,7 @@ On either rare-correction panel, allowing a one-percentage-point error on four h
 
 These are deterministic sensitivity calculations on the [registered fixtures](../../prototype/FIXTURE.md). They supply no evidence about the prevalence of errors in real forecasts. [Protocol](PROTOCOL.md) · [Reproduction code](check.py)
 
-## Sparse perturbations
+## Frozen grid of sparse perturbations
 
 Fix the emitted forecasts and value them at perturbed event rates. Each changed rate may move by at most δ in absolute probability, subject to [0,1]. The support budget s counts changed rates and is separate from the forecast risk constraint K=6. Positive gain favors allocation. The table applies to **both** rare panels because their issued forecasts and grower rates match exactly.
 
@@ -22,6 +22,19 @@ Hour indices start at zero. To construct any tie witness, raise hour 0 if listed
 
 For the near-uniform panel, all entries in both gain columns and the radius column are exactly zero for every s. The menu and allocator emit identical probabilities. No assignment can separate them.
 
+## Exploratory follow-up · first strict loss at each fixed error
+
+After computing the [frozen grid](PROTOCOL.md), we searched every integer support budget from 0 through 64. A strict loss means the minimum gain falls below −1e−12 nats. The table shows that first budget and its two neighbors for **both rare panels**. Each gain sums over all 64 hours.
+
+| Maximum error δ | First loss s | Gain at s−1 (nats) | Gain at s (nats) | Gain at s+1 (nats) |
+|---:|---:|---:|---:|---:|
+| 0.001 | 42 | +0.000001693485 | −0.000002057780 | −0.000005809045 |
+| 0.01 | 4 | +0.000013002788 | −0.000024509865 | −0.000062022519 |
+
+At δ=0.001, raise hour 0 to 0.996 and lower hours 1–41 to 0.534. At δ=0.01, raise hour 0 to 1 and lower hours 1–3 to 0.525. In each case all other rates stay fixed. Restoring the last changed weak hour leaves the allocator ahead even in the worst case. The near-uniform panel stays tied at both error limits for every support.
+
+The script independently checks every minimum by pricing both clipped endpoints on each hour and subtracting the s largest attainable reductions from the original gain. This uses the integer-budget calculation in Bertsimas and Sim, [*The Price of Robustness*](https://www.mit.edu/~dbertsim/papers/Robust%20Optimization/The%20price%20of%20Robustness.pdf#page=3) (2004, p. 37, after Eq. 4). The two thresholds describe these fixtures. The search for them was exploratory even where a threshold coincides with a frozen grid point.
+
 ## Calculation and checks
 
 For menu probability m and allocator probability a the gain at rate r is
@@ -37,7 +50,7 @@ The minimum is continuous and nonincreasing in δ. Bisection brackets the first 
 | Rare aligned | +0.000167673100310 | +0.000167673100310 | common subset | general |
 | Rare reversed | +0.000167673100310 | −0.000605696046114 | common subset | general |
 
-The reversed law changes all 64 rates, including hour 0 from 0.995 to 0.005. It is a separate negative control outside both fixed δ budgets. The registered expected gains match the original reference within 1e−12.
+Both rare panels center the sensitivity calculation on the same grower rates. The reversed generating law instead changes all 64 rates, moving hour 0 from 0.995 to 0.005 and hours 1–63 from 0.535 to 0.465. It is a separate negative control outside both fixed δ budgets. The registered expected gains match the original reference within 1e−12.
 
 Both policies spend 0.292740985016592 nats of top-six risk to the precision shown, within 1e−12 of the allowance 6 log(1.05). Each direct menu call prices both constituents, taking 56 subset root steps on near-uniform and 55 on either rare panel. The allocator uses the equal-cap shortcut on near-uniform. On each rare panel it takes 54 threshold steps and 52 dual steps, and also pays the internal menu comparison with 55 subset root steps. These are selected native work counters, with no joint lift or timing benchmark.
 
