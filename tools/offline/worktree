@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+cd -P "$(dirname "$(realpath "$0")")/../../repo"
+source ../env.sh
+role=$1; n=$2
+case $role in discovery|theory|formal|mechanism|synthetic|scheduler) ;; *) exit 2;;esac
+[[ $n =~ ^[1-9][0-9]*$ ]] || exit 2
+key=$n-$role
+wt="$GROWTH_HOME/worktrees/$key"
+git fetch -q origin main
+git worktree add --no-checkout -b "task/$key" "$wt" origin/main
+git -C "$wt" sparse-checkout set --no-cone '/AGENTS.md' '/START_HERE.md' '/RESEARCH_TASK_EN.md' '/AGENT_PROMPTS.md' '/.gitattributes' '/.gitignore' '/requirements.txt' '/research/growth_coordination_20261120/STATUS.md' "/research/adaptive_growth/$key/"
+git -C "$wt" checkout "task/$key"
+git -C "$wt" branch --unset-upstream || true
+git -C "$wt" status -sb
