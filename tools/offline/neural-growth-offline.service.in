@@ -1,0 +1,17 @@
+[Unit]
+Description=Coordinate the existing Neural Growth offline conversations
+
+[Service]
+Type=simple
+WorkingDirectory=@LAB@
+Environment="PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="TMPDIR=@GROWTH_HOME@/tmp"
+Environment="XDG_CACHE_HOME=@GROWTH_HOME@/cache"
+Environment="GH_PROMPT_DISABLED=1"
+ExecStart="@GROWTH_HOME@/venv-hub/bin/python" -uB "@LAB@/loop/offline_team.py" --lab "@LAB@" run
+Restart=on-failure
+RestartSec=30
+UMask=0077
+
+[Install]
+WantedBy=default.target
