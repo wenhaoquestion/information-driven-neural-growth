@@ -49,6 +49,31 @@ def count_curve(rho):
     return one, both, skip, paid
 
 
+def ceiling(horizon, b, prior):
+    """Sharp for a symmetric prior. The last batch may be short."""
+    end = horizon - horizon % b
+    scale = Q(b, 1 - Q(1, 2**b))
+    return prior * (1 - prior) * (scale * (1 - Q(1, 2**end)) + Q(horizon - end, 2**end))
+
+
+def check_variance():
+    # Check the one-disagreement inequality directly from Bayes' rule.
+    for p, rho in product((Q(i, 8) for i in range(9)), (Q(0), HALF, Q(3, 4), Q(1))):
+        variance = Q(0)
+        for sign in (-1, 1):
+            joint = p * (1 + sign * rho) / 2
+            chance = joint + (1 - p) * (1 - sign * rho) / 2
+            if chance:
+                variance += chance * (joint / chance - p) ** 2
+        assert variance >= (rho * min(p, 1 - p)) ** 2
+        if 0 < p < 1:
+            assert variance == 4 * (rho * p * (1 - p))**2 / (1 - (rho * (2*p - 1))**2)
+    # With perfect copying, exactly the requests before a released disagreement benefit.
+    for t in range(1, T + 1):
+        for b in range(1, t + 1):
+            assert ceiling(t, b, HALF) == sum(Q(1, 4 * 2**(i - i % b)) for i in range(t))
+
+
 def check_grid(rows):
     assert len(rows) == (4 * T + 2) * 3
     assert len({(r["rho"], r["prior"], r["b"], r["world"]) for r in rows}) == len(rows)
@@ -67,7 +92,8 @@ def check_grid(rows):
             assert r["updates"] == len({t // b for t in range(T)}) - 1
             assert r["break_even_fee"] == first - second - T * PRICE
             assert r["one_minus_add"] == first - second - T * PRICE - FEE
-            assert 0 <= first - second <= b * HALF
+            assert 0 <= first - second <= ceiling(T, b, HALF) <= b * HALF
+            assert (first - second == ceiling(T, b, HALF)) == (rho == 1)
             assert r["result"] == ("buy" if crossing and b >= crossing else "keep")
             assert (r["add_minus_skip_fee"] == 0) == (rho > 0 and b == T)
             if rho == 1:
@@ -131,11 +157,12 @@ def main():
     rows = list(score.grid(table))
     check_book(table)
     check_grid(rows)
+    check_variance()
     out = StringIO()
     score.write(rows, out)
     assert out.getvalue().encode("ascii") == (policy.ROOT / "grid.csv").read_bytes()
     print("PASS: decision seal, 510 summaries, 24 raw-history checks, 256 batch comparisons,")
-    print("two alternate priors, all crossings and ties, and 774 ledger rows.")
+    print("two alternate priors, all crossings and ties, 2,080 ceiling checks and 774 ledger rows.")
 
 
 if __name__ == "__main__":
