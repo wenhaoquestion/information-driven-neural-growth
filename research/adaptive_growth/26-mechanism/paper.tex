@@ -1,0 +1,203 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.91in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\usepackage[colorlinks=true,urlcolor=teal]{hyperref}
+\definecolor{teal}{RGB}{0,103,112}
+\definecolor{clay}{RGB}{176,65,23}
+\definecolor{light}{RGB}{205,212,215}
+\definecolor{ink}{RGB}{34,43,56}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\head}[1]{\par\medskip{\large\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\hard}{\texttt{hard}}
+\newcommand{\project}{\texttt{project}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1em}
+\input{panels.tex}
+\begin{document}
+{\small\color{teal}ADAPTIVE GROWTH \quad / \quad ROUND 001 \hfill MECHANISM \quad 26}
+\par\medskip
+{\LARGE\bfseries When should a network pay to learn\\[3pt]whether two outputs agree?}
+
+{\large A change of refit reverses the diagnostic decision}
+\medskip
+
+\textbf{Abstract.} Two output neurons may share a weight with equal or opposite
+sign, or fit separate weights. A paid clue about their relation arrives before
+calibration. With a binding structural choice, it pays under our rule in two
+separated bands of the prior, excluding maximum uncertainty. With continuous
+shrinkage on fixed connections, the optimal schedule includes the center.
+On 64 paired synthetic deployments, buying selectively saved 0.00833 within
+the structural policy. A fixed posterior refit buying exactly the same evidence
+saved a further 0.03336. A single programmable gain with no diagnostic beat
+the structural policy in every paired deployment. The experiment rejects a
+strict advantage for the proposed mechanism under the registered prices.
+
+\head{1 \quad What the learner can change}
+Consider configuring a pair of outputs in a new device. Storing fewer scalar
+gains makes repeated service cheaper. A diagnostic can guide that commitment.
+If parameter fitting itself reveals the relation, the value of committing early
+may disappear. We price both possibilities.
+
+At each installation the learner sees $p$, uniform on $\{.01,.02,\ldots,.99\}$.
+Draw a hidden sign $H$ with $\Pr(H=+1\mid p)=p$ and an independent standard
+normal amplitude $A$. The true output gains are $(A,HA)$. For a fee $c=.02$ the learner
+can buy one bit $D$ which agrees with $H$ with probability $q=.72$ independently
+of other draws given $H$. Write $r$ for the updated probability of agreement
+between outputs, or $p$ if no purchase occurred.
+
+The learner next commits to one signed gain or two free gains. Only then
+does it see the two calibration responses $z=(A,HA)+e$ at common activation
+$+1$. Each of 16 service requests has a fresh fair sign activation $x$ and
+response $x(A,HA)+e'$. All noise coordinates are independent standard normal.
+The loss is mean squared error per output and request. No service label
+is available for learning. All installations start empty.
+
+Each scalar costs .005 to fit and install plus .001 per request. A shared gain
+adds .001 for programming and using the sign. A common decision lookup
+costs .001. Thus a single signed gain costs .023, two gains .043. These are
+specified squared-error equivalents, including initial configuration. Repeated
+edits of a persistent device are outside this model.
+
+\textbf{A decision reversal on an interval.} At $p=1/2$ and reliability
+$q\ge 1/2$, both answers result in the same posterior confidence $q$.
+For the two refits derived on the next page, substituting into their risk curves gives
+\[
+ V_H(1/2)=\tfrac89(q-.79)_+,\qquad
+ V_L(1/2)=\frac{(2q-1)^2}{2(4-(2q-1)^2)}.
+\]
+The linear refit buys while the hard choice skips precisely for
+$(1+\sqrt{2/13})/2<q\le .8125$, by comparing each expression with .02.
+Thus the difference persists over a range of instrument qualities.
+At the registered $q$ we will also see the reverse ordering away from the center.
+
+\newpage
+\head{2 \quad Why the purchase regions separate}
+\textbf{Hard choice.} A tied sign $j$ produces $(b,jb)$ for $b=(z_1+jz_2)/3$.
+If correct, $b-A=(-A+e_1+je_2)/3$, with risk $1/3$. Otherwise $(b,jb)$ is
+orthogonal to the true gain vector and $b$ has variance $2/9$,
+giving $1+2/9$. Separate gains $z/2$ have risk $1/2$. Subtracting the common
+service noise and the .023 base fee gives the optimal risk among these three fits,
+\[
+ R_H(r)=\min\{11/9-(8/9)\max(r,1-r),\ .52\}.
+\]
+Tie to the likelier sign only when $\max(r,1-r)>t=.79$.
+
+\textbf{Fixed linear refit.} In coordinates $t_\pm=(z_1\pm z_2)/2$ the true
+components have variances $r$ and $1-r$, zero covariance and independent
+noise of variance $1/2$ in the observations. The per-head loss equals the sum
+of squared errors in these coordinates. Minimizing $(1-b)^2a+b^2/2$ gives
+slope $2a/(1+2a)$ for variance $a$. Cross terms cannot help a linear fit because
+the two directions are uncorrelated. Excluding the fixed fee and service noise,
+\[
+ R_L(r)=r/(1+2r)+(1-r)/(3-2r).
+\]
+For either fit the gross value is $V_R(p)=R(p)-\E_D R(\Pr(H=+1\mid D,p))$.
+Choose the smaller expected bill, hence buy precisely when $V_R(p)>c$.
+
+\begin{center}\valuechart\end{center}
+{\small\textbf{Figure 1.} Gross value versus public probability of agreement.
+Lines join the exact 99 grid evaluations. The hard fit buys at 13--34\% and
+66--87\%. The fixed linear fit buys at 25--75\%.}
+
+\textbf{Proof of separation.} Put $m=\max(p,1-p)$. Since $q<t$, a contrary
+answer cannot make the formerly less likely sign worth tying. If $m\le t$,
+only a confirming answer can change the action. Multiplying the possible
+advantage by its answer probability gives
+$V_H=(8/9)[qm(1-t)-(1-q)(1-m)t]_+$.
+If $m>t$ only a contrary answer can release the tie, giving
+$V_H=(8/9)[q(1-m)t-(1-q)m(1-t)]_+$.
+The two pieces rise then fall. At $p=1/2$, hard has zero value while linear has
+$1/2-R_L(q)=121/4758>.02$. At $p=.79$ the ordering reverses, with gross
+values .064885 and .017796. Rational comparison at every grid point gives
+Figure 1. \hfill$\square$
+
+\newpage
+\head{3 \quad Would a fixed device need the diagnostic?}
+A fixed posterior learner exploits the calibration itself. Conditional on $H=j$,
+$z$ has zero mean and covariance with diagonal 2 and off-diagonal $j$.
+Both determinants equal three and the inverse has diagonal $2/3$ and
+off-diagonal $-j/3$. The Gaussian density ratio gives the calibrated probability $w=\Pr(H=+1\mid r,z)$ and
+the directional posterior means
+\[
+ \operatorname{logit} w=\operatorname{logit} r+2z_1z_2/3,
+ \qquad (u,v)=(2wt_+/3,\ 2(1-w)t_-/3).
+\]
+Indeed the posterior for $A$ at fixed $j$ has precision three and mean
+$(z_1+jz_2)/3$ by completing the square. Mixing the two conditional means
+gives the displayed pair. The \texttt{bayes} gains are $(u+v,u-v)$.
+
+A fixed one-gain circuit with a programmable sign can wait until fitting to
+set the sign. Its best squared-error fit keeps only the larger of $|u|,|v|$
+with its signed value. To see this, expand posterior mean squared error
+around the posterior mean. The cross term vanishes and either allowed line
+sets one directional coordinate to zero. Thus \project{} gives up exactly
+$\min(u^2,v^2)$ in conditional expected prediction quality. It also saves .019
+in fees with identical purchases, since both pay .001 for the posterior and
+projection adds .001. This comparison is conditional on a correct model.
+
+\head{4 \quad Registered primary test}
+{\small\centering\setlength{\tabcolsep}{5pt}\resulttable\par}
+\smallskip
+{\small\textbf{Table 1.} Mean numbers of purchases and installed gains per
+512 installations. CPU is milliseconds for the full batched primary issuance
+excluding setup, simulation and scoring. $J$ includes tuning. $\Delta J$ is
+comparator minus \hard{}, positive favoring \hard{}. Bands use three
+paired standard errors over 64 deployment seeds, conditional on the lock.}
+
+\texttt{skip}, \texttt{all} and \texttt{entropy} vary only when \hard{} buys.
+\texttt{ridge} always uses $z/2$ and \texttt{sign} always ties to the likelier
+direction, both without purchases. Suffixes denote abstention, matching the
+hard purchase mask or a development choice of purchase schedule.
+
+\newpage
+\head{5 \quad What paid, and what failed}
+The test required a positive lower endpoint against every comparator. An
+upper endpoint below zero or exact tie throughout defeats strict advantage.
+One deployment contains 16,384 scalar service outcomes. None were dropped.
+The protocol and code were frozen before development. All decisions, gains
+and service activations were committed before sampling test response noise.
+
+\textbf{Evidence paid within the restriction.} Against no purchase, buying on
+the two bands saved $0.00833\pm0.00615$ in $J$. The break-even diagnostic price
+at fixed decisions was .03891. The entropy rule spends equally in expectation
+but buys nearest the middle, costing .01241 more than \hard{}. A two-slot
+mirror copies every prediction and pays .01033 more, entirely for storage
+and use. Always buying improved raw loss but lost after fees.
+
+\textbf{The broader claim failed.} The fixed posterior fit using the identical
+purchase mask saved $0.03336\pm0.00504$. With no purchases the one-gain
+projection saved $0.04692\pm0.00584$, winning all 64 paired deployments.
+Both tuned fixed models selected abstention on the eight separate development
+seeds. Both still won after paying for all four candidate schedules amortized
+over 64 deployments. Fixed here means a constant number of stored gains.
+A programmable sign is not available on every device. The two-gain controls
+do not require one.
+
+\textbf{An exact countercheck.} For each score, sum the smaller of the
+no-query and query risks including fees, then divide by 99. For \hard{} the
+result is $1.023+\E[R_H(p)-(V_H(p)-c)_+]=1.4954832$ rounded. For the linear
+refit that never buys, $1.043+\E R_L(p)=1.4948644$. The exact rational
+comparison in \texttt{audit.py} favors that fixed alternative. The simulation
+alone did not resolve this small gap. Even a perfect simulation of the
+registered rule cannot give it strict population superiority here.
+
+\textbf{Stress tests.} With an uninformative bit still trusted at .72, buying
+cost .02070 relative to skipping. At known reliability .62 the estimated gain
+was $.00005\pm.00383$ and the linear rule never bought. Compressing the actual
+prior toward one half while keeping the advertised score saved the hard buyer
+.01745 relative to skipping. The joint claim failed in every case.
+
+\head{6 \quad Prior work and limits}
+\href{https://las.inf.ethz.ch/files/golovin10near.pdf#page=6}{Golovin, Krause and Ray, p. 6}
+give the decision-theoretic value formula and address identifying a best
+decision with noisy tests. \href{https://proceedings.mlr.press/v206/cai23a/cai23a.pdf#page=4}{Cai and Kandasamy, Thms. 1 and 3},
+bound labeling plus prediction costs by type arrivals.
+\href{https://arxiv.org/pdf/2610.21919#page=12}{Bingham, Thm. 20}, studies
+transcript information under acquisition costs.
+\href{https://arxiv.org/pdf/2302.11289#page=5}{Shi et al., Recon, Alg. 1},
+use observed gradient conflicts to separate layers. Here the specific contrast
+is a reversal in whether to acquire information before two different refits. It depends on
+the observation law, timing, permitted parameterization and stated prices.
+This is simulation and analysis, with no measured hardware or field benefit.
+\end{document}
