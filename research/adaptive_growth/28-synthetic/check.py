@@ -152,9 +152,19 @@ def check_book(table):
             assert raw_costs(rho, b, world, 3) == score.deployment(curve, b, 3)
 
 
+def check_clock_example():
+    # Start at (+1,-1), second row of the matrices in score.PAIRS order.
+    copy, swap = (score.transition(Q(3, 4), s) for s in (False, True))
+    assert copy[1] == [Q(x, 64) for x in (7, 49, 1, 7)]
+    assert swap[1] == [Q(x, 64) for x in (7, 1, 49, 7)]
+    assert score.square(copy) == score.square(swap)
+    assert score.square(copy)[1] == [Q(x, 1024) for x in (175, 625, 49, 175)]
+
+
 def main():
     table = score.verified()
     rows = list(score.grid(table))
+    check_clock_example()
     check_book(table)
     check_grid(rows)
     check_variance()
