@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Run one explicitly authorized public replication per issue in isolated state.
+set -euo pipefail
+umask 077
+[[ $# == 3 && $1 =~ ^[1-9][0-9]*$ && $2 == --public && -s $3 && -f $3 ]] ||
+    { echo 'Usage: sol-check ISSUE --public REVIEWED_PLAIN_TEXT_FILE' >&2; exit 2; }
+root=$(dirname "$(realpath "$0")")
+[[ ! -e "$root/PAUSED" ]] || exit 1
+: "${GROWTH_HOME:?Configure scratch first}" "${SOL_FLEET:?Select a configured isolated Sol client}"
+job="$GROWTH_HOME/runs/sol-issue-$1"
+mkdir "$job" || { echo 'Existing job. Recover its receipts before proceeding.' >&2; exit 1; }
+export GTL_FLEET_HOME="$job/fleet"
+mkdir "$GTL_FLEET_HOME"
+{
+    echo 'Independent public calculation only. No tools, commands, files, network or delegation. Give a concise checkable answer in English.'
+    cat -- "$3"
+} > "$job/problem.txt"
+"$SOL_FLEET" init "Public replication for #$1" --repo wenhaoquestion/information-driven-neural-growth --budget 1 > "$job/run.id"
+[[ ! -e "$root/PAUSED" ]] || exit 1
+"$SOL_FLEET" spawn sol "Calculation for #$1" --isolated --file "$job/problem.txt" --effort xhigh --timeout 600 > "$job/node.id"
+node=$(cat "$job/node.id")
+"$SOL_FLEET" seal
+if ! "$SOL_FLEET" wait "$node" --timeout 660; then
+    echo 'Check the job status. A wait timeout may leave a worker active.' >&2
+    exit 1
+fi
+"$SOL_FLEET" result "$node" > "$job/answer.txt"
+"$SOL_FLEET" finish 'Answer collected. Verification remains local.'
+(cd "$job" && sha256sum problem.txt answer.txt)

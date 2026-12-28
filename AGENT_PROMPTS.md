@@ -2,6 +2,8 @@
 
 These prompts work in a fresh agent session with a checkout and ordinary Git. The lead can deliver handoffs through the owner or the approved collaboration channel. Start with the shared assignment below and append one role. Replace the bracketed fields. Current authority and the pause are documented in [START_HERE.md](START_HERE.md), [AGENTS.md](AGENTS.md) and [STATUS.md](research/growth_coordination_20261120/STATUS.md).
 
+For a read-only orientation, use the [quick start prompt](docs/agents/QUICKSTART.md). For a GitHub handoff, include the [issue, writable paths and PR](docs/agents/README.md) with the assignment. Give the checker the [review format](docs/agents/REVIEW.md) and exact commit.
+
 ## Shared assignment
 
 > Read AGENTS.md and the current STATUS first. My role is [role]. The owner authorized [task] under [active, paused or migration-only scope]. Start from [branch and commit]. My writable paths are [paths]. My permitted inputs are [source, released versions or specific sealed receipts]. My question is [question]. The result that would change the decision is [falsifier]. Deliver [artifact and verification] to [lead or owner]. Commit and push every meaningful authorized step to [approved remote and branch], including a failed prediction or a null result. Give the commit and verification after each handoff. If any part is blocked, record the precise missing authority, input or clock event and continue independent work within scope.
