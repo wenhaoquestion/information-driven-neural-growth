@@ -15,6 +15,8 @@ The lead status incorporates the specialist receipts that arrived at the pause. 
 | Run a practical forecast from an existing fitted model | [Forecast application](research/continuation_20261120/application/shared_offset/README.md) |
 | Confirm when a real trial forecast can be issued or scored | [Prospective issuance schedule](research/growth_coordination_20261120/round_05/ISSUANCE.md) |
 | Coordinate agents across machines | [Agent instructions](AGENTS.md) and [copyable prompts](AGENT_PROMPTS.md) |
+| Claim a GitHub issue and review a PR | [Agent workflow](docs/agents/README.md), [中文速查](docs/agents/README.zh-CN.md) and [review checklist](docs/agents/REVIEW.md) |
+| Keep the clone, evidence and runs on scratch | [Storage layout and recovery](docs/agents/STORAGE.md) |
 | Recover archived evidence or check upload coverage | [Restore the workspace](portable/README.md) and [transfer verification](portable/TRANSFER.md) |
 
 ## Start on a new computer

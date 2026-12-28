@@ -2,6 +2,8 @@
 
 Start with [START_HERE.md](START_HERE.md) for the repository map and [STATUS.md](research/growth_coordination_20261120/STATUS.md) for the lead’s decision, open work and prospective clocks. Use the latest owner instruction and the top of STATUS to determine whether research is active. At the December 3 import the program was paused during Round 27 and migration was authorized separately. Carry a recorded pause across computers until the owner resumes. Record that transition in STATUS and update the main handoff; only the designated lead operates the recurring check.
 
+For GitHub assignments, follow the [issue and PR workflow](docs/agents/README.md). Identify the writer and independent checker, use [scratch storage](docs/agents/STORAGE.md) for large files, and [review the exact PR revision](docs/agents/REVIEW.md). A ticket or merge cannot lift a research pause.
+
 ## Start a session
 
 1. Read the owner’s latest instruction. Identify the authorized task, workstream, writable paths, and any publication or data-access limits. Read the applicable round brief and role handoff. For Round 27, the prototype has a specific [pause checkpoint](research/growth_coordination_20261120/round_27/prototype/PAUSE_CHECKPOINT.md).
