@@ -6,6 +6,10 @@ The owner authorized theory, synthetic tests, verification of released results, 
 
 For a new agent session, ask “Read START_HERE.md and STATUS.md. Report the authorized scope, the open issues and the evidence needed for the next review.” Follow the latest owner instruction before claiming work.
 
+## December 28 findings
+
+The [English synthesis and four papers](research/growth_coordination_20261120/round_27/offline_20261228/README.md#evidence-and-independent-checks) separate the value of an extra state from the evidence needed to buy it. Local split scores can leave the decision unresolved. In the drift simulation a single selectable input beat the larger search in all 48 priced comparisons. The [proposed next comparison](research/growth_coordination_20261120/round_27/offline_20261228/README.md#next-decisive-experiment) asks whether more evidence before an edit changes that ranking. See [PR #17](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/17) for review status.
+
 ## Where to pick up
 
 The original pause interrupted **Round 27**. The last completed synthesis is Round 26. Round 27 asks whether learning to allocate a fixed loss allowance across hours improves real forecasts. The fixed bank remains the prospective comparator for Jersey City. The current decision, pending evidence, and dated trial action live in the [shared research status](research/growth_coordination_20261120/STATUS.md). Read the [Round 27 brief](research/growth_coordination_20261120/round_27/BRIEF.md) and [prototype pause checkpoint](research/growth_coordination_20261120/round_27/prototype/PAUSE_CHECKPOINT.md) before assigning work. Check which artifacts were actually sealed or completed around the pause. Mere presence of an output file is insufficient to mark a round complete.
