@@ -1,0 +1,316 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.88in,bottom=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\definecolor{ink}{HTML}{163952}
+\definecolor{ocean}{HTML}{006D65}
+\usepackage[colorlinks=true,urlcolor=ocean,linkcolor=ocean,citecolor=ocean,
+ pdftitle={The price of changing a recurrent communication graph},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathcal R}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\bill}{\mathcal B}
+\newtheorem{theorem}{Theorem}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+{\small\color{ocean}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 24}}
+\par\vspace{6pt}
+{\LARGE\bfseries\color{ink} The price of changing a recurrent\\[3pt] communication graph}\par
+{\small Offline research note \quad 28 December 2026}
+
+\textbf{Abstract.} When a new signal arrives at a particular neuron, retraining
+cannot move it faster than the available connections allow. We give a family
+where the exact value of changing those connections can be computed against
+every fixed permutation graph, even with arbitrary adaptive messages.
+One replacement can make at most $h(h+1)/2$ ordered pairs newly reachable
+in $h$ rounds. A block construction attains that bound on useful pairs and
+solves the joint choice of starting graph and paid response to calibration.
+In the six-site example the saving is $33/64$ in total expected cost.
+A fixed design with spare links wins if the links are sufficiently cheap.
+
+\heading{1. Physical constraint and observations}
+Consider $n=bh$ named sites, $b\ge3$, $h\ge2$, in blocks $j$ modulo $b$
+with positions $r=0,\ldots,h-1$. A permutation graph has one directed
+input and one directed output per site, allowing loops and short cycles.
+The designer chooses any such graph before observing the environment.
+A fixed model may rewrite all computations and messages after calibration.
+An editable model may also replace the graph once, paying $c\ge0$ per
+changed incoming connection including disconnection. Ties keep the old graph.
+
+There are two candidate \emph{target} cycles $G_0,G_1$. Both run forward
+within each block. At the end, $G_0$ jumps to the start of block $j+1$,
+and $G_1$ to the start of block $j-1$. Write $U_s(i)$ for the preceding
+$h$ sites at $i$ on cycle $G_s$. A persistent hidden bit $S$ selects the
+target. For each of $H\ge1$ service requests, the signs $X_i$ are fresh,
+independent and fair at all sites, independent of the joint pair of $S$ and
+calibration log. Predict
+\[
+                     Y_i=\frac1h\sum_{a\in U_S(i)} X_a .
+\]
+Before service, both models see the same log, with known posterior
+$p=\Pr(S=1\mid\text{log})$. In the experiment $S$ is fair. At the first
+site of block zero, a calibration input of $+1$ in block $1$, $-1$ in
+block $b-1$ and zero elsewhere produces a target sign $2S-1$.
+Each of $K$ observations independently flips this sign with probability
+$q\le1/2$. This external measurement channel costs $m=K/16$ for each model.
+The log reveals nothing about the future signs.
+
+The initial graph cannot depend on $S$ or on the log. It can depend on the
+known task law and the planned measurement count. The designer has no
+preinstalled bank of switchable alternatives. Changing the sender at a
+receiver is a paid operation even when both senders are known in advance.
+
+\newpage
+\heading{2. What a wire is worth}
+Each site starts a request with its own sign. It has $h$ synchronous rounds,
+one edge per round. Local memory, computation, calibration broadcasts before
+service and independent randomization are free. Even arbitrary message content
+is allowed. There is no shared store of current signs, relabeling, extra port,
+mid-service edit or service feedback during the horizon. Past signs give no
+information about $S$. The bill is the sum of squared errors over all $nH$
+predictions, plus measurements and physical replacements. The graph is
+already present when the first service input arrives.
+
+Define
+\[
+ A=\frac{h(h+1)}2,\qquad L=\frac{HA}{h^2},\qquad
+ R=m+2bL\,\E[p(1-p)],\qquad a_0(p)=Lp^2,\quad a_1(p)=L(1-p)^2 .
+\]
+Here $R$ is the expected bill if every fresh sign were visible everywhere.
+The theorem allows \emph{any} binary prior and calibration log independent
+of service inputs, with a known common fee $m$. The frozen comparison uses
+the symmetric law of Section 1.
+
+\begin{theorem}\label{main}
+The minimum expected bills over all fixed and all editable designs are
+\begin{align*}
+ C_{\rm fix}&=R+b\min_{s=0,1}\E[a_s(p)],\\
+ C_{\rm edit}&=R+b\min_{s=0,1}\E\!\left[\min\{a_s(p),a_{1-s}(p)+c\}\right].
+\end{align*}
+In each line a minimizing $s$ gives an optimal initial graph $G_s$.
+The editable design switches all $b$ jumps exactly when the second term
+in its inner minimum is strictly smaller.
+\end{theorem}
+If $p$ and $1-p$ have the same distribution, either start is optimal. Starting
+at $G_0$, the expected improvement is
+\[
+      \boxed{C_{\rm fix}-C_{\rm edit}=b\,\E[(L(2p-1)-c)_+]} .       \tag{1}
+\]
+The switch criterion is a comparison of total benefits and charges for
+the remaining horizon. No evidence, $q=1/2$, or $c\ge L$ leaves zero
+advantage in this symmetric model.
+
+\textbf{Sources accessible at the deadline.}
+Let $M_i(G)$ denote the distinct sites other than $i$ with directed distance
+at most $h$ to $i$ in $G$. Then $|M_i(G)|\le h$. Inductively, after round
+$d$ each local state depends on fresh inputs only within directed distance
+$d$, since its newest message comes from its predecessor after round $d-1$.
+Conversely, forwarding the latest received scalar, starting with one's own
+sign, reveals each such predecessor sign. Repeated occurrences on short
+cycles can be ignored. Thus even nonlinear protocols cannot improve on
+conditioning on this whole set, and a scalar protocol attains it.
+
+\newpage
+\heading{3. Proof of Theorem~\ref{main}}
+\textbf{Projection.}
+Put $\alpha_{ia}=(1-p)\ind_{\{a\in U_0(i)\}}+p\ind_{\{a\in U_1(i)\}}$.
+The full conditional mean is $\sum_a\alpha_{ia}X_a/h$. With graph $G$,
+restrict the sum to $M_i(G)$ because the missing signs have conditional
+mean zero. Under squared loss the excess over full access is the expected
+square of the difference of these two means, by conditional orthogonality.
+Independence of the signs makes this
+$h^{-2}\sum_{a\notin M_i(G)}\alpha_{ia}^2$ per request.
+
+At position $r$, both sets contain the $r$ earlier sites of the current
+block. Each also contains the last $t=h-r$ sites of a different predecessor
+block. Call these two disjoint sets private to their cycles. Full-access
+risk is $2t p(1-p)/h^2$ at this site, since the difference of the two possible
+targets has second moment $2t/h^2$. Summing gives $R$ as $\sum_i t=bA$.
+Missing all the private sites of the other cycle costs $ba_s(p)$ on $G_s$.
+
+\textbf{Counting new access.}
+If $e$ incoming wires change, every newly reachable ordered pair uses at least
+one new wire in some final walk of length $d\le h$. A specified wire has
+at most $d$ such walks of length $d$ containing it. For each of its $d$
+possible positions there is a unique extension forward and backward in
+a permutation. Summing, including possible duplicates, gives
+\[
+      \sum_i |M_i(G')\setminus M_i(G)|\le e A.                 \tag{2}
+\]
+Changing from $G_0$ to $G_1$ realizes equality, since $e=b$ and $bA$
+distinct private pairs become visible.
+
+\textbf{Relaxation.}
+Let each receiver choose any $h$ nonself sources before calibration, then
+any $h$ after it, paying $\lambda=c/A$ per newly included source.
+This can only lower the optimum. Pad the initial sets arbitrarily and fill
+short final sets from unused members of the padded initial sets. These
+operations preserve or increase information without increasing the count
+of additions. Equation (2) bounds their charge by the actual edit charge.
+
+For one receiver and a fixed log, write $w_a=H\alpha_{ia}^2/h^2$.
+Given an initial set $I$, the best final captured weight net of charges
+is the sum of the $h$ largest numbers
+\[
+                  w_a+\lambda\ind_{\{a\in I\}}
+\]
+minus $h\lambda$. Assigning the bonus to a pointwise higher weight in
+place of a lower one cannot reduce this sum. For a selection containing
+both or neither, nothing changes. If only the old bonus holder was selected,
+replace it by the new one. If only the new one was selected, retain it.
+
+\newpage
+\heading{3.1. Attaining the relaxation}
+The exchange works for every log simultaneously. Thus an optimal initial set
+can include the $r$ common sources and $t$ private sources, none irrelevant.
+The common ones stay. If one side is preferred after calibration, every
+disfavored private slot has a distinct available replacement on that side,
+because the preferred side has $t$ sources altogether. The $t$ private
+choices separate. For an initial slot on side $s$, the minimum missing
+weight plus charge is
+\[
+ \min\{a_s(p)/A,\ a_{1-s}(p)/A+c/A\}.
+\]
+Indeed keeping the slot misses one source on the opposite side, and switching
+misses a source on its original side and incurs $\lambda$.
+This formula also handles equal weights.
+
+All slots face the same posterior law. Choosing one common initial side
+minimizing the expected slot cost is therefore optimal even among asymmetric
+assignments. The initial choice must precede the log. Summing across $bA$
+slots gives the stated lower bound. It is attained by the actual cycle
+and its single change when profitable, by equality in (2). For fixed wiring
+the same exchange applies to the captured weight directly, without a final
+choice. It yields the first line of the theorem. Randomization is a mixture
+of the admissible decisions and cannot reduce either minimum. \hfill$\square$
+
+\textbf{An asymmetric consequence.}
+As an analytic extension beyond the frozen tests, consider a posterior
+equal to one with probability $1/3$ and to $1/3$ otherwise. This is feasible
+with prior $\Pr(S=1)=5/9$ and a revealing event of probability $3/5$ under
+$S=1$ and zero under $S=0$. The fixed design prefers $G_1$ since
+$\E[p]>1/2$. In contrast, subtracting the inner minima for starts zero
+and one gives $L(2p-1)$ clipped to $[-c,c]$. At $0<c<L/3$ its expectation
+is $-c/3$. The editable design prefers $G_0$ among these cycles. The option
+to change can reverse which topology to install first.
+
+\heading{4. A cheaper fixed alternative}
+Install the union of both cycles permanently, paying $u$ per extra directed
+wire for the horizon, or $bu$ in total. There are two inputs and two outputs
+only where block boundaries require them. At a block entrance mix the two
+incoming scalars with weights $1-p,p$. Other sites forward the incoming
+scalar unchanged. Initially send local signs. Sum the $h$ received values
+after mixing and divide by $h$. At position $r$ the first $r$ values are
+common signs. The remaining $h-r$ traverse exactly one block entrance,
+giving the two private streams in the required proportions. Thus U attains
+the full conditional mean, with bill $R+bu$. It beats the best editable
+permutation exactly for $u<(C_{\rm edit}-R)/b$. This is one explicit
+expanded design. We make no optimality claim over arbitrary extra-port budgets.
+
+\newpage
+\heading{5. A six-site witness}
+Take $b=3$, $h=2$, $H=4$, $K=3$, $q=1/4$ and $c=2$. Then $A=L=3$.
+The cycles are $(0,1,2,3,4,5)$ and $(0,1,4,5,2,3)$ in forward order.
+Changing three jumps opens nine new ordered pairs, all contributing to
+the second target. The calibrated controller uses the table below.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Positive readings & 0 & 1 & 2 & 3\\
+\midrule
+Probability & $7/32$ & $9/32$ & $9/32$ & $7/32$\\
+Posterior $p$ & $1/28$ & $1/4$ & $3/4$ & $27/28$\\
+Action from $G_0$ & keep & keep & keep & change\\
+\bottomrule
+\end{tabular}
+\end{center}
+Two positive readings favor the other cycle but cannot pay for it.
+Only unanimity in its favor triggers a change. The improvement then is
+$3(39/14-2)$, so the expected saving is $(7/32)3(39/14-2)=33/64$.
+The expected bill falls from $1293/224$ to $2355/448$, including
+$3/16$ for measurements and, for the editable design, expected replacement
+charges of $21/16$. Both designs independently choose $K=3$ if permitted
+any fixed count from zero to three. U costs $33/14+3u$ and ties the
+editable model at $u=433/448$.
+
+\begin{center}
+\input{curve.tex}
+\end{center}
+{\small\textbf{Figure 1.} Seven exact comparisons at the primary calibration
+settings. The straight segments follow (1), whose two positive breakpoints
+are $3/2$ and $39/14$. The horizontal comparison uses three more links.}
+
+\textbf{Full check.} We enumerated 720 starting layouts and 720 possible
+endpoints for each. For a given start and final risk signature, only the
+fewest edits matter at nonnegative prices. Each signature counts accessible
+common, zero-only and one-only sources. We minimize conditional bills over
+endpoints, average over logs, then minimize over starts. Across 84 cost and
+calibration settings the editable class improved on the fixed class 25 times
+and tied 59 times. With free spare links U beat the editable class 81 times
+and tied three times. These counts describe the chosen grid, not probabilities
+of success on real tasks.
+
+\newpage
+\heading{6. Audit and relation to prior work}
+\textbf{Checks.}
+For each of the nine distinct posteriors, an additional calculation
+enumerated all 64 fresh sign patterns and both latent targets. It reconstructed
+the targets by slicing blocks and averaged the actual squared errors for
+both target cycles, the identity, three disjoint transpositions and U.
+For the cycles and U it also compared round-by-round scalar messages with
+the conditional projection. No algebraic or enumeration discrepancy was
+found. The checks used exact fractions. The asymmetric example on page 4
+is an analytic extension beyond the frozen checks.
+
+\textbf{Closest equivalents.}
+Segarra, Marques and Ribeiro \cite{seg} derive least-squares coefficients
+for node-variant filters on a given shift. Conditional on the log, the mean
+target operator here is a weighted sum of two cycle averages. On a fixed
+permutation and white input our projection recovers the same accessible
+linear fit. The shift itself is a design variable here, and the information
+bound covers nonlinear protocols. Romero et al.\ \cite{rom} optimize
+graph shifts and filter order subject to a given topology for subspace
+projection. Here buying a replacement changes physical reachability.
+
+Demand-aware network design \cite{avin} bounds mean path length under
+degree constraints. Priced matching changes \cite{bma} already formalize
+a trade between keeping and replacing links. Their model charges direct
+matching updates and routes requests either directly or on a fixed network.
+Sequential GNN rewiring \cite{laser} adds connections at successive
+distance ranges. In this note the paid decision occurs once before fresh
+inputs. All service rounds use the chosen graph.
+
+The contribution proposed here is the exact match of the walk-count
+relaxation to a feasible topology policy, optimizing both the initial graph
+and the response to evidence. The search did not establish priority.
+The comparison requires the physical port limit, a propagation deadline,
+and independent fresh inputs. It would be misleading to apply it to a
+fully connected layer with free weight updates. If endpoints can change
+by local coefficient selection, the permanent union may already be present.
+The example provides no estimate of actual hardware charges or training gains.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{seg} S. Segarra, A. G. Marques and A. Ribeiro.
+\href{https://arxiv.org/pdf/1510.03947}{Distributed Linear Network Operators using Graph Filters}.
+Propositions 2 and 5, especially Eq.\ (28).
+\bibitem{rom} D. Romero, S. Mollaebrahim, B. Beferull-Lozano and C. Asensio-Marco.
+\href{https://arxiv.org/pdf/2011.07579}{Fast Graph Filters for Decentralized Subspace Projection}.
+Section II, Eqs.\ (6)--(7).
+\bibitem{avin} C. Avin, K. Mondal and S. Schmid.
+\href{https://schmiste.github.io/disc17.pdf}{Demand-Aware Network Designs of Bounded Degree}.
+DISC 2017, Theorem 2.
+\bibitem{bma} M. Bienkowski, D. Fuchssteiner, J. Marcinkowski and S. Schmid.
+\href{https://eprints.cs.univie.ac.at/6460/1/44-perf20bmatch.pdf}{A Competitive B-Matching Algorithm for Reconfigurable Datacenter Networks}.
+Cost model on p.\ 2 and Theorem 2.4.
+\bibitem{laser} F. Barbero, A. Velingker, A. Saberi, M. Bronstein and F. Di Giovanni.
+\href{https://arxiv.org/pdf/2310.01668}{Locality-Aware Graph Rewiring in GNNs}.
+ICLR 2024, Eq.\ (5) and its discussion.
+\end{thebibliography}
+\endgroup
+\end{document}

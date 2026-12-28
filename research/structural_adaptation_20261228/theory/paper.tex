@@ -1,0 +1,560 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.06in,top=0.9in,bottom=0.97in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{bluegreen}{HTML}{00655F}
+\usepackage[colorlinks=true,allcolors=bluegreen,pdftitle={What must a learner observe to price a change of representation?}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\old}{\mathcal A}
+\newcommand{\new}{\mathcal B}
+\newcommand{\diff}{\mathcal C}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\nextpage}{\clearpage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{bluegreen} STRUCTURAL LEARNING \quad / \quad THEORY \quad / \quad 28 DECEMBER 2026}
+\par\vspace{6pt}
+{\sffamily\LARGE\bfseries What must a learner observe to price\\[3pt] a change of representation?}
+\par\vspace{7pt}
+\textbf{Abstract.}
+Suppose a learner can change which inputs share a prediction. It must pay
+before it can train in the new representation. For binary histogram prediction
+we characterize the observation channels that suffice to choose correctly
+at a single fixed cost. With at least two fresh training examples, every
+changed cell's joint masses with the two labels must be recoverable.
+With just one example a smaller set of contrasts can suffice.
+The result holds for arbitrary pairs of partitions, unknown input frequencies
+and all positive costs at which both choices occur. We also prove necessity
+for fully trained predictors under a class of strictly proper losses, and
+give exact checks and a sampling bound. These are requirements for a
+uniform decision over laws. Particular logs can be easier to interpret.
+
+\section{The decision comes before training}
+A finite routing layer assigns each input to a cell. Its readout stores one
+probability per cell. Rewiring changes which examples train the same
+parameter. Even a change that preserves the number of parameters can alter
+the value of a new observation. A cheap question appears to be whether the
+improvement exceeds one price. We ask how much information that question
+can actually save.
+
+Fix a finite input set $X$, two known partitions $\old$ (keep) and $\new$
+(change), and a binary label. The joint law $p=(p_{iy})_{i\in X,y=0,1}$ ranges
+over the open simplex. The entire information about $p$ before choosing is
+$q=Qp$, for a known column-stochastic matrix $Q$ of finite size. This can
+describe a compressed log, the law of the incumbent route and label, or
+several measurements taken on separately randomized examples. If the
+learner retains further statistics, they must be included explicitly.
+No raw frequency or hidden conditional rate is implicit in $q$.
+
+The choice is irreversible. Both actions start with empty readouts and see
+$k$ new independent pairs of \emph{chosen cell and label}. Each predicts
+the cell mean or $1/2$ if empty. Write $R_k(\old)$ and $R_k(\new)$ for
+expected squared error on the same fresh example distribution, averaging
+also over training. Change precisely when
+\[
+             G_k(p)=R_k(\old)-R_k(\new)>c .
+\]
+The fixed charge $c>0$ is in squared error per test case. Training budgets
+match. Ties keep. Require both strict choices somewhere in the model.
+The limit $k=\infty$ uses population conditional means only after the choice.
+This separates the number of future training examples from the amount of
+past evidence. Section~\ref{sec:samples} treats a finite past log.
+
+\nextpage
+\section{The same log, two different training budgets}
+Consider the repartition $12|3 \to 1|23$. Write $m_i=p_{i0}+p_{i1}$ and
+$u_i=p_{i1}-m_i/2$. Each log entry contains either the input alone, with
+probability $1/2$, or a tagged bit. At input 2 the bit is the label with
+tag 2. At inputs 1 and 3 the tag is 13 and the bit is the label flipped
+only at 3. The logging coin is independent of each example. Hence the observable law determines $m,u_2,u_1-u_3$. It can
+lose $u_1+u_3$. With one training example the gain is
+\[
+   G_1=\tfrac12 m_2(m_1-m_3)-4u_2(u_1-u_3),
+\]
+as derived below. This formula works on every positive law. In particular,
+at $m_i=1/3$ take the family
+\[
+ (u_1,u_2,u_3)=(t+1/24,-1/12,t-1/24),\qquad |t|<1/8 .
+\]
+The whole family produces the same seven log probabilities. For $c=1/36$
+the exact results at two members are
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Hidden offset & $G_1$ & $G_2$ & $G_\infty$\\
+\midrule
+$-1/12$ & $1/36$ & $1/48$ & $0$ \\
+$+1/12$ & $1/36$ & $19/432$ & $1/24$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Both tie with one training example. With two, the same log requires
+opposite strict choices. A wrong change at the first law costs
+$3/432$. A wrong keep at the second wastes $7/432$.
+If a randomized rule changes with probability $r$, its worst expected
+regret on these two is $\max(3r,7(1-r))/432$. The minimax choice
+$r=7/10$ still loses $7/1440$. Recording the overall positive-label
+frequency supplies the missing coordinate and resolves this ambiguity.
+
+\begin{center}
+\input{plot.tex}
+\end{center}
+{\small\textbf{Figure 1.} Expected gain after the charge, in thousandths of squared
+error. Each line joins the 29 registered laws. Dots mark the two laws
+above. The horizontal line is the one-example result. The hidden offset
+is used only for assessment. The learner has no access to the horizontal
+coordinate from this log.}
+
+\nextpage
+\section{Exactly which observations suffice?}
+For each cell $A$, let $e_A$ be its indicator column on $X$. Write
+$m_A=e_A\tr m$ and $u_A=e_A\tr u$. Let $\diff$ be the symmetric difference
+of the sets of cells of $\old$ and $\new$. Shared cells cancel.
+Define $K_{\old}=\sum_{A\in\old}e_Ae_A\tr$, whose entries record whether
+two inputs share a cell. Put $M=K_{\new}-K_{\old}$.
+
+For a matrix $L$ on inputs let $[L]$ act separately on the two label
+columns of $p$. Thus $[L]p$ consists of the vectors $Lp_{\cdot 0}$ and
+$Lp_{\cdot 1}$. All row inclusions use a consistent ordering of joint
+atoms. Let $T$ have rows $e_A\tr$ for $A\in\diff$.
+
+\begin{theorem}[One fixed price]\label{thm:price}
+Under Section 1's assumptions the following are equivalent.
+\begin{enumerate}
+\item No two laws with the same log law have opposite strict choices.
+\item $\row([L])\subseteq\row(Q)$, where $L=M$ for $k=1$ and
+$L=T$ for $2\le k\le\infty$.
+\item The log law determines the full gain, hence the decision including ties.
+\end{enumerate}
+The result also holds if an occupied cell of size $j$ predicts
+$1/2+w_j(\bar Y-1/2)$ with $w_j=j/(j+\alpha)$ for any fixed finite
+$\alpha\ge0$, provided the price still permits both strict choices.
+\end{theorem}
+
+\textbf{Calculation of expected loss.}
+For $N\sim{\rm Binomial}(k,s)$ set $w_0=0$ and interpret all fractions
+with $N=0$ inside expectations as zero. Define
+\[
+ f(s)=\frac{s}{4}\E\frac{w_N^2}{N},\qquad
+ d(s)=\frac{1}{s}\E\left[2w_N-w_N^2+\frac{w_N^2}{N}\right].
+\]
+Within a cell of mass $s=m_A$ the centered label mean is $v=u_A/s$.
+Given $N=j>0$, the centered predictor has mean $w_jv$ and variance
+$w_j^2(1/4-v^2)/j$. The centered test label has square $1/4$ and is
+independent of training. Expanding the square, including $j=0$, gives
+cell contribution $s/4+f(s)-d(s)u_A^2$. At infinity $f=0,d(s)=1/s$
+by convergence of the bounded predictors to their means. Consequently
+\begin{align}
+ G_k&=F(m)+u\tr D(m)u,\label{eq:gain}\\
+ F&=\sum_{A\in\old} f(m_A)-\sum_{B\in\new} f(m_B),\nonumber\\
+ D&=\sum_{B\in\new} d(m_B)e_B e_B\tr
+       -\sum_{A\in\old} d(m_A)e_A e_A\tr .\nonumber
+\end{align}
+For $k=1$, $f(s)=w_1^2s^2/4$ and $d(s)=2w_1$. Thus
+$G_1=-w_1^2m\tr M m/4+2w_1u\tr M u$.
+Knowing $Mm,Mu$ suffices since a symmetric matrix kills any difference
+between two solutions for its input. This proves $2\Rightarrow3$ for
+$k=1$. For larger $k$ use the changed tables directly. Clearly $3\Rightarrow1$.
+
+The change in information comes from repeated hits to the same cell.
+With one draw the label term has constant coefficient. With two and
+$\alpha=0$, $d(s)=4-5s/2$. A label contrast that cancels at one hit
+can acquire different weights in cells of different sizes.
+
+\nextpage
+\section{Why a single price forces recovery}
+\begin{proof}[Proof of $1\Rightarrow2$ in Theorem~\ref{thm:price}]
+Take any direction in $\ker Q$ and express it as $(a,b)=(\delta m,\delta u)$.
+It preserves total mass since the columns of $Q$ sum to one. At every
+interior tie, the directional derivative of $G_k$ along $(a,b)$ vanishes.
+Otherwise sufficiently small displacements of opposite signs give exactly
+the forbidden pair. No rule at equality was used.
+
+\textbf{Find an open set of masses with crossings.}
+For each positive mass vector, $|u_i|<m_i/2$. Since the partitions differ,
+some off-diagonal entry of $D$ is $\pm d(m_A)\ne0$ for a cell $A$.
+The quadratic is therefore nonconstant on every such box. The sets of
+masses permitting a strict gain above and below price are open, nonempty
+and cover the positive mass simplex. Connectedness gives open overlap.
+There we can further require $F\ne c$. At finite $k$, $F$ is polynomial
+and vanishes at every vertex, so it cannot equal the positive price on
+any open patch. At infinity it is zero. Call the resulting open set $U$.
+
+\textbf{Use both signs of the centered labels.}
+Fix $m\in U$. There is an open set of $u$ for which $G_k-c$ has the
+opposite sign to $F-c$. For each, $0<t<1$ defined by
+$t^2=(c-F)/(u\tr D u)$ gives two feasible ties $\pm tu$.
+Denote derivatives in mass direction $a$ by dots. At those ties,
+\[
+       0=\dot F+t^2u\tr\dot D u \ \pm\ 2t b\tr D u .
+\]
+Subtract and add. The resulting linear and quadratic polynomials in $u$
+vanish on an open set, so their coefficients vanish. Hence throughout $U$
+\[
+         Db=0,\qquad \dot D=\lambda D,\qquad
+          \lambda=-\dot F/(c-F).                                      \tag{2}
+\]
+For $k=1$, $D=2w_1 M$ is constant and nonzero. Thus $Mb=0$ and
+$\lambda=0$. Now $\dot F=-w_1^2 a\tr M m/2$ vanishes on $U$.
+A linear form vanishing on an open patch of $\sum m_i=1$ is zero,
+so $Ma=0$.
+
+\textbf{Eliminate hidden label and frequency changes for $k\ge2$.}
+Here $d$ and $d'/d$ are nonconstant on every open interval. At finite
+$k$, $d$ is a positive polynomial on $(0,1]$ with
+\[
+ d(0)=2k/(1+\alpha)> d(1)= k(k+2\alpha+1)/(k+\alpha)^2 .
+\]
+The extension at zero uses the single-hit term. Clearing denominators
+reduces strictness to $(k-1)(2k+1+3\alpha)>0$. A nonconstant polynomial
+cannot satisfy $d'=\text{constant}\cdot d$ on an interval by degree.
+At infinity $d=1/s$ gives both facts directly.
+
+For intersecting changed cells $A\in\old$, $B\in\new$, equation (2)
+at an input in their intersection gives
+$b_A d(m_A)=b_B d(m_B)$, where $b_A=e_A\tr b$. For masses we claim
+\[
+       a_A(d'/d)(m_A)=\lambda=a_B(d'/d)(m_B).                 \tag{3}
+\]
+\nextpage
+If a cell contains two inputs in different opposing cells, their
+off-diagonal entry in (2) gives (3) for this cell alone. At least one of
+$A,B$ has such a pair, since otherwise $A=B$. The diagonal equation at
+a common input gives (3) for the other one by subtraction.
+
+Distinct intersecting proper cells have independently variable masses
+on $U$. Indeed $\ind,e_A,e_B$ are linearly independent. For nested sets
+use their intersection, difference and exterior, and for crossing sets use
+their intersection and the two differences. Thus each side of the two
+equalities between cells can be varied with the other mass fixed.
+Nonconstancy forces $a_A=a_B=b_A=b_B=0$. If one cell is the entire input
+set its $a$ sum is already zero, and varying the proper cell mass forces
+the other three sums to vanish as well. Every changed cell occurs in such
+a pair. The invertible change from label coordinates to $(m,u)$ now gives
+$\ker Q\subseteq\ker [L]$, equivalent to the asserted row inclusion.
+\end{proof}
+
+\section{What changes the answer?}
+\textbf{How many extra measurements?}
+For each extra scalar measurement allow one fixed bounded function of a
+single input and label, observed through its expectation. The minimum
+number is
+\[
+           \rank\begin{pmatrix}Q\\[1pt] [L]\end{pmatrix}-\rank Q.
+\]
+Each row adds at most one dimension. Extend a basis using the required
+rows to attain the bound. Any nonconstant added row can be rescaled to
+$[0,1]$ and measured as the success probability of a tagged randomized
+bit, since total mass is known. This counts separate probabilities. It
+does not price measurement noise, hardware or acquisition time.
+In the example the rank rises from five to six, so one extra probability
+is minimal. The measurements must be available \emph{before} committing.
+
+\textbf{When can the one-example saving occur?}
+Draw the bipartite graph of old and new cells with edges for intersection.
+For a vector $z$, $Mz=0$ exactly when the sums $z_A=e_A\tr z$ agree
+across every edge. In a connected component the common sum times the
+number of old cells must equal the same sum times the number of new
+cells. Unequal counts force zero. Hence a pure refinement has no saving
+on changed cells. Observing incumbent cell and label already pins its
+two sums, removing the exception for any repartition.
+
+Conversely, on a changed component with equal counts, assign signed edge
+weights with incident sum one at every vertex. To see existence, use a
+spanning tree, set other weights to zero, peel leaves assigning their
+remaining demand to their last edge and subtract it from the neighbor.
+Demand totals on the two sides stay equal, so the last vertex is satisfied.
+Place each weight on one input in the intersection and set all other
+entries to zero. The resulting $z$ satisfies $Mz=0$ but $Tz\ne0$.
+Perturbing $u$ alone along $z$ preserves normalization. Thus the channel
+measuring just the required one-example rows and normalization can
+genuinely omit table information. The three-state example is minimal,
+since distinct partitions on two inputs are nested.
+
+\nextpage
+\textbf{If the design masses are fixed.}
+Fix $m$ in advance and vary $u$ only. Assuming both strict choices still
+occur, the exact requirement is $D(m)b=0$ for every hidden $(0,b)$.
+This suffices by (\ref{eq:gain}). Necessity follows by the two-sign
+argument when $F(m)\ne c$. If $F(m)=c$, both signs require $D$ indefinite.
+Its null cone spans the input space. Indeed, take an orthonormal
+eigenbasis, pair each positive eigenvector with a negative one and scale
+each by the inverse square root of its absolute eigenvalue. Their sum
+and difference lie on the cone and span both vectors. Pair any remaining
+negative vectors with a positive one, and include the kernel itself.
+Scale each cone vector into the box and use the zero derivative at ties
+to get $b\tr D u=0$ on this spanning set. This proves the requirement.
+
+For a root split into two singleton cells with fixed equal masses and
+infinite training, $G_\infty=(r_1-r_2)^2/4$, where $r_i$ are the label
+rates. The difference alone suffices. The row that measures it need not
+reveal their sum. By contrast Theorem~\ref{thm:price} ranges over
+\emph{all} masses, even when each law supplies its own masses in the log.
+A universal linear measurement must handle all of them.
+
+\section{The number of logged observations}\label{sec:samples}
+\begin{proposition}
+For Theorem~\ref{thm:price}, replace $q$ by $n$ independent log symbols.
+The minimax expected excess cost over the better action is of order
+$n^{-1/2}$ under row inclusion and of order one otherwise.
+Constants can depend on the fixed problem, including $k$ and $Q$.
+\end{proposition}
+\begin{proof}
+Excess cost is $|G_k-c|$ times the probability of choosing wrongly.
+Without inclusion, use an indistinguishable strict pair. With gaps $a,b>0$
+on the two sides, worst regret is at least $ab/(a+b)$ for all $n$.
+Costs are bounded.
+
+With inclusion write $[L]=BQ$. Gain is Lipschitz in these required
+coordinates on feasible laws. For finite $k\ge2$ use the polynomial on
+bounded tables. For $k=1$ recover each quadratic $x\tr Mx$ as
+$(Mx)\tr M^+(Mx)$ using the fixed symmetric pseudoinverse.
+At infinity $u_A^2/m_A$ extends by zero at zero mass and has partial
+derivatives bounded by $1$ on $|u_A|\le m_A/2$, giving the claim by
+integration along segments. Project empirical frequencies onto the
+closed convex set of feasible log laws (including boundary laws), then
+apply $B$ and the gain rule. Projection cannot increase distance to the
+true $q$, by the projection variational inequality. Mean squared Euclidean
+frequency error is $(1-\|q\|^2)/n$. A wrong choice costs at most the gain
+estimation error, giving the upper rate.
+
+For the lower rate use a radial tie from Section 4. Its radial derivative
+is nonzero. Perturb the joint law by $\pm h/\sqrt n$ along that direction
+for a small fixed $h$. The gaps are at least a positive constant times
+$n^{-1/2}$ for large $n$. On the nonzero output rows $q$ is positive,
+so the one-draw chi-square divergence is at most $C\|h\|^2/n$ by summing
+squared probability differences divided by the second law.
+For $n$ draws the second moment of the likelihood ratio multiplies, giving
+divergence at most $\exp(C\|h\|^2)-1$. By Cauchy--Schwarz total variation
+is at most half its square root, at most $1/2$ for small $h$. The two
+error probabilities sum to at least one minus total variation.
+\end{proof}
+
+\nextpage
+\section{Is the table requirement specific to squared loss?}
+At full training the answer extends to binary proper losses beyond
+the quadratic case. This extension uses a different proof. The two-sign
+trick depended on the exact quadratic form of label effects.
+
+Let $H$ be the Bayes risk as a function of the positive-label probability,
+continuous and strictly concave on $[0,1]$ and differentiable on $(0,1)$.
+This includes binary entropy for logarithmic loss and $H(r)=r(1-r)$.
+For a cell $A$ write $r_A=p(A,1)/m_A$. Fully trained means that after
+choice the predictor can attain the conditional optimum in every cell.
+The risk on $\old$ is $\sum_{A\in\old} m_AH(r_A)$ and analogously for
+$\new$. Denote their difference by $G_H$.
+
+\begin{theorem}\label{thm:general}
+For any $c>0$ with both strict choices possible, the three statements
+of Theorem~\ref{thm:price} hold for $G_H$ with $L=T$.
+\end{theorem}
+\begin{proof}
+Table recovery suffices by cancellation. For necessity assume no pair
+has opposite strict choices at equal $q$. Fix $h\in\ker Q$ in the original
+joint coordinates and set $h_A=(\sum_{i\in A} h_{i0},\sum_{i\in A} h_{i1})$.
+The derivative of a cell risk is $h_A\cdot v(r_A)$ with
+\[
+ v(r)=\big(H(r)-rH'(r),\,H(r)+(1-r)H'(r)\big).
+\]
+This vector is continuous inside the interval, since a differentiable
+concave function has a continuous derivative there (bound it by adjacent
+secants). A useful fact is that $w\cdot v(r)$ cannot be constant on a
+nonempty open interval unless $w=0$. Indeed for $r<s$ the two supporting
+tangents cross at a unique $\xi\in(r,s)$ by strict concavity. Their
+values at zero and one give
+\[
+ w\cdot(v(r)-v(s))=0
+ \quad\Longleftrightarrow\quad w_1=(w_0+w_1)\xi .
+\]
+Two disjoint subintervals force both coordinates to vanish.
+
+\textbf{Reduce to a split pair.}
+There exist inputs $i,j$ in one old cell $A$ and in different new cells
+$B,C$, since coarsening alone cannot give positive gain by concavity.
+For $0\le r<s\le1$ let $\ell_{rs}$ be the line joining the endpoint
+values of $H$ on $[r,s]$ and put
+\[
+ J(r,s)=\max_{t\in[r,s]} \{H(t)-\ell_{rs}(t)\}.
+\]
+We have $c<J(0,1)$. Old risk is at most $H$ of the global label rate
+and new risk is at least $\ell_{01}$ there. Choose interior $r,s$ with
+$J(r,s)>c$ by continuity. Concentrate all mass on $i,j$ with rates $r,s$
+and vary the mixing weights to give overall rate $t$. The gain is the
+chord gap. It meets $c$ at two distinct interior values $t_-<t_+$, one
+on each side of its unique maximum.
+
+\nextpage
+\textbf{Remove the cells outside the pair.}
+Assign all other inputs joint masses $\epsilon d$ for an arbitrary strictly
+positive, unnormalized array $d$. Scale the pair to use the remaining mass.
+Near each of $t_-,t_+$ take exact positive-law ties tending to that root.
+They exist because either root is bracketed by opposite signs on arbitrarily
+small intervals, and vanishing cell contributions are bounded by mass times
+$\max |H|$. With no other inputs take the original ties directly.
+
+The derivative along $h$ must vanish at each tie. In the limit this gives
+\[
+ h_A\cdot v(t_\pm)-h_B\cdot v(r)-h_C\cdot v(s)+W(d)=0.             \tag{4}
+\]
+Here $W$ is the old minus new sum of $h_U\cdot v(r_U(d))$ over cells
+containing neither $i$ nor $j$. These rates stay fixed as $\epsilon$
+shrinks. In particular $W$ is constant in $d$.
+
+Take any changed cell $U$ in this sum and any input $z\in U$. Let $V$
+be its opposing cell. If $V$ also occurs in $W$, choose $d$ with
+$r_U(d)\ne r_V(d)$, possible by changing one rate on the symmetric
+difference. Add to the two entries at $z$ a small multiple of
+$(1-r_V(d),r_V(d))$. This keeps $V$'s rate fixed and varies $U$'s rate
+over an open interval. If $V$ is absent, use any interior rate different
+from $U$'s. No other term changes. Constancy and the tangent fact imply
+$h_U=0$. Shared cells cancel, so $W=0$. Summing the two label coordinates
+across each partition now gives $h_A=h_B+h_C$.
+
+\textbf{Vary the two roots.}
+Subtract (4) at the roots. The tangent fact gives
+$(h_A)_1=((h_A)_0+(h_A)_1)\xi$ with $t_-<\xi<t_+$.
+As $(r,s)$ approaches any interior pair with $J(r,s)=c$ from $J>c$,
+both roots converge to its unique maximizing point by compactness and
+continuity. Two distinct such maximizing points suffice to force $h_A=0$.
+
+To see that two exist, $J$ is continuous by parameterizing each chord
+on $[0,1]$. It strictly increases when either end is moved outward
+with the other fixed, since the new line lies strictly below the old
+one at the old interior maximizer. Choose two small increasing positive
+left endpoints $r_1<r_2$ with $J(r_i,1)>c$. For each there is a unique
+$s_i<1$ giving $J(r_i,s_i)=c$, and $s_1<s_2$. Approach from slightly
+larger right endpoints. The chord slopes strictly decrease as both ends
+increase, by strict concavity. This also follows for disjoint chords
+by comparing each to the chord on $[r_1,s_2]$. Since $H'$ equals the
+chord slope at the maximum, the two maximizing points differ.
+
+Finally $h_B=-h_C$, and (4) gives $h_B\cdot(v(r)-v(s))=0$ for every
+interior pair with $J(r,s)>c$. Fix $s$ and vary $r$ in an open interval.
+The tangent fact gives $h_B=h_C=0$. Thus $[T]h=0$ for all hidden
+directions, proving necessity.
+\end{proof}
+
+\nextpage
+\section{Exact computational checks}
+The protocol was frozen after algebraic exploration and before running
+the tests. The accompanying Python program uses rational arithmetic.
+Only the assessor evaluates risks from a complete law. The one-example
+decision in Section 2 is recomputed using the seven log probabilities
+alone. All laws on the plotted grid yield
+\[
+ q=(1/6,1/6,1/6,1/8,1/24,1/8,5/24)
+\]
+in input order followed by tag 2 and tag 13, bit zero first.
+For the two marked laws we independently enumerated all $6^{k+1}$
+ordered training and test sequences for each $k=1,2,3,4$ and action.
+All 16 risk totals matched (\ref{eq:gain}). For $k=3,4$ the strict
+choices also differ. The full output includes both absolute risks.
+
+\textbf{Necessity at a price.}
+There are 13 ordered pairs on three inputs with at least one old cell
+split. For each pair and each of $k=1,2,3,4,\infty$, we searched for
+gradients at the \emph{single} price $1/36$. Choose positive rational
+masses of common denominator 3 through 12 and primitive integer directions
+$z$ in $[-2,2]^3$ up to sign. Test
+\[
+ \rho=(c-F)/(z\tr D z),\qquad u=\pm\sqrt{\rho}\,z
+\]
+when defined, positive and strictly feasible. The two gradients have
+rational average and rational difference divided by $2\sqrt{\rho}$.
+Stop once these rows and normalization span the required space, checking
+that none exceeds it. All 65 searches reached the predicted ranks after
+965 pairs of ties in total, counting visits. In each of the six ordered
+crossings of two distinct two-cell partitions the rank including
+normalization is five at one example and six thereafter. These tests use
+the same risk formula as the proof. They check finite instances of its
+boundary argument. The direct enumeration above checks the formula by
+a different calculation.
+
+\textbf{Negative and positive controls.}
+An incumbent that logs its root and label cannot distinguish uniform
+two-input designs with rates $(1/2,1/2)$ and $(1/8,7/8)$. Splitting into
+singletons gives gains $-1/32$ and $83/512$ at $k=2$, and $0$ and $9/64$
+at infinity. Even a perfectly calibrated parent is insufficient.
+
+Conversely, for $123|4\to12|3|4$ the new cell and label suffice.
+Under uniform input masses, swapping the first two rates in
+$(1/4,3/4,1/4,3/4)$ leaves all five gains unchanged. In order of training
+size they are $1/16,25/1024,-1/192,-1891/98304,1/96$.
+Only one example clears the price. In this control the split can hurt
+before charging anything. It changes how often a noisy sample mean replaces
+the default. This is one reason to specify the training rule before asking
+what information a learner needs.
+
+\nextpage
+\section{Closest results and limits}
+\textbf{What was already known.}
+The histogram rule, its estimation penalty, and the interpretation of a
+fully fitted split as a reduction of Bayes risk are established. The links
+below identify the primary results used for comparison.
+
+\small
+\textbf{Learning risk.}
+\href{https://doi.org/10.1007/s10994-025-06738-9}{Mücke and Steinwart (2025)},
+\emph{Empirical risk minimization in the interpolating regime with
+application to neural network learning}, \S2.1, (4)--(7), give empirical
+and population histogram rules with freedom on empty cells.
+\href{https://proceedings.mlr.press/v151/shuo-tan22a/shuo-tan22a.pdf}{Tan, Agarwal and Yu (2022)},
+\emph{A cautionary tale on fitting decision trees to data from additive
+models}, proof of Proposition A.1, (16), condition on cell occupancy.
+Their regression-function risk has a zero fallback, a squared cell-mean
+penalty for missing the cell and an inverse-count variance term. Centering
+at $1/2$, using conditional binary variance in place of the homoskedastic
+noise decomposition and including fresh label noise recovers our unsmoothed
+calculation. \href{https://jmlr.org/papers/volume12/reid11a/reid11a.pdf}{Reid
+and Williamson (2011)}, \emph{Information, Divergence and Risk for Binary
+Experiments}, Theorem 8 and (20), identify prior-to-posterior risk reduction
+with statistical information. Subtracting the reductions for two partitions
+gives $G_H$.
+
+\textbf{Observability.}
+\href{https://proceedings.mlr.press/v19/bartok11a/bartok11a.pdf}{Bartók,
+Pál and Szepesvári (2011)}, \emph{Minimax Regret of Finite Partial-Monitoring
+Games in Stochastic Environments}, Definition 3 and Theorem 4, use the
+signal row span for fixed linear loss differences and classify sequential
+regret. Here the training rule makes the difference nonlinear in the
+one-example law. Lifting the outcome to a block of $k+1$ examples makes
+risk linear on block laws, but the admissible laws are products.
+\href{https://proceedings.mlr.press/v65/casalaina-martin17a/casalaina-martin17a.pdf}{Casalaina-Martin
+et al. (2017)}, \emph{Multi-Observation Elicitation}, Corollary 8 and
+Lemma 15, treat such product geometry and polynomial elicitation with
+access to the observations. Our question fixes the compression of each
+example in advance.
+
+\textbf{Risk contrasts.}
+\href{https://arxiv.org/pdf/1506.07212v3}{Frongillo and Kash},
+\emph{Elicitation Complexity of Statistical Properties}, v3, Corollary 2,
+give maximal report complexity for strictly convex functionals on the
+simplex in the specified classes. Their Theorem 2 gives joint elicitation
+of linear combinations of Bayes risks with the underlying properties.
+The signed gain can lack convexity and we ask only for one threshold,
+through a fixed channel. \href{https://arxiv.org/pdf/2611.20970v1}{Meng,
+Austin and Achim (2026)}, \emph{Hilbert States for Decision-Making under
+Partial Observability}, (4)--(5), characterize conflicting preferences under
+a conditional law. The project's
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/d22f1a9b331c6758cfc2ac85e2a341c91a8c0d06/phases/phase2/manuscript/activation_observation.tex}{Phase 2 observation theorem}
+gives indistinguishable activation, label and residual laws for an immediate
+symmetric neural split. Neither comparison computes the required rows
+for a trained partition change.
+
+\normalsize
+\textbf{Scope of the contribution.}
+The distinct claim here is the exact measurement requirement for one price
+over the full family, including the change at two training examples.
+It concerns a prescribed reset and a single candidate under stationarity.
+Adaptive probes, warm starts, shared nonlinear weights and distribution
+shift can change the decision. The results give no general rule that a
+neural network should grow.
+\end{document}
