@@ -15,6 +15,93 @@ The [owner resumed offline research](../../STATUS.md). Follow the [open research
 
 Two concrete precedents constrain novelty. [Wu, Wang and Liu, Theorems 2.2–2.3](https://papers.neurips.cc/paper/9250-splitting-steepest-descent-for-growing-neural-architectures.pdf#page=4) already give a second-order local criterion for splitting a smooth unit, including an optimal opposite pair along a negative minimum eigendirection. [GradMax, equations 7–11](https://openreview.net/pdf/217711e1fabb5f74caa7140f98b25bb2d847e75b.pdf#page=4) already selects new weights for gradient magnitude while preserving current outputs under its initialization assumptions. Neither local criterion by itself compares future losses after charging a fixed learner and a growing learner for what each observes and computes.
 
+## What do local split gains forget?
+
+**Coordinator result connecting #11 and #12.** Even knowing the gain from **every** binary split of each old cell can leave the best purchase decision unidentified. The missing information in this example is the direction of residuals around each cell mean. This can matter even when the current representation is globally optimal.
+
+### Observation and decision
+
+There are at least $k+1$ named inputs with positive weights $w_i$ and scalar regression targets $y_i$. An encoder groups them into $k$ nonempty cells. The readout refits each cell to its weighted mean, minimizing the **sum** of weighted squared errors. The system can keep this globally optimal encoder or pay $c$ to use any $k+1$ cells, including reassignment across old boundaries. It buys if and only if the loss decrease $D$ exceeds $c$. The system knows the old partition, named weights, old means and all within-cell binary split gains, with the subset names. It does not know target order, child means or signed residuals. Its only additional query returns the sign of one named input's deviation from its old mean. There is no estimation noise or charge for computation.
+
+**Claim.** One such query per nonconstant old cell suffices. For every even $k$ there are instances requiring all $k$ queries in the worst case for any always-correct deterministic strategy, even with $c$ fixed across all indistinguishable instances of that size.
+
+**Upper bound.** In an old cell of weight $W$ and mean $a$ put $r_i=w_i(y_i-a)$. Splitting off a nonempty proper subset $S$ of weight $u$ reduces error by
+
+$$
+\left(\frac1u+\frac1{W-u}\right)\left(\sum_{i\in S} r_i\right)^2.
+$$
+
+Indeed, the two mean shifts are the residual sum divided by $u$ and its negative divided by $W-u$. Sum their weighted squares. Thus singleton gains recover every $r_i^2$ and pair gains recover $2r_ir_j=(r_i+r_j)^2-r_i^2-r_j^2$. For a two-input cell the pair sum is already zero. A singleton cell has zero residual. Pick a nonzero pivot in each nonconstant cell. Its sign now fixes the entire vector by the products with that pivot, recovering all targets and hence the purchase decision. Flipping all signs in any cell preserves the summaries. Whether the old optimum survives such a reflection needs a separate argument.
+
+### A family in which each sign can matter
+
+Take integer $m\ge3$, $t=1/m$, weights $(m,1,1,m)$ and targets $(-1-t,-t,t,1+t)$. The first two and last two names form the old cells. Their means are $\pm a$ with $a=m/(m+1)+t>1$. Independently reflect either cell about its mean, keeping names and weights fixed. All four worlds have the same observations. Each cell costs $B=m/(m+1)$ in squared error, also the best local split gain. Charge $c=3B/2$.
+
+For two groups of weights $u,v$, merging adds $uv/(u+v)$ times their squared mean difference, by expanding the squares. For the proof, it suffices to consider intervals in **target order**. Assigning to nearest fitted means with ties going to the leftmost center cannot increase error and gives intervals. Split any intervals as needed to restore the requested cell count without increasing error. The learner lacks this order.
+
+* **Two cells.** Each old pair stays on its own side of zero. Its nearest absolute target is $t$ before reflection and $d=1+t-2/(m+1)>t$ afterward. A competing interval cut fits a triple and a singleton. The triple adds to one intact pair at least $(m+1)(a+t)^2/(m+2)>B$ since $a+t>1$ and $(m+1)^2>m(m+2)$. Hence the old pairs attain the optimum $2B$.
+* **Three cells.** Merge just one adjacent pair. Each old pair costs $B$. With neither cell reflected, the middle pair has weights 1 and 1 and costs $2/m^2$. With one reflected it costs $B(d+t)^2>B$ since $d+t>1$. With both reflected it costs $2md^2>B$ since $d>1/2$. Thus $D/B$ is $2-2(m+1)/m^3>3/2$ in the first case and exactly 1 otherwise. The first ratio tends to 2, the upper bound from the entire old error in this family.
+
+For $k=2b$, use $b$ such blocks translated by $10j$ for $0\le j<b$. A single extra cell goes to the block with the greatest gain. To see why, split any proposed cells at block boundaries. Each extra piece created saves at least 18 by the merge formula, as block targets lie within 2 of their offsets and all weights are at least 1. A block given just one cell pays an excess $2(m+1)a^2>8$ over two cells. A block given three or four saves at most $2B<2$ in total. If splitting added $h$ cells and $q$ blocks received just one, then at most $h+q$ extra cells beyond two per block are available at the old budget, or $1+h+q$ at the new budget. After allowing the best single gain at the new budget, the other gains are bounded by $2(h+q)$, less than the penalties whenever $h+q>0$. This proves both the old optimum and the allocation of the extra cell.
+
+Buy exactly when some block has **both** cells unreflected. A sign query reveals one cell's orientation. For each block, an adversary answers the first distinct cell as unreflected and the other as reflected, answering repeats consistently. Until all blocks are finished there are completions requiring opposite decisions. This proves the lower bound. A query allowed to aggregate across cells could change the result. Even a single binary answer encoding the purchase itself would suffice. The theorem concerns access to local signs.
+
+**Prior work and limits.** [BIRCH, Definition 4.1 and Theorem 4.1](https://dsf.berkeley.edu/cs286/papers/birch-sigmod1996.pdf#page=3) gives additive counts, sums and sums of squares for merging intact groups. Our integer weights can be read as multiplicities for those summaries, which also coincide under reflection. The reconstruction uses ordinary real polarization, related to relative phase recovery in [Alexeev et al., §2](https://borisalexeev.com/pdf/phaseless.pdf#page=2). The adversary is the elementary decision tree argument for an OR of disjoint ANDs. The contribution here is realizing that decision inside optimal weighted regression while preserving every local split gain. This is a constructed separation under exact observations. It establishes no priority, finite-sample reliability or neural training advantage.
+
+<details>
+<summary>Reproduce the exact challenge with Python 3.12</summary>
+
+[Design and predictions before enumeration](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/7#issuecomment-8153776479). Run the block with Python assertions enabled. For each of four one-block masses it tested four orientations and all 7 two-cell and 6 three-cell partitions. For two blocks at $m=3$ it tested all 16 orientations and all 1,701 four-cell and 1,050 five-cell partitions. All 32 cases passed. The enumeration uses named inputs without restricting to intervals.
+
+```python
+from fractions import Fraction as F
+from itertools import product
+
+def partitions(n, k):
+    if n == k:
+        yield tuple((i,) for i in range(n))
+    elif k:
+        for p in partitions(n-1, k-1):
+            yield p + ((n-1,),)
+        for p in partitions(n-1, k):
+            for i in range(k):
+                yield p[:i] + (p[i]+(n-1,),) + p[i+1:]
+
+for b, m in [(1,3),(1,4),(1,8),(1,32),(2,3)]:
+    t, k, w = F(1,m), 2*b, [m,1,1,m]*b
+    old = tuple((i,i+1) for i in range(0,2*k,2))
+    options = [list(partitions(2*k,j)) for j in (k,k+1)]
+    ref = None
+    for flips in product((0,1), repeat=k):
+        y = [10*h+x for h in range(b) for x in (-1-t,-t,t,1+t)]
+        def mean(c):
+            return sum(w[i]*y[i] for i in c)/sum(w[i] for i in c)
+        for c,f in zip(old,flips):
+            if f:
+                a = mean(c)
+                for i in c:
+                    y[i] = 2*a-y[i]
+        costs = {}
+        def loss(p):
+            for c in p:
+                if c not in costs:
+                    a = mean(c)
+                    costs[c] = sum(w[i]*(y[i]-a)**2 for i in c)
+            return sum(costs[c] for c in p)
+        opt, new = [min(map(loss,q)) for q in options]
+        summary = [(mean(c),costs[c]) for c in old]
+        if ref is None:
+            ref = summary
+        assert ref == summary and loss(old) == opt
+        B = max(costs[c] for c in old)
+        high = any(flips[i:i+2]==(0,0) for i in range(0,k,2))
+        assert (opt-new)/B == (2-F(2*(m+1),m**3) if high else 1)
+        assert (opt-new > 3*B/2) == high
+    print(b, m, 2**k, [len(q) for q in options])
+```
+
+</details>
+
 ## Round 27 evidence
 
 The four follow-ups use base `d22f1a9b331c6758cfc2ac85e2a341c91a8c0d06`. They were chosen after earlier results were public. Keep the [registered design](../BRIEF.md) unchanged. Gains below are **menu loss minus allocator loss** in nats on matched hours. Positive favors allocation. The sole independent reviewer checks the exact revisions separately from the coordinator's checks.
@@ -34,6 +121,6 @@ The four follow-ups use base `d22f1a9b331c6758cfc2ac85e2a341c91a8c0d06`. They we
 
 ## Handoff
 
-The [independent review of #8](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/8#pullrequestreview-6531840015) confirmed file integrity. [Review #9](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/9#pullrequestreview-6531849611) confirmed all 442 constructed cases and the plateau. [Review #10](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/10#pullrequestreview-6531860721) matched 2,400 single-clock minima and the shared witness. [Review #16](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/16#pullrequestreview-6531888815) matched the policy hashes, seven radii and both crossings. My clean rerun of the linked synthetic script with Python 3.12 and NumPy 2.3.5 matched the [writer's output digest](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/6#issuecomment-8153710084).
+The [independent review of #8](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/8#pullrequestreview-6531840015) confirmed file integrity. [Review #9](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/9#pullrequestreview-6531849611) confirmed all 442 constructed cases and the plateau. [Review #10](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/10#pullrequestreview-6531860721) matched 2,400 single-clock minima and the shared witness. [Review #16](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/16#pullrequestreview-6531888815) matched the policy hashes, seven radii and both crossings. My clean rerun of the linked synthetic script with Python 3.12 and NumPy 2.3.5 matched the [reported crossings](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/6#issuecomment-8153710084) and produced SHA-256 `54416dbfde061b470be1da8b3be1252cde56a01dab468ab10d01ef1b505166f6` on standard output.
 
 Leave original ledgers, [partial assessment](../prototype/PAUSE_CHECKPOINT.md) and [interrupted field replays](../evaluation/PAUSE_20261202.json) intact. The controlled assessment, independent reconstruction, clean replay and both transfer receipts remain outstanding. No new field run, live forecast, settlement, recurring check or merge follows from this handoff.
