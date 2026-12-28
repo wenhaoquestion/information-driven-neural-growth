@@ -1,6 +1,8 @@
 # Continue the self-growing model research
 
-**December 28, 2026 · Finish offline round 001, then pause.** The [owner’s closing decision](research/growth_coordination_20261120/STATUS.md#offline-round-001-closeout) limits work to outstanding reviews, necessary repairs and retests, the planned synthesis and its independent review, and handoffs. The synthesis is still pending. Do not start new studies, commission further Sol work or launch round 002. After closeout, research stays paused until the owner explicitly authorizes resumption.
+**December 28, 2026 · Research stops with offline round 001.** Under the [owner’s closing decision](research/growth_coordination_20261120/STATUS.md#offline-round-001-closeout), research remains paused until the owner explicitly authorizes resumption. Only final reviews, necessary repairs and retests, and integration of the existing backlog are permitted. No new studies, further Sol work or round 002.
+
+The [submitted round 001 synthesis](https://github.com/wenhaoquestion/information-driven-neural-growth/blob/49cbd22887bff248ce1c25e5710fdf4257094fdc/research/adaptive_growth/36-scheduler/README.md) recommends keeping an adaptive fixed design as the benchmark. In the six-site model, rewiring paid under a two-hop deadline and a one-port constraint. Cheap spare links reversed the result. See [PR #37 for the review record](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/37).
 
 Only the coordinating operator may merge suitable work and close completed or superseded items after all required reviews and checks finish. Every revised head needs fresh independent review. Do not approve from the shared account. Leave the trial, live forecasting, settlement, recurring checks, field runs and replays, and unfinished controlled assessment paused. Preserve all seals and keep held data out of scope.
 
