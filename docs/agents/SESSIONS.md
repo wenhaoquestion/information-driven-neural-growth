@@ -66,3 +66,35 @@ Read the local brief and [agent instructions](../../AGENTS.md). Write your own r
 - **At review**, use the [exact revision checklist](REVIEW.md). With a shared GitHub account, sign each claim and review with the role. The reviewer submits a COMMENT on the checked commit. New commits require a new comparison. Only the owner or an authorized integrator can merge.
 
 Optional external checking requires permission for that provider and material. On a host with an authorized DSH 6.2 Sol profile, use its highest supported reasoning setting for a small public-only replication or Lean check. Send only the scoped public statement or source. Record the model, command, toolchain, exit status, timeout and local rerun. Never count a timeout as verification. Keep credentials, private context and unpublished data local. For Lean, build from clean sources, check for unfinished proofs and inspect the axioms of the exact theorem claimed.
+
+## Optional DSH replication
+
+This example uses an existing, authorized GTL fleet client with a configured DSH `sol` profile. It is an optional local dependency. The main team runs independently. Use a separate state directory per attempt and a fresh one-job budget. The budget counts dispatches and places no limit on provider charges. Do not reuse an unrelated project's queue, copy login files or enable full access.
+
+The following block **sends one public arithmetic question to the configured provider**. Use it only with permission. `SOL_FLEET` can point to a local GTL entry point that selects a project-specific runtime. Run inside a subshell to avoid affecting later work.
+
+```bash
+(
+  set -eu
+  umask 077
+  client=${SOL_FLEET:-gtl}
+  job=$(mktemp -d "${GROWTH_HOME:?Set up scratch}/runs/sol-check-XXXXXXXX")
+  export GTL_FLEET_HOME="$job/fleet"
+  mkdir -m 700 "$GTL_FLEET_HOME"
+  cat > "$job/problem.txt" <<'QUESTION'
+Standalone public arithmetic check, no tools or delegation. Three consecutive positive ReLU slope changes can be covered by singletons priced 1,2,3 respectively or by neighboring pairs priced 2,3 respectively. A legal partition uses each position exactly once. Give all legal costs, the least cost, and the cheapest partition. Then compute the five values of max(0,2x-3)-max(0,2x-5) at x=0,1,2,3,4 and their three second differences. Answer in at most 60 words.
+QUESTION
+  "$client" init 'ReLU price replication' --repo wenhaoquestion/information-driven-neural-growth --budget 1 > "$job/run.id"
+  node=$("$client" spawn sol 'Price and curvature' --isolated --file "$job/problem.txt" --effort xhigh --timeout 330)
+  printf '%s\n' "$node" > "$job/node.id"
+  "$client" wait "$node" --timeout 360
+  "$client" result "$node" > "$job/answer.txt"
+  sha256sum "$job/problem.txt" "$job/answer.txt"
+  "$client" finish 'Collected answer for local comparison.'
+  "$client" seal
+)
+```
+
+A wait timeout can leave the worker running. Check the isolated run's status before retrying. Separate time spent loading the local runtime from time spent requesting a response. Inspect the returned answer locally. A successful process exit alone cannot establish a correct calculation.
+
+**December 28 replication.** The first, broader check timed out after 240 seconds. A slow duplicate arithmetic attempt was cancelled after a project-local run succeeded. The isolated run used DSH 0.3.0-rc.5, Node 24.22.3 and `gpt-6.2-sol` at `xhigh`. It completed in 41 seconds. The question above has SHA-256 `d367e63c6984d03f12b4c468486d7edcf3dc1e5bce0db19112e716f080e6c954` including its final LF. Local enumeration matched all three costs (6, 5 and 4), with the last pair plus the first singleton cheapest. Direct evaluation matched the values (0, 0, 1, 2, 2) and second differences (1, 0, −1). This checks two examples in [PR #20](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/20). The general theorem requires the separate Lean replay and independent review.
