@@ -1,0 +1,382 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{blueink}{RGB}{0,89,116}
+\definecolor{rust}{RGB}{163,63,20}
+\usepackage[colorlinks=true,urlcolor=blueink]{hyperref}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\head}[1]{\par\medskip{\large\bfseries\color{blueink}#1}\par\smallskip}
+\newcommand{\strip}[2]{{\small\color{blueink}\textsf{#1}\hfill\textsf{#2}}\par\medskip}
+\newcommand{\repo}{https://github.com/wenhaoquestion/information-driven-neural-growth}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1em}
+\pagestyle{plain}
+\begin{document}
+\strip{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad STUDY 22}{28 DEC 2026}
+{\LARGE\bfseries When more labels help a neuron\\[3pt] choose fewer inputs}\par
+{\large A sharp read-price bound and a paired test of past evidence}
+
+\head{Abstract}
+A neuron must choose its inputs before seeing the labels that will fit its readout.
+Extra measurements from completed tasks could improve that choice. They could
+also help a cheaper learner just as much. On 48 paired drifting deployments, eight
+extra labels per eligible task reduced the bill of a 25-gate search by 0.03066.
+A switched single input with the same evidence still cost 0.01303 less.
+Even on independent tasks, extra labels improved the wider policy as it selected
+fewer multi-input gates. We give a sharp read-price threshold above which every
+past-based binary gate policy on three signs can be matched in expectation by
+a single-input policy, including physical switching costs. Below the threshold
+even one noisy past cube can create a strict opportunity. Its size need not
+cover the cost of finding it.
+
+\head{1 \quad What does an extra measurement buy?}
+Consider a device that sends a single bit per request. Searching a larger menu
+of bits might discover a better direction. Each new direction can require
+more input reads, and installing it can entail changing wires. Our question
+is whether \emph{more evidence before that installation} makes the wider
+search worth paying for. The point of comparison is an adapting single input.
+
+The \href{\repo/pull/21}{earlier study} found that a single selectable input
+beat the priced search on all 48 drift deployments with free addressing.
+Its exploratory repricing charged physical edits without changing the selected
+axis. Here both policies can anticipate those fees. We keep the earlier fit
+parameters, use fresh deployments and charge incremental work. The earlier
+absolute bills included amortized tuning and are on a different scale.
+
+\head{Setting}
+Let $X$ list the eight sign vectors in $\{-1,1\}^3$. A task has unit coefficient
+$\beta=u d$, with fresh fair sign $u$. Start with a warm task from the reset law. At a transition retain the direction $d$
+or reset it independently with probability $r$. All signs are independent of the directions. The reset law has second moment
+$I/3$ and full support on the sphere. Each label is $x^\top\beta$ plus independent
+standard Gaussian noise. Each task gives one calibration cube, one label per
+vertex. Choose a nonconstant binary event using only completed tasks and
+independent randomization. With event frequency $q$, use the normalized code
+$h=(1_{\rm event}-q)/\sqrt{q(1-q)}$. Fit $z=h^\top y/8$ on the current
+calibration cube $y$ and predict $s z h$ on fresh balanced requests.
+One input read costs $\lambda$ in mean loss units. Each addition or removal
+costs $e$ per task, with free initial installation. History is exogenous to
+the served choices. This last condition will matter for the bound.
+
+\newpage
+\strip{THEORY}{PRICE PER INPUT READ}
+\head{2 \quad A boundary that holds over a sequence of edits}
+Fix $0<s<2$ and $c=2s-s^2$. Charge a gate for its essential inputs, the
+coordinates whose change can change its truth value. Consider any finite
+positive service horizon, arbitrary fixed past-label budgets and a common
+$e\geq 0$. For this comparison hold the observation process fixed and
+allow both sides unrestricted planning. Count prediction error, reads and
+edits. The experimental bill adds search and label prices separately.
+
+\textbf{Theorem.} A sufficient and sharp uniform threshold is
+\[
+                       \lambda_* = c\,\frac{5-6r}{24}.
+\]
+If $\lambda\geq\lambda_*$, every such policy using any binary events has
+a policy serving one axis with no greater expected total cost. For
+$0\leq\lambda<\lambda_*$ there is already a strict expected advantage over
+every axis policy for one service task after one noisy warm cube drawn
+from the reset law. An ordinary majority gate suffices when a wider choice
+is warranted.
+
+\textbf{Proof.} Put $v=X^\top h/8$. Given the current coefficient and chosen
+gate, the calibration projection has mean $v^\top\beta$ and variance $1/8$.
+Using $X^\top X=8I$ and $h^\top h=8$, expanding the service square and
+averaging over both noises gives
+\[
+             2+s^2/8-c(v^\top\beta)^2 .
+\]
+Thus conditional on yesterday's direction $d$ and the available past,
+the expected reduction from the constant $2+s^2/8$, net of reads, is
+\[
+ U(h,d)=c\big[(1-r)(v^\top d)^2+r\|v\|^2/3\big]-\lambda k ,
+ \qquad k=|S|,
+\]
+where $S$ is the support. This is a diagnostic quantity. The learner sees
+no latent direction. The conditional expectation uses independence of
+the new reset and of current noises from the choice.
+
+\textbf{How much of a linear signal can a bit retain?}
+The largest $\|v\|^2$ for $k=1,2,3$ is respectively $1,2/3,3/4$.
+For one input the code is a signed axis. On two inputs a singleton
+event or its complement has squared norm $2/3$. A balanced event
+depending on both inputs is parity up to sign and has zero projection.
+For three inputs, complement the event if necessary to get $m\leq4$
+positive vertices. Then
+\[
+                 \|v\|^2=\frac{\|\sum_{x\ \mathrm{positive}}x\|^2}{m(8-m)} .
+\]
+One vertex gives $3/7$. Two distinct vertices agree in at most two positions,
+giving at most $8/12$. Three vertices can agree in at most one position,
+giving at most $11/15$. Four agreeing in one position would define an axis.
+Otherwise the coordinate sums are at most two in magnitude, giving at most
+$12/16$, attained by majority. This covers all binary codes on the cube.
+
+\newpage
+\strip{THEORY}{SWITCHING AND SHARPNESS}
+\textbf{A single input with controlled switching.}
+Simulate the proposed planner on exactly the same history. Draw one
+uniform random order of the three inputs independently of that simulation.
+For every proposed support $S$, serve its first coordinate in this order and
+fit its own scalar readout. Each chosen coordinate is uniform in $S$.
+Conditionally on successive simulated supports $S,T$, they select the same
+coordinate if the first in their union lies in their intersection. This is
+the MinHash identity [1,2]. Expected physical flips are therefore
+\[
+  2\,\frac{|S\mathbin{\triangle}T|}{|S\cup T|}\ \leq\ |S\mathbin{\triangle}T| .
+\]
+A singleton union gives zero. The bound otherwise follows from union size
+at least two. Redrawing the order each time would lose this property.
+
+Let $m_k$ be the squared-norm maximum above. For $k>1$ the proposed bit's
+advantage in expected signal capture over its uniform coordinate, before
+the factor $c$, is at most
+\[
+ (1-r)(m_k-1/k)\|d_S\|^2 + r(m_k-1)/3 .
+\]
+Indeed $v$ vanishes off $S$, so Cauchy--Schwarz gives the first bound
+after subtracting the coordinate average. The reset term uses isotropy.
+Since $m_k\geq1/k$, bound $\|d_S\|^2$ by one. Per extra read, dividing
+by $k-1$, the two bounds become
+\[
+ k=2:\quad (1-r)/6-r/9,\qquad
+ k=3:\quad 5(1-r)/24-r/24 .
+\]
+The latter is larger throughout $[0,1]$. At $k=1$ the predictions agree.
+Hence charging $\lambda_*$ or more offsets every possible expected
+advantage of wider gates. Summing the inequalities proves the upper claim.
+
+\textbf{Why the converse needs no oracle.}
+Take $a=(1,1,1)/\sqrt3$. At previous signed coefficient $a$ the majority
+has $v=(1,1,1)/2$, every axis has the same utility, and majority exceeds
+each by $2(\lambda_*-\lambda)$. This gap is even in the coefficient.
+The signed warm coefficient $w$ has a full-support prior on the unit sphere.
+Given the warm observation $y=tXa$, the posterior density relative to that
+prior is proportional to $\exp(8t\,a^\top w)$, since $\|Xw\|^2=8$.
+For $0<\delta<1$ the posterior probability of $a^\top w\leq1-\delta$
+is at most $\exp(-4t\delta)$ divided by the positive prior mass of
+$a^\top w>1-\delta/2$. Thus each bounded continuous utility gap converges
+in posterior mean to its value at $a$. For large finite $t$ all three
+posterior gaps are positive. Continuity in $y$ follows by bounded
+convergence on a compact neighborhood with positive normalizing integral.
+That neighborhood has positive probability under Gaussian noise.
+Choose majority where it beats every posterior axis utility and the best
+posterior axis elsewhere. This beats even the optimal axis in expectation,
+with free first installation. \hfill$\square$
+
+\newpage
+\strip{EXPERIMENT}{PRECOMMITTED COMPARISONS}
+\head{3 \quad Giving both policies better histories}
+At $s=0.8$ and $\lambda=0.025$ the theorem rules out a structural premium
+for $r\geq35/48$ at matched information with unrestricted planning.
+At drift $r=1/16$ the threshold is $0.185$. The converse permits a gain
+there, possibly on rare histories. It provides no guarantee for a paid
+search. We test a specific implementable rule.
+
+\textbf{Intervention.} Generate 48 independent deployments per law, each with
+four warm tasks and 96 scored tasks serving 32 cubes apiece. Draw a direction
+by normalizing a standard Gaussian vector, with probability one half first
+multiplying two uniformly selected components by 0.12. This law is invariant
+under signs and permutations, so the second moment is $I/3$ by unit trace.
+Its unscaled component ensures full support. Use drift and a control with
+$r=1$. After each of the first 99 tasks, add $b=0,1,4$ independent cubes
+under that task's teacher. The primary purchase is $b=1$. Averages over
+$1+b$ cubes enter history only after current service. Every arm shares the
+same tasks, calibration and service noise, and nested supplementary draws.
+
+\textbf{What changes in the statistic?} With $w$ the completed coefficient,
+the projection of its averaged labels has law
+$N(v^\top w,1/[8(1+b)])$. Its expected square shifts by a common noise
+floor. Hence acquisition leaves every conditional expected difference
+between squared projections unchanged. It changes the dispersion. For
+two codes with means $\mu,\nu$, correlation $\rho=h^\top g/8$ and
+$\tau^2=1/[8(1+b)]$, the variance of their squared-fit difference is
+\[
+        4\tau^2(\mu^2+\nu^2-2\rho\mu\nu)+4\tau^4(1-\rho^2).
+\]
+To see this, write the two noises as $\tau Z$ and
+$\tau(\rho Z+\sqrt{1-\rho^2}Z')$ for independent standard normals.
+Linear and centered quadratic terms are uncorrelated by symmetry.
+The squared standardized noises each have variance two and covariance
+$2\rho^2$ by expansion using $\E Z^4=3$, giving the formula.
+
+\textbf{Planning.} W compares three axes, six signed conjunctions, twelve
+signed events $i\wedge(j\vee k)$ and four majorities modulo complement.
+A compares just the axes. Both maximize $0.96$ times a moving average of
+squared projections less $0.025$ per input and $0.04$ per flip. Initialize
+on the first warm task and update by 0.33 of the discrepancy. First listed
+maximum wins. G is the greedy axis ignoring edits in planning but paying
+them. M replaces W's statistic with the squared moving mean of signed
+projections. F uses W's decisions through a fixed three-input neuron,
+paying no edits. Inactive weights become $1/8$. Each sparse threshold
+has margin at least one, so padding leaves the bit unchanged.
+
+The \href{\repo/blob/67dbaaeb33d10272ec604f7ad6fb40be485ea92e/research/structural_adaptation_20261228/history/PROTOCOL.md}{registration}
+fixes the streams, order, prices and rule. The
+\href{\repo/commit/e624569b6b0b6e56f3ea4b701a8c6817fa7b9589}{prediction seal}
+precedes service-noise generation. This is a reproducible, unblinded simulation.
+
+\newpage
+\strip{RESULTS}{DRIFT \quad / \quad 48 PAIRED DEPLOYMENTS}
+\head{4 \quad The wider policy improves and still loses}
+For service mean squared error $L$, reads $R$, flips $E$, projections $P$
+and purchased labels $H=792b$, the incremental bill is
+\[
+ J=L+0.025R/24576+(0.04E+0.0001P+pH)/96,\qquad p=0.0001 .
+\]
+The label price equals the illustrative cost of one projection. With $K$
+candidates, $P=99K+1$ at zero purchase by reuse. With supplements,
+$P=99K+96$ since the current fit is separate. Averaging adds $792b$
+additions and, if $b>0$, 792 divisions without separate charge. No retuning.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Bill difference & Mean & Mean $\pm$ three SE & Wins / ties / losses & $p$ at tie\\
+\midrule
+$\mathrm A_1-\mathrm W_1$ & $-0.01303$ & $[-0.02255,-0.00351]$ & 10 / 0 / 38 & cancels\\
+$\mathrm A_0-\mathrm W_1$ & $-0.00193$ & $[-0.01633,+0.01247]$ & 20 / 0 / 28 & $-0.000134$\\
+$\mathrm W_0-\mathrm W_1$ & $+0.03066$ & $[+0.01673,+0.04459]$ & 42 / 0 / 6 & $0.003816$\\
+\midrule
+$\mathrm A_0-\mathrm A_1$ & $+0.01110$ & $[+0.00241,+0.01978]$ & 35 / 0 / 13 & $0.001445$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Positive favors the second policy. The first three comparisons had to clear
+zero together at their lower endpoints. The first upper endpoint is negative, defeating purchase
+for a wider search. The second is unresolved. Its sample mean stays negative
+even at free labels. For fixed paths the price at a tie is the free-label
+mean gain times $96/H$. Bands use whole-deployment paired standard errors
+and are descriptive. Tolerance for ties and boundaries is $10^{-12}$.
+
+\begin{center}
+\input{intervals.tex}
+\end{center}
+{\small\textbf{Figure 1.} Single input minus wider search at equal information.
+Upper marks in each pair show error, lower marks the bill. Right column
+gives mean bill differences. Bars span three paired SE either way.
+Only the drift bill at $b=1$ is primary in this figure.}
+
+At $b=1$ the mean error advantage of W over A was 0.00309, with a band
+crossing zero. Extra reads cost 0.01045, edits 0.00340 and projections
+0.00227 beyond A. The extra labels helped W by 0.01956 more than they
+helped A, short of closing the initial 0.03259 gap.
+
+\newpage
+\strip{INTERPRETATION}{OPPORTUNITY AND SELECTION}
+\head{5 \quad Improvement without information about the next task}
+On rapid resets, W's bill fell by 0.02863 at $b=1$ (three-SE band
+$[0.01346,0.04381]$). Yet its history is independent of the next direction.
+Every axis has expected error $2+0.8^2/8-0.96/3=1.76$. By the norm bound,
+every wider bit has strictly greater error, even before read costs.
+A fixed axis already attains minimum prediction error with zero edits.
+
+To locate the opportunity, evaluate $U$ from Section 2 after sealing. Let
+$D$ be the best W utility minus best axis utility at yesterday's true
+direction. Let $g_W,g_A$ be the shortfalls from those respective maxima.
+The difference between selected utilities is exactly $D-g_W+g_A$.
+This integrates over the current task, including resets and reads.
+Planning penalties can affect choices. Edits, fits and labels are excluded
+from this diagnostic. The benchmark uses privileged past directions.
+
+\begin{center}
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Law & $b$ & W multi-input & $D$ & $g_W$ & $g_A$ & $D-g_W+g_A$\\
+\midrule
+Drift & 0 & 30.30\% & .01373 & .08792 & .04938 & $-.02481$\\
+ & 1 & 24.44\% & .01373 & .05899 & .03947 & $-.00580$\\
+ & 4 & 17.99\% & .01373 & .04069 & .03207 & $+.00511$\\
+\midrule
+Rapid & 0 & 47.05\% & 0 & .06263 & 0 & $-.06263$\\
+ & 1 & 23.39\% & 0 & .03105 & 0 & $-.03105$\\
+ & 4 & 8.42\% & 0 & .01112 & 0 & $-.01112$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On rapid resets the mean shortfall fell by 0.03158. The decline comes
+entirely from the frequency and mix of multi-input gates, since every
+axis has zero shortfall. W installed such gates on 1,078 of 4,608 tasks
+at $b=1$, down from 2,168. The 0.03158 is a conditional utility difference.
+Realized directions, service noise, calibration, flips, fits and purchase fees enter the
+realized comparison separately.
+
+The rapid control is a falsifier for interpreting within-policy savings as
+evidence of transfer. Better histories suppress costly wider choices even
+when the best possible choice is always a single input. Under drift the
+extra selection shortfall at $b=1$ still exceeds the opportunity. Noise,
+lag and edit aversion can all contribute.
+
+\textbf{Other challenges.} On drift the greedy axis G beat W by 0.01751
+at $b=1$. W beat the signed-mean control by 0.06128. It saved 0.03243
+against the mirror with identical predictions. That saving measures the
+net cost of reads and flips. At diagnostic $b=4$, W beat the original
+unassisted A by 0.01762, but its advantage fell to 0.00087 against
+equally informed A (band $[-0.00650,0.00825]$, just 12 wins in 48).
+Against equally informed G its mean advantage was $-0.00410$.
+The larger budget cannot rescue the primary claim.
+
+\textbf{Decision.} Keep the single-input comparator. Better evidence warrants
+further study even for this cheap rule. A useful next test would ask whether
+a learner can identify, before paying, the histories on which
+a wider choice beats an equally informed axis. Freeze that decision against
+both always buying and never buying. No field, biological or general neural
+performance claim follows from these synthetic tasks.
+
+\newpage
+\strip{RESEARCH RECORD}{SOURCES AND CHECKS}
+\head{6 \quad Relation to prior work}
+The spectral estimator of Tripuraneni, Jin and Jordan [3, Algorithms 1--2]
+uses a second moment of responses and inputs to learn a common linear
+subspace for later regression. Their Theorem 3 assumes Gaussian covariates.
+Here the inputs are a balanced cube, and we square a task-level projection
+after averaging repeated measurements. The new direction may reset and
+we pay for support changes. Cioba et al.\ [4, Theorem 3] study uniform
+allocation among homogeneous tasks in a large-budget approximation to
+mixed linear regression at sufficiently small learning rates. We fix the
+number of tasks and price extra past observations against a cheaper learner
+that can buy exactly the same labels.
+
+The shared random order is classical [1, Eq.~(1)--(2), and 2, Algorithm 2].
+An, Norouzi-Fard and Svensson [5, Lemma 4.7] likewise couple successive
+decisions using common randomness, bounding expected changed connection
+paths after a one-client change in a facility-location relaxation.
+Our argument combines a uniform coordinate on an evolving support with
+the exact linear energy available to a normalized binary event. The result
+is a sharp price for this observation model, including a converse using
+a finite noisy observation. We make no priority claim for the sampling
+identity, moment statistic or bias--variance calculation.
+
+\head{Verification and limits}
+The proof covers all 127 nonconstant partitions modulo complement.
+The experiment searches 25 events. An exact rational enumeration checks the
+three maxima, and six orders on 49 ordered support pairs check the edit
+inequality. A second implementation evaluated Boolean predicates directly,
+summed individual projections, recovered the signals and recomputed every
+action, prediction, cost and contrast. These are author checks. A
+\href{\repo/issues/22}{separate review} is requested.
+
+The price bound relies on exogenous histories, pre-calibration choice,
+balanced independent noises and the shared shrunken readout. A planner
+that can see current labels before choosing a gate, a different class of
+readouts or action-dependent observations requires a new argument. The
+single-input construction may simulate the entire search. The bound does
+not identify the optimal charged learning algorithm. Measured hardware
+prices and optimal history allocation remain open.
+
+\head{Sources}
+\small
+[1] A. Z. Broder. \href{https://cs.brown.edu/courses/cs253/papers/nearduplicate.pdf}{Identifying and Filtering Near-Duplicate Documents}. CPM, 2000, p.~6.
+
+[2] M. Bavarian et al. \href{https://theoryofcomputing.org/articles/v016a012/v016a012.pdf}{Optimality of Correlated Sampling Strategies}. Theory of Computing 16(12), 2020, pp.~1--18.
+
+[3] N. Tripuraneni, C. Jin and M. Jordan. \href{https://proceedings.mlr.press/v139/tripuraneni21a/tripuraneni21a.pdf}{Provable Meta-Learning of Linear Representations}. ICML, PMLR 139, 2021, pp.~10434--10443.
+
+[4] A. Cioba et al. \href{https://arxiv.org/pdf/2103.08463}{How to Distribute Data across Tasks for Meta-learning?} arXiv:2103.08463.
+
+[5] H.-C. An, A. Norouzi-Fard and O. Svensson. \href{https://arxiv.org/pdf/1411.4476}{Dynamic Facility Location via Exponential Clocks}. arXiv:1411.4476.
+\end{document}
