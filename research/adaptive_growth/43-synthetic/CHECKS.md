@@ -1,0 +1,3 @@
+# Verification notes
+
+The initial two-request formula check failed at c = 801/51200. In Python, `max(0, 9/1024 - c) / 2` with a rational second argument returns floating zero above the cutoff. Adding this term converted the exact comparison to binary floating point. To reproduce the type mismatch in isolation, evaluate `Fraction(141953, 102400) == Fraction(141953, 102400) + 0/2` after importing Fraction. The right side rounds and equality fails. Both positive parts in the check now use Fraction(0). All 14 endpoint, interior and named-price checks pass. This affected only the author's comparison formula. The protocol, policy, seal and raw enumeration were unchanged.
