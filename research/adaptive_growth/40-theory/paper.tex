@@ -1,0 +1,504 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=0.90in,bottom=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{teal}{HTML}{00665A}
+\definecolor{rust}{HTML}{AD491A}
+\definecolor{ink}{HTML}{263A50}
+\definecolor{grid}{HTML}{D4DFE5}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={How many devices should a learner audit before adding an input?}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\ov}{\operatorname{ov}}
+\newcommand{\one}{\mathsf{One}}
+\newcommand{\add}{\mathsf{Add}}
+\newcommand{\git}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{teal} ADAPTIVE GROWTH \quad / \quad THEORY \quad / \quad 30 DECEMBER 2026}
+
+{\sffamily\LARGE\bfseries How many devices should a learner audit\\[3pt] before adding an input?}
+
+\textbf{Abstract.}
+A predictor must decide whether to buy a second input for a new device.
+Each device has a fixed hidden source. An audit is a noisy clue about
+that source. Even perfect knowledge of one device leaves substantial
+uncertainty about the population. In a two-population example we find
+three exact thresholds. Two independent audits beat perfect disclosure
+of one device for choosing the architecture. Four are needed when the
+learner must also fit its predictions. Eight can simulate disclosure
+for every decision. We prove different rates of convergence to the
+one-device regret floor with and without the fitting burden, and give
+the transition when only a vanishing fraction of fitting loss is charged.
+
+\section{Three meanings of enough evidence}
+
+Suppose that a sensor can observe one of two signs for free. Wiring in a
+second simultaneous input can protect a predictor against choosing the
+wrong source. In the \git{34}{copy/swap example}, whether the extra
+accuracy pays for the wire and its reads depends on the population
+mix. That mix is unknown. Should a learner spend its audit budget on
+one installation or spread it across installations?
+
+\begin{center}
+\input{plot.tex}
+
+{\sffamily\small\color{rust}One device\quad
+\color{teal}Independent devices\quad
+\color{ink}Disclosure (dashed)}
+\end{center}
+{\small\textbf{Figure 1.} Worst expected regret on a new device, in
+total bill units. Large dots mark the first strict improvement over
+disclosure. Both designs tie at zero and one audit. The vertical scales
+differ. Points come from the exact laws in Section 2 and the certificates
+in Section 7. Segments connect integer counts.}
+
+The first crossing prices only a decision. It credits each action
+with an ideal fit that knows the mix. The second requires a deployable
+fit. Neither crossing means the experiment is universally more useful.
+For a different weighting of the very same mistakes, two audits on
+one device beat two independent audits.
+
+\clearpage
+\section{Information, timing and costs}
+
+Nature fixes a population $j\in\{L,H\}$, with copy probability
+$p_L=l=5/8$ or $p_H=h=7/8$. No distribution on $j$ is supplied.
+A device draws its world $W$ once, copy $I$ with probability $p_j$
+and swap $S$ otherwise. On each reset draw independent fair signs $X,Z$.
+The first output $Y$ is $X$ in $I$ or $Z$ in $S$, multiplied by
+independent sign noise of mean $\rho=3/4$. An audit reveals $(X,Z,Y)$.
+In the original two-tick logs both signs evolve, with the same independent
+noise on each. From a common uniform start the entire coarse path is
+ancillary. Swapping twice cancels and the noise commutes with the swap.
+
+On disagreement $X\ne Z$ record $+$ for $Y=X$ and $-$ otherwise.
+Record $0$ on agreements. The probabilities of the remaining details
+given the vote are independent of the world. A rule can simulate
+these details with its own coins. In order $(+,-,0)$ the two laws are
+\[
+ U=(7,1,8)/16\quad(I),\qquad V=(1,7,8)/16\quad(S).
+\]
+For $n\ge0$ audits compare two experiments with laws under $j$
+\begin{align*}
+ P^{\rm one}_{j,n}&=p_j U^n+(1-p_j)V^n,\\
+ P^{\rm fresh}_{j,n}&=M_j^n,\qquad M_j=p_j U+(1-p_j)V.
+\end{align*}
+Here powers denote independent repetitions. $M_L=(19,13,32)/64$
+and $M_H=(25,7,32)/64$. These laws differ even at one audit. That
+identifies the parameter from the exact distribution. It does not
+guarantee a reliable choice from one realized sequence.
+
+\textbf{Service.} After all audits, commit to an architecture for an
+independent device with the same population index. It handles 64 resets
+in a common new world. No feedback arrives until the end. On each reset
+$\one$ can select either sign before seeing the inputs. $\add$ pays
+$1/2$ once and $1/32$ per second read to use both signs every time.
+The bill is total squared loss plus these extra charges. One read per
+request is common. Each service world is independent of the audits given $j$. Both designs receive exactly $n$ audits. A fixed
+per-audit fee cancels against the same allowance. Recruitment, routing,
+randomness, storage and computation are free. There is no policy search
+over sensors or audit locations.
+
+\textbf{Oracle.} Given service copy probability $u\ge 1/2$, the conditional
+means are $\rho u X$ for the better single sign and
+$\rho[uX+(1-u)Z]$ for both. Previous inputs contain no information
+about this world's source. Independence and orthogonality therefore give
+optimal bills $64-36u^2$ and $64-36[u^2+(1-u)^2]+5/2$. This covers
+nonlinear predictors and history-dependent selection. The oracle sets
+$u=p_j$ without seeing the world. Buying saves $A=41/16$ under $L$
+and loses $B=31/16$ under $H$. Keep on a tie and choose $X$ on a
+source tie, allowing explicit minimax randomization at a Bayes tie.
+
+\clearpage
+\section{Two exact minimax rules}
+
+Measure excess over the oracle's smaller bill. \emph{Purchase regret}
+$R$ scores the chosen architecture at its own oracle fit. Only the
+scorer gets this extra information. \emph{Fitted regret} $F$ charges
+the actual predictions. Each value is the infimum over randomized rules
+of the maximum of the two expected regrets. Write $a_z,b_z$ for the
+audit probabilities under $L,H$ at cell $z$. All cells have positive
+mass in both populations.
+
+\begin{theorem}
+To attain $R$, take cells for keeping in decreasing order of $b_z/a_z$.
+Split the last cell so the keep probabilities $k_z$ satisfy
+\[
+ \sum_z (A a_z+B b_z)k_z=B.                                      \tag{1}
+\]
+The value is $A\sum_z a_z k_z$. For $F$, put
+$m_z=q a_z+(1-q)b_z$, $t_z=q a_z/m_z$ and $c=9/4$. Then
+\begin{align}
+ F&=\max_{0\le q\le1}\sum_z m_z f(t_z),                         \tag{2}\\
+ f(t)&=\min\{A t+c t(1-t),\ B(1-t)+2c t(1-t)\}.                \notag
+\end{align}
+At a maximizing $q$, use $u=h-(h-l)t_z$ in the predictions of
+Section 2. Take the cheaper branch, mixing tied branches to equalize
+the two expected regrets.
+\end{theorem}
+\begin{proof}
+Temporarily give $L$ weight $q$. The purchase contributions for keeping
+and buying are $q A a_z$ and $(1-q) B b_z$. Set $q/(1-q)$ to $B/A$
+times the cutoff ratio in (1). The sorted rule minimizes the weighted
+average and (1) makes its regrets equal. Thus it matches a lower bound
+on every rule's worst regret.
+
+For fitting, $t_z$ is the posterior weight on $L$. The service copy
+probability is its weighted average $u$. Squared loss makes the
+Section 2 predictions optimal. Using $u$ in place of $p_j$ costs an
+extra $36(u-p_j)^2$ or $72(u-p_j)^2$ by orthogonality. Their conditional
+means give (2), since $36(h-l)^2=c$. The buy branch wins precisely
+when $36(1-u)^2>5/2$, equivalently $t_z>(\sqrt{40}/3-1)/2$.
+
+The weighted optimum is concave as an infimum of affine risks. It is
+positive inside and zero at either end. Each fixed architecture map
+has a smooth optimized risk whose derivative is its $L$ regret minus
+its $H$ regret. Indeed the derivatives through the optimal coefficients
+vanish by the quadratic first-order conditions. Among finitely many
+such maps the active slopes at an interior maximum straddle zero
+(the right derivative is their minimum, the left their maximum).
+A coin mixing two active maps thus equalizes the risks and attains (2).
+All probabilities are computable from the two public laws.
+\end{proof}
+
+\clearpage
+\section{How fast do audits stop helping?}
+
+Write $R_W,F_W$ for the experiment disclosing one audit world
+perfectly. This experiment can generate all the one-device observations
+by drawing fresh noise. Hence it lower bounds both regrets for every
+$n$. Define the rate of a positive sequence $e_n$ as
+$\lim -n^{-1}\log e_n$ using natural logs. For distinct positive laws
+$P,Q$ on a finite alphabet write
+\[
+ C(P,Q)=-\log\min_{s\in[0,1]}\sum_i P_i^s Q_i^{1-s},
+ \qquad D(P\|Q)=\sum_i P_i\log(P_i/Q_i).
+\]
+
+\begin{theorem}
+With fresh devices $R_n,F_n$ are strictly positive at every finite $n$
+and both have rate $C(M_L,M_H)>0$. For one device the following
+strictly positive excesses have the rates shown below.
+\[
+\begin{array}{lll}
+ R_n-R_W & D(U\|V)=\frac38\log 7 &\simeq 0.72972,\\[2pt]
+ F_n-F_W & C(U,V)=-\log((8+2\sqrt 7)/16) &\simeq 0.18546.
+\end{array}
+\]
+Here $R_W=6355/6752$ and $1.6758584510<F_W<1.6758584512$.
+\end{theorem}
+
+\textbf{Purchase on one device.}
+Let $x,y$ be the probabilities of keeping given $I,S$. Equalization
+(1) becomes $d x+e y=B$, with $d=Al+Bh$, $e=A+B-d$.
+Substituting $x$ in the low-population regret gives
+\[
+ R_n=AlB/d + \frac{AB(h-l)}{d}y.                                \tag{3}
+\]
+Under disclosure keep with probability $B/d=124/211$ in $I$ and
+always buy in $S$. This gives the stated $R_W$. For finite $n$ the
+common support and (1) require $y>0$.
+
+Here is the asymmetric testing step. For any fixed $0<r<1$, the
+smallest possible $V^n$ keep probability with $U^n$ probability $r$
+has rate $D=D(U\|V)$. Under $U^n$ the normalized log likelihood
+ratio lies within $\delta$ of $D$ with probability tending to one by
+the law of large numbers. Thinning that event to probability $r$
+gives $V^n$ probability at most $r e^{-n(D-\delta)}$. Conversely a rule
+with $U^n$ probability at least $r$ must keep on at least $r-o(1)$ of
+the $U^n$ mass there, costing at least $(r-o(1))e^{-n(D+\delta)}$
+under $V^n$.
+
+Take $r=B/d$. The constructed pair $(r,y)$ can be thinned jointly
+to meet (1). Thus the optimal $y$ in (3) tends to zero at least as
+fast in exponential rate. Then $x\to r>0$, so the converse with
+$r/2$ applies. This proves the first one-device rate. The threshold
+for buying may tolerate randomization even on a perfectly identified
+copy device. This slack is essential.
+
+\clearpage
+\section*{Proof of Theorem 2, continued}
+
+\textbf{Overlap.} Put $O_n=\ov(P^n,Q^n)=\sum_z\min(P^n_z,Q^n_z)$.
+Its rate is $C(P,Q)$. Indeed the minimum is bounded by each weighted
+geometric mean, giving the exponential upper bound on $O_n$. The
+minimizing $s$ is interior because the sum equals one at the endpoints
+and is strictly smaller inside by strict weighted AM--GM. Under the
+normalized tilted law proportional to $P_i^s Q_i^{1-s}$ the log ratio
+has mean zero by differentiation. On the event that its sample sum has
+absolute value at most $n\delta$, both product masses are at least the
+tilted product mass times $e^{-n(C+\delta)}$. The event has tilted
+probability tending to one. Sending $\delta$ to zero proves the claim.
+For $U,V$ symmetry and convexity give $s=1/2$.
+
+\textbf{Fresh devices.} Use $P=M_L,Q=M_H$. At $q=1/2$ the purchase
+risk is at least $\min(A,B)O_n/2$. This lower bounds $F_n$ too.
+Guess the more likely population by likelihood, and act and fit as
+if it were true. The sum of the two error probabilities is $O_n$.
+A wrong guess costs at most $K=\max(A,B)+2c$, proving $F_n\le K O_n$.
+Thus both risks are positive at every finite count and have the asserted rate.
+
+\textbf{One device with fitting.} Now use $P=U,Q=V$. Guess the
+world by likelihood and apply the minimax disclosure rule. By coupling,
+the change in either expected regret is at most $K O_n$. For the
+reverse inequality take a maximizing $q$ in (2) for disclosure. The
+two disclosure probabilities are $m_I,m_S$ and the corresponding
+posteriors of $L$ are $t_I,t_S$. Both masses are positive and $t_I\ne
+t_S$, since $q$ is interior and $l\ne h$.
+
+The function $f(t)-ct(1-t)$ is concave as the minimum of two concave
+functions. The audit posterior is the conditional mean of $t_W$
+given the transcript $Z^n$ of votes. Applying conditional Jensen and
+then the variance identity yields
+\begin{align*}
+ F_n-F_W
+ &\ge \E f(\E[t_W\mid Z^n])-\E f(t_W)
+ \ge c\,\E\operatorname{Var}(t_W\mid Z^n)\\
+ &= c(t_I-t_S)^2\sum_z
+ \frac{m_I U^n_z\,m_S V^n_z}{m_I U^n_z+m_S V^n_z}
+ \ \ge\ \tfrac{c}{2}(t_I-t_S)^2\min(m_I,m_S)O_n .
+\end{align*}
+The final inequality uses $ab/(a+b)\ge\min(a,b)/2$. This proves
+strictness and the second rate. Section 7 certifies the number for $F_W$.
+\hfill$\square$
+
+\textbf{More than one group.} With $k$ nonempty predetermined groups,
+disclosing their $k$ independent worlds lower bounds regret. Taking just
+the first audit per group upper bounds it. Both bounds are exponential
+in $k$ by the fresh-device argument (use Bernoulli laws for disclosure).
+Thus, along any sequence of such designs, vanishing regret is equivalent
+to $k\to\infty$, regardless of the group lengths.
+
+\clearpage
+\section{How little fitting loss changes the rate}
+
+The two rates in Theorem 2 suggest a robustness question. Charge only
+a fraction $\gamma\in[0,1]$ of the prediction penalty for using the
+wrong coefficients, in addition to the full purchase regret. This
+interpolation is a sensitivity analysis. The operational problem charges
+the whole penalty. Write $G_n(\gamma)$ for the minimax value with one
+device, and $G_W(\gamma)$ for disclosure.
+
+\begin{theorem}
+For any fixed positive fraction the excess over disclosure has rate
+$C=C(U,V)$. If $\gamma_n\downarrow0$ with
+$-n^{-1}\log\gamma_n\to\beta$ (allowing $+\infty$ and taking
+$-\log0=+\infty$), its rate is
+\[
+ \min\{D(U\|V),\ C+\beta\}.
+\]
+\end{theorem}
+\begin{proof}
+Replace $c$ in (2) by $\gamma c$. For fixed $\gamma>0$ the variance
+and coupling argument still applies. To handle shrinking $\gamma$
+we first describe a stable disclosure rule near zero.
+
+The two branches of $f_\gamma$ cross at the unique zero in $(0,1)$
+of $(A+B)t-B-\gamma c t(1-t)$, strictly increasing because
+$A+B>c$. Choose $q_\gamma$ so $t_I$ equals that zero. The posterior
+$t_I=ql/(ql+(1-q)h)$ increases continuously from zero to one, and
+$t_S>t_I$. Thus buying in $S$ is strictly optimal, with a positive
+gap uniform near zero. Randomize in $I$ to equalize the regrets.
+At zero the equation is $dx=B$, with an interior solution.
+The equation stays affine in $x$ with continuous coefficients, hence
+has an interior solution $x_\gamma$ bounded away from both endpoints
+for all sufficiently small $\gamma$. This is a Bayes equalizer, so
+$q_\gamma$ is least favorable. Its two masses and posterior separation
+remain bounded away from zero.
+
+For the upper bound keep on an event of $U^n$ probability exactly
+$x_\gamma$, using the typical-set thinning on page 4. Its $V^n$
+probability is at most $e^{-n(D-\delta)}$ for all large $n$. Fit the
+chosen action using the disclosure posterior for the likelihood guess
+of the world. If the true audit world were used for fitting, conditional
+action frequencies would match disclosure in $I$ and differ by at most
+$e^{-n(D-\delta)}$ in $S$. The guess adds at most $2c\gamma O_n$.
+Thus the excess is at most $K e^{-n(D-\delta)}+2c\gamma O_n$.
+
+Conversely, Jensen gives a uniform constant times $\gamma O_n$ as a
+lower bound. Also the $q_\gamma$-weighted regret of any policy exceeds
+the disclosure value by at least a uniform constant times $y$, its
+keep probability in $S$, by the strict gap there. An optimal rule keeps $x$ bounded away from zero because its $H$ regret
+is at least $Bh(1-x)$,
+while its value tends to $R_W<Bh$ by continuity and the upper bound.
+The typical-set converse therefore applies to $y$. Combining both
+bounds and taking $\delta\downarrow0$ proves the rate.
+\end{proof}
+
+\clearpage
+\section{When a different weighting reverses the ranking}
+
+For the two-audit comparison give $L$ weight $q$, and put
+$\lambda=(1-q)B/(qA)$. Relative to always keeping, optimal purchase
+savings divided by $qA$ equal
+$\sum_z(a_z-\lambda b_z)_+$. Both experiments have the same number
+of disagreements in distribution. Conditional on at most one they
+give equal savings. Two disagreements have probability $1/4$. Given
+two, the table gives the probability numerators over 1024.
+\[
+\begin{array}{lrrrr}
+\toprule
+ &\multicolumn{2}{c}{\text{One device}}&
+ \multicolumn{2}{c}{\text{Fresh devices}}\\
+ &L&H&L&H\\ \midrule
+ --&304&112&169&49\\
+ +-\text{ or }-+&224&224&494&350\\
+ ++&496&688&361&625\\ \bottomrule
+\end{array}
+\]
+The difference in normalized savings, one minus fresh, is $-9/512$
+at $\lambda=1$ and $81/8192$ at $\lambda=3/2$. At the second weight only the two negative votes lead to purchase.
+They occur more often on a single device in both populations.
+Neither two-audit experiment can simulate the other under both priors.
+
+\textbf{Replacing disclosure.} Could a coin based only on independent
+audits output a simulated $I$ with probabilities $l,h$ under $L,H$?
+If so it could feed every disclosure rule or generate arbitrarily
+many audits of a single synthetic device. Let $J_n$ be the maximum
+$H$ acceptance probability at $L$ acceptance $l$. Sort by decreasing
+$b_z/a_z$ and split the boundary cell at ratio $v$ to hit $l$. This
+attains the bound, valid for every acceptance function $g\in[0,1]$,
+\[
+ \sum_z b_zg_z\le v\sum_z a_zg_z+\sum_z(b_z-va_z)_+ .             \tag{4}
+\]
+If $J_n\ge h$, mix that rule with the constant $l$ coin, giving the
+rule weight $(h-l)/(J_n-l)$. Otherwise (4) separates the experiments.
+A decision paying for $H$ acceptance and penalizing $L$ acceptance
+with relative price $v$ does strictly better with disclosure.
+
+\texttt{disclose.py} gives $J_7=0.8709087594$ at $v=7/13$ and
+$J_8=0.8808522809$ at $v=30625/61009$ (values rounded). The exact
+fractions in \texttt{disclosure.txt} straddle $7/8$. Ignoring additional
+samples is allowed. Therefore \textbf{eight} is the minimum for
+simulation. This statement concerns decisions whose payoff depends
+on the population and fresh service. A simulated world need not match
+the actual audited device.
+
+\textbf{Optional read control.} At equal installation fee the fitted
+minimax value is unchanged if the second read can be declined. For
+each $q,z$, service supplies no new information. The best installed
+plan costs the lesser of the full Add bill and the One bill plus the
+fee. Minimizing over installation gives the same Bayes lower bound
+as (2), attained by the old rule. With free preinstalled capacity the
+learner can reproduce any paid plan and save the fee whenever it buys.
+Hardware advantage depends on the available ports.
+
+\clearpage
+\section{Certificates and a change of target}
+
+Each row below uses the same new-device oracle. All populations and
+policies are paired by the same service law. Entries are total excess
+bills, rounded to six decimals. Disclosure observes one audit world
+without noise. It leaves uncertainty about the population.
+\begin{center}
+\begin{tabular}{r rr rr}
+\toprule
+ & \multicolumn{2}{c}{Purchase only}&\multicolumn{2}{c}{Purchase and fit}\\
+ Audits & One device & Fresh & One device & Fresh \\ \midrule
+0&1.103299&1.103299&1.975779&1.975779\\
+1&0.999864&0.999864&1.847375&1.847375\\
+2&0.962857&0.935676&1.778992&1.755358\\
+3&0.954470&0.893439&1.738245&1.690490\\
+4&0.947493&0.856299&1.720023&1.640165\\
+8&0.941452&0.760461&1.687809&1.483217\\
+16&0.941203&0.626355&1.677700&1.250534\\
+32&0.941203&0.460125&1.675930&0.940547\\
+64&0.941203&0.275282&1.675859&0.573954\\ \midrule
+Disclosure &\multicolumn{2}{c}{0.941203}&\multicolumn{2}{c}{1.675858}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Finite arithmetic.} In \texttt{risk.py}, on one device the
+log ratio of the conditional laws equals the signed vote sum times
+$\log 7$. We convolve the vote law under $I$ and reflect it for $S$.
+For independent devices, count both signs of votes, using multinomial
+masses. All counts include agreements. The purchase solver applies (1)
+in rational arithmetic. For example, at two fresh audits it keeps
+with probability $725/777$ at cutoff $25/19$, giving
+$47645977/50921472<6355/6752$. The one-audit regret is $36859/36864$. These inequalities certify the first crossing.
+
+For (2) evaluate the regrets of optimal Bayes rules at dyadic $q$.
+Every weighted average is a lower bound on the minimax value.
+Bisect according to the sign of the difference of regrets. Round
+each state's cell contribution down in units $2^{-80}$, adding one
+unit per cell to upper bounds. If the sign is ambiguous, the single
+rule already nearly equalizes. Otherwise, after 48 steps mix the
+bracketing rules to equalize the rounded risks. Their larger true
+risk is bounded by this common value plus the rounding allowance.
+All 25 enclosures have width below $10^{-10}$. This proves the second
+crossing between three and four. \texttt{check.py} separately sums
+raw triples through four audits, checks every purchase dual kink and
+evaluates both fitted certificates from direct service errors.
+
+\textbf{Serving the observed device.} Now give the oracle the same
+audits and $p_j$. Its conditional probability is
+$p_j U_z^n/(p_j U_z^n+(1-p_j)V_z^n)$. A feasible learner can simply
+guess the world by likelihood, break ties toward $I$, keep and predict
+$\rho$ times the guessed sign. Even against a world oracle the loss
+gap is at most $72\ov(U^n,V^n)$, since a wrong guess costs
+$64\cdot2\rho^2=72$. Against the stated oracle this rule's worst
+regret at 64 audits is below $0.0000062$. The population floor no
+longer applies.
+
+\clearpage
+\section{Relation to earlier results and limits}
+
+\textbf{Grouped observations.}
+Vandermeulen and Scott,
+\href{https://arxiv.org/pdf/1502.06644\#page=5}{\emph{On the
+Identifiability of Mixture Models from Grouped Samples}},
+Theorems 4--5, establish a sharp general group size $2m-1$ for
+recovering mixtures with $m$ components from the grouped law. We
+know both components and seek one decision from realized data.
+Here one marginal already distinguishes the populations in law,
+while even infinitely many resets on one device leave positive regret.
+
+Lee and Valiant,
+\href{https://www.ias.edu/sites/default/files/LeeValiant_Uncertainty.pdf\#page=4}{\emph{Uncertainty about Uncertainty}},
+Theorem 1.3, bound the expected flips required to distinguish two
+mixture fractions, even with adaptive allocation across coins.
+Conditional on disagreement our votes are coin flips with biases
+$1/8,7/8$. Their lower bound addresses a larger design class.
+We compare two prescribed sampling schemes and include action costs
+and refitting. The project's \git{35}{earlier sampling study} concerned
+a common law of persistence. In that model restarts erase evidence.
+Here independent worlds supply precisely the variation of interest.
+
+\textbf{Decision theory.}
+Stoye, \href{https://cemmap.ac.uk/wp-content/legacy/resources/files/manski09_7.pdf\#page=8}{\emph{Minimax Regret Treatment Choice with Finite Samples}},
+Proposition 1 and its proof, uses randomized cutoffs and least
+favorable distributions for finite treatment choices.
+Reid and Williamson, \href{https://www.jmlr.org/papers/volume12/reid11a/reid11a.pdf}{\emph{Information, Divergence and Risk for Binary Experiments}},
+Section 4.7 and Theorem 9, relate information from a binary experiment
+to its conditional Bayes risk. We use this familiar geometry.
+Fitting introduces curvature. Residual uncertainty about the world
+then costs something even where the purchase rule can mix freely.
+
+\textbf{Exponents and comparison.}
+Han and Nomura, \href{https://arxiv.org/pdf/1703.06279\#page=10}{\emph{First-
+and Second-Order Hypothesis Testing for Mixed Memoryless Sources
+with General Mixture}}, Theorem 4.1 and Remark 4.2, characterize
+a constrained testing exponent including the simple Stein case.
+The total purchase risk here has a positive limit. Equation (3)
+isolates a different test governing its remaining excess.
+Mu, Pomatto, Strack and Tamuz,
+\href{https://arxiv.org/pdf/1906.02838\#page=7}{\emph{From Blackwell
+Dominance in Large Samples to R\'enyi Divergences and Back Again}},
+Theorem 1, compare large independent repetitions of two experiments
+under boundedness and genericity. Our disclosure target is a single
+binary output. Inequality (4) computes a finite threshold directly.
+
+\textbf{Scope.} The testing methods are established. The specific
+contribution is the separation of the two excess rates, their
+transition under partial fitting loss, and the three finite
+thresholds for this architecture decision. The laws, sign reliability,
+read timing, menu and prices are stipulated. Fresh devices may be
+costlier to obtain in practice. The calculation says nothing about
+field frequencies, hardware speed or optimal adaptive recruitment.
+
+\end{document}
