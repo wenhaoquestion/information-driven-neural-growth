@@ -1,0 +1,376 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.90in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,102,106}
+\definecolor{light}{RGB}{201,214,216}
+\definecolor{redbrown}{RGB}{166,60,29}
+\definecolor{ink}{RGB}{29,44,58}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,
+pdftitle={When a noisy sign is worth a second weight}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 002 \hfill #1}\par\smallskip\hrule\medskip}
+\input{exhibit.tex}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 41}
+{\huge\bfseries When a noisy sign is worth a second weight\par}
+{\large Pre-calibration sharing in a two-output learner\par}
+\smallskip
+
+Two outputs can share one scalar with a fixed relative sign. A learner must
+decide how much storage to install before seeing its calibration data.
+Should it buy a noisy clue about the sign first? We give an example where
+neither fixed capacity would pay for the clue, yet the option to install
+a second weight makes the purchase profitable. The surprising use of
+the clue is to \emph{undo} confidence in a sign suggested by the prior.
+
+We solve the known-law decision problem from
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/issues/41}{issue 41}
+by integrating over calibration and optimizing each purchase policy.
+At the original price of 0.021 per scalar the adaptive design beats both
+fixed capacities, but it buys nothing. At 0.200 it buys on 51 of 99
+public scores. On 28 of those scores the answer changes the count.
+The average saving over a design that orders from the score alone
+but can still buy, select a sign and refit is 0.003404 per installation.
+
+\begin{center}\setlength{\unitlength}{1pt}\diagram\end{center}
+{\small\textbf{Figure 1.} Each bar spans the open price interval on which
+delaying the slot order until the paid answer strictly improves the
+conditional bill. Blank columns include $p=1/2$, where the answer can
+reverse the sign but cannot change the optimal count. The two horizontal
+lines mark the comparisons above. Each column is a separate score.}
+
+\sub{Decision.}
+A strict gain from waiting for the answer occurs for unit prices between
+approximately 0.03274233 and 0.25837516. Both endpoints are ties.
+Beyond the upper endpoint the diagnostic can still pay for picking a sign
+on a single gain. If a second slot must be reserved in advance at full
+price, the flexible design loses its advantage over a two-gain posterior
+at every price. These are expected costs under a specified Gaussian law,
+with ideal on-demand installation and no field or hardware measurement.
+
+\newpage
+\stamp{MODEL AND REFIT}
+\head{1 \quad What is fixed before calibration?}
+We use the nominal law of
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/336f8df40f92d8c2ca16779669dc7c3f05b2e1f9/research/adaptive_growth/26-mechanism/PROTOCOL.md}{study 26}.
+Each empty device sees a uniform score $p\in\{.01,.02,\ldots,.99\}$.
+The true gains are $(A,HA)$ with $A\sim N(0,1)$ independent of a sign
+$H$ whose positive probability is $p$. Optionally pay $f=.020$ for a sign
+$D$ correct with probability $q=.72$ independently of everything else
+given $H$. At this point let $r$ be the probability of $H=+$.
+On skip $r=p$. On purchase, with $u=\Pr(D=+)=pq+(1-p)(1-q)$,
+\[
+r_+=pq/u,\qquad r_-=p(1-q)/(1-u).
+\]
+Commit to either a signed pair $(a,\pm a)$ with the sign now fixed,
+or two free scalars. Then observe $z=(A,HA)+\epsilon$ and refit.
+For 16 service requests the prediction and target use the same fair sign
+input multiplying the fitted and true gains respectively. Each target
+adds fresh noise. All noise coordinates, including calibration, are
+independent standard normals independent of the signal and inputs.
+No service update is possible. Mean squared error (MSE) averages over
+requests and outputs. Its expectation also applies to an average over
+512 independent installations.
+
+\sub{Prices.}
+Each installed or reserved slot costs $c\ge0$ for fitting, storage and
+service. With service fixed at $.016$, the storage and fitting charge
+is $s=c-.016\ge0$. The extension below $.016$ varies the whole bundle.
+All pay $.001$ for policy lookup and $.001$ for the posterior calculation.
+One slot incurs an additional $\rho=.001$ for sign routing. Keeping a
+predetermined component entails no sign search during fitting. These
+are stipulated tariffs in MSE units. All methods use fixed formulas
+without tuning or access to other installations.
+
+\sub{Optimal refit.}
+Use coordinates $x=(z_1+z_2)/2,\ y=(z_1-z_2)/2$. The inverse map
+$(a,b)\mapsto(a+b,a-b)$ converts sum of squared coordinate errors
+to mean squared output error. Conditional on $H=+$, $x,y$ are independent
+with variances $3/2,1/2$ and zero means. For $H=-$ the variances swap.
+Denote these densities by $g_+,g_-$ and their mixture by $g$.
+The density ratio is $\exp(2(x^2-y^2)/3)$. With $w=r g_+/g$ the posterior
+mean in these coordinates is
+$m=(2wx/3,\,2(1-w)y/3)$, since a unit normal seen with noise variance
+$1/2$ has conditional mean two thirds of its observation by completing
+the square.
+
+Let $V(r)=\E_r[m_1^2]$. Symmetry gives $\E_r[m_2^2]=V(1-r)$.
+Conditional squared loss equals posterior variance plus squared distance
+to $m$. Thus retain both coordinates for two slots, and project onto the
+committed axis for one. The better axis is positive for $r\ge1/2$, since
+$r^2g_+^2/g$ increases strictly pointwise in $r$ (its derivative has the
+sign of $r g_++(2-r)g_-$). Even an arbitrary line through zero cannot
+improve this choice. The cross moment vanishes by oddness, so its
+retained energy is a convex combination of the two axis energies.
+
+\newpage
+\stamp{THE PRICE TEST}
+\head{2 \quad The value of delaying the order}
+The expected squared signal per output is one. Service noise adds one.
+With optimal refits the two MSEs are therefore
+\[
+ R_2(r)=2-V(r)-V(1-r),\qquad R_1(r)=2-V(\max(r,1-r)).
+\]
+Given $r$, two slots are optimal precisely when
+$c\le X(r)=\rho+V(\min(r,1-r))$. Break count ties toward two,
+sign ties toward positive and acquisition ties toward skip.
+
+For a given score, let $S_j=R_j(p)+jc+\rho(2-j)+.002$ be the cost of
+skipping with $j$ slots, and $B_j$ the cost of buying, obtained by
+replacing $R_j(p)$ with $f+uR_j(r_+)+(1-u)R_j(r_-)$. Write
+$F_j=\min(S_j,B_j)$ and $e_j=B_j-F_j$. The fixed designs \textbf{One}
+and \textbf{Two} separately achieve $F_1,F_2$. Their purchase decisions
+and $e_j$ are independent of $c$ because slot costs cancel.
+\textbf{Early} orders before the answer and pays $\min(F_1,F_2)$.
+It can decide to buy and select a sign just as One can. \textbf{Skip}
+orders freely without a diagnostic and pays $\min(S_1,S_2)$.
+
+\sub{Proposition (strict value of waiting).}
+Let $h,l$ index the answers with higher and lower $X$, with positive
+first on equality. Set $X_h=X(r_h)$, $X_l=X(r_l)$ and
+$t=\Pr(D=h)$. \textbf{Late} can wait until after the answer to order.
+Its saving over Early at this score is exactly
+\[
+ \boxed{\quad\left[\min\big\{(1-t)(c-X_l)-e_2,\quad
+                              t(X_h-c)-e_1\big\}\right]_+\quad}                 \tag{1}
+\]
+where $[z]_+=\max(0,z)$. A strict improvement occurs only on
+\[
+ \left(L,U\right)=
+ \left(X_l+\frac{e_2}{1-t},\ X_h-\frac{e_1}{t}\right),
+ \qquad\text{empty if }L\ge U.                                             \tag{2}
+\]
+
+\emph{Proof.} Any deterministic policy skips with a given count or buys
+with a count for each answer, using the optimal sign whenever needed.
+Mixtures cannot improve the minimum. A purchase with different counts
+can strictly beat both constant counts only by taking two on $h$ and
+one on $l$, by the threshold $X$. Let its cost be $M$. Relative to buying
+with two slots it saves $(1-t)(c-X_l)$, and relative to buying with one
+it saves $t(X_h-c)$. The fixed competitors may skip, reducing these
+savings by $e_2,e_1$. Taking the lesser saving and retaining Early as
+a fallback proves (1) and (2). \hfill$\square$
+
+This identity separates the value of the optional slot from learning
+a sign or improving a refit. With $p<1/2$, the positive answer moves
+log odds closer to zero than the negative answer does, since the two
+log-likelihood increments are opposites. Hence $h=+$, and if one slot
+is ordered on the other branch its sign is the original favorite.
+The reverse holds for $p>1/2$. At $p=1/2$ the thresholds coincide.
+
+\newpage
+\stamp{RESULTS AND COUNTEREXAMPLES}
+\head{3 \quad When buying changes capacity}
+\sub{A local reversal.}
+At $p=.28$ the positive answer has probability $.4032$ and cancels
+the prior odds exactly. Now $r_+=1/2$ and $r_-=49/373$.
+The corresponding thresholds are $.276046$ and $.050105$. At
+$c=.200$, buying would raise the bill by $.005675$ for Two or
+$.014753$ for One. Both skip. Early chooses One at $1.765893$.
+Late buys, orders two on a positive answer and one negative tie otherwise,
+and pays $1.749984$. It could even predeclare the negative sign for the
+one-slot branch. The diagnostic pays through its effect on the order.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}\bills
+\end{center}
+{\small\textbf{Table 1.} Uniform average over the 99 scores. Buys counts
+scores at which the policy purchases. Slots paid is $c$ times expected
+count. Probe and Route are expected charges. Total includes common
+computation $.002$. Entries rounded separately. The extra prices
+illustrate the solved intervals.}
+
+\sub{Two opposite uses of the same test.}
+At $.100$, waiting cuts both MSE and the capacity bill relative to Early,
+saving $.008990$ overall. At $.200$, Early always takes one slot.
+Late uses $1.118392$ on average and pays more for storage and diagnostics.
+The MSE reduction still leaves a net saving of $.003404$.
+At $.300$ One matches Late but beats Skip through sign choice and refit.
+
+\sub{A negative result at the original price.}
+At $.021$ one slot suffices at the 12 most extreme scores. Relative to
+Two the adaptive design sacrifices $.001079$ in MSE to save $.002545$
+in capacity, paying $.000121$ in routing. Even the best gross benefit
+of a diagnostic over Skip, maximized across scores before the fee,
+is only $.018142$ at $p=.50$. The observed saving of $.001345$
+over Two therefore requires no purchase.
+
+\newpage
+\stamp{CERTIFIED INTEGRATION}
+\head{4 \quad A one-dimensional risk calculation}
+\sub{Theorem 1.}
+With $\ell=\log(r/(1-r))$ the explained variance is
+\[
+ V(r)=\frac{2r}{3}-\frac{\sqrt{3r(1-r)}}{12}
+ \int_{\mathbb R}\frac{\cos(\ell t)-t\sin(\ell t)}
+ {(1+t^2)^{3/2}\cosh(\pi t)}\,dt.                                        \tag{3}
+\]
+For the 293 distinct inputs in this experiment, \texttt{variance.csv}
+gives the integer $k$ such that $k<10^{20}V(r)<k+1$.
+
+\emph{Derivation.}
+Since $w^2=w-w(1-w)$, the linear term gives
+$(4/9)\E_r[x^2w]=2r/3$. For the remainder set
+$z=\ell+2(x^2-y^2)/3$ and use
+\[
+ g w(1-w)=\tfrac12\sqrt{r(1-r)}\sqrt{g_+g_-}\sech(z/2),\qquad
+ \sech(z/2)=\int_{\mathbb R}e^{itz}\sech(\pi t)\,dt .
+\]
+For the transform, shift the contour up by $i$. The top edge in
+reverse contributes $e^{-z}$ times the original integral, vertical
+edges vanish by exponential decay, and the pole at $i/2$ contributes
+$2e^{-z/2}$ after multiplication by $2\pi i$. Division by $1+e^{-z}$
+gives the identity. Absolute integrability follows from a finite
+Gaussian second moment and integrable $\sech$.
+
+The geometric mean density is
+$e^{-2(x^2+y^2)/3}/(\pi\sqrt{3})$, with mass $\sqrt{3}/2$.
+Under its normalization $x,y$ are independent $N(0,3/4)$. Integrating
+the complex Gaussian with the $x^2$ factor gives
+\[
+ \E[x^2e^{2it(x^2-y^2)/3}]
+ =\tfrac34(1-it)^{-3/2}(1+it)^{-1/2}
+ =\tfrac34(1+it)(1+t^2)^{-3/2}.
+\]
+Indeed the $y$ integral rescales the Gaussian by $(1+it)^{-1/2}$,
+and the second moment contributes one more inverse power for $x$.
+Taking the real part after multiplying by $e^{it\ell}$ proves (3).
+
+\sub{Enclosure.}
+Use the complex integrand $e^{it\ell}(1+it)(1+t^2)^{-3/2}\sech(\pi t)$
+on $|\Im t|\le1/4$, continuing from the positive root at zero.
+Each $|1\pm it|\ge3/4$, the exponential has modulus at most four
+since odds lie between $1/256$ and $256$, and
+$|\sech(\pi t)|\le\sqrt{2}\sech(\pi\Re t)$.
+Thus it is analytic, decays uniformly and every horizontal absolute
+integral is below 16. By
+\href{https://people.maths.ox.ac.uk/trefethen/publication/PDF/2014_149.pdf#page=16}{Trefethen and Weideman (2014), Thm.~5.1},
+the infinite trapezoidal rule at spacing $1/N$, $N=48$, errs by at most
+$32/(e^{\pi N/2}-1)$. Outside $|t|\le22$ the omitted sum is bounded
+by $4e^{-22\pi}/[N(e^{\pi/N}-1)]$ by geometric summation.
+Together these are below $10^{-28}$. The program adds this radius to
+the integral in 144-bit Arb ball arithmetic and checks the two strict
+integer inequalities for every row. \hfill$\square$
+
+\newpage
+\stamp{CONTINUOUS COMPARISON AND SCOPE}
+\head{5 \quad All prices, including the ties}
+\sub{Theorem 2.}
+Let $a,b,d,g$ denote the following boundaries, each printed with
+absolute error below $6\cdot10^{-15}$ in the model's all-in unit price.
+\[
+\begin{array}{ll}
+ a=0.00251426701727 & b=0.03274232951520\\
+ d=0.14427587597054 & g=0.25837515897782
+\end{array}
+\]
+Late beats both fixed counts exactly on $(a,g)$ and Early does so on
+$(a,d)$. Late beats Early exactly on $(b,g)$, and beats Skip exactly
+on $(b,\infty)$. Each finite endpoint is excluded because of equality
+in the corresponding comparison. With a fixed service price the
+storage and fitting range for a strict gain over Early is therefore
+approximately $(.01674233,.24237516)$.
+
+\emph{Proof with finite certificates.}
+Early chooses the lower of lines $F_1,F_2$ of slopes one and two.
+Their crossing $P=F_1(0)-F_2(0)$ varies by score. The minimum and
+maximum over 99 scores are $a,d$ (at $.01,.30$ and reflections).
+An available lower-cost choice at even one score gives a strict
+average improvement over the corresponding fixed count, since at
+every other score Early can match it. Hence the interval $(a,d)$.
+
+For Late versus Early, enumerate both mixed plans and intersect their
+strict inequalities against $F_1,F_2$ as in (2). Exactly 80 nonempty
+intervals occur, for scores $.10$ through $.49$ and their reflections.
+Their union is $(b,g)$, with extrema at $.10$ and $.30$ and reflections.
+Inside this union Late beats both fixed counts. Outside it Late equals
+Early. For Late versus Skip repeat with $S_1,S_2$ instead, adding
+any fixed-count purchase strictly below both skip lines. Two never
+buys. One buys exactly at $.31$ through $.69$. The union with these
+upper rays is $(b,\infty)$.
+
+For an explicit error audit, \texttt{prices.py} takes cell midpoints
+from Theorem~1. A plan's MSE error is below $E=10^{-20}$ since at most
+two coordinates contribute and branch weights sum to one.
+Parallel-line comparisons separate by more than $2E$.
+Each required crossing divides an intercept difference by a slope
+gap of at least $.28$, so the error is below $8E$. The program checks
+interval width signs with $16E$ tolerance. Both unions remain connected
+after shrinking each contributing interval by $8E$ at both ends.
+Every true interval contains its own shrunken interval, proving
+connectedness. Extremal endpoints change by at most $8E$ before
+decimal rounding. These checks use rational arithmetic. \hfill$\square$
+
+\sub{Boundary conditions.}
+An uninformative answer only randomizes between skip actions and costs
+the fee. A compulsory second reservation incurs $2c$ on every branch.
+The two-slot posterior can use the same purchase, weakly reduce error
+and avoid any routing charge. A later programmable sign as in
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/32}{study 26}
+changes the feasible refit and falls outside the theorem.
+
+\newpage
+\stamp{INTERPRETATION AND SOURCES}
+\head{6 \quad What the diagnostic buys}
+The conditional price test gives a way to implement a structural
+decision. First compare the best fixed-count options including their
+own acquisition decisions. For the two possible answers, compute the
+extra explained variance of a second direction. Buy to change capacity
+only if its cost lies between the adjusted thresholds in (2).
+Else implement the cheaper fixed-count option at that score. Refit
+only after the order. This uses the known law and two calibration
+observations, without a development or policy search on service data.
+
+The test has two distinct failure modes. If both answers leave the
+same second-direction value, no price lets the diagnostic change
+capacity profitably. If that value differs but the fixed designs would
+prefer to skip, their savings $e_j$ can still close the interval.
+Conversely at $p=.28$ the two skip savings are positive but too small
+to close it. This explains why measuring the value of a test only on
+each fixed architecture can miss a profitable use of it.
+
+\sub{Related work.}
+\href{https://arxiv.org/pdf/1203.3536#page=2}{Zhang and Yeung, \emph{A Convex Formulation for Learning Task Relationships in Multi-Task Learning} (UAI 2010), Eqs.~2--3},
+encode dependence of task weights using a matrix normal prior.
+Here task dependence is a binary latent sign with a binding deadline
+for tying the two outputs.
+\href{https://arxiv.org/pdf/2203.16708#page=3}{Wallingford et al., \emph{Task Adaptive Parameter Sharing for Multi-Task Learning} (CVPR 2022), Eqs.~1--3},
+gate layer-specific weight perturbations and penalize their selection
+scores. The present decision pays for each actual installed scalar
+before any target observations are available for fitting.
+
+\href{https://arxiv.org/pdf/2610.12919#page=3}{Kim, Jang and Yun, \emph{Beyond Second-Order Information} (2026 preprint), p.~3},
+choose a payment and predictor before the noisy feature in paid
+logistic regression. Here a bought answer can affect installation
+and calibration still follows.
+\href{https://arxiv.org/pdf/2610.21919#page=12}{Bingham, \emph{The Lagrangian Structure of Cost-Penalized Active Feature Acquisition} (2026 preprint), Thm.~20},
+studies an approximation bound for transcript information penalized
+by acquisition costs. Our objective uses the refitted predictor's
+squared loss and prices installed capacity separately.
+
+\sub{Scope and reproduction.}
+The lower envelope of plan costs and the expected value of sample
+information are established ideas. Our contribution is a conditional
+price test and a certified comparison for this timing and observation
+law. No result establishes a general advantage of changing a network's
+topology. In particular the calculation assumes a calibrated prior,
+available slots with zero lead time, sign-only coupling, the specified
+noise variances and a shared cost for posterior calculation. It does
+not model queueing, memory fragmentation, learning the law, or the
+energy cost of computing a posterior.
+
+The accompanying \texttt{check.py} evaluates all twelve signed plans
+from the variance cells and probes both sides of every finite
+boundary. A separate two-dimensional Gaussian grid agrees with (3)
+within $10^{-11}$ on all inputs. This is a numerical cross-check.
+The proof uses the integral enclosure and interval comparisons.
+\end{document}
