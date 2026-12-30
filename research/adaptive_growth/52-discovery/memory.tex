@@ -1,0 +1,312 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.88in,bottom=.93in]{geometry}
+\usepackage{amsmath,amssymb,xcolor,booktabs,tikz}
+\definecolor{ink}{HTML}{163249}
+\definecolor{sea}{HTML}{006D63}
+\definecolor{rust}{HTML}{AA461B}
+\definecolor{blue}{HTML}{4555A4}
+\usepackage[colorlinks=true,urlcolor=sea,citecolor=sea,linkcolor=sea,
+ pdftitle={When can local memory replace rewiring?},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{ink}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\wt}{\widetilde}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+{\small\color{sea}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 52}}
+\par\vspace{6pt}
+{\LARGE\bfseries\color{ink}When can local memory replace rewiring?}\par
+{\small An exact comparison for six processors \hfill 30 December 2026}
+
+At a price of $1/8$ per local register, fixed wiring matches the best editable
+network exactly when the lag-one correlation of the inputs reaches
+$\sqrt{3248/6561}\approx 0.7036$ or higher. At equality an actual edit also
+attains the optimum. Above it, editing with any positive probability costs
+strictly more. Below it, a profitable change survives even after optimizing
+storage on both sides. The bill includes the first request with empty registers.
+
+\begin{center}
+\begin{tikzpicture}[x=12.5cm,y=5.1cm,font=\small]
+\foreach \y/\lab in {0/0,.25/{1/4},.515625/{33/64}} {
+ \draw[ink!16] (0,\y)--(1,\y);
+ \node[left,ink] at (0,\y) {$\lab$};}
+\foreach \x/\lab in {0/0,.25/{.25},.5/{.50},.75/{.75},1/1}{
+ \draw[ink!16] (\x,0)--(\x,.515625);
+ \node[below,ink] at (\x,0) {$\lab$};}
+\draw[ink] (0,.54)--(0,0)--(1,0);
+\draw[ink,densely dashed,thick] (0,.515625)--(1,.515625);
+\draw[blue,very thick] (0,.515625)--(.376068,0);
+\draw[sea,very thick] (0,.515625)--(.087092,.515625)
+ plot[domain=.087092:.208116,samples=32] (\x,{.515625-.21875*(.929847*(4.5*\x+1.5*\x*\x)-.375)})
+ --(.495046,0);
+\draw[rust,very thick] (0,.515625)--(.32358,.515625)
+ plot[domain=.32358:.739516,samples=48] (\x,{.515625-.21875*(.929847*(4.5*\x+1.5*\x*\x)-1.5)});
+\foreach \x/\col in {.376068/blue,.495046/sea,.739516/rust}
+ \fill[\col] (\x,0) circle (2pt);
+\node[ink,anchor=west] at (0,.617) {\textsf{Expected saving from the option to edit}};
+\node[ink,anchor=east] at (1,.605) {$c=12$};
+\node[blue] at (.113,.19) {$c=0$};
+\node[sea] at (.428,.275) {$c=1/8$};
+\node[rust] at (.721,.275) {$c=1/2$};
+\node[ink] at (.879,.103) {\footnotesize \textsf{ties at zero}};
+\node[ink] at (.5,-.19) {Squared correlation $x=r^2$};
+\end{tikzpicture}
+\end{center}
+\vspace{-5pt}
+{\small Each colored curve stays at zero after its dot. At prohibitive price the
+independent-input saving persists even for perfectly copied signs.}
+
+\heading{1. A signal can arrive late and still help}
+A fair hidden bit $S$ selects one of two directed cycles, in traversal order
+\[
+ G_0=(0,1,2,3,4,5),\qquad G_1=(0,1,4,5,2,3).
+\]
+On each of four requests every site must predict the average of the two
+preceding sites' current signs on $G_S$. The six sources start as independent
+fair signs. Each step, independently for each source, copy with probability
+$r\in[0,1]$ and otherwise redraw fairly. Equality has probability $(1+r)/2$.
+The sign process is independent of $S$ and calibration.
+
+Before calibration choose any permutation of the six named sites, including
+short cycles and loops. Observe three common independent noisy readings of
+$S$, each wrong with probability $1/4$, for a total charge of $3/16$. The
+editable class may now change the permutation once at 2 per changed incoming
+wire. Both classes now choose any subset of sites for six bits of persistent
+storage per site, paying $c\ge0$ each once. No spare wires or service labels.
+Minimize total expected squared error over the same 24 outputs plus charges.
+
+\newpage
+\heading{2. Exactly what can the registers buy?}
+Each request starts with the local current sign and any paid local register.
+Two synchronous rounds allow one directed hop each. Local computation,
+within-request storage, message size and offline design search are free.
+Registers are written locally after round two. Everything else carrying
+service information is cleared, including in-flight messages. The clock,
+graph, log and register allocation are known and cannot carry service data.
+
+\sub{Information bound}
+For receiver $i$, let $d_{ij}$ be the fewest request boundaries crossed
+by a path from source $j$, allowing zero to two forward hops per request.
+Only equipped sites may cross a boundary, staying at that site. Set $d=4$
+if no path crosses at most three boundaries. At request $t=0,\ldots,3$,
+grant the receiver every raw observation on its causal paths. Induction
+over rounds and boundaries shows that even nonlinear messages can reveal
+no more, given the log and independent random coins.
+
+Write $\alpha_{ij}$ for the posterior probability that $j$ is one of $i$'s
+target sources. For $k$ ones in the log, Bayes' rule gives
+\[
+ p_k=\Prb(S=1\mid k)=(1,7,21,27)_k/28,\qquad
+ w_k=\Prb(k)=(7,9,9,7)_k/32.
+\]
+By the Markov property the latest accessible sign suffices for each source.
+The conditional mean at $i$ and minimum conditional total service loss are
+\begin{align}
+ \widehat Y_{it}&=\tfrac12\sum_{j:\ d_{ij}\le t}
+       \alpha_{ij}r^{d_{ij}} X_{j,t-d_{ij}},\nonumber\\
+ L&=12-\tfrac14\sum_{i,j:\ d_{ij}<4}
+     \alpha_{ij}^2(4-d_{ij})x^{d_{ij}},\qquad x=r^2. \tag{1}
+\end{align}
+Indeed each target has second moment $1/2$. Conditional expectation removes
+the squared norm of the prediction from the loss, and distinct sources are
+independent and centered. The factor $4-d$ charges the cold start.
+
+\sub{Attainment}
+Forward the freshest available sign per source, merging with local information
+after each round. Keep only the freshest per source in each equipped register.
+The timing and presence of every sample are predetermined. One bit per
+source suffices, with unused slots ignored. Replacing an older sample by a
+newer one cannot deprive a later receiver of its freshest accessible sample,
+since both have the same onward paths. This realizes (1) simultaneously.
+
+\sub{Example}
+On $G_0$ the source 2 is four hops from site 0. With site 4 equipped,
+$2\to3\to4$ on one request and $4\to5\to0$ on the next give age one.
+With only odd sites equipped, site 3 can retain the sign, then site 5,
+then site 0 receives it at age two. Without storage the sign is absent.
+A persistent signal can therefore pay for a route that misses every
+current-request deadline.
+
+\newpage
+\heading{3. The complete price comparison}
+Let $F$ be the fixed minimum and $E$ the minimum with an optional edit.
+For a cycle whose opposite state has posterior probability $p$, define
+\[
+ B(p)=\max\left\{0,\ p^2(18x+6x^2)/4-3c,\ p^2\,27x/4-6c\right\}.
+\]
+\textbf{Theorem.} For every $0\le r\le1$ and every $c\ge0$,
+\begin{align}
+ F&=1293/224-\sum_{k=0}^3 w_k B(p_k),\nonumber\\
+ A&=33/14-B(27/28)+B(1/28), \qquad
+ E=F-\tfrac7{32}\max(0,A). \tag{2}
+\end{align}
+A policy that actually changes a wire can tie the fixed optimum at $A=0$.
+For $A<0$ every policy that edits with positive probability loses to $F$.
+
+\sub{Witness}
+Start on $G_0$. There are three common source--receiver pairs and nine
+private to each state. With no storage (1) gives $9-9(1-p_k)^2$,
+hence $1293/224$ including calibration on average. The nine missing
+pairs each have inclusion probability $p_k$. Their ages under three
+candidate allocations follow by taking two hops at a time.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Equipped sites & Age one & Age two & Unavailable\\
+\midrule
+None & 0 & 0 & 9\\
+$0,2,4$ & 6 & 3 & 0\\
+All six & 9 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table holds on either cycle for the opposite state's private pairs.
+It gives exactly the three net gains in $B$. Take a maximizing allocation,
+preferring fewer sites on ties. For the editable witness, switch to $G_1$
+only on log 111 and only if $A>0$. On that log the cache-free gain after
+three wire charges is $9(2p_3-1)-6=33/14$. The two optimized storage gains
+adjust this to $A$. At $A=0$ either action works. Global optimality,
+including every other initial permutation, is proved on the next page.
+
+\sub{Consequences}
+For $c=1/8$, $B(1/28)=0$. At $x=3248/6561$ the six-site term
+for $27/28$ wins and equals $33/14$. This is the unique crossing since
+each nonconstant term increases strictly. Thus at and above this $x$ the
+option has zero value. For free storage the threshold falls to $x=44/117$.
+In the opposite direction, even $r=1$ requires $c\le421/392$ for a tie.
+At that price the three-site term just pays $33/14$ and the other cycle
+buys no memory. Higher prices strictly favor editing for every $r$,
+since even $B(27/28)$ at $x=1$ falls short.
+
+\sub{A fixed policy for the full tie interval}
+At the primary price keep $G_0$ and equip all sites if $k\ge2$, none
+otherwise. For $k=2$ the six-site gain is positive at the threshold and
+its lead over the three-site gain is concave in $x$ and positive at both
+ends of the interval. Larger $p$ only strengthens both inequalities. For
+$k\le1$ neither purchase has positive gain even at $x=1$. Thus after a
+log favoring the other cycle, buying local memory at every site suffices
+to retain the original wiring.
+
+\newpage
+\heading{4. A finite proof for a continuum}
+Comparing a few persistence values would leave open profitable alternatives
+between them. The following certificate checks an entire polytope.
+
+\sub{Lower bound}
+Fix a deterministic controller's initial permutation and its final
+permutation and mask for each of the eight logs. Use its optimal predictors
+from (1). Randomization cannot lower the minimum, by conditioning on the
+coins. In (1) replace both $x^2$ and $x^3$ by a variable $y$. On the
+physical slice $y=x^2$ this gives a lower bound on cost because
+$x^3\le x^2$. Neither witness uses age three for any relevant pair, so the
+bound is exact for them. Work over
+\[
+                 0\le y\le x\le1,\qquad 0\le c\le12 .
+\]
+Above 12 a single register costs more than the maximum possible reduction
+in conditional service loss. Decline all storage there.
+
+\sub{Subdivision}
+Every relaxed controller bill is affine in $(x,y,c)$. Put tildes on
+$B,F,A,E$ from (2) with $x^2$ replaced by $y$. Cut the domain by the
+three pairwise equality planes of the three offers in each $\wt B(p_k)$
+and by all nine equality planes between an offer at $27/28$ and an offer
+at $1/28$ plus $33/14$. Thus $\wt F,\wt A,\wt E$ are affine on each closed
+cell and $\wt A$ has a weakly constant sign there. Include the five domain
+faces. Every vertex is the intersection of three planes with independent
+normals. Exact determinants and a feasibility test give 214 distinct points.
+
+\sub{Vertex calculation}
+At each point and count $k$, minimize relaxed loss plus storage over
+64 masks for each of 720 final permutations $Q$, obtaining $b_k(Q)$.
+For each of 720 initial permutations $P$, form
+\[
+ u_k(P)=\min_Q\{b_k(Q)+2\,d(P,Q)\},\qquad
+ v_k(P)=\min_{Q\ne P}\{b_k(Q)+2\,d(P,Q)\},
+\]
+where $d$ counts changed successors, equal to the number of changed inputs.
+For fixed wiring average $b_k(P)$ with $w_k$, then minimize over $P$.
+For the least deterministic bill $M$ requiring some edit, take the minimum
+over $P$ and a designated individual log $\ell$ with $k$ ones of
+\[
+ \sum_j w_j u_j(P)+\Prb(\ell)\,[v_k(P)-u_k(P)],\qquad
+ \Prb(\ell)=(3^k+3^{3-k})/128.
+\]
+Add $3/16$ to both bills. Forcing an entire count could overcharge $M$.
+
+\texttt{certificate.py} checks that the relaxed fixed minimum equals $\wt F$
+and its minimum with relaxed $M$ equals $\wt E$ at all vertices. Relaxed
+$M$ is below, equal to or above $\wt F$ at 109, 36 and 69 points respectively,
+according as $\wt A$ is positive, zero or negative. Each competitor therefore costs at least as much as the corresponding
+witness throughout each cell
+by convex combination. When $\wt A<0$ some vertex of positive weight must
+have negative $\wt A$, giving strict loss for every editing controller.
+Restrict to $y=x^2$ and use attainment to conclude (2). \hfill$\square$
+
+\newpage
+\heading{5. What the comparison rules out}
+At $c=1/8$ the following are expected charges. Every row also pays $3/16$
+for calibration. The last column includes it.
+\begin{center}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+$r$ & Class & Prediction loss & Storage & Edit & Total\\
+\midrule
+$0,\ 1/4$ & Fixed & $1251/224$ & 0 & 0 & $1293/224$\\
+ & Editable & $1683/448$ & 0 & $21/16$ & $2355/448$\\
+\addlinespace
+$1/2$ & Fixed & $82719/16384$ & $69/256$ & 0 & $90207/16384$\\
+ & Editable & $408735/114688$ & $27/256$ & $21/16$ & $592863/114688$\\
+\addlinespace
+$3/4$ & Both & $60381/14336$ & $3/8$ & 0 & $68445/14336$\\
+$1$ & Both & $2817/896$ & $3/8$ & 0 & $3321/896$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $r=3/4$, requiring a deterministic edit on at least one log costs
+$1116363/229376$, strictly above $68445/14336$. With randomization the
+excess can approach zero by editing ever more rarely. The strict statement
+gives no uniform positive margin for such mixtures. Removing memory makes
+every request depend only on current signs with the same marginal law.
+The saving then remains $33/64$ for all $r$. Serial correlation alone
+cannot explain the tie.
+
+\sub{Checks}
+The sealed rules cover both classes at five values of $r$ and four prices.
+A separate implementation replays simultaneous messages and local register
+updates, checking sample times at every receiver. It scores each source's
+16 four-step histories under each hidden state and all eight logs. Centering
+eliminates cross terms. All 40 bills agree exactly. A forward pulse
+calculation and a backward path calculation also agree on all 184,320
+conditional loss polynomials. These are finite mathematical checks.
+There are no field outcomes or fitted parameters.
+
+\sub{Interpretation}
+The independent task \cite{edit} rewarded a post-calibration route, and
+one extra free wire could already beat that editable baseline \cite{wire}.
+Here there are no extra ports. Both controllers can still allocate memory
+after calibration. The result isolates the extra value of altering the
+permutation under that shared freedom. It does not price bandwidth,
+search, register writes or feedback, or establish a general advantage
+for neural growth.
+
+Luo and Pappas \cite{luo} establish switching policies for a relaxed
+transmission problem and age-independent thresholds in a symmetric case.
+Here the physical action comes before any service signs. Sample age still
+enters squared-error prediction through $r^d$. Bedewy, Sun and Shroff
+\cite{age} optimize freshness on a given network under exponential
+transmission times. Here hops are synchronous, and the choice is where
+to store information and whether to replace a route.
+
+{\footnotesize
+\begin{thebibliography}{4}\setlength{\itemsep}{1pt}
+\bibitem{edit} ING discovery. \href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/49654c275540ce9f1ad3cbac985fd06599cb8302/research/adaptive_growth/24-discovery/note.pdf}{The price of changing a recurrent communication graph}, Theorem 1.
+\bibitem{wire} ING discovery. \href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/49654c275540ce9f1ad3cbac985fd06599cb8302/research/adaptive_growth/39-discovery/shortcuts.pdf}{One shortcut beats rewiring. Three recover full access.} Section 4.
+\bibitem{luo} J. Luo and N. Pappas. \href{https://arxiv.org/pdf/2507.18514#page=5}{On the Role of Age and Semantics of Information in Remote Estimation of Markov Sources}, Theorem 2 and Corollary 1.
+\bibitem{age} A. M. Bedewy, Y. Sun and N. B. Shroff. \href{https://arxiv.org/pdf/1712.10061#page=6}{The Age of Information in Multihop Networks}, Theorem 1.
+\end{thebibliography}}
+\end{document}
