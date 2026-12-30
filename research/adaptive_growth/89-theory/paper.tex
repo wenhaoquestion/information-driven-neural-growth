@@ -1,0 +1,403 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=0.88in,bottom=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{teal}{HTML}{00665A}
+\definecolor{rust}{HTML}{AF4216}
+\definecolor{ink}{HTML}{253949}
+\definecolor{grid}{HTML}{D4DFE5}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={The price of hidden persistence}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{teal} ADAPTIVE GROWTH \quad / \quad THEORY \quad / \quad 30 DECEMBER 2026}
+
+{\sffamily\LARGE\bfseries The price of hidden persistence}
+
+\textbf{Abstract.}
+A learner sees two calibration probes before it buys and fits its
+inputs. Will the source it probed survive into service? The probes
+carry no information about the retention probability. We measure the
+cost of using one rule across all probabilities against a learner
+told the probability in advance. Both should probe twice. Even so,
+the least possible worst increase in expected regret is
+$2.79161331$ with a late purchase and $2.85507291$ with prepaid
+access and flexible use. A single randomized rule attains each
+bound. The optimal late rule sometimes declines a second input
+on two consistent votes. No deterministic function of the raw
+observations can attain its guarantee.
+
+\section{The information that matters}
+
+An earlier \href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/81}{known-retention analysis}
+found a common optimal sample allocation for every positive
+retention probability. Knowing which experiment to run does not
+settle how much to trust it. The two most demanding cases turn
+out to be complete persistence and independent redraw. Both
+produce exactly the same observations before installation.
+
+\begin{center}
+\input{plot.tex}
+\end{center}
+{\small \textbf{Figure 1.} Left, excess of the optimal blind rule
+over the unrestricted informed value at each true retention.
+Right, extra worst service loss from prepaying with optional reads,
+comparing the two informed policies or the two blind minimax
+policies. The two blind policies have a constant gap.
+The curves use the rational certificates in Section 6.}
+
+A rule tuned to retention about $0.49266$ attains the late bound
+if it randomizes correctly at a purchase tie. Its tuning parameter
+is fixed by the game. No estimate of persistence is needed.
+
+\newpage
+\section{Experiment, tariffs and comparator}
+
+Nature fixes $\rho\in[0,1]$, $p\in\{5/8,7/8\}$ and $q\in[0,1]$
+with $|q-p|\le1/4$ before private coins. The learner sees none
+of the parameters. Before data it draws counts $(s,t,k)$ from
+any lottery over nonnegative integers satisfying $s+4t+4k\le8$
+on each draw. Spend $s$ units on independent shifted devices,
+$4t$ on independent target devices and $4k$ on probes sharing
+a single calibration device. Recruitment is a separate budget.
+
+Each observation gives its arm, fresh independent fair signs $X,Z$
+and a noisy copy $Y$ of one sign. A shifted device chooses $X$
+with probability $p$, otherwise $Z$. A fresh target or calibration
+device uses $q$. Write $C=+1$ for calibration source $X$ and
+$C=-1$ for $Z$. With probability $\rho$, independently, service
+retains $S=C$. Otherwise draw $S$ independently from the same
+mix $q$. The learner sees neither identities nor the retention
+indicator. All 64 requests share $S$ and have fresh signs.
+Every observation and request has an independent flip of
+probability $1/8$. Outcomes are withheld until the end.
+
+Choose a single input before the current signs or pay $1/2$ to
+install and $1/32$ per second read. With mandatory use all 64
+second reads are charged. With optional use the decision may
+depend on the first sign. Purchase occurs after sampling or jointly
+with counts before sampling. Both classes can use private coins
+and refit after sampling. The service bill charges actual squared
+errors and these fees. Computation, memory and first reads are free.
+
+The oracle sees $S$ and predicts $3/4$ times its sign through one
+port. It pays $64(1-9/16)=28$. Let $W(\pi,r)$ be the maximum
+over feasible $(p,q)$ of the expected bill less 28 for policy $\pi$
+at true retention $r$. The expectation includes all sampling,
+retention, private and service randomness. Let $V(r)$ be the
+minimum of $W$ for a learner told $r$ with late purchase. For
+each access class $j$ seek
+\[
+ C_j=\inf_{\pi\text{ blind in }j}\sup_{0\le r\le1}
+                 \{W(\pi,r)-V(r)\}. \tag{1}
+\]
+Thus a prepaid learner must account for the information it lacks
+and the timing restriction it faces.
+
+\textbf{Service savings.}
+Given a working source mean $v$, the predictors for the separate
+signs are $3(1+v)X/8$ and $3(1-v)Z/8$. For both, add them.
+They are conditional means when the working mean is correct.
+The signs have zero cross moment and past signs never reveal $S$.
+Against predicting zero, the better single and both save
+\[
+ K(v)=9(1+|v|)^2,\qquad B(v)=18(1+v^2)-5/2 .
+\]
+
+\newpage
+\section{A common worst population}
+
+The expected value of a second read given the first sign is the
+squared coefficient of the missing sign, independent of the value
+seen. Hence optional use after installation gives $\max(B,K-1/2)$.
+Late purchase gives $\max(B,K)$ with either read menu. For any
+branch $F$ fitted at $v$, expansion of the actual squared errors
+gives saving $F(v)+b(v)(S-v)$ conditional on $S$, where $b$
+is the branch slope. At a tie use the corresponding mixture of
+slopes. We choose mirror actions for opposite source means and
+a fair single-input coin at zero if required.
+
+\textbf{What transfers from the informed game.}
+Write $+$ on disagreement if $Y=X$, $-$ otherwise, and $0$ on
+agreement. Conditional on $C=+1$ the probabilities are $(7,1,8)/16$,
+with the first two swapped for $C=-1$. Remaining details within a
+vote are source-independent. Let $\E_0$ refer to the fair mix
+$q=1/2$, feasible at $p=5/8$. With $d$ the difference of vote
+counts, $M=\E_0[C\mid o]=(7^d-1)/(7^d+1)$ for probe history
+$o$. Multiplying likelihoods conditional on $C$ gives the masses
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$|M|$ & $0$ & $3/4$ & $m=24/25$\\
+\midrule
+$k=0$ & 1 & 0 & 0\\
+$k=1$ & $1/2$ & $1/2$ & 0\\
+$k=2$ & $39/128$ & $1/2$ & $P=25/128$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At the fair mix fresh devices carry no information about $S$.
+For a rule tuned to a \emph{fixed} $t_0\in[0,1]$, use $v=t_0 M$,
+and let $s_*=\E_0[M b(t_0 M)]\ge0$. At arbitrary true $r,q$
+its expected saving is exactly
+\[
+ \E_0 F(t_0 M)+(r-t_0)s_*+(1-r)(2q-1)^2s_* . \tag{2}
+\]
+Indeed write $a=2q-1$. Relative to the fair history mass, the
+history probability is $1+aM$ and the joint first moment of $S$
+on that history is $r(M+a)+(1-r)a(1+aM)$. Multiply by the
+even intercept $F(v)-v b(v)$ and odd slope $b(v)$ respectively
+and sum. Odd terms cancel. The last term is nonnegative. Thus
+the same feasible fair mix is worst for this rule at every $r$.
+
+At $t_0=r$ the working mean equals the true conditional mean at
+the fair mix. The rule is then Bayes optimal there. Even with
+mandatory reads, prepaying beats declining there by at least
+$9(39/128)-5/2=31/128$ in expectation for every $k$. This
+uses the zero cell and bounds the loss elsewhere by the total
+charge. Each installed or late menu improves strictly in $|v|$.
+The table shows that two probes are uniquely optimal for $r>0$,
+including against count lotteries. At zero all allocations tie.
+
+A concrete conflict already occurs on $++$. At $r=0$ the
+optimal fit at the fair mix uses both signs with coefficient
+$3/8$ each. At $r=1$ it uses only $X$, with coefficient
+$147/200$. The record has positive probability under both laws.
+The next section prices this incompatibility over \emph{all}
+records, allowing the learner to change its sampling plan.
+
+\newpage
+\section{A two-law certificate}
+
+Index the menu by $c=5/2$ for late, $2$ for prepaid optional,
+and $0$ for prepaid mandatory. Let $V_c$ be its informed value,
+$V=V_{5/2}$. Put $A=18\E_0 M^2=3321/400$ for two probes.
+Subtracting the mandatory both-input saving from each option gives
+\[
+ \begin{aligned}
+ V_c(r)&=41/2-g_c(r),\\
+ g_c(r)&=A r^2+\sum_{(w,z)\in\{(P,m),(1/2,3/4)\}}
+              w\pos{c-9(1-zr)^2}.
+ \end{aligned} \tag{3}
+\]
+Here $[x]_+=\max(x,0)$. Each $g_c$ is strictly convex. On
+each branch it is an average of quadratics of positive curvature
+from the nonzero cells, with upward slope jumps at switches.
+Write $D=g_{5/2}(1)=62443/6400$.
+
+\begin{theorem}
+For the common benchmark in (1),
+\[
+ C_c=\max_{0\le t_0\le1}\{D t_0-g_c(t_0)\}
+     =D\lambda-A\lambda^2,\qquad
+ \lambda=\begin{cases}
+ (1-\sqrt c/3)/m & c=5/2,2,\\
+ D/(2A) & c=0 .
+ \end{cases} \tag{4}
+\]
+Every optimum uses two probes. For $c>0$ define
+\[
+ w_*=\frac{D-2A\lambda}{18 Pm(1-m\lambda)} . \tag{5}
+\]
+Fit at $v=\lambda M$. Use both except on $++$ and $--$.
+There, with probability $w_*$, decline late or skip all second
+reads if prepaid, using the better single predictor. Otherwise
+use both. Mandatory prepayment always uses both.
+\end{theorem}
+
+\textbf{Proof of the lower bound.}
+For any blind rule at fixed $(p,q)$, expected loss is affine in
+$r$ by conditioning on retention. One may clip predictions to
+$[-1,1]$. The supremum over $(p,q)$ is convex, as is the
+difference from $V$. Its maximum is at an endpoint. At the fair
+mix put probability $t_0$ on $r=1$ and the rest on $r=0$.
+Every observation available for deciding is identically distributed
+under both laws. The averaged experiment is exactly retention
+$t_0$, including the single shared draw for all requests. Hence
+the mean excess before benchmark subtraction is at least $V_c(t_0)$
+by Section 3, even with arbitrary lotteries and refitting. Subtract
+the mean benchmark $41/2-Dt_0$ to obtain the lower bound in (4).
+
+
+\newpage
+\section{Attainment and why a coin is needed}
+
+\textbf{Completion of the proof.}
+For $c>0$, $\lambda$ is the first switch, where only the two
+same-direction double votes are tied. The left and right slopes of
+$g_c$ there are $L=2A\lambda$ and $U=L+18 Pm(1-m\lambda)$.
+For late purchase they lie in $(8.18,8.19)$ and $(9.95,9.96)$.
+For prepaid optional reads they lie in $(9.14,9.15)$ and
+$(10.73,10.74)$. These inequalities follow by squaring the
+positive bounds for $\sqrt c$ or by the rational brackets below.
+Thus $L<D<U$ in each case and the maximizing weight is the switch.
+For mandatory use ordinary differentiation gives (4).
+
+With (5), the saving slope in (2) is $L+w_*(U-L)=D$.
+Mandatory use gives the same slope. Consequently, over the full
+drift set,
+\[
+ W(\pi,r)=41/2+C_c-Dr,\qquad
+ W(\pi,r)-V(r)=C_c+g_{5/2}(r)-Dr . \tag{6}
+\]
+The last two terms sum to zero at both ends and to a strictly
+negative amount inside. This proves attainment. Equality in the
+lower bound forces an informed optimum at the fair mix at
+$\lambda>0$, so only $(s,t,k)=(0,0,2)$ can receive mass.
+\hfill$\square$
+
+\textbf{Necessity.}
+For $c>0$ every optimum must attain both endpoint bounds at
+the fair mix, since both have positive weight. Its fair-mix
+saving slope must therefore be $D$. Equality at $\lambda$ also
+forces the conditional means and optimal actions on every
+positive-probability history. In the prepaid case installation
+is certain. On $++$ or $--$, skipping a read switches the
+corresponding fraction of the slope increment $U-L$. Even if
+that decision uses the first sign, the conditional squared error
+for either source is independent of its sign value by sign reversal.
+Past service signs give no source information. Thus (5) fixes the
+average decline probability in the late game and the expected
+fraction of skipped reads conditional on these records in the
+optional prepaid game.
+
+In fact let $w_+$ and $w_-$ be these conditional frequencies
+separately on $++$ and $--$. At $r=1$ the fair mix must be
+worst. The slope in $a=2q-1$ of the saving there is
+\[
+ \tfrac{P}{2}\,18(1-\lambda m)(1-\lambda m^2)(w_+-w_-).
+\]
+To see this, on direction $\epsilon=\pm1$ the saving difference
+between the two tied branches is
+$18(1-\lambda m)(\epsilon S-\lambda m)$.
+The mass and first moment on this direction are
+$P(1+\epsilon m a)/2$ and $P(\epsilon m+a)/2$.
+Ancillary details and service signs within each direction have
+source-independent probabilities. The symmetric always-both
+fit has zero slope here. Since both signs of $a$ are feasible
+near zero, the derivative must vanish. Hence $w_+=w_-=w_*$.
+
+Both menu-specific fractions are irrational. Otherwise rearranging (5) would make
+$\lambda$ rational, since $Dm\ne 2A$ excludes simultaneous
+cancellation. A deterministic rule has only finitely many raw
+histories, with rational probabilities at the fair mix. It cannot
+supply either fraction, even using ancillary signs and order.
+The deterministic optimum exists after clipping, since the finite
+action trees have compact prediction coordinates and continuous
+worst risk on the compact parameter set. Its gap is therefore
+strict. For late purchase the check in Section 6 gives a gap
+above $10^{-5}$. Mandatory prepayment needs no randomization.
+
+\newpage
+\section{Which cost is due to timing?}
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Access & Informed reference & $\lambda$ & $w_*$ & Worst increase\\
+\midrule
+Late & Late & .49266013 & .88605464 & 2.79161331\\
+Prepaid optional & Late & .55062029 & .38571501 & 2.85507291\\
+Prepaid mandatory & Late & .58757716 & 0 & 2.86641255\\
+\midrule
+Prepaid optional & Same timing & .55062029 & .16719937 & 2.66364632\\
+Prepaid mandatory & Same timing & .50000000 & 0 & 2.07562500\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first three rows answer (1). Optional use ties mandatory
+use under late purchase. For the last two diagnostics replace
+$D$ by $g_c(1)$, respectively $30109/3200$ and $3321/400$.
+The first remains between $L$ and $U$ for prepaid optional.
+The same proof applies. These rows change the comparison and
+the optimal policy. With known retention the timing penalty
+is $g_{5/2}(r)-g_c(r)$, reaching $89/256$ for optional use.
+With hidden retention the corresponding optimal policies in (1)
+differ by $0.06345960$ throughout by (6). Adding $89/256$ to
+$2.66364632$ would overstate the common-benchmark cost.
+
+\textbf{Exact checks.}
+\code{certificates.csv} brackets each switch used in (4) to
+$10^{-15}$. At the lower bracket end $\ell$, use (5) with
+$\ell$ in place of $\lambda$. The endpoints still equalize.
+The extra cost over the dual bound $D\ell-A\ell^2$ is
+$w(\ell)P[9(1-m\ell)^2-c]$. Each reported value interval has
+width at most $2\cdot10^{-15}$. The independent \code{verify.py}
+rebuilds the likelihoods and losses from raw signs. For example
+$\pr(++)=25/256$ at the fair mix. Predicting $3X/5$ on this
+event gives 64-request squared losses $1456/25$ and $3824/125$
+in expectation at zero and full retention, respectively.
+
+For a deterministic late rule with two probes, let $j$ be the
+number of the eight equally likely raw $++$ or $--$ records on
+which it declines. For each $j=0,\ldots,8$, put mass
+$t=\ell+10^{-3}$ on full retention if $j\le7$, else
+$t=\ell-10^{-3}$. Optimize the fit at $t$ and allow unrestricted
+choice on other records. With two probes this lower bound is
+\[
+ Dt-At^2+(j/8)P[9(1-mt)^2-5/2].
+\]
+Records with a single vote still favor both inputs.
+All nine bounds exceed the late upper certificate by $10^{-5}$,
+as do the bounds at $\ell$ with fewer probes.
+
+\newpage
+\section{Relation to decision theory and limits}
+
+\textbf{Adaptation.}
+\href{https://arxiv.org/pdf/2305.14265\#page=10}{Armstrong, Kline and
+Sun, \emph{Adapting to Misspecification} (2025)}, equation (3),
+compare one estimator with the minimax risk of each parameter
+class through ratios. They explicitly discuss changing to level
+increases. We keep additive units because the service bill charges
+a fixed installation fee. Our classes are indexed by a hidden
+retention law. A signal about the calibration source can change
+the optimal action while giving no information about that law.
+
+\textbf{Regret against a mixture.}
+\href{https://arxiv.org/pdf/math/0410076\#page=52}{Gr\"unwald and Dawid,
+\emph{Game Theory, Maximum Entropy, Minimum Discrepancy and Robust
+Bayesian Decision Theory} (2004)}, Sections 9.3--9.5, especially
+equation (124), express the Bayes risk of a regret game as the
+risk at a mixture less the average risk at its components. The
+late lower bound in (4) is this familiar difference. At the
+fair population, take the action to be the entire policy and
+mix the two retention laws. For a prepaid learner evaluated
+against late access, the term at the mixture uses a different
+action class from the subtracted terms. Equation (2) supplies
+the additional uniform guarantee over population drift.
+The argument here constructs an attaining rule directly.
+
+\textbf{Randomization.}
+\href{https://arxiv.org/pdf/2312.17623\#page=13}{Montiel Olea, Qiu
+and Stoye, \emph{Decision Theory for Treatment Choice Problems
+with Partial Identification} (2025)}, Theorem 3, study a Gaussian
+experiment under structural assumptions including a convex,
+centrosymmetric parameter space and linear maps. Part (ii) imposes
+a monotone single-index restriction for its randomization claim.
+Our discrete records and asymmetric drift set do not satisfy
+that setup. Here the slope constraint forces an irrational
+frequency even if the rule uses all observations, including
+information irrelevant to identifying the source. The general
+mixture argument does not by itself imply this necessity.
+
+\textbf{Scope.}
+The contribution is the exact decision and timing comparison
+with fully flexible sampling lotteries and fitted responses in
+this finite model. The central witness requires an admissible
+fair mix and independent redraw. All charges and the noise law
+are known. A learner with paired evidence linking calibration to
+service, or with service labels, would face a different information
+set. The result quantifies the cost of hidden retention and
+the value of a contingent port decision in this setting. It does not identify
+a general benefit from growing a network.
+
+\end{document}
