@@ -1,0 +1,478 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,101,105}
+\definecolor{rust}{RGB}{169,65,24}
+\definecolor{blue}{RGB}{72,85,170}
+\definecolor{ink}{RGB}{28,44,58}
+\definecolor{grid}{RGB}{203,214,218}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={When rounding makes a fourth weight redundant}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 006 \hfill #1}\par\smallskip\hrule\medskip}
+\input{exhibit.tex}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 90}
+{\huge\bfseries When rounding makes a fourth\\weight redundant\par}
+\medskip
+{\large A conditional price for recycling a trained pair\par}
+\medskip
+
+\textbf{Abstract.}
+A returning task must run on what survives compression. Two successive
+tasks each use one or two scalar gains. When only three slots have been
+reserved, a learner can make room by converting an old pair to one signed
+gain or pay to expand. We prove that the expansion option is worth exactly
+zero on two uniform grids at certain return. With continuous gains the
+same option had strictly positive value. The new task still sometimes
+warrants a pair at the purchase price. What changes is the price of
+releasing an old slot.
+
+A rounded fit identifies a set of posterior means. We integrate over that
+set and certify a common best replacement across every possible first
+policy. For a ternary pair stored as $(1,0)$, feeding the stored numbers
+into the continuous projection formula gives $0.25$. Under the optimal
+first policy the actual loss increase lies between $0.1394$ and $0.1410$.
+The difference crosses the purchase threshold. An additional fixed fee
+makes recycling alone strictly preferable.
+
+\begin{center}
+\setlength{\unitlength}{1pt}\damage
+\end{center}
+{\small\textbf{Figure 1.} Conditional increase in return loss on pairs with
+unequal stored magnitudes, before the conversion fee. Each vertical mark
+encloses the value for one first prior and relative sign where observable.
+The ternary zero hides the smaller component's sign. Reflection about
+$50\%$ exchanges the two four-level series. The proof includes inspected
+priors as well as the uninspected hundredths shown here.\par}
+
+\newpage
+\stamp{DECISIONS AND INFORMATION}
+\head{1 \quad Two visits to the same fit}
+A controller deciding whether to add a weight must price a competing use
+of the weights it already has. A score that was exact at training time may
+be misleading after the model has been saved. We consider a controller
+that can read only the saved model when the next task arrives.
+
+\sub{The episode.}
+We retain the law of study 78, with certain return. Each task independently
+reveals a score $p$ uniform on the 99 interior hundredths. The true gains
+are $(A,HA)$ for $A$ standard normal and an independent sign $H$ positive
+with probability $p$. A clue costs $.020$ and reports $H$ correctly with
+probability $.72$ independently given $H$. Either skip or buy before fitting.
+A positive reply has probability $q=.28+.44p$. The resulting sign prior
+$r$ is $p$ when skipping, $.72p/q$ on a positive reply or $.28p/(1-q)$
+on a negative one.
+
+Commit a pair or a single with relative sign $s=\pm1$ before seeing the
+two calibration labels at input $+1$. Fit, round and serve. Each visit
+costs the average squared prediction error over two outputs and 16 new
+requests with a common fair sign input per request. Each label is the true
+gain times input plus independent standard Gaussian noise. Sum the costs
+of the first visit, a visit to the second task and a return to the first
+with the original gains and fresh requests.
+
+After the first visit only fitted values and actual route remain. The
+second score arrives then. Use the old fit and new score to decide whether
+to inspect the new relation. Before new calibration, keep the fit, replace
+an old pair by one signed gain or buy capacity if allowed. The new value
+and sign of a replacement must be functions of the old pair alone.
+There is no service feedback, old-data replay, second chance to fit an
+old single or auxiliary memory. Neither future task data nor the retained
+new fit can help predict on the return.
+
+\sub{Grids and prices.}
+Round each output to the nearest level of the chosen grid,
+$\{-1,0,1\}$ or $\{-1,-1/3,1/3,1\}$. A committed single $(z,sz)$
+rounds just $z$. Use the same grid for every scalar within a comparison.
+Saturate at $\pm1$. Prefer smaller magnitude on ties, then the larger value.
+In decisions break exact ties toward skipping, avoiding purchase, avoiding
+conversion, an arriving pair and positive sign, in order where applicable.
+
+Reuse and Late prepay three slots. Four prepays four. Each slot costs
+$.200$ including idle slots. Late alone may add a fourth for $c=.201$.
+Add $.002$ per installation for control and fitting, $.001$ per signed
+route created and $.001$ per conversion in addition to its route. Thus
+an edit costs $e=.002$. A secondary test charges Late another $.001$
+per episode regardless of use. These are slot tariffs on known-law risks.
+
+\newpage
+\stamp{WHAT THE STORED VALUES REVEAL}
+\head{2 \quad The replacement depends on a conditional mean}
+For calibration labels $z_1,z_2$ put $t_\pm=(z_1\pm z_2)/2$.
+Given $H=+1$ these are independent normals with variances $3/2,1/2$,
+exchanged for $H=-1$. The likelihood ratio gives the posterior sign
+probability $w$. Regression with noise variance $1/2$ gives the components
+of the unrestricted posterior mean,
+\[
+ \operatorname{logit}w=\operatorname{logit}r+\tfrac23(t_+^2-t_-^2),
+ \quad u=\tfrac23 wt_+,\qquad v=\tfrac23(1-w)t_- .
+\]
+The unrounded pair is $M=(u+v,u-v)$. For a positive single use $u$ and
+for a negative single use $v$, then round. Indeed $(1,\pm1)$ are orthonormal
+in the norm $\|z\|^2=(z_1^2+z_2^2)/2$. Under squared loss the residual
+about $M$ has conditional mean zero, so these rules minimize service risk
+given each precommitted structure.
+
+\sub{Lemma 1 (replacement).}
+Let $Y$ denote a stored pair. For any legal replacement $Z$, its loss
+increase on return given $Y$ and the producing policy is
+\[
+ \|Z-\bar M\|^2-\|Y-\bar M\|^2,\qquad
+ \bar M=\E[M\mid Y,\ \text{pair fitted}].                         \tag{1}
+\]
+In particular the service noise and conditional variance cancel. This
+follows by expanding both squares and conditioning twice. The increase
+is nonnegative since $Y$ was a nearest grid point to every $M$ in its cell.
+
+Write $a=0$ or $1/3$ for the smaller magnitude, $k=(1+a)/2$ and
+$\delta=1-a$. Equal stored magnitudes allow an exact signed single.
+Otherwise normalize by swapping outputs and changing the common sign so
+the larger stored entry is $+1$. Write $b,f$ for the corresponding means
+in $\bar M$. Then $b\ge k$ and $|f|\le k$. For four levels $f$ has the
+observed smaller sign. With three levels that sign is hidden. The minimum
+in (1) is
+\[
+ D=\delta\min\{b-k,\ k-|f|\}.                                    \tag{2}
+\]
+Indeed for either magnitude the best signs align with the means. Reducing
+the larger magnitude costs $\delta(b-k)$, increasing the smaller costs
+$\delta(k-|f|)$. In the ternary case reduction writes a single zero.
+
+\sub{Why pooling matters.}
+An old prior or paid reply cannot be stored with $Y$. Even the minimum in
+(2) need not commute with averaging. For instance the two ternary cell
+means $(1,\pm.45)$ each permit damage $.05$ but an equal mixture costs
+$.50$. This example concerns cell geometry. To transfer bounds through
+unknown mixtures below we certify the \emph{same} best replacement for
+every contributing history.
+
+\newpage
+\stamp{A CERTIFICATE FOR EVERY FIRST POLICY}
+\head{3 \quad A shared action removes the option value}
+Put $x=|t_+|,\ y=|t_-|,\ U=|u|,\ V=|v|$. For pairs the larger and smaller
+unrounded magnitudes are $B=U+V$ and $|F|=|U-V|$. The normalized smaller
+component is $F=U-V$. Call a pair mixed if $B>k$ and $|F|<k$.
+Boundaries have zero probability. Given $x,y$ the original two signs of
+$t_\pm$ are independent and fair, so each orientation of the larger
+entry has one quarter the mass and the same normalized conditional law.
+For four levels the stored relative sign separates $F>0$ from $F<0$.
+For three levels combine those events before conditioning.
+
+For each such group $g$ and prior $r$ define $p_g=\Prob_r(g)$ and use
+$\E_g L=\E_r[{\bf1}_g L]$ for an \emph{unnormalized} integral. The strip
+calculation in Section 6 gives the following simultaneous bounds.
+\[
+\begin{array}{lcc}
+\toprule
+ &\min(\E_g(k-U),\E_g(k-V))/p_g &\delta\,\E_g(B-k)/p_g\\
+\midrule
+\text{Three levels}&>.011&<.160\\
+\text{Four levels}&>.005&<.145\\
+\bottomrule
+\end{array}                                                       \tag{3}
+\]
+The smallest four-level direction margin is above $.00551$.
+The largest upper bounds on damage are $.159336$ at $r=1/2$ and
+$.144718$ at $r=7/1789$ in the four-level positive group, respectively.
+Reflection supplies the other half of the priors.
+
+\sub{Theorem 2.}
+At either precision the optimal Late and Reuse bills coincide.
+With the fixed access fee the strict ordering by increasing bill is
+Reuse, Late, Four.
+
+\textbf{Proof.}
+The first count is committed before calibration, so conditional on the
+stored pair all possible first policies mix the above prior-specific
+cells by their masses. Since $b+|f|=2\max(\E_g U,\E_g V)/p_g$ within
+a cell, the first inequality in (3) implies that reducing the larger entry
+is best. The underlying two linear inequalities survive every mixture.
+The damage of this common action thus obeys the second bound even with
+randomized first choices. New scores and replies supply no information
+about the old task conditional on its stored state.
+
+Replace any late purchase used for a new pair by this conversion, keeping
+the new decisions and fit. The extra bill is at most $.162$ or $.147$,
+strictly below $.201$. A purchase that frees no needed capacity can simply
+be omitted. Thus Reuse can match or improve every Late policy. The reverse
+inclusion gives equality. Copying Four in the same way costs at most
+$.162$ extra against $.200$ saved. The remaining $.038$ or more also covers
+the flat fee. \hfill$\square$
+
+\newpage
+\stamp{JOINT OPTIMIZATION}
+\head{4 \quad Computing all three bills}
+The proof of equality needed no guessed distribution of first plans. To
+price the designs we now optimize that distribution. Let $R_1(r)$ denote
+the cheaper rounded single risk and $R_2(r)$ the rounded pair risk. Section
+6 derives both. For each second score a plan either skips or asks and
+commits a count after each reply. Taking the best single sign on each
+branch gives six plans. A plan with expected risk $R$, clue indicator
+$I$ and pair frequency $\beta$ contributes
+\[
+ R+.020 I+.001(1-\beta)+\beta z
+\]
+at price $z$ for the pair. Let $h(z)$ average the minimum at each score.
+This concave nondecreasing piecewise linear function uses independent
+second scores. It includes all contingent inspections and the single
+route. At prices zero and $e$ each optimum skips and takes a pair, so
+$h(e)-h(0)=e$.
+
+\sub{Proposition 3.}
+For a first plan let $J$ average twice its retained risk, the first clue
+charge and any initial signed route. Let $\pi$ be its pair probability,
+$P_g$ the unconditional mass of first pairs in group $g$ and $T_g$
+the corresponding integrated damage for the replacement in (3).
+The optimal continuation gives a Reuse or Late bill of
+\[
+ .604+J+h(0)+\pi e+
+ \sum_g P_g\big[h(e+T_g/P_g)-h(e)\big],                          \tag{4}
+\]
+omitting zero masses. Four pays $.804+J+h(0)$ under its own first plan.
+
+\textbf{Proof.}
+A single leaves two free slots. A pair with equal magnitudes requires only
+the edit charge to release a slot. In a mixed cell the converted risk
+increase conditional on the stored state is $T_g/P_g$ by (1)--(3).
+It is incurred precisely when the new task takes a pair, so add it to
+the price in $h$. Independence justifies using the full second menu for
+each cell. These alternatives partition the first fits. \hfill$\square$
+
+\sub{Finite optimization.}
+For each group fix one supporting line $\ell$ of $h$. Its contribution
+to the sum becomes $\alpha P_g+\beta T_g$, where
+$\alpha=\ell(e)-h(e)\ge0$ and $\beta$ is its slope. The minimum over
+lines recovers the summand. At fixed lines the first decisions therefore
+separate by score and include all six plans. Minimize jointly over the
+lines and first plans. Randomization cannot lower any fixed linear bill.
+The four-level calculation allows different lines in the two sign groups,
+even when an asymmetric policy induces different conditional prices.
+
+\texttt{bills.py} intersects the six lines at each score, accumulates
+changes in the mean line and enumerates the active pieces on $[e,.2]$.
+There are 87 at three levels and 80 at four, for each numerical endpoint.
+All comparisons after reading the cells use integers or rational numbers.
+
+\newpage
+\stamp{WHICH DECISIONS CHANGE?}
+\head{5 \quad Prices, clues and optimal schedules}
+The following intervals enclose optimal episode bills. Late adds exactly
+$.001$ to the shared column in the access-fee test. The last two columns
+give the inclusive first-score percentages that buy a clue. All designs
+initially take a pair at every score.
+\begin{center}
+\small
+\begin{tabular}{@{}crrcc@{}}
+\toprule
+Levels&Reuse and Late&Four&Three slots&Four slots\\
+\midrule
+3&$[5.229405,5.229455]$&$[5.418709,5.418711]$&18--82&19--81\\
+4&$[5.110659,5.110684]$&$[5.304226,5.304228]$&19--81&19--81\\
+\bottomrule
+\end{tabular}
+\end{center}
+After an equal-magnitude pair, edit and give the second task two gains
+without a clue. After a mixed pair use the following second-score policy.
+One letter skips inspection. Two letters give counts after positive and
+negative replies respectively. P is a pair and S a single. A single uses
+the sign favored by the updated prior, positive on equality.
+\begin{center}
+\small
+\begin{tabular}{@{}cl@{}}
+\toprule
+Levels&Optimal second decisions after a mixed first fit in three slots\\
+\midrule
+3&1--21 S,\quad 22--42 PS,\quad 43--57 SS,\quad 58--78 SP,\quad 79--99 S\\
+4&1--14 S,\quad 15--37 PS,\quad 38--62 P,\quad 63--85 SP,\quad 86--99 S\\
+\bottomrule
+\end{tabular}
+\end{center}
+The middle ternary scores buy evidence even though both answers lead
+to a single. The answer informs its sign. After a four-level mixed fit
+the central scores take a pair outright. Four prepaid slots always give
+a pair to the new task without inspecting it.
+
+\sub{Certifying decisions.}
+Bounding an optimum need not identify its plan.
+\texttt{decisions.py} starts with all six first plans per score. At an
+optimum fix an active line per group in (4). The chosen first plan must
+minimize that linear bill, or changing it and reoptimizing could improve
+(4). Bound each $T_g/P_g$ by separately summing minima and maxima over
+remaining alternatives at each score and using (3) if the lower mass is
+zero. A zero-mass group allows any active line.
+
+Over this price range $\beta$ can only decrease and $\alpha$ can only
+increase. The latter follows by comparing two active lines at the lower
+price, then extending back to $e$. At each endpoint retain all second plans
+whose lower bill is at most the smallest upper bill for that score. Their
+extreme slopes and the bounds on $h$ enclose the coefficients. Drop a first
+plan only if its cost minus a competitor's is strictly positive throughout
+the coefficient box, using \emph{common} coefficients for the difference.
+From 594 plans across scores, one pass leaves 105 and 101 respectively,
+then 99 each. Four uses the direct free-price comparison. The mixed second
+plans win at both ends of the final price intervals, hence everywhere
+between by affinity. The full decisions appear in \texttt{decisions.txt}.
+
+\newpage
+\stamp{ENCLOSING THE CONTINUOUS INPUT}
+\head{6 \quad From Gaussian calibration to finite cells}
+\sub{Risk including quantization.}
+For a nonnegative target magnitude $t$, rounding to $a$ or one changes
+squared loss relative to predicting zero by
+\[
+ L(t)=a^2-2at-2\delta(t-k)_+ .
+\]
+The baseline service risk is two. The two signed single risks are
+$2+\E L(U)$ and $2+\E L(V)$. The pair risk is
+$2+\E[L(B)+L(|F|)]/2$. Use
+$B+|F|=2[V+(U-V)_+]$ and split the hinge for $|F|$ into two signed
+hinges. All risks thus require only linear moments and half-space tests
+in the folded posterior coordinates.
+
+\sub{Separating the tests.}
+Write $L_0=3k/2$, $A_x=r\exp(2x^2/3)$ and $C_y=(1-r)\exp(2y^2/3)$.
+Then $U=2xA_x/[3(A_x+C_y)]$ and $V=2yC_y/[3(A_x+C_y)]$.
+For example
+\[
+ B>k\ \Longleftrightarrow\ C_y(y-L_0)>-A_x(x-L_0),\qquad
+ F>k\ \Longleftrightarrow\ C_y(y+L_0)<A_x(x-L_0).
+\]
+For $F>-k$ exchange the two offset signs. For $F>0$ use zero offsets.
+For $U>k$ use $C_y L_0<A_x(x-L_0)$, and exchange coordinates for $V$.
+All factors $(x\pm L_0)\exp(2x^2/3)$ increase for $x\ge0$ because the
+derivative after removing the exponential is at least
+$1-L_0^2/3>0$. Here $L_0\le1$. This permits an enclosure by strips even
+though the posterior map is nonlinear.
+
+\sub{Integration.}
+Partition each axis from zero to eight into 16,384 equal intervals.
+For each $x$ strip the two endpoints bound every cut in $y$. Search the
+ordered $y$ factors to enclose the cut between grid edges. Intersect
+the bounds for $B>k$ and $0<F<k$ or $-k<F<0$. Integrate all certain
+rectangles. For uncertain ones use the range including zero for signed
+integrals, and the full outer rectangle for upper bounds on nonnegative
+moments. $U$ increases in $x$ and decreases in $y$, with the reverse for
+$V$, so corners bound each component. For hinges the uncertain contribution
+lies between zero and the mass times the positive part of the upper bound.
+
+Conditional on either sign, folded Gaussian masses factor. Moreover
+integrating $U$ cancels the posterior denominator, leaving $2rx/3$ times
+the positive-sign density. Similarly $V$ uses $2(1-r)y/3$ and the other
+density. The conditional second moment of $A$ is
+$1/3+(4/9)[wx^2+(1-w)y^2]$. Its integral uses the same cancellation.
+Thus only incomplete Gaussian moments through order two are needed.
+
+\newpage
+\stamp{ERROR AND CROSS-CHECKS}
+\head{7 \quad Reproducible numerical audit}
+For a folded normal with variance $d/2$, $d=1,3$, the moments integrated
+from zero to $z$ are
+\[
+ C=\operatorname{erf}(z/\sqrt d),\quad
+ W(0)-W(z),\quad d C/2-zW(z),\qquad W(z)=\sqrt{d/\pi}\,e^{-z^2/d}.
+\]
+The 147 distinct sign priors through $1/2$ cover all scores, skips and
+answers by reflection. \texttt{audit.py} checks that list and (3) with
+exact fractions, combining the signs before the ternary comparison.
+
+\sub{Allowances.}
+Mills' inequality gives folded tail mass at eight below
+$6.7\,10^{-11}$ for the broad normal and $1.2\,10^{-29}$ for the narrow
+one. Integrating the above moments over the complementary tails and using
+a union bound gives omitted integral below $2.1\,10^{-9}$ for $A^2$ and
+below $10^{-9}$ for any single linear or risk correction used here.
+In particular the broad second tail moment is at most
+$8W(8)+1.5(1-C(8))$ with $d=3$.
+
+We use binary64 arithmetic and Arb at 144 bits. The code checks individual
+moment and exponential conversions to relative $2\,10^{-16}$ plus absolute
+$10^{-31}$. Threshold offsets and edges are dyadic. Search comparisons
+pad the left side by $2\,10^{-14}$ times one plus the largest endpoint
+magnitude, covering the fewer than ten rounded operations on either side
+when their order is in doubt. Strict ties need no measure.
+
+For clarity, a conservative error budget follows. Each moment edge has
+absolute error below $4\,10^{-16}$. A difference costs below
+$1.2\,10^{-15}$ including rounding. Across the disjoint $x$ bins this
+sums to under $2\,10^{-11}$ per moment. Errors in the $y$ differences
+are weighted by $x$ moments summing to at most $1.5$. Including products
+and summing 16,384 terms with unit roundoff $2^{-53}$ gives less than
+$6\,10^{-11}$ per integrated moment per band. Corner factors use positive
+ratios, are at most $16/3$ each and have error below $10^{-12}$.
+Even allowing $100$ such moment errors for the linear combinations and
+uncertain bands gives $6\,10^{-9}$. The allowance is $10^{-8}$ per saved
+endpoint before rounding to 11 decimals.
+
+\sub{Propagating the bounds.}
+Replace every service risk by its lower endpoint
+throughout the two menus, and analogously for upper bounds. This preserves
+order for any policy. At fixed risks each mixed summand in (4) is increasing
+in both arguments in the weak sense, since it is a minimum of linear forms
+with nonnegative coefficients. Thus substitute the corresponding endpoints
+for mass and integrated damage too. All substituted prices remain below
+$.2$. The endpoint minima bound all policies even when different scores
+share a cell. Totals receive an additional $10^{-11}$ outward allowance.
+
+\newpage
+\stamp{INTERPRETATION AND LIMITS}
+\head{8 \quad Why a plausible shortcut buys needlessly}
+At the actual purchase price $c$ the second pair demand under optimal
+inspection is $103/4125$ on three levels and $347/3750$ on four.
+Thus the price alone does not eliminate demand. For the stored ternary
+pair $(1,0)$ a continuous projection evaluated on the stored entries gives
+$.25$. Treating this as damage would cap the edit price at $c$ and buy
+on some replies. The correct ternary damage is
+$\min(b-.5,.5-|f|)$, above $.199$ only if $b>.699$ and $|f|<.301$.
+A separate public arithmetic check agreed. The first condition fails
+under the optimal policy. On four levels continuous displacement is
+$1/9$ on mixed cells and also differs from conditional damage.
+
+\sub{Independent reconstruction.}
+\texttt{reconstruct.py} bisects predicates on the posterior itself, splits
+panels at cell transitions, rounds both predictions and integrates the
+absolute kept and converted losses by product Gauss--Legendre quadrature.
+The table gives numerical checks. Mass is over all four orientations in
+a group. The pooled rows use the optimal first policies.
+\begin{center}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Levels & Source & Mass & Keep & Convert & Increase\\
+\midrule
+3 & $r=.5$ & .2034201 &1.652568&1.811105&.158536\\
+3 & Pooled & .1240213 &1.652376&1.792553&.140177\\
+4 & $r=7/1789$, same signs &.0001094&2.160042&2.303762&.143721\\
+4 & Pooled, either sign group & .0399907&1.622567&1.702436&.079869\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first 16-node check missed the positive single risk interval at
+$r=414/953$ by about $7\,10^{-11}$ on three levels. A 12-node check also
+failed normalization. At $U=k$ the boundary opens from $y=0$ like a
+square root. A quadratic outer substitution there and extra inner panels
+gave agreement at both 16 and 32 nodes with all 294 rows. We preserve
+the failures. Only the strip bounds support the certificates.
+
+\sub{Scope and related work.}
+\href{https://arxiv.org/pdf/2409.06839#page=4}{Doubchak et al., Lemma 1, Eqs.~8--9},
+recall Fine's centroid and cell conditions for indirect scalar quantization.
+Here a second decision replaces an already stored pair with a signed
+route. \href{https://arxiv.org/pdf/2105.04444#page=5}{Shi et al., Sec.~4.4 and Algorithm 1},
+freeze weight bits during continual learning.
+\href{https://arxiv.org/pdf/2512.18934#page=2}{Zhang et al., Sec.~2},
+compare precision settings with frozen weights and trainable adapters.
+Our comparison isolates the value of an extra slot under a fixed codec and
+lost calibration history. Both saturation and precision change
+relative to study 78. The result gives no general monotonicity in bit
+width, evidence about hardware speed or estimate for a network with
+replay, a different scale or a learned codec.
+\end{document}
