@@ -1,0 +1,415 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=0.88in,bottom=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{teal}{HTML}{00665A}
+\definecolor{rust}{HTML}{AF4216}
+\definecolor{blue}{HTML}{4A63BB}
+\definecolor{ink}{HTML}{253949}
+\definecolor{grid}{HTML}{D4DFE5}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={Two target audits or eight shifted audits?}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\lo}{\ell}
+\newcommand{\hi}{h}
+\newcommand{\both}{B}
+\newcommand{\val}{V}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{teal} ADAPTIVE GROWTH \quad / \quad THEORY \quad / \quad 30 DECEMBER 2026}
+
+{\sffamily\LARGE\bfseries Two target audits or eight shifted audits?}
+
+\textbf{Abstract.}
+A learner can inspect a device from its service population or spend
+the same budget on four devices from a related population. It then
+decides whether to buy a second input and how to fit the inputs it
+uses. In a finite experiment with continuous uncertainty about the
+service population, the unique minimax allocation buys two target
+audits. A common distribution on two states prices every other
+allocation strictly higher, even inside a private lottery. The optimal
+rule still changes what it installs. Delaying installation saves
+$0.20915$ units of worst expected regret even against a prepaid
+system that can choose its reads and refit after the audits.
+
+\section{What the budget buys}
+
+The \href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/58}{earlier drift study}
+found that additional shifted audits help at a drift radius of $1/4$.
+Here a learner can spend the same eight units on eight shifted
+audits, four shifted and one target, or two target audits. A lottery
+can also vary the design across deployments. The central question
+is whether using both populations \emph{within} a deployment earns
+anything over the best lottery using just one at a time.
+
+\begin{center}
+\input{plot.tex}
+\end{center}
+{\small \textbf{Figure 1.}
+Left, each design gets its own best response to the same distribution
+on two states. At the marked weight, even the best mixture cannot get
+below the green dot. Right, the two-audit rule achieves that level
+at the ends and stays below it everywhere else. The vertical scales
+differ. The plots illustrate the rational certificate in Sections 3--4.}
+
+\textbf{Decision.} Buy the two target audits. Their worst expected excess
+bill is $6.19406$, compared with $6.53523$ for the best joint sample
+and $6.84333$ for eight shifted audits. The first number also holds
+when the learner can choose any lottery over all affordable designs.
+
+\newpage
+\section{Observable evidence and the bill}
+
+Nature fixes $p\in\{5/8,7/8\}$ and $q\in[0,1]$ with $|q-p|\le1/4$
+before the learner draws any private coins. Pick nonnegative integer
+counts $d=(s,t)$ before observing data, with $s+4t\le8$ on every draw.
+Each of $s$ shifted and $t$ target audits draws an independent device.
+The device copies $X$ with probability $p$ or $q$, respectively,
+and otherwise copies $Z$. We observe the population tag, independent
+fair signs $X,Z$ and the copied sign $Y$ after an independent flip
+of probability $1/8$. The source and both rates remain hidden.
+
+Write $z=8p-4$ and $x=8q-4$. The intervals for $x$ are $[-1,3]$ at
+$z=1$ and $[1,4]$ at $z=3$. On disagreement record $+$ if $Y=X$
+and $-$ otherwise. Keep agreements as $0$. The probabilities at
+coordinate $v$ (either $z$ or $x$) are
+\[
+       M(v)=(16+3v,\ 16-3v,\ 32)/64 .
+\]
+Indeed, conditional on disagreement the chance of an $X$ vote
+is $1/8+(3/4)(4+v)/8$. Orientation is fair and independent of the
+vote. On agreements the flip carries no source information. With
+known noise and independent devices the vote counts by population
+are sufficient, including for randomized decisions.
+
+A fresh target device chooses its source once for 64 requests with
+fresh signs and flips. No labels arrive during service. Choose one
+input before the current signs for free, or pay $1/2$ to install the
+second and $1/32$ per second read, $5/2$ in total. The bill is the sum
+of squared prediction errors and those charges. Recruitment units
+constrain sampling only. Computation, storage and fitting have no
+separate tariff. Minimize the largest expected bill in excess of the
+oracle that knows $q$ but faces the same menu and hidden device.
+
+\textbf{Service calculation.}
+At posterior mean $u=\E[x\mid\text{audits}]$, set
+$c_\pm(u)=3(4\pm u)/32$. The conditional means are $c_+(u)X$,
+$c_-(u)Z$ and their sum. These follow by averaging the source
+and the flip. Earlier signs reveal nothing about the source, so
+conditional means minimize even the total sequential squared error.
+Orthogonality of the signs gives the net savings against predicting zero
+\[
+ F_X(u)=9(4+u)^2/16,\qquad F_Z(u)=9(4-u)^2/16,\qquad
+ F_B(u)=(248+18u^2)/16
+\]
+for the two single inputs and both. In particular $F_B$ subtracts
+the full $5/2$. Put $G=\max_j F_j$. At true state $x$, fitting branch
+$j$ at $u$ earns
+\[
+ T_j(x,u)=F_j(u)+F'_j(u)(x-u)
+         =F_j(x)-k_j(x-u)^2,\qquad
+ (k_X,k_Z,k_B)=(9,9,18)/16 .
+\]
+Thus regret charges both $G(x)-F_j(x)$ and the full error in the
+fit. No posterior assumption about the true population is needed
+to implement a precomputed table of $u$ and $j$.
+
+\newpage
+\section{One distribution tests every lottery}
+
+Let $R_\pi(z,x)$ denote expected regret including the design draw,
+audits and service. Denote the value $\inf_\pi\sup_{z,x}R_\pi$ by $V$.
+The single-source comparison imposes $st=0$ on each draw.
+
+\begin{theorem}
+In both games the unique optimal count distribution puts probability
+one on $(0,2)$. The value satisfies
+\[
+             6.194061699965\le V\le6.194061699966 .
+\]
+Every policy, including arbitrary fits and correlated private coins, obeys
+\[
+ \sup_{z,x} R_\pi(z,x)
+ \ \ge\ V+0.623627\,\pr_\pi(t=0)+0.328222\,\pr_\pi(t=1).
+\]
+With two target audits, keep $X$ on $++$ or one $+$ and one
+agreement. Install on every other pair.
+\end{theorem}
+
+\textbf{Proof strategy.}
+Consider only states $\lo=(1,-1)$ and $\hi=(3,4)$ with probabilities
+$r$ and $1-r$. For counts $o$, let $L_o,H_o$ be their probabilities
+at these states under a fixed $d$. They are products of multinomial
+masses from $M$. All are strictly positive. Define
+\[
+ m_o=rL_o+(1-r)H_o,\qquad u_o=5(1-r)H_o/m_o-1.
+\]
+The best average regret for $d$ is
+\[
+ B_d(r)=rG(-1)+(1-r)G(4)-\sum_o m_o G(u_o).
+ \tag{1}
+\]
+This is a lower bound for worst regret with those counts. It is
+concave in $r$ as the minimum of affine average regrets. For an
+arbitrary design lottery, conditioning on its coins gives at least
+the corresponding weighted average of $B_d(r)$, since those coins
+are independent of the state. A common $r$ is essential. Averaging
+the separate worst cases could give a spurious lower bound.
+
+Any design with $t$ targets can use spare units to reach $s=8-4t$
+and ignore the extra observations. Hence its Bayes risk is at
+least that of this completion, even if the completion uses both
+populations. This argument gives a lower bound for either game.
+
+For $d=(0,2)$ the next section constructs a weight $r_*$ in
+$[0.551013605498,0.551013605499]$ whose rule has equal regret
+at both states and nowhere higher. Thus its risk is $B_d(r_*)$.
+At both ends of this weight interval, (1) for $(8,0)$ and $(4,1)$
+exceeds the displayed upper bound on $V$ by at least $0.623627$
+and $0.328222$, respectively. Concavity carries both inequalities
+to $r_*$. This proves the penalty and uniqueness once the risk
+checks below are established. Since $(0,2)$ itself is single-source,
+the two values coincide exactly.
+
+\newpage
+\section{Certifying the continuous range}
+
+\textbf{Equalizing the two states.}
+For a rule chosen at $r$, let $D(r)=R(\lo)-R(\hi)$. A positive
+difference favors increasing the weight on $\lo$. Each row below
+gives the left end $a$ of a bracket with $b=a+10^{-12}$. Direct
+summation gives $D(a)>0>D(b)$, fitting at the indicated weight.
+The rightmost column bounds every Bernstein coefficient other than
+the one at the outer endpoint, as described below.
+\begin{center}
+\small
+\begin{tabular}{@{}cllll@{}}
+\toprule
+$d$ & $a$ & Lower risk & Upper risk & Other coeffs.\\
+\midrule
+$(8,0)$ & .520303638613 & 6.843327544751 & 6.843327544752 & $<6.6571$\\
+$(4,1)$ & .526623778115 & 6.535232967566 & 6.535232967567 & $<5.3290$\\
+$(0,2)$ & .551013605498 & 6.194061699965 & 6.194061699966 & $<4.1830$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The only possible switch on $[-1,4]$ is from $X$ to both
+as $u$ decreases through $4-\sqrt{40}/3$. Each $u_o$ decreases
+strictly with $r$. For $(0,2)$ and $(8,0)$ the bracket has no switch.
+Continuity gives a root $r_*$, with Bayes response equalizing the
+states. For $(4,1)$ one count switches. At the threshold either
+action is optimal. Mix them to equalize the states (Section 5).
+In all cases the equalized risk equals the best average there.
+
+\textbf{Controlling interiors.}
+At fixed $z$ and for each oracle branch $i$, the difference
+\[
+       F_i(x)-\sum_o P_{z,x}(o)\,T_{j_o}(x,u_o)
+       \tag{2}
+\]
+is at most cubic. At most two factors of each likelihood depend
+on $x$, and a fixed rule earns an affine saving given the counts.
+The maximum of these three polynomials is the regret. Rescale each
+of the two intervals to $y\in[0,1]$. For values $A,C,D,E$ at
+$0,1/3,2/3,1$, the coefficients in the basis
+$\binom{3}{k}y^k(1-y)^{3-k}$ are
+\[
+ A,\quad(-5A+18C-9D+2E)/6,\quad(2A-9C+18D-5E)/6,\quad E .
+\]
+Substitution verifies the formula. The basis weights are nonnegative
+and sum to one. Every likelihood has nonnegative coefficients,
+checked explicitly. Hence each coefficient of $P T_j$ is concave
+in the fit $u$ since its quadratic term is $-k_j$ times the
+corresponding likelihood coefficient. For each count and coefficient,
+take the smaller saving at $u_o(a),u_o(b)$, allowing either branch
+if it switches. Subtract their sum from each oracle coefficient.
+This proves the last column uniformly over the whole bracket.
+The excluded coefficient is the value of (2) at $\lo$ or $\hi$,
+bounded by the equalized risk there. All other states have strictly lower regret, proving Theorem~1.
+\hfill$\square$
+
+\newpage
+\section{Reconstructing a feasible rule}
+
+The table gives the target fits at $a$, rounded here to six decimal
+places. To attain the stated numerical upper bound use the exact
+fractional $a,b$ and the following coin. Use the entire response
+table at $a$ with probability
+\[
+          w=\frac{-D(b)}{D(a)-D(b)}
+\]
+and the one at $b$ otherwise. Each table uses the exact formula for
+$u_o$ on page 3. This rational policy equalizes the two endpoint
+risks, even for the design with a switch. Its common risk gives the
+upper certificate, and $\max(B_d(a),B_d(b))$ gives the lower. The
+interior check applies to the mixture as well. The displayed
+rounding only describes the rule.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Unordered votes & $--$ & $-0$ & $-+$ & $00$ & $+0$ & $++$\\
+\midrule
+Fit $u$ & $-.825721$ & $-.267870$ & $.348981$ & $1.244932$ & $2.185140$ & $2.953991$\\
+Read & Both & Both & Both & Both & $X$ & $X$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular $00$ leaves the original weight unchanged. Opposite
+votes pull toward $\lo$. The learner buys with probability
+$3095/4096$ at $\lo$ and $95/256$ at $\hi$. These include the
+random occurrence of agreements. No oracle input selects a row.
+
+For example, at equal weights on the two states the probability of
+opposite votes in either order is $(13\cdot19+28\cdot4)/4096$.
+The posterior mean is $(-247+4\cdot112)/359=201/359$, so both
+inputs win. Using $a$ instead gives the smaller fit in the table.
+
+\textbf{A real tie in the joint sample.}
+In $(4,1)$, a shifted sample with one $+$, one $-$ and two
+agreements, followed by a target $+$, can induce either action.
+At the bracket ends the differences $D$ are about $0.40521$ and
+$-0.12720$. On each fixed branch the derivative of $T_j(x,u)$ in
+$u$ has magnitude at most $12$ over the allowed range. Thus
+holding either endpoint's actions fixed changes its $D$ by at most
+$\epsilon=24\max_o(u_o(a)-u_o(b))$. The signs persist to the
+switch, as the exact check verifies. There the unique equalizing
+fraction on $X$ lies in $(0.23890860,0.23890861)$. Indeed the
+weight formula decreases in both differences, so perturbing both
+by $\pm\epsilon$ bounds it by $w\pm\epsilon/(D(a)-D(b))$.
+
+\textbf{Why checking endpoints alone fails.}
+After two target audits, read the majority input, break ties fairly
+and copy its sign at unit gain. The probability of choosing $X$
+minus that of choosing $Z$ is $(6x/64)(1/2+1)=9x/64$ by counting
+double votes and single votes. Its saving is $-16+27x^2/16$. On
+the oracle's both-input branch the regret becomes
+$31.5-9x^2/16$. On either single branch it is
+$25\pm4.5x-9x^2/8\le29.5$. The maximum $31.5$ occurs only at
+$x=0$, an interior point at $p=5/8$. Even bounded predictions and
+the same two audits admit this failure.
+
+\newpage
+\section{Can a prepaid system do as well?}
+
+Allow the learner to randomize the installation jointly with the
+counts before receiving any audits. Both competitors still fit
+after seeing the same data. If the learner declines, it can choose
+between $X$ and $Z$ after the audits. For installation compare
+mandatory second reads with the option of deciding on each request.
+The oracle stays fixed. It can make a decision early because it
+already knows $q$.
+
+With optional reads the conditional improvement from the second
+sign is the squared coefficient of that sign, independent of the
+first sign's value. Signs alone never update the device mix. Thus
+with installation sunk the learner should always read both or
+always skip at a given posterior, allowing ties. In (1), keep the
+oracle terms and replace the last $G$ by one of
+\[
+ \begin{aligned}
+ K(u)&=\max(F_X(u),F_Z(u)) &&\text{decline},\\
+ A(u)&=F_B(u) &&\text{install and read both},\\
+ I(u)&=\max(F_B(u),K(u)-1/2) &&\text{install with optional reads}.
+ \end{aligned}
+\]
+Choosing installation \emph{after} the audits with optional use
+gives $\max(K,I)=G$. The same-fee optional menu ties exactly.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+When and how to install & $(8,0)$ & $(4,1)$ & $(0,2)$\\
+\midrule
+Early, mandatory reads & 7.324082220 & 7.051385191 & 6.792838585\\
+Early, optional reads & 7.014961560 & 6.711728646 & 6.403212908\\
+After audits, either menu & 6.843327545 & 6.535232968 & 6.194061700\\
+\bottomrule
+\end{tabular}
+\end{center}
+Values are rounded to nine decimals. In each early row the
+optimal policy installs for sure. To verify this, apply Section 4
+to $A$ or $I$, with the tangent for skipping equal to the best
+single tangent less $1/2$. For $I$ the switching mean is $4-\sqrt{32}/3$.
+The sole switch for $I$ in the brackets
+is at $(4,1)$ with two shifted $+$ votes, two shifted agreements
+and one target agreement. The rule skips with probability between
+$0.76718227$ and $0.76718228$ there. In each bracket the Bayes
+risk from declining exceeds the upper bound at both ends, hence
+throughout. The best joint lottery also buys two target audits
+with certainty. At its witness weight, every allocation with fewer
+targets has a penalty above $0.2585$ in the mandatory case and
+above $0.2673$ in the optional case. The same completion and
+concavity arguments apply. The nine exact brackets and coefficient
+checks are in \code{bounds.csv} and \code{verification.txt}.
+
+Flexible use saves about $0.38963$ at the winning allocation.
+Delaying the installation decision itself saves another $0.20915$.
+The latter comparison controls for routing and refitting while
+charging idle installed capacity.
+
+\newpage
+\section{Relation to other design criteria}
+
+\textbf{A decision-specific ordering.}
+Even on the two witness states, two target observations cannot
+simulate eight shifted ones by any state-independent random
+transformation. The largest likelihood ratio $H_o/L_o$ for
+two target audits is $(28/13)^2$. Eight shifted $+$ votes give
+$(25/19)^8$, strictly larger. Every output ratio of a randomized
+transformation is a weighted average of input ratios, with weights
+proportional to the low-state probability times the transition
+probability. In the opposite direction, simulation would contradict
+the strict Bayes penalty. The two-state experiments are incomparable.
+Which to buy depends on the loss.
+
+\textbf{Closest comparisons.}
+\href{https://arxiv.org/pdf/2510.23434\#page=22}{Epanomeritakis and
+Viviano, \emph{Learning What to Learn} (December 2026 version)},
+Theorem 2 and Appendix A.2, profile the best estimator for a design
+at each bias bound and covariance. Equations (26)--(27) reduce
+proportional regret to comparing optimized risks. Their supported
+variance and sensitivity frontiers apply to a linear target under
+their assumptions. Profiling transfers here. The supporting weights
+in (1) instead price two state losses, with an additive benchmark,
+a discrete purchase and a continuous fit. The term $G(u_o)$
+can change branches at a single count. Their frontier comparison
+does not supply our allocation or certify the interior.
+
+\href{https://arxiv.org/pdf/2602.17894}{Harding, Singh and Kandasamy,
+\emph{Learning from Biased and Costly Data Sources} (2026)},
+Sections 1--3, study known group proportions and common conditional
+laws. Their effective sample size and post-stratification account for
+unequal recruitment costs. Here membership in the latent source
+group stays hidden and even its proportion is unknown.
+\href{https://papers.neurips.cc/paper/9179-on-the-value-of-target-data-in-transfer-learning.pdf}{Hanneke
+and Kpotufe, \emph{On the Value of Target Data in Transfer Learning}
+(2019)}, Theorems 1--3 and Section 6, explain how one population
+can determine a classification rate and study adaptive sampling
+cost for a requested accuracy. A rate comparison cannot decide
+strictness against a lottery at budget eight.
+
+\href{https://arxiv.org/pdf/2403.01386}{Hu, Zhu, Brunskill and Wager,
+\emph{Minimax-Regret Sample Selection in Randomized Experiments}},
+Theorem 2.1, optimize Gaussian subgroup treatment choices via a
+continuous allocation and rounding. Here both samples inform one
+installation and all feasible integer lotteries face a common
+finite adversary. The contribution is the certified allocation,
+the separate value of waiting to install, and the explicit failure
+of a general endpoint reduction in this experiment.
+
+\textbf{Scope.}
+The verification uses exact arithmetic with \code{verify.py},
+independent of the search implementation. It integrates the model,
+with no observed deployment data. The results depend on the prices,
+drift set, known noise, fresh devices, absence of service labels
+and zero cost for the rule table. They do not establish a benefit
+from changing network topology beyond this paid input decision.
+
+\end{document}
