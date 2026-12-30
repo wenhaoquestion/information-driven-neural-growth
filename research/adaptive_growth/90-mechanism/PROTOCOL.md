@@ -1,0 +1,23 @@
+# Recycling after the original fit has been rounded
+
+Offline round 006 · [issue #90](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/90) · mechanism. Freeze before evaluating either finite model. Deterministic expectations, analytic bounds and numerical integration only. No simulations, service records, predictions or held data.
+
+## Law and storage
+
+Use public primary literature, new mathematics and the released [protocol](../78-mechanism/PROTOCOL.md) and [continuous comparison](../78-mechanism/paper.pdf) at main `83756df678655f695bfa9cd8f2bff0d36073464f`. SHA-256 in order
+
+```
+3182c0b5141e3dd36ab9b7ee739cae63a716361d60be4e710749f785a2b350ae
+6de0d1f382836b41eccc9cb530b9024f3131566ad89a075ab6a3252d6d7a4097
+```
+
+- Fix certain return. Two independent tasks arrive successively. At each arrival reveal a uniform score p on 0.01 through 0.99 in hundredths. True gains are (A, HA), with A standard normal independent of the sign H, positive with probability p. A clue costing 0.020 reports H correctly with probability 0.72 independently given H. Choose whether to ask before calibration. Commit one or two slots and any single's relative sign after the available reply. Fit from one label pair at input +1 with independent unit normal errors.
+- Use two precisions at matched saturation. **Three** has levels −1, 0, 1. **Four levels** has −1, −1/3, 1/3, 1. They have respectively three and four admissible symbols per scalar. This isolates two uniform grids with and without a zero, both allowing unequal magnitudes. No spare symbol or hidden bit may be used. Each policy uses the same alphabet at every step of a given comparison. Round to the nearest level, clip outside the range, prefer smaller magnitude on ties and then the larger numerical value.
+- For a pair round each component of the unrestricted posterior mean in the original output coordinates. For a single (a, sa) round the scalar posterior projection onto the committed direction (1, s). These fits are mandatory. No unrounded service, adjustable thresholds, intentional encoding or alternate coordinate system. Serve task one, serve task two after its installation, then serve task one again. Sum the three visit losses. Each visit measures mean squared error averaged over the two outputs and 16 fresh common fair-sign inputs with independent standard normal label noise. Each task keeps its true gains.
+- Only the actual fitted values and their serving route survive a task's first fit. No scores, replies, raw labels, residuals, replay, private seed carrying information, other side storage, or feedback from service. At the second arrival all policies may use the old fit and new score to decide about the second clue, then keep the allocation, convert an old pair to one signed scalar, or if allowed buy a slot. Finish allocation before new calibration. A replacement is the best legal signed single chosen from the stored pair alone. Account for the conditional law under the first policy that produced that pair. A prior single cannot be refit. Return uses only the surviving old representation.
+
+## Prices, test and audit
+
+- **Reuse** and **Late** reserve three slots, **Four** reserves four, before scores at 0.200 apiece including idle slots. Only Late may add a fourth at 0.201 total on the second arrival. Each installation pays 0.002 for control and posterior fitting. Each signed route created costs 0.001. Converting also costs 0.001 for projection and writing. Retaining a route costs nothing extra. Test a further fixed 0.001 per episode for Late even if unused. These are per-slot tariffs, with no claim about bit costs.
+- Optimize each class separately over first decisions, both clue policies with skipping, and legal actions including all signed replacements. Include randomized policies in bounds. Break exact ties by skipping, avoiding purchase, avoiding conversion, preferring a pair on arrival, positive sign and the rounding convention, in that order where applicable. Report class ties and leave overlapping comparisons unresolved.
+- At each precision, certify equality or strictly lower expected episode cost of Late versus optimal Reuse. A feasible Reuse rule attaining a lower bound on Late defeats strict improvement. A witness against a restricted recycler is insufficient. Compare Four separately and rerank with the fixed fee. Give reproducible bounds, including truncation and numerical allowances. Check whether the old projection loss evaluated at the rounded pair gives the correct conditional cost. Independently reconstruct decisive cell probabilities and return losses. Separate service, conversion, acquisition and capacity charges. Preserve prior evidence.
