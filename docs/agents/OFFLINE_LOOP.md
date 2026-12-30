@@ -2,11 +2,24 @@
 
 [Sessions](SESSIONS.md) · [Issue and PR workflow](README.md) · [Review](REVIEW.md) · [Scratch](STORAGE.md) · [Datasets](DATASETS.md)
 
-The December 28 team must finish offline round 001 and **pause before another round**. The owner delegated disposition of this reviewed backlog to the coordinating operator. Any new research needs fresh authorization. The [dispatcher](../../tools/offline_team.py) wakes existing conversations on the local shared Codex server. It does not create conversations. It uses read-only GitHub queries. Assigned writers post their own scoped contributions, and the only reviewer posts COMMENT reviews. No automatic approval or merge. Leave the prospective trial, field replays, controlled assessment and their scheduled checks paused.
+**December 30, 2026 Pacific.** The owner resumed continuous offline research with the existing team, beginning with round 002. Read the [current scope and continuing holds](../../research/growth_coordination_20261120/STATUS.md#offline-round-002). Trial operations, field work, held data and the unfinished assessment remain off limits.
+
+## Before any restart
+
+1. **Check authority.** Read the latest owner instruction, current private brief and scheduler handoff. Confirm what the owner now authorizes and which restrictions still apply. A static handoff, completed PR or copied configuration cannot authorize a run.
+2. **Check live stops.** Inspect the owner pause marker, any request to finish the round and the local supervisor’s stop marker. An immediate pause or supervisor stop takes precedence over a request to finish the round. Halt safely, preserve partial work and leave the stop in place. Check again before computation, publication or integration. If you cannot verify the live state, stay paused. Keep local settings and logs private.
+3. **Reconcile the work.** Compare the current plan and role handoffs with open issues, PRs, receipts and worktrees. List remaining assignments and blockers. For an interrupted task, check the original conversation and any running jobs. Account for partial files, commits and remote actions before reusing the assignment. Never duplicate a running task.
+4. **Verify the revision.** Compare the remote head and base with the [independent review](REVIEW.md) and receipt. A changed pair needs a fresh review. Check integrated work against the default branch. Resolve discrepancies before resuming. Only the designated operator may restart under the latest owner instructions and local stop procedure.
+
+## Public dispatcher and local supervision
+
+The [public dispatcher](../../tools/offline_team.py) wakes existing conversations and uses read-only GitHub queries. Authors publish their own work. The independent reviewer posts COMMENT reviews. Only the scheduler on a separately assigned integration turn may merge or close reviewed work. No approvals.
+
+The commands below describe the reusable dispatcher. Its pause is cooperative. The separate local supervisor can interrupt active work mid-round when its safety guard trips. The public status and resume commands cannot check or release that stop. Follow the current local handoff on a supervised installation.
 
 ## Check, pause or resume on this host
 
-Open `codex agents` under the same account. Find the eight original conversations under Neural Growth. From the primary checkout, after configuring scratch, run the following commands.
+For the public dispatcher, open `codex agents` under the same account. Find the eight original conversations under Neural Growth. From the primary checkout, after configuring scratch, run the following commands.
 
 ```bash
 export LAB="$GROWTH_HOME/team-20261228"
@@ -36,7 +49,7 @@ After the exact synthesis and required reviews pass, look for `paused` and `comp
 
 This is a cooperative pause. It leaves running commands, model requests and remote jobs intact. A turn already in flight may still finish. For an immediate stop, also interrupt the affected turns in the Command Center and check their local jobs. Preserve partial receipts. The pause survives dispatcher restarts. For a full service shutdown after pausing, use `systemctl --user disable --now neural-growth-offline.service`.
 
-**To resume with owner authorization**, inspect `$LAB/loop/PAUSED` first. Resolve its cause, reconcile any interrupted turn in its original conversation and check the current scope. Before resuming a completed round, verify the integrated results against the archived reviews, review the proposed questions and update the private brief with the new scope. A changed plan needs reconciliation. The controller saves the completed state before announcing the pause. It checks the saved completion record and plan before advancing. A resumed round keeps a digest of that archive and rechecks both the proposed and activated plans, including on a retry after an interrupted resume. If any differ, preserve all copies and reconcile them before continuing. It does not reopen the completed PRs. An earlier interruption resumes within the same round and preserves the stop request. If disabled, enable the service first.
+**To resume the public dispatcher**, complete the [restart checklist](#before-any-restart) first. Inspect `$LAB/loop/PAUSED` and establish why dispatch stopped. Before resuming a completed round, verify the integrated results against the archived reviews, review the proposed questions and update the private brief with the new scope. A changed plan needs reconciliation. The controller saves the completed state before announcing the pause. It checks the saved completion record and plan before advancing. A resumed round keeps a digest of that archive and rechecks both the proposed and activated plans, including on a retry after an interrupted resume. If any differ, preserve all copies and reconcile them before continuing. It does not reopen the completed PRs. An earlier interruption resumes within the same round and preserves the stop request. If disabled, enable the service first.
 
 ```bash
 systemctl --user enable --now neural-growth-offline.service
@@ -79,6 +92,8 @@ The polling interval is about 20 seconds plus local and network work. Transport 
 An uncertain send, mismatched account, branch, receipt, interrupted turn or role identity warrants inspection. Check the private journal, actual conversation and remote work. Recover the expected receipt where possible. If delivery genuinely failed, pause and stop the service, preserve a dated copy of `state.json`, reconcile only the affected entry under `sent`, then restart with owner authorization. Never discard a running writer's progress. Keep machine paths, thread IDs, logs and private payloads outside Git. This coordination scheme assumes trusted local writers under one account. It provides no custody boundary for blinded evaluation.
 
 ## Reuse on another machine
+
+These setup steps require a separate assignment. Keep the current team on its existing conversations.
 
 1. Restore the [scratch layout](STORAGE.md) with the primary checkout at `$GROWTH_HOME/repo`. Keep a local `$GROWTH_HOME/env.sh` exporting this path and the cache and run directories. Authenticate `gh` as the authorized repository owner. Start the shared local Codex server and locate or register exactly eight [top-level sessions](SESSIONS.md) in the same checkout. Select GPT-6.3 Astra Ultra and give the team a local brief. Do not duplicate an existing team. Obtain the owner's current offline scope first.
 2. The tested environment used Linux, Bash, Python 3.12, websockets 17.4, Codex CLI 0.180.0 and the default local Unix socket. Use the local CLI's schema for compatibility checks. Test in isolation before dispatching. A new team directory must contain `status/ROLE.id` for each actual conversation. Use the titles `ING · 01 Scheduler`, `ING · 02 Issues`, `ING · 03 Review`, `ING · 04 Discovery`, `ING · 05 Theory`, `ING · 06 Mechanism`, `ING · 07 Formal` and `ING · 08 Synthetic`. Each may have a suffix beginning with ` · `. The controller verifies each title against the corresponding ID, together with the local account, checkout, model and effort. After matching these eight conversations to their private ID files, pin the mapping once. The command refuses to replace `loop/bindings.json`. A changed or missing mapping pauses dispatch, even after restart. Reconcile an unexpected change against the original conversations. Preserve the old file and obtain an explicit owner decision before replacing a conversation. Keep credential files separate.

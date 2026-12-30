@@ -1,12 +1,20 @@
 # Continue the self-growing model research
 
+**December 30, 2026 Pacific · Offline research resumed.** The owner authorized continuous offline work beginning with round 002. This supersedes the December 28 pause for offline research only. See the [owner decision and limits](research/growth_coordination_20261120/STATUS.md#offline-round-002) and the [round 001 synthesis](research/adaptive_growth/36-scheduler/README.md).
+
+The existing team may work on theory, formal verification, synthetic experiments, public literature and checks of released results. **Trials remain paused.** Do not issue or settle forecasts, start recurring checks, run field studies or replays, open held inputs or resume the unfinished controlled assessment.
+
+**Returning to the project?** Read the current handoff and check live stops before acting. The local supervisor can interrupt a round. If the owner or supervisor pauses work, stop safely and preserve partial results. Follow the [operator checklist](docs/agents/OFFLINE_LOOP.md#before-any-restart) before reusing a task. This page cannot authorize a restart.
+
+For a read-only handoff, ask “Read START_HERE.md and the top of STATUS.md. Report the current owner scope, any live stops you can verify, the last independently reviewed revision and remaining assignments.” The [research mandate](RESEARCH_TASK_EN.md) describes the scientific goal.
+
+## Historical record of the December 28 closeout
+
 **December 28, 2026 · Research stops with offline round 001.** Under the [owner’s closing decision](research/growth_coordination_20261120/STATUS.md#offline-round-001-closeout), research remains paused until the owner explicitly authorizes resumption. Only final reviews, necessary repairs and retests, and integration of the existing backlog are permitted. No new studies, further Sol work or round 002.
 
 The [submitted round 001 synthesis](https://github.com/wenhaoquestion/information-driven-neural-growth/blob/c60cba176eb2e0e31c673a18b0adc57ff58c49a0/research/adaptive_growth/36-scheduler/README.md) recommends keeping an adaptive fixed design as the benchmark. In the six-site model, rewiring paid under a two-hop deadline and a one-port constraint. Cheap spare links reversed the result. See [PR #37 for the review record](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/37).
 
 Only the coordinating operator may merge suitable work and close completed or superseded items after all required reviews and checks finish. Every revised head needs fresh independent review. Do not approve from the shared account. Leave the trial, live forecasting, settlement, recurring checks, field runs and replays, and unfinished controlled assessment paused. Preserve all seals and keep held data out of scope.
-
-For a handoff, ask “Read START_HERE.md and STATUS.md. Report the current scope, pending reviews and remaining closeout work.” The [research mandate](RESEARCH_TASK_EN.md) and the setup and assignment instructions below are background for any future authorized work. They do not restart research.
 
 ## December 28 findings
 
@@ -14,7 +22,9 @@ The [earlier English synthesis and four papers](research/growth_coordination_202
 
 ## Where to pick up
 
-The original pause interrupted **Round 27**. The last completed synthesis is Round 26. Round 27 asks whether learning to allocate a fixed loss allowance across hours improves real forecasts. The fixed bank remains the prospective comparator for Jersey City. The current decision, pending evidence, and dated trial action live in the [shared research status](research/growth_coordination_20261120/STATUS.md). Read the [Round 27 brief](research/growth_coordination_20261120/round_27/BRIEF.md) and [prototype pause checkpoint](research/growth_coordination_20261120/round_27/prototype/PAUSE_CHECKPOINT.md) before assigning work. Check which artifacts were actually sealed or completed around the pause. Mere presence of an output file is insufficient to mark a round complete.
+For offline work, start with the [round 001 evidence index](research/adaptive_growth/36-scheduler/EVIDENCE.md) and the current assignment.
+
+**Separate field and assessment history.** The original pause interrupted **Round 27**. The last completed synthesis in that series is Round 26. Round 27 asks whether learning to allocate a fixed loss allowance across hours improves real forecasts. The fixed bank remains the prospective comparator for Jersey City. The current decision, pending evidence, and dated trial action live in the [shared research status](research/growth_coordination_20261120/STATUS.md). Read the [Round 27 brief](research/growth_coordination_20261120/round_27/BRIEF.md) and [prototype pause checkpoint](research/growth_coordination_20261120/round_27/prototype/PAUSE_CHECKPOINT.md) before any separately authorized return to that work. Check which artifacts were actually sealed or completed around the pause. Mere presence of an output file is insufficient to mark a round complete.
 
 The lead status incorporates the specialist receipts that arrived at the pause. All four controlled issue archives were sealed. The controlled assessor stopped during its first stratum, before the global assessment receipt and clean replay. All three original field scoring runs finished. The fresh Broadway replay has a receipt, and the transfer replay sequence stopped during Fremont. On a new machine, process IDs and desktop sessions in the old notes belong to the original host. If the owner separately resumes the interrupted assessment or field replay, use the portable inputs and preserve partial outputs in their original state. [Controlled pause record](research/growth_coordination_20261120/round_27/prototype/PAUSE_CHECKPOINT.md) · [Field pause record](research/growth_coordination_20261120/round_27/evaluation/PAUSE_20261202.json)
 
@@ -22,8 +32,8 @@ The lead status incorporates the specialist receipts that arrived at the pause. 
 |---|---|
 | Understand the original mathematical problem and papers | [Workspace overview](WORKSPACE_OVERVIEW.md) and [paper catalogue](docs/PAPERS.md) |
 | Find the latest model decision and unfinished checks | [STATUS.md](research/growth_coordination_20261120/STATUS.md) and the latest dated round brief |
-| Run a practical forecast from an existing fitted model | [Forecast application](research/continuation_20261120/application/shared_offset/README.md) |
-| Confirm when a real trial forecast can be issued or scored | [Prospective issuance schedule](research/growth_coordination_20261120/round_05/ISSUANCE.md) |
+| Read the forecast application guide (operations paused) | [Forecast application](research/continuation_20261120/application/shared_offset/README.md) |
+| Look up historical trial timing (operations paused) | [Prospective issuance schedule](research/growth_coordination_20261120/round_05/ISSUANCE.md) |
 | Coordinate agents across machines | [Agent instructions](AGENTS.md) and [copyable prompts](AGENT_PROMPTS.md) |
 | Claim a GitHub issue and review a PR | [Agent workflow](docs/agents/README.md), [Agent quick start](docs/agents/QUICKSTART.md) and [review checklist](docs/agents/REVIEW.md) |
 | Keep the clone, evidence and runs on scratch | [Storage layout and recovery](docs/agents/STORAGE.md) |
@@ -50,11 +60,11 @@ The lead status incorporates the specialist receipts that arrived at the pause. 
    .venv/bin/python -m pip install -r requirements.txt
    ```
 
-4. Check `git branch -a`, the latest commits and the shared status for pending specialist work. A Git clone carries the files and commit history. If the original desktop chats are unavailable, give the versioned role prompts to new agents. Scheduler state and live processes belong to their host. Designate one lead and one owner for the real trial clock across computers. Read the dated scope in STATUS on the assigned branch. Record any further owner change there and reconcile open commitments before starting newly authorized work.
+4. Check `git branch -a`, the latest commits and the shared status for pending specialist work. A Git clone carries the files and commit history. Recover the existing [team handoff](docs/agents/SESSIONS.md) before working. Scheduler state and live processes belong to their host. The offline restart leaves the trial clock paused. Read the dated scope in STATUS on the assigned branch. Record any further owner change there and reconcile open commitments before starting newly authorized work.
 
 ## How to carry work forward
 
-At an active checkpoint, give the theory agent an explicit claim to prove or refute. Give a practical agent a matched, costed experiment or a chronological field test, and give the verifier a separate path to the decisive evidence. Record at least one competing explanation, including circumstances in which a simpler model wins. Design, results, negative findings, costs and remaining evidence belong in versioned files. [Role prompts](AGENT_PROMPTS.md)
+For authorized offline work, give the theory agent an explicit claim to prove or refute. Give a practical agent a matched, costed synthetic experiment and the verifier a separate path to the decisive evidence. Record at least one competing explanation, including circumstances in which a simpler model wins. Design, results, negative findings, costs and remaining evidence belong in versioned files. [Role prompts](AGENT_PROMPTS.md)
 
 For each meaningful step, stage the files explicitly, inspect the staged diff, run the appropriate check, commit and push the branch to this repository. Record the verification and any remaining dependency in the commit body or round note. Confirm the remote branch has that commit before handing off. Leave any merge to a separately authorized integrator. Read `git log --oneline --decorate --graph --all` for the sequence and `git show <commit>` for a change.
 
