@@ -1,0 +1,241 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.01in,top=.91in,bottom=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,booktabs}
+\definecolor{ink}{HTML}{18374D}
+\definecolor{greenwire}{HTML}{00725B}
+\definecolor{rust}{HTML}{B0410F}
+\definecolor{violetwire}{HTML}{6937A3}
+\usepackage[colorlinks=true,urlcolor=greenwire,citecolor=greenwire,linkcolor=greenwire,
+ pdftitle={One shortcut beats rewiring. Three recover full access.},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\toedge}{\!\to\!}
+\newtheorem{theorem}{Theorem}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+{\small\color{greenwire}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 39}}
+\par\vspace{7pt}
+{\LARGE\bfseries\color{ink} One shortcut beats rewiring.\\[3pt] Three recover full access.}\par
+{\small Six processors, two communication rounds \hfill 30 December 2026}
+
+\textbf{Result.} A controller in the earlier six-site problem \cite{previous}
+could profitably change three connections after calibration. Just one extra
+wire installed before calibration beats that controller if the wire is free.
+Recovering the risk attainable with every current input visible takes all
+three extra wires. We optimize over all starting permutations, including
+short cycles, and allow the extra wires to cooperate. The distinction is
+important when deciding what a fixed learner should have been given in the
+first place.
+
+\heading{1. An explicit competitor}
+Number the sites from 0 through 5. Start with the directed cycle in numerical
+order, returning to 0. Add the first $s$ of
+$1\toedge4,\ 3\toedge0,\ 5\toedge2$. The table shows the minimum expected
+total cost over all fixed layouts at the stated free spare budget. All costs
+include the same three calibration readings. The editable benchmark has
+one input and one output per processor and costs $2355/448$.
+
+\begin{center}
+\begin{tabular}{@{}r r r r r@{}}
+\toprule
+Spares & Labeled designs & Minimizers & Fixed bill & Editable minus fixed\\
+\midrule
+0 & 720 & 2 & $1293/224$ & $-33/64$\\
+1 & 21,600 & 6 & $519/112$ & $279/448$\\
+2 & 313,200 & 6 & $783/224$ & $789/448$\\
+3 & 2,923,200 & 2 & $33/14$ & $1299/448$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\begin{minipage}[c]{.51\linewidth}
+\centering
+\renewcommand{\arraystretch}{1.18}
+\input{delivery.tex}
+\end{minipage}\hfill
+\begin{minipage}[c]{.46\linewidth}
+\small
+\textbf{Figure 1.} First budget at which a needed sign at source $a$
+can reach receiver $i$ in the displayed layouts. A dash marks a pair
+unused by either target. The first shortcut serves three pairs,
+$1\toedge4$ directly, $0\toedge4$ via 1 and $1\toedge5$ via 4.
+\end{minipage}
+
+\medskip
+Each spare supplies a new directed connection with its own sending and
+receiving ports. Spares may share endpoints. They are permanently usable
+along with the base, which must be a permutation. Existing sensors and
+output identities cannot be moved. The comparison prices the extra
+capacity explicitly in Section 4.
+
+\newpage
+\heading{2. From a prediction problem to weighted pairs}
+Group the sites into $b=3$ blocks $(E_j,O_j)=(2j,2j+1)$ indexed modulo
+$b$. Both target cycles go from $E_j$ to $O_j$. From $O_j$ cycle zero
+continues to $E_{j+1}$, cycle one to $E_{j-1}$. A persistent fair bit $S$
+selects one cycle. In each of four requests, the sites receive independent
+fresh fair signs $X_a$, independent of the bit and its calibration log.
+At site $i$ predict the average of the two signs preceding $i$ on cycle $S$.
+Sum squared errors over all 24 outputs. No labels arrive during service.
+
+The fixed designer chooses the whole graph before the log. Three independent
+measurements of $S$ each flip with probability $1/4$ and cost $1/16$.
+All sites know the log. Write $p=\Pr(S=1\mid\text{log})$. For $k$ readings
+equal to one, the likelihoods are proportional to $3^{3-k}$ and $3^k$.
+Thus for $k=0,1,2,3$ the posterior values are $(1,7,21,27)/28$ and
+the count probabilities are $(7,9,9,7)/32$. Consequently
+\[
+ w=\E[p^2]=\E[(1-p)^2]=85/224,\qquad \E[p(1-p)]=27/224 .
+\]
+
+\textbf{Realizable decoder.}
+A message crosses one arc per synchronous round. In round one send the
+local sign with its source label to all outgoing neighbors. In round two
+forward the union of the labeled signs seen so far. Deduplicate by source.
+A site can now see every sign within two directed hops. Induction over the
+rounds excludes any other fresh information, even for nonlinear functions,
+memory and independent randomization. Messages and computation are free.
+There is no global store. Earlier requests give no information about $S$.
+
+Let $U_s(i)$ be the two predecessors under cycle $s$. The predictor sums
+the following terms over visible sources, treating missing signs as zero,
+\[
+ \frac{X_a}{2}\big[(1-p)\mathbf 1_{\{a\in U_0(i)\}}+
+                             p\mathbf 1_{\{a\in U_1(i)\}}\big].
+\]
+This is the conditional mean, since unobserved signs are centered and
+independent. It minimizes squared error. A source used under both cycles
+forms a \emph{common} pair with its receiver. A pair used under only one
+cycle is \emph{private}. Full access still leaves uncertainty about $S$.
+The difference of the two candidate targets has second moment $1$ at
+each even site and $1/2$ at each odd site. Full-access cost is therefore
+$R=3/16+18\E[p(1-p)]=33/14$.
+
+By conditional orthogonality the excess cost is the expected squared
+difference between the two predictors. Cross terms vanish by independence.
+Across four requests each missing common pair costs $4/4=1$, each missing
+private pair costs $w$. For missing counts $m_c,m_p$ the exact bill is
+\[
+                         R+m_c+w m_p.                         \tag{1}
+\]
+
+\newpage
+\heading{3. Why two shortcuts cannot do better together}
+The following argument also applies to $b\ge3$ blocks of size two, the same
+two-hop deadline and four requests. In this analytical extension let the
+posterior have any law symmetric about $1/2$, with service inputs independent
+of $(S,\text{log})$. Use the corresponding full-access bill $R$ and
+$w=\E[p^2]\le1/2$. Equation (1) still holds. The extension was not part of
+the frozen six-site computation.
+
+\begin{theorem}
+For $0\le s\le2$, the minimum fixed bill with at most $s$ free spares is
+\[
+                        R+3(b-s)w .                          \tag{2}
+\]
+For $s=b$ it is $R$. In particular this covers all four six-site budgets.
+\end{theorem}
+
+\begin{proof}
+The useful ordered pairs, in source-to-receiver order, are
+\[
+  E_j\to O_j,\qquad
+  E_j\to E_{j\pm1},\qquad
+  O_j\to E_{j\pm1},\qquad
+  O_j\to O_{j\pm1}.
+\]
+Only the first type is common. There are $7b$ useful pairs.
+Cycle zero delivers all $b$ common and $3b$ private pairs. Each added
+opposite jump $O_j\to E_{j-1}$ also delivers
+$E_j\to E_{j-1}$ and $O_j\to O_{j-1}$. These triples are disjoint
+and no two added jumps compose. This proves attainability.
+
+There are $4b$ walks of length one or two using only base arcs.
+Each spare accounts for at most three additional pairs from walks using
+exactly one spare, since it can stand alone, follow its tail's base input
+or precede its head's base output. These counts prove the lower bound
+for $s=0,1$ by charging at least $w$ for every missed useful pair.
+
+For two spares, walks using both contribute at most one further useful
+pair. If both orders compose, both return to their start. Repeating one
+spare requires a loop and is also useless. Thus at most $4b+7$ useful
+pairs can be delivered. To improve on (2) would require all $4b+7$.
+Even then one missed common pair would cost, together with the remaining
+misses, at least
+$1+(3b-8)w\ge(3b-6)w$ because $2w\le1$.
+
+Consequently all common pairs must be delivered, and every counted walk
+must be useful. Every $E_j\to O_j$ must be a direct arc. Otherwise its
+first useful step would go to a different even site, from which no useful
+arc leads to $O_j$. Now any even-to-even arc could be followed by a
+common arc, producing a useless even-to-wrong-odd walk. Similarly any
+odd-to-odd arc could follow a common arc and be useless. Thus every
+even site can only send to its own odd site. The base already uses those
+arcs, so both spares must go from odd to even. They cannot compose, a
+contradiction.
+\end{proof}
+
+\newpage
+\heading{4. When is the spare worth its price?}
+The earlier result \cite{previous} optimized the editable permutation,
+including the initial choice. Its policy starts on cycle zero and replaces
+the three jumps only for three positive readings. On that event the gain
+per jump before payment is $3(2p-1)=39/14$. Hence the saving relative
+to zero spares is $(7/32)\,3(39/14-2)=33/64$, including the edit cost.
+The expected charge is $21/16$. This is a comparison with the original
+editable design, without spares on the editable side.
+
+Let $u\ge0$ be the price per installed spare for the horizon. Equation (2)
+gives the bill for exactly $s$ spares as
+\[
+                 C_s(u)=1293/224+s(u-255/224).
+\]
+For an allowed cap $j$, choose $s=j$ below $255/224$, zero above it,
+and any $0\le s\le j$ at equality. Thus one and two spares are never
+uniquely cheapest when all three are allowed. The least budget sufficient
+to match or beat editing is a different question.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Installation price & Least sufficient budget\\
+\midrule
+$0\le u\le 279/448$ & 1\\
+$279/448<u\le 789/896$ & 2\\
+$789/896<u\le 433/448$ & 3\\
+$u>433/448$ & None\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each finite right endpoint is a tie for the indicated budget. At $u=1$
+even the full fixed union loses. Any claim about a real device would need
+its installation, bandwidth, computation and replacement prices.
+
+\textbf{Exact checks.}
+For each $s$, we enumerated $720\binom{30}{s}$ labeled designs, allowing
+self-loops. A design remembers its base. No off-cycle design improved on
+the indicated subsets. We sealed all predictions for all 16 minimizing
+designs and the earlier edit controller before the direct scoring pass.
+Each was checked on both states, eight logs and 64 input vectors. Multiplying
+the resulting one-request expected loss by four counts the same law on
+every request. Calibration and replacement charges are added once. All
+bills matched exactly. This is a synthetic calculation on a released law.
+
+\textbf{Closest results.}
+Figiel et al.\ \cite{spider} add a perfect matching to a given infrastructure
+and minimize weighted mean distance. Grigorescu et al.\ \cite{directed}
+require a path within budget for each directed demand. Here missed pairs
+have posterior-dependent penalties, and both base and shortcuts are chosen.
+We claim the specific bound (2), with no general network optimality claim.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{previous} ING discovery. \href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/336f8df40f92d8c2ca16779669dc7c3f05b2e1f9/research/adaptive_growth/24-discovery/note.pdf}{The price of changing a recurrent communication graph}. Theorem 1 and Sections 4--5, 2026.
+\bibitem{spider} A. Figiel et al. \href{https://arxiv.org/pdf/2411.11426}{SpiderDAN: Matching Augmentation in Demand-Aware Networks}. Section 2 and Theorem 3.1.
+\bibitem{directed} E. Grigorescu, N. Kumar and Y.-S. Lin. \href{https://arxiv.org/pdf/2404.05172}{Directed Buy-at-Bulk Spanners}. Definition 1.2.
+\end{thebibliography}
+\endgroup
+\end{document}
