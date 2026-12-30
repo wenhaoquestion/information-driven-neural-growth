@@ -1,0 +1,21 @@
+# Noisy measurements for one edit
+
+[Issue #91](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/91) · [Original columns](../67-formal/PROTOCOL.md) · [Scoring and timing](../79-formal/PROTOCOL.md)
+
+## Frozen comparison
+
+Use the released rows (i,j,b) with d ≥ 3, n = 2^d, margin M = 2n, T = d + nd + n²M and original sum S. Editing is correct at b = 1. A wrong action costs M. Nature fixes a row before the learner's private coins. Up to three batches, no menu limit, free stopping before each batch, then a terminal action. Every batch is committed before any of its answers. Pay one per purchase including all repetitions within or across batches, with independent probability 1/8 of flipping each returned bit. Minimize the maximum over rows of expected purchases plus regret. Randomization may govern all decisions.
+
+The original learner has every address bit, gated bit, complement and tagged probe. The augmented learner additionally has a fixed list of at most 8d nonzero binary parity masks for the outer address and the same list for each inner block. An inner check in block u returns the parity of the indicated bits of j if i = u, otherwise zero, before noise. Outer checks act directly on i. Repeated masks are repeated purchases. No extra check changes S or reads b. Code choice and decoding are free. Resolve equal distances by smaller address, terminal ties by keeping, otherwise prefer stopping then shorter and lexicographically earlier purchases. Declared random guesses may use either action.
+
+Seek quadratic versus linear growth. Compare fair immediate guessing, majority from 2d+1 copies of each ordinary bit, and minimum-distance decoding on up to 8d paid checks per address. For both measurement policies choose the inner block using the outer estimate. Finally take a majority of 2d+1 copies of the first tag-zero probe at the estimated pair. For d = 3 use all seven nonzero masks three times each. Otherwise choose the lexicographically first length-8d list for which the sum over nonzero differences of (sqrt(7)/4) raised to encoded weight is at most 2^(-d). Mask order is increasing integer order with low bit first.
+
+Any original strategy matching the improved order defeats the separation. Any row exceeding a proposed upper bound, use of future replies, unpaid repetition, change to S, or lower bound picking the adverse row after the seed invalidates the corresponding argument. Include early guesses and rare expensive paths. Test a lower bound via unqueried outer blocks and nearby high inner addresses whose second-batch reply probabilities are comparable. Kernel-check a decisive likelihood and payment argument in Lean 4.34.1. Report the remaining mathematical steps separately.
+
+## Exact checks and inputs
+
+Expand every d = 3 row and verify its score against the original matrix. Check all gates, mask distances, noise weights, fees and wrong-action costs. Evaluate both fixed policies on every row, with exact binomial counts over all replies to each repeated measurement. Preserve ties, losses against the guess and any failure. Verify a finite instance of the lower-bound arithmetic independently. Use public primary literature, released project evidence and fresh synthetic mathematics alone. No forecast panel or held inputs.
+
+One small public arithmetic question for independent checking follows.
+
+Public arithmetic check. A true row has outer and inner addresses i,j in 0..7 and a bit b. A wrong keep/edit action costs 16. Every paid query costs one, independently flipped with probability 1/8, even repeats. First read each outer bit 7 times and majority-decode i. Next read each inner bit gated to the estimated outer block 7 times (zero before noise on the wrong block), majority-decode j. Lastly buy 7 copies of the probe equal to b at the estimated pair and zero elsewhere. Edit on majority one. Find the exact worst expected fees plus regret and the worst bit. Compare with guessing by a fair coin. Separately check that replacing the address reads by all seven nonzero three-bit parity masks three times each has pairwise distance 12 on an active block and whether 7*(sqrt(7)/4)^12 is less than 1/8. No need to compute exact parity decoding error.
