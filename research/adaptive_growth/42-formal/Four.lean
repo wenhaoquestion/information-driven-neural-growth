@@ -28,7 +28,7 @@ theorem support :
   decide
 
 -- A prefix as long as the budget includes every query affordable with unit fees.
--- Two rows agreeing on it admit a common terminal action if the order succeeds.
+-- Two rows agreeing on it share a feasible terminal action if the order succeeds.
 private theorem common {ws : List Row} {order : List Signal} {k n : Nat} {u v : Row}
     (h : Fixed read fee loss ws order k) (hu : u ∈ ws) (hv : v ∈ ws)
     (le : k ≤ n) (same : ∀ q ∈ order.take n, read q u = read q v) :
