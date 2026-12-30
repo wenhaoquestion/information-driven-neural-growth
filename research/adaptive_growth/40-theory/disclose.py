@@ -9,7 +9,7 @@ L, H = F(5, 8), F(7, 8)
 
 
 def savings(mode, weight):
-    total = 0
+    gains = {}
     for seq in product(range(3), repeat=2):
         def prob(p):
             def one(k):
@@ -18,7 +18,16 @@ def savings(mode, weight):
                 return prod(map(one, seq))/256
             return (p*prod((7, 1, 8)[k] for k in seq)
                     + (1-p)*prod((1, 7, 8)[k] for k in seq))/256
-        total += max(prob(L)-weight*prob(H), 0)
+        key = "".join("+-0"[k] for k in seq)
+        gains[key] = prob(L) - weight*prob(H)
+    buy = {key: gain for key, gain in gains.items() if gain > 0}
+    total = sum(buy.values(), F(0))
+    if weight == F(3, 2):
+        # Missing the same histories in both designs preserves their difference.
+        assert len(gains) == 9 and all(gain != 0 for gain in gains.values())
+        assert buy == {"--": F(17, 512) if mode == "one" else F(191, 8192),
+                       "-0": F(5, 256), "0-": F(5, 256)}
+        assert total == (F(37, 512) if mode == "one" else F(511, 8192))
     return total
 
 

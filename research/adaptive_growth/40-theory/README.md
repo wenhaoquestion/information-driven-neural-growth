@@ -115,10 +115,27 @@ after copy, zero after swap, and regret 6355/6752. The independent
 local likelihood ordering and dual maximization both agreed. The
 check did not cover the other thresholds, proofs or fitted rules.
 
+## December 30, 2026 correction to Section 6
+
+[Review 6564344572](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/49#pullrequestreview-6564344572)
+identified an omitted qualification in the
+[original PDF](https://github.com/wenhaoquestion/information-driven-neural-growth/blob/782df519aa8802e49d432981bf496b532fc10b65/research/adaptive_growth/40-theory/paper.pdf)
+(SHA-256 `5f199ec2aa209f60e81db0f5620e2c66a5382da6db4ff27c28d4a2ba153958d7`).
+At weight 3/2, buying only on `--` is correct within the table of
+two disagreements. In the full experiment `0-` and `-0` also trigger a
+purchase. The original solver included both, but comparing only the
+difference could miss an omission of 5/128 from each total.
+
+Run `python3.12 -B disclose.py` to check all nine ordered pairs, the
+three strictly positive contributions and the normalized savings of
+37/512 and 511/8192. Their difference remains 81/8192. The protocols,
+numerical records and three audit thresholds are unchanged. The table
+below records the corrected PDF hash.
+
 | Artifact | SHA-256 |
 | --- | --- |
 | PROTOCOL.md | `aa46e520043c539ffb13fbbf603af3de4a3c637ddb8f300ec1e1ecfec9ccc120` |
 | results.csv | `9e5c4cda17dc2858ad826dedef4419d36ce4bc32a5fc88eeb81383e20fbaf82a` |
 | EXTENSION.md | `234fef9483c0ab038fd3137ea764afd336cd296dc64951f703bfc135c6b0f677` |
 | disclosure.txt | `e1d365f46fd50e7b8b67a1e2d9374da87704d9f601cec4d00641f6dd070eaabd` |
-| paper.pdf | `5f199ec2aa209f60e81db0f5620e2c66a5382da6db4ff27c28d4a2ba153958d7` |
+| paper.pdf | `98039f39ad815f0e446a9c711e1652a0b42d1604e67ebca2264ac3519655bc23` |
