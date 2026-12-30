@@ -1,0 +1,370 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=0.88in,bottom=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{teal}{HTML}{00665A}
+\definecolor{rust}{HTML}{AF4216}
+\definecolor{blue}{HTML}{4A63BB}
+\definecolor{ink}{HTML}{253949}
+\definecolor{grid}{HTML}{D4DFE5}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={When should a learner probe its own device?}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\plus}[1]{\left[#1\right]_+}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{teal} ADAPTIVE GROWTH \quad / \quad THEORY \quad / \quad 30 DECEMBER 2026}
+
+{\sffamily\LARGE\bfseries When should a learner probe its own device?}
+
+\textbf{Abstract.}
+A learner can calibrate a device twice or spend its budget on
+independent devices. With known probability $\rho$ the calibration
+source persists into service. Otherwise the device draws a fresh
+source from the same unknown population. Against an oracle that knows
+the realized service source, \emph{any} positive retention makes two
+probes uniquely optimal. Yet until $\rho$ reaches $0.49266$, the
+learner always buys the second input. Even at full retention,
+access to that input saves $507/256$ in worst expected regret
+over an optimized one-port learner. A symmetry argument gives
+a common worst population for every design, including lotteries,
+without identifying the population from calibration data.
+
+\section{Three different decisions}
+
+Which device should we measure? Should the learner ever use two
+inputs? Should it wait for evidence before paying to install the
+second one? The answers separate even with only two probes.
+For small positive retention the probes improve prediction solely
+by changing the fit. For stronger retention, two consistent votes
+can make one input sufficient. Conflicting votes still favor two.
+
+\begin{center}
+\input{plot.tex}
+\end{center}
+{\small \textbf{Figure 1.} Left, the three curves by probe count
+allow a purchase after calibration. The one-port learner can spend
+the whole budget and refit too. Right, the value of delaying
+installation when a prepaid competitor can already decide when
+to read. The horizontal scale zooms in on the four thresholds
+of Section 5. Both panels use the exact piecewise quadratics.}
+
+At $\rho=0$ every allocation can attain the unrestricted value
+$20.5$, including taking no samples. At $\rho=1$ the value is
+$10.74328125$. Redraw breaks the link to service at fixed rates.
+The probes still share a source and remain dependent for $0<q<1$.
+At the feasible endpoint $q=1$ the source is deterministic.
+
+\newpage
+\section{What the learner knows and pays}
+
+Nature fixes $p\in\{5/8,7/8\}$ and $q\in[0,1]$ with
+$|p-q|\le1/4$ before private randomization. The learner knows the
+set and $\rho\in[0,1]$. It chooses a lottery over nonnegative
+integer counts $(s,t,k)$ before observing data. Each realization
+spends $s$ units on independent shifted devices, $4t$ on independent
+target devices and $4k$ on probes of the same calibration device.
+Require $s+4t+4k\le8$. These units constrain recruitment alone.
+
+Each observation includes its arm, two independent fair signs $X,Z$
+and a noisy copy $Y$ of one of them. A shifted device chooses $X$
+with probability $p$, a target device with probability $q$. Write
+$C=+1$ for calibration source $X$ and $C=-1$ for $Z$, with
+$\pr(C=+1)=q$. All probes share $C$. With probability $\rho$
+independent of everything else, the service source $S$ equals $C$.
+Otherwise draw it independently with the same probability $q$ of
+$X$. Every observation and request uses fresh signs and an
+independent copy flip of probability $1/8$. The learner sees
+neither source identity, retention event nor population rates.
+
+After calibration, the learner fits and decides whether to install.
+Throughout 64 requests $S$ is fixed. No service labels arrive.
+Choose a single input before the current signs, or install for $1/2$
+and pay $1/32$ for each of 64 second reads. The service bill includes
+actual squared errors plus these charges. Computation, storage,
+fitting and first reads have no further price. Allow randomized
+responses. Average excess bill over all draws, then maximize over
+$(p,q)$. The common oracle sees $S$ and pays the same service prices.
+
+\textbf{Scoring a fit.}
+For conditional mean $v=\E[S\mid\text{evidence}]$ the conditional
+predictors for the separate inputs are $3(1+v)X/8$ and
+$3(1-v)Z/8$. With both, add them. This follows by averaging the
+source and flip. The signs have zero cross moment. Since they
+supply no information about $S$ without labels, these predictors
+minimize total expected squared loss even with memory. Against
+predicting zero, the best single and double net savings are
+\[
+ K(v)=9(1+|v|)^2,\qquad B(v)=18(1+v^2)-5/2,\qquad
+ G(v)=\max\{K(v),B(v)\}.
+\]
+For a branch $F$ fitted at $v$ the actual expected saving at
+source $S$ is $F(v)+F'(v)(S-v)$ by expanding squared error.
+Use the selected branch slope at ties. Average the two single
+slopes at zero by a fair coin. The oracle needs one input,
+predicts $3/4$ times it and pays $28$, saving $36$.
+Thus expected regret equals 36 less the actual expected saving,
+including errors on the right architecture.
+
+We compare unrestricted sampling and purchase to (i) a ban on
+probing the device, leaving purchase flexible, and (ii) a one-port
+limit with unrestricted sampling. Both keep the same oracle.
+A separate timing control commits to installation or decline
+before the audits and may still choose its reads afterward.
+
+\newpage
+\section{Why the fair mix is a worst case}
+
+The drift set contains $(p,q)=(5/8,1/2)$, though it is asymmetric
+around that point. At fixed rates, independent devices convey
+nothing about $C$ or $S$. This gives a lower bound at the fair
+mix. It does not yet show that ignoring those devices is safe
+everywhere else. The following calculation supplies that step.
+
+\begin{lemma}
+Let $C,S$ have the retention law above and the feasible set include
+$q=1/2$. Let $o$ come from a fixed finite channel given $C$,
+conditionally independent of retention and redraw. Suppose swapping
+the two sources permutes the output likelihoods accordingly. Under the fair mix
+write $M=\E_0[C\mid o]$ for the posterior sign mean given outcome
+$o$ and $\E_0$ for fair-mix expectation. Suppose a fixed menu gives
+an even convex optimal saving $F(v)$ at mean $v$ and admits an
+optimal response earning $F(v)+b(v)(S-v)$ with $b$ an odd
+subgradient. Let the oracle saving be constant. The rule using
+$v=\rho M$ earns at $a=2q-1$
+\[
+ \E_0 F(\rho M)+(1-\rho)a^2\,\E_0[M b(\rho M)] . \tag{1}
+\]
+Consequently its worst regret equals the fair-mix optimum, even
+against competitors using independent observations of the populations.
+\end{lemma}
+
+\begin{proof}
+Let $P_0(o)$ be the average of the two source likelihoods. Omit
+null outcomes. Their half-difference is $P_0(o)M(o)$. Therefore
+\[
+ \begin{aligned}
+ \pr_a(o)&=P_0(o)(1+aM),\\
+ \E_a[S\,\mathbf 1_o]&=P_0(o)\{\rho(M+a)+(1-\rho)a(1+aM)\}.
+ \end{aligned}
+\]
+The second line splits retention from redraw. In the saving, the
+intercept $F(\rho M)-\rho M b(\rho M)$ is even and the slope is
+odd. Summing the two lines against these functions cancels all
+odd terms under $P_0$ and gives (1). Convexity and evenness
+imply $M b(\rho M)\ge0$ since $b(0)=0$.
+
+At $a=0$, $v=\rho M$ is the true conditional mean. Auxiliary
+observations independent of $(C,S,o)$ at these fixed rates cannot
+improve the optimum. Thus every rule has at least this much
+worst regret, and (1) shows attainment. The learner can compute
+$M$ from the experiment alone without knowing $q$.
+\end{proof}
+
+Conditioning on a precommitted design draw preserves the argument.
+When every design uses the same witness state, the optimal regret
+of any given lottery is \emph{exactly} the weighted average of
+its fixed-design values. The common witness is crucial since in
+general maximization over states need not commute with averaging.
+
+For the menus below, informative probes and $0<\rho<1$ make the
+correction strictly positive when $q\ne1/2$. Each branch has
+a strictly positive slope at a positive fitted mean where that
+branch wins. At full retention the correction vanishes for all
+$q$. Thus the worst state moves from an interior witness to a
+tie across the entire feasible set for the displayed rule.
+
+\newpage
+\section{The sampling design and the port}
+
+On disagreement record $+$ when $Y=X$ and $-$ otherwise. Record
+$0$ for an agreement. Given $C=+1$ their probabilities are
+$(7,1,8)/16$, with the first two swapped for $C=-1$. Within each
+vote the other detail has the same conditional law for both
+sources. Thus if $d$ is the number of $+$ votes minus the number
+of $-$ votes, the fair-mix likelihood ratio is $7^d$ and
+$M_k=(7^d-1)/(7^d+1)$ for $k$ probes. Averaging products of the
+source likelihoods gives
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Magnitude $|M_k|$ & $0$ & $3/4$ & $24/25$\\
+\midrule
+No probes & 1 & 0 & 0\\
+One probe & $1/2$ & $1/2$ & 0\\
+Two probes & $39/128$ & $1/2$ & $25/128$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example the last row's first cell is $1/4+2(7/16)(1/16)$.
+Each magnitude is invariant to swapping the two sources, so its
+probability is the same at every $q$. The signed distribution can
+change. At $\rho=1/2$ and $q=1/2$, two $+$ votes have probability
+$25/256$ and give $\pr(C=+1\mid++)=49/50$, hence
+$\pr(S=+1\mid++)=37/50$. Two fresh devices would give $1/16$
+for the pair.
+
+\begin{theorem}
+For $F=G$ or $K$ the fixed-count minimax value is
+$V_k(F)=36-\E_0 F(\rho M_k)$. At $\rho=0$ every affordable
+count lottery is optimal. For every $\rho>0$ the unique optimal
+allocation is $(0,0,2)$ for both menus. Every lottery excluding
+probes can attain $V_0(G)=41/2$. For the optimal unrestricted
+and one-port rules, writing $[x]_+=\max(x,0)$, the gap satisfies
+\[
+ V_2(K)-V_2(G)
+ =\E_0\plus{9(1-\rho|M_2|)^2-5/2}
+ \ \ge\ 507/256 . \tag{2}
+\]
+\end{theorem}
+
+\begin{proof}
+Section 2 supplies the lemma's conditions, choosing symmetric
+branches on tied outcomes. From zero to one probe, probability
+$1/2$ moves from zero to $3/4$. From one to two, $25/128$
+moves from zero to $24/25$. Both menus increase strictly with
+positive magnitude, proving strictness for every $\rho>0$.
+With zero retention all fitted means coincide at zero. Apply
+the lottery identity and subtract $K$ from $G$. The mass at
+zero alone contributes $(39/128)(13/2)$ to (2).
+\end{proof}
+
+The gain from allowing probes is at least $(3321/400)\rho^2$,
+obtained by always installing and using
+$\E_0 M_2^2=369/800$. It is exact until the first purchase switch.
+
+\newpage
+\section{Installing early, reading late}
+
+Let $m=|M_k|$. The gross saving from reading both instead of
+the better single sign is $L=9(1-\rho m)^2$. If installation
+follows the data, buy when $L>5/2$. At equality both choices
+are optimal at the fair mix. We keep one, choosing $X$ for
+positive $M_k$ and $Z$ for negative $M_k$. When the single
+fits tie we use a fair coin.
+
+Now let the learner commit to installation jointly with its
+counts, retaining full freedom to refit. If it installs, mandatory
+reads give $B$. With optional reads its saving function is
+$I=\max(B,K-1/2)$. Indeed, the expected reduction in error
+from the other input is its squared coefficient, independent of
+the first sign's value. No labels arrive, so after paying the
+installation fee it suffices to compare $L$ with $2$, the price
+of all second reads. Skip at equality. If installation can wait,
+optional and mandatory menus tie since $\max(I,K)=G$.
+
+For either prepaid menu, installing beats declining at every
+$k$ under the common witness. The expected advantage even
+with mandatory reads is at least
+$9\pr_0(M_k=0)-5/2\ge31/128$.
+Both $I$ and $B$ satisfy the lemma and increase strictly in
+magnitude. Hence the best early learner installs for sure and
+uses the same optimal counts, even allowing joint lotteries.
+Against optional prepaid use, the saving from waiting is
+\[
+ V_2(I)-V_2(G)
+ =\E_0\min\{1/2,\plus{5/2-L}\}. \tag{3}
+\]
+For each nonzero magnitude, crossing a price $c$ occurs at
+$\rho_c(m)=(1-\sqrt c/3)/m$. Each listed interval has width
+$10^{-12}$. The exact expression fixes the tie.
+\begin{center}
+\small
+\begin{tabular}{@{}clcll@{}}
+\toprule
+Fig. 1 & Decision & $m$ & Lower & Upper\\
+\midrule
+1 & Decline late & $24/25$ & .492660128442 & .492660128443\\
+2 & Skip if prepaid & $24/25$ & .550620290842 & .550620290843\\
+3 & Decline late & $3/4$ & .630604964407 & .630604964408\\
+4 & Skip if prepaid & $3/4$ & .704793972278 & .704793972279\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are all interior branch changes. At a threshold a symmetric
+mixture of the tied actions also attains the value. Waiting helps
+strictly only above threshold 1. Its saving plateaus at $25/256$
+between 2 and 3 and at $89/256$ from 4 onward. With the stated
+tie rule the probability of purchase drops from 1 to $103/128$
+at 1 and to $39/128$ at 3. From 3 onward (2) attains its
+lower bound. Perfect retention cannot substitute for an input
+when the measurements themselves are inconclusive.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$\rho$ & Late & One port & Prepaid, all reads & Prepaid, optional\\
+\midrule
+0 & 20.5000 & 27.0000 & 20.5000 & 20.5000\\
+$1/4$ & 19.9811 & 24.2093 & 19.9811 & 19.9811\\
+$1/2$ & 18.4114 & 20.8997 & 18.4244 & 18.4244\\
+$3/4$ & 15.0907 & 17.0712 & 15.8298 & 15.4384\\
+1 & 10.7433 & 12.7238 & 12.1975 & 11.0909\\
+\bottomrule
+\end{tabular}
+
+Worst expected excess bills, rounded to four decimals. Sampling
+is optimized in every column. The no-probe value stays at $20.5$.
+\end{center}
+
+\newpage
+\section{Which comparison changed?}
+
+For a rule using no device probes, the
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/72}{previous population oracle}
+earned $G(2q-1)$. At each fixed state the new regret is therefore
+the old regret plus $36-G(2q-1)$. This increment is $20.5$ at
+the fair mix and zero at $q=1$. Adding it \emph{after} maximizing
+would be invalid. The old rule's unique sampling optimum disappears
+even when $\rho=0$. Independent audits can still help at particular
+states. Under the new benchmark no improvement at those states
+can lower the irreducible fair-mix risk. The
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/49}{earlier repeat study}
+also used a different service device.
+
+\textbf{Closest results.}
+\href{https://arxiv.org/pdf/1812.09514\#page=4}{Prus, \emph{Optimal
+Designs for Prediction in Two Treatment Groups Random Coefficient
+Regression Models}}, Section 4.2, Theorems 4--5, evaluates
+approximate group allocations by the trace or log determinant of
+the prediction error matrix for individual effects. Here the design
+can instead allocate repeated measurements to one future individual,
+with a discrete action and a worst-case bill.
+\href{https://arxiv.org/pdf/2510.23434\#page=19}{Epanomeritakis and
+Viviano, \emph{Learning What to Learn}}, Theorem 1 and Appendix A.1,
+profile a linear estimator's proportional regret into worst variance
+and sensitivity ratios. Our additive oracle loss and latent source
+give a different reduction. The fair-mix witness follows from (1)
+without a linear estimator restriction or a variance bound.
+
+\href{https://arxiv.org/pdf/1809.05073\#page=3}{Goela and Raginsky,
+\emph{Channel Polarization through the Lens of Blackwell Measures}},
+Definitions 3--4 and Sections III--IV, describe a binary experiment
+through its uniform-prior posterior distribution and functionals
+thereof. Our $M$ is the centered and rescaled posterior. This
+representation and the convexity of optimized payoffs are standard.
+Equation (1) gives the additional correction for an unobserved
+redraw from the same unknown mix. Symmetry alone would only cancel
+the odd terms. The sign of the remaining term proves minimaxity.
+For another benchmark distinction, \href{https://people.lids.mit.edu/yp/homepage/data/2021_embayes.pdf\#page=3}{Polyanskiy and Wu,
+\emph{Sharp Regret Bounds for Empirical Bayes and Compound Decision
+Problems}}, Section 1.1, use an oracle with prior knowledge in the
+empirical Bayes comparison. The source oracle here can remove even
+the remaining within-population uncertainty about which sign to read.
+
+\textbf{Scope and verification.}
+The independent calculation in \code{verify.py} reconstructs raw
+histories, predictors and squared losses for 22 allocations and
+checks the coefficients and switch brackets. The proof covers
+continuous rates. The reduction assumes a feasible fair mix, symmetric
+probes, independent redraw, known retention and no service feedback.
+It concerns the timing and use of a paid input under these prices.
+A benefit for unrestricted network growth does not follow.
+
+\end{document}
