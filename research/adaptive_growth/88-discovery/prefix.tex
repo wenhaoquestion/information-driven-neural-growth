@@ -1,0 +1,441 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.88in,bottom=.93in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\definecolor{ink}{HTML}{173552}
+\definecolor{teal}{HTML}{006759}
+\definecolor{rust}{HTML}{AA491D}
+\usepackage[colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal,
+ pdftitle={When shorter messages erase the value of rewiring},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{ink}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\full}{\textsc{Full}}
+\newcommand{\tail}{\textsc{Tail}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+{\small\color{teal}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 88}}
+\par\vspace{5pt}
+{\LARGE\bfseries\color{ink}When shorter messages erase the value of rewiring}\par
+{\small Six sites, two rounds, one change of tariff \hfill 30 December 2026}
+
+A fixed circuit can use six bits of local memory per site to agree on which
+updates deserve short words. This removes the benefit of changing
+connections in a problem where an extra bit reserved in advance and
+an extra bit actually sent have the same unit price. The conclusion
+holds even against an editable circuit with arbitrary causal coding.
+
+\sub{Theorem}
+At $u=1/40$ per transmitted bit after the first in each word, the
+minimum expected bills of fixed and optionally editable wiring satisfy
+\[
+ \frac{4251022673}{871628800}\ \le\ F=E\ \le\
+ \frac{355707}{71680} \qquad (4.87710\ \text{to}\ 4.96244,\ \text{outward}).
+\]
+With prepaid widths the earlier bound \cite{old} gives
+$F_{\rm pre}-E_{\rm pre}\ge 274190341/56000000000>0.00489$.
+The equality above is exact. The common bill is still unknown.
+
+Only one calibration outcome makes a wire change competitive. In
+that case the fixed circuit can deliver every useful sample for
+$135/8$ expected extra bits, the minimum at full accuracy. It can do
+better on cost by skipping nine weak updates at the last deadline.
+
+\begin{center}
+\begin{tikzpicture}[x=9.3cm,y=.55cm,font=\small]
+\foreach \y/\labeltext/\v/\txt/\c in {
+3/Prepaid full/.9/.9000/rust,
+2/Prepaid partial/.67625558/.6763/rust,
+1/Prefix full/.421875/.4219/teal,
+0/Prefix partial/.3422712/.3423/teal}{
+\node[anchor=east,ink] at (-.01,\y) {\labeltext};
+\fill[\c!84] (0,\y-.29) rectangle (\v,\y+.29);
+\node[anchor=east,ink] at (1.045,\y) {0\txt};}
+\draw[thick,dashed,ink] (.42337,-.55)--(.42337,3.6);
+\node[above,ink] at (.42337,3.58) {Budget before editing wins \quad 0.4234};
+\end{tikzpicture}
+
+{\small Charges plus added error above the unlimited retention bill on log 111.
+\\The partial programs skip the weak updates. Bars show feasible programs.}
+\end{center}
+
+\sub{Experiment}
+A fair hidden bit chooses cyclic order $G_0=(0,1,2,3,4,5)$ or
+$G_1=(0,1,4,5,2,3)$. On each of four requests $t=0,1,2,3$, every
+site predicts the mean of the two preceding current signs in that
+order. Signs $S_{jt}$ start independent fair $\pm1$. Each subsequently
+copies with probability $r=3/4$, otherwise redraws fairly, independently
+across sites and steps. A sign changes with probability $1/8$.
+Signs are independent of order and calibration.
+
+Choose any permutation before observing three shared readings of the
+hidden bit, independently wrong with probability $1/4$ each. Pay $3/16$
+total. Only the editable class may then replace the permutation once
+at 2 per changed incoming wire. Both may equip any subset of sites
+with one empty six-bit register per site at $1/8$ each for the deployment.
+
+\newpage
+\head{1. The one log that can justify an edit}
+At each request see the local sign, then send twice along the final
+outgoing arc in synchronous rounds. Use the first reception only after
+the first send. Each send requires a nonempty binary word in an
+instantaneous prefix book determined by knowledge already shared
+between the endpoints. Its cost is $u(\ell-1)$ for length $\ell$.
+Predict and update locally after round two. Clear everything else at
+the boundary. Program, log, allocations and clock carry no service
+state. Local work, temporary storage and offline design are free.
+No service feedback, silence, timing signals or extra channels.
+
+Minimize expected total squared error on 24 predictions plus charges.
+Condition on all independent random tapes, including common coins, to
+bound every randomized scheme. Minima exist. For fixed coins there are
+finitely many observation histories. Words at each shared context can
+be relabeled by contracting unused branches, retaining one bit for a
+singleton and simulating the original labels locally. This preserves
+local distinctions with bounded lengths. Memory tables are finite and
+conditional means suffice at the outputs.
+
+\sub{Unlimited messages}
+For $k$ ones, the posterior probability of $G_1$ and the count mass
+are $p_k=(1,7,21,27)_k/28$ and $w_k=(7,9,9,7)_k/32$ by Bayes' rule.
+Let $\alpha_{ij}$ be the posterior probability that $j$ enters target
+$i$. In the final graph let $d_{ij}$ be the least number of boundaries
+needed to get from $j$ to $i$, with at most two forward hops per
+request and waits only at equipped sites. With storage set $A$ the
+conditional means and loss plus storage are \cite{old}
+\begin{align}
+ M_{it}&=\tfrac12\sum_{j:d_{ij}\le t}\alpha_{ij}r^{d_{ij}}S_{j,t-d_{ij}},
+ \nonumber\\
+ W(A)&=12+|A|/8-\tfrac14\sum_{i,j:d_{ij}<4}
+              \alpha_{ij}^2(4-d_{ij})r^{2d_{ij}}. \tag{1}
+\end{align}
+The freshest reachable sign per source suffices by the Markov law.
+Arrival ages are deterministic, so six bits suffice. Independence
+gives (1) by subtracting the mean squares from the zero predictor's
+risk. Every narrower protocol pays the extra squared distance to $M$.
+
+\sub{Enumeration}
+For each final permutation minimize (1) over 64 masks. For each
+initial permutation add edit fees and minimize over final permutations
+per log, then average and add calibration. The lowest unlimited bill
+among the 718 starts outside $G_0,G_1$ is $607077/114688$. Swapping
+blocks $(2,3)$ and $(4,5)$ and complementing readings exchanges the
+two named starts. Here and below conditional bills exclude calibration.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+From $G_0$ & $k=0$ & $k=1$ & $k=2$ & $k=3$\\
+\midrule
+Stay, unlimited & $495/784$ & $63/16$ & $7221/1024$ & $6357/1024$\\
+Require change, unlimited & $943/112$ & $169/16$ & $159/16$ & $5199/784$\\
+Stay, fresh forwarding & $495/784$ & $63/16$ & $135/16$ & $7047/784$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\newpage
+\head{2. A code both endpoints can reconstruct}
+Fresh forwarding sends the local sign and then the first reception,
+each in one bit, with no storage. Predict by mixing the two target
+averages with weights $1-p_k,p_k$, substituting zero for unavailable
+signs. This beats every actual change for $k\le2$. On 111, switching to $G_1$ and using fresh forwarding
+achieves the lower bound $C=5199/784$, including 6 for wiring. This
+editable policy over all logs costs $2355/448<607077/114688$. Hence
+an optimal editable policy starts on a named cycle. If retention on
+111 can match $C$, a fixed circuit can copy optimal retention on
+\emph{every} log, proving equality without solving each encoding problem.
+
+\sub{Full delivery}
+Start on $G_0$ and keep it. For $k=0,1$ use fresh forwarding. For
+$k=2,3$ equip all six sites. Use fresh forwarding at $t=0$. Thereafter
+site $j$ sends the pair $(S_{jt},S_{j-2,t-1})$ in round one and
+each recipient relays its received pair in round two. Indices wrap
+modulo six. Represent signs by bits with minus mapped to zero.
+After request $s=0,1,2$ site $i$ stores these six samples
+\[
+\begin{array}{ccc}
+ S_{i,s}& S_{i-1,s}&S_{i-2,s}\\
+ S_{i-2,s-1}&S_{i-3,s-1}&S_{i-4,s-1}.
+\end{array}
+\]
+The top row comes from the local sign and two receptions. The bottom
+row comes from the older components originated and received, padded
+with zeros at $s=0$. This update is local. All three sites $j,j+1,j+2$
+therefore have $S_{j,t-1}$ and, for $t\ge2$, $S_{j-2,t-2}$ before
+either send. XOR each component with its reference, using zero for
+the missing second reference at $t=1$. Both sends use the same public
+book. Each endpoint inverts the XOR locally.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+XOR pair & 00 & 01 & 10 & 11\\
+\midrule
+Word & 0 & 10 & 110 & 111\\
+Probability at $t=1$ & $7/16$ & $7/16$ & $1/16$ & $1/16$\\
+Probability at $t=2,3$ & $49/64$ & $7/64$ & $7/64$ & $1/64$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The prefix tree charges $11/16$ expected extras per send at $t=1$
+and $23/64$ later. The initial older sign must be introduced. From
+$t=2$ onward the only paid words represent a change in at least one
+component. At $t\ge1$ each site receives current signs one and two steps back
+and previous signs three and four steps back. Use (1), multiplying
+each older sign by $r$ before mixing. At $t=0$ there is no older
+sample and fresh forwarding already attains the unlimited risk.
+
+\sub{The narrow margin}
+The 36 pair sends use $12(11/16+2\cdot23/64)=135/8$ expected extras.
+On 111 this costs
+\[
+    6357/1024+(135/8)/40=6789/1024=C-75/50176 .
+\]
+This proves the tie. Section 4 shows that no code attaining the same
+unlimited prediction accuracy on this log can use fewer expected bits.
+
+\newpage
+\head{3. What is the last update worth?}
+The full code delivers information that also supports the next
+request. At the final deadline some of that information has little
+value. Keep \full{} through $t=2$. At $t=3$ let only even origins
+send the pair. Odd origins send the older component in one bit.
+In round two every site forwards only the older component in one bit.
+Call this variant \tail. It uses the same registers, reference bits
+and two-round deadline.
+
+\begin{center}
+\begin{tikzpicture}[x=3.55cm,y=.96cm,font=\small]
+\foreach \x/\lab in {0/0,1/1,2/2,3/3}{
+\node[ink] at (\x,.75) {Site \lab};}
+\foreach \x in {0,2}{
+\draw[->,thick,teal] (\x+.04,.28)--node[above] {$S_{\x,3}$ and lag} (\x+.95,.28);}
+\draw[->,thick,teal] (1.04,.28)--node[above] {lag} (1.95,.28);
+\foreach \x in {0,1,2}{
+\draw[->,thick,rust] (\x+.04,-.32)--node[above] {relay lag} (\x+.95,-.32);}
+\node[anchor=east,teal] at (-.08,.35) {Round 1};
+\node[anchor=east,rust] at (-.08,-.23) {Round 2};
+\end{tikzpicture}
+
+{\small Four consecutive sites at the last request. Each lag is the previous
+\\sign from two steps behind its origin. The pattern repeats.}
+\end{center}
+
+Only three source-output pairs are common to both target orders.
+They link even sites to the next odd site. Those current signs arrive,
+as do all older components. For the other nine source-output pairs
+in $G_0$ substitute $r$ times the previous sample
+held in the register. Their prediction coefficients are $(1-p)/2$.
+The independent innovations have variance $1-r^2$. Orthogonality
+to the unlimited prediction residual gives a loss increase
+\[
+ \Delta_k=9(1-p_k)^2(1-r^2)/4
+   =\begin{cases}63/1024 & k=2,\\ 9/7168 & k=3.\end{cases}
+\]
+Nine fewer pair sends save $9\cdot23/64$ expected bits, worth
+$207/2560$ at the stipulated price. This beats both loss increases.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Program & Extras & Fee & Bill at $k=2$ & Bill at $k=3$ & Overall bill\\
+\midrule
+\full & $135/8$ & $27/64$ & $7653/1024$ & $6789/1024$ & $71469/14336$\\
+\tail & $873/64$ & $873/2560$ & $19083/2560$ & $117381/17920$ & $355707/71680$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Extras and fees in the table apply to either equipped count. Each
+conditional bill includes $3/4$ for storage and zero for editing.
+The overall column includes calibration. The equipped counts together
+have probability $1/2$, so \tail{} averages $873/128$ extras and
+$873/5120$ in charges on top of 48 mandatory bits.
+
+On 111 the margin below $C$ rises to $10173/125440$. Even if the unit
+price rises to $(C-6357/1024-9/7168)/(873/64)=1765/57036$, retention
+can still match the edit. This is a sufficient price range. We have not located
+the largest price permitting a tie.
+\newpage
+\head{4. A sharp price for full accuracy}
+Fix $G_0$ and $k=2$ or 3. Consider site $j+2$ at $t=1,2,3$. Put
+$X=S_{jt}$ and $U=S_{j-2,t-1}$. When $j$ is equipped, (1) contains
+the following expression in these two signs, with all other terms
+involving different sources,
+\[
+                  T=((1-p)X+prU)/2 .
+\]
+Indeed $j$ is the two-step predecessor in $G_0$, and $j-2$ is the
+two-step predecessor in $G_1$. On the retained graph the latter
+sample travels four hops and must cross the boundary at $j$.
+
+\begin{center}
+\begin{tikzpicture}[x=3.0cm,y=1cm,font=\small]
+\node[ink] at (0,0) {$j-2$};
+\node[ink] at (1,0) {$j$};
+\node[ink] at (2,0) {$j+1$};
+\node[ink] at (3,0) {$j+2$};
+\node[ink] at (4,0) {$j+4$};
+\draw[->,ink] (.2,0)--node[above] {$t-1$}node[below] {two hops} (.87,0);
+\draw[->,thick,teal] (1.11,0)--node[above] {$t$, round 1}node[below] {$L$} (1.78,0);
+\draw[->,thick,teal] (2.2,0)--node[above] {$t$, round 2}node[below] {$K$} (2.78,0);
+\draw[->,ink] (3.2,0)--node[above] {$t+1$}node[below] {two hops} (3.78,0);
+\end{tikzpicture}
+\end{center}
+
+\sub{What can select the two books?}
+Fix the coins, other four sources, and the two source histories
+strictly before $X$ and $U$. All four sign pairs have positive
+conditional probability. The later version of $U$ cannot influence
+either marked send or the current output. The receiver of $L$ has
+seen neither sample when its book is selected. $X$ is new and $U$
+was three steps away on the preceding request. The receiver of $K$
+is one step further away and its first reception was sent simultaneously
+with $L$. Thus neither receiver's pre-send information varies with
+the pair within this conditioning. Each book is fixed, even if other
+features of the code are adaptive.
+
+The deadlines force both $X$ and $U$ through $L$ and $K$ to affect
+the current output. Within the conditioning, $K$ is a function of $L$
+and the output is a function of $K$. The four values of $T$ are distinct.
+Hence matching the all-register unlimited risk requires four distinct
+words on \emph{each} send. Omitting any register loses the relevant
+$U$ at the four-hop deadline and strictly increases risk.
+
+\sub{Expected length}
+A binary tree with four leaves, after removing unary branches, has
+depths $(2,2,2,2)$ or $(1,2,3,3)$. Pair the shortest depths with
+the largest masses \cite{huff}. Conditional masses up to permutation
+are exactly those in Section 2. The resulting lower bounds on extra
+length are $11/16$ and $23/64$. In particular at $t=1$ the two equally
+likely cases where $X$ stays put cannot both have one-bit words.
+
+\sub{Example}
+At $t=2$, site 2 needs the new sign from site 0 and the previous
+sign from site 4. Both must pass through the send from 0 to 1 and
+then from 1 to 2. All three sites already know the preceding
+samples from 0 and 4 under \full. A double change has probability
+$1/64$ and costs two extra bits on each hop. No change has probability
+$49/64$ and costs zero extras.
+
+The 18 paths partition all 36 sends after $t=0$. Summing proves
+the attainable minimum $135/8$ for full accuracy, including arbitrary
+shared randomness. Since \tail{} costs strictly less for both counts,
+\emph{every} optimal retention program there sacrifices some accuracy.
+
+\newpage
+\head{5. A lower bound allowing errors}
+Keep a fixed mask $A$ and charge only paths with $j\in A$. Let
+$\Pi$ be the partition of the four pairs induced by $K$ in the
+conditioning of Section 4. Write $e(\Pi)$ for the minimum conditional
+expected extra length of a prefix word identifying its cell.
+Both sends together cost at least $2ue(\Pi)$. Indeed the first send
+refines this partition. Retain a shortest first word per cell of $K$
+and discard the rest. This is a prefix code for the second cells of
+no greater expected length than the original first send.
+
+Write $D(Y\mid Z)=\E[\V(Y\mid Z)]$ within the conditioning. The
+current squared discrepancy from $M$ is at least $D(T\mid\Pi)$ in
+expectation. When $t<3$ and $j+2\in A$, the output at $j+4,t+1$
+also needs $X$, with coefficient $pr/2$. Its only possible route
+travels four hops through $K$ and waits at $j+2$. A newer sign of
+source $j$ cannot get there. Disclose $U$ and its later samples to
+that future decoder. Given $U$, these later samples are independent
+of $(X,K)$ within the conditioning. The future discrepancy is thus
+at least $D(prX/2\mid \Pi,U)$ in expectation.
+
+\sub{Charging once}
+Choose $a_1=1$ and $a_2,a_3\in[0,1]$. On a path for $j,t$ use
+$b=1-a_{t+1}$ if the future charge applies and $b=0$ otherwise.
+Take the minimum over all 15 partitions, then average over prefixes,
+\[
+ B_{jt}=\E_{\rm past}\min_{\Pi}
+ \left\{2ue(\Pi)+a_tD(T\mid\Pi)+bD(prX/2\mid\Pi,U)\right\}.
+\]
+Only the last preceding sign of each source affects the conditional
+law, with the initial $U$ fair at $t=1$. These preceding signs are
+independent and fair. Lengths for one, two and three cells can be
+taken as $(1),(1,1),(1,2,2)$. Use Section 4 for four.
+
+An output at $i,t$ is charged at most $a_t$ by origin $i-2$ now and
+$1-a_t$ by origin $i-4$ one request earlier. Sends belong to only
+one path. All remaining errors and fees are nonnegative. Thus a valid
+retention lower bound is
+$\min_A\{W(A)+\sum_{j\in A}\sum_{t=1}^3 B_{jt}\}$.
+\begin{center}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Count & $a_2$ & $a_3$ & Lower bound & Feasible bill\\
+\midrule
+2 & $5/16$ & $3/4$ & $322487539/44826624$ & $19083/2560$\\
+3 & $3/8$ & $5/8$ & $297947367/45875200$ & $117381/17920$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A path minimum may exploit a different partition for each disclosed
+history. These choices need not agree across paths or be realizable
+by a single network, which can only lower the bound.
+
+Weights were chosen on a grid of sixteenths. The minimizing masks
+are 27 and 63 respectively, with site zero the low bit. They minimize
+the relaxation only. Fresh forwarding attains the unlimited
+retention minima at counts 0 and 1. Averaging with $w_k$ and adding $3/16$
+proves the interval on page one.
+\newpage
+\head{6. What the tariff changes}
+Prepaid designs reserve a width on each send after calibration and pay
+for unused positions. They may choose their own representations.
+In particular, recode the same pairs by two fixed bits. This needs
+36 extras for \full{} and 27 for \tail. On 111 their costs above
+$6357/1024$ are $36/40$ and $27/40+9/7168$. Both exceed the budget
+$C-6357/1024=21243/50176$ shown on page one.
+
+The two examples alone would leave other prepaid codes open. The
+released lower bounds $D_n$ for a relaxed prepaid count $n$
+\cite{old} give $\min_n(D_n+n/40)=1663440109/250000000>C$ at
+$n=6$. Multiply the margin by $7/32$ for a named start and take
+the smaller of this quantity and $607077/114688-2355/448$ for the
+other starts. This recovers the prepaid guarantee on page one.
+The prefix witness instead puts both endpoints in position to use
+a short word whenever they agree about likely content. It permits
+three-bit words on the same deadline. A physical cap of two bits
+would change this experiment.
+
+\sub{Closest results}
+Kaspi and Merhav \cite{km}, equations (3)--(5), optimize instantaneous
+length given shared decoder state. Their Theorem I reduces a Markov
+source problem with fixed decoder rules to a deterministic encoder
+of current symbol and decoder state. We use the conditional prefix
+calculation on each path. Only part of the state is shared here, and
+a singleton still costs a mandatory bit. Fixing coins suffices for our
+bounds. We do not assume a sender knows the receiver's whole memory.
+Their multiterminal Theorem 5 \cite{multi} gives a scalar description
+for a memoryless pair with one decoder. Here a relay also has its own
+prediction to make and its message can affect a later deadline.
+
+Guang, Yang and Zhang \cite{gyz}, equations (2)--(3), charge the
+maximum expected edge rate over repeated zero-error computation at a
+sink. The distinction between fixed and variable length is established
+there. We retain local distinguishability for exact delivery, then
+price \emph{both} sends with conditional squared errors at two deadlines.
+The resulting change in the value of a wiring option is specific to this
+finite model. No neural training, measured hardware cost or field
+performance is inferred.
+
+\begingroup\small
+\begin{thebibliography}{5}
+\setlength{\itemsep}{1pt}
+\bibitem{old} ING discovery.
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/83756df678655f695bfa9cd8f2bff0d36073464f/research/adaptive_growth/76-discovery/slots.pdf}{When a reserved bit replaces a wire change},
+Sections 2--6, and
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/83756df678655f695bfa9cd8f2bff0d36073464f/research/adaptive_growth/76-discovery/bounds.json}{prepaid bounds}.
+\bibitem{huff} D. A. Huffman.
+\href{https://cs.nyu.edu/~roweis/csc310-2006/extras/huffman_1952_minimum-redundancy-codes.pdf}{A Method for the Construction of Minimum-Redundancy Codes} (1952).
+\bibitem{km} Y. Kaspi and N. Merhav.
+\href{https://arxiv.org/pdf/1108.2881\#page=4}{Structure Theorems for Real-Time Variable Rate Coding With and Without Side Information}, pp.~4--5.
+\bibitem{multi} Y. Kaspi and N. Merhav.
+\href{https://arxiv.org/pdf/1301.0079\#page=23}{Zero-Delay and Causal Single-User and Multi-User Lossy Source Coding with Decoder Side Information}, Section 4.
+\bibitem{gyz} X. Guang, J. Yang and R. Zhang.
+\href{https://arxiv.org/pdf/2509.10775\#page=6}{Uniquely-Decodable Coding for Zero-Error Network Function Computation}, p.~6.
+\end{thebibliography}
+\endgroup
+\end{document}
