@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,101,105}
+\definecolor{rust}{RGB}{168,61,28}
+\definecolor{ink}{RGB}{28,44,58}
+\definecolor{grid}{RGB}{206,215,218}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={A common shock leaves a small price for late capacity}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 004 \hfill #1}\par\smallskip\hrule\medskip}
+\input{exhibit.tex}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 66}
+{\huge\bfseries A common shock leaves a small price\\for late capacity\par}
+\medskip
+
+Should a learner pay for the right to order a second weight after seeing
+a noisy clue about its usefulness? A fixed supply of weights, allocated
+after inspection, can substitute for ordering late. With independent
+installations the per-item value of the option vanishes as the batch
+grows. We change only the dependence between installations.
+
+\sub{Answer.}
+In the two-output model of
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/61}{study 54},
+a shared demand regime leaves a strictly positive limiting value of
+\textbf{0.00000183974 per installation}. This covers less than one
+five-hundredth of the stipulated 0.001 option premium. The two regimes
+differ in their desired capacity by 2.17 slots per hundred installations.
+The cheapest way to absorb the difference is to change which clues
+trigger a structural choice at just two of the 99 possible scores.
+Every inspection decision can stay the same in the limiting construction.
+
+\begin{center}\setlength{\unitlength}{1pt}\batches\end{center}
+{\small\textbf{Figure 1.} Pool cost above unpriced on-demand ordering,
+in thousandths per item. Bars bound the optimum and often appear as one
+mark. Dots mark the first win for a pool reserved before scores and
+regimes. Independent draws give the earlier switch at 24. One regime
+per batch moves it to 30.}
+
+\sub{Why timing matters.}
+Tell the pool the shared regime before reservation and the limiting
+gap disappears. Yet in this example the finite switch stays at 30.
+Disclosure cannot remove the remaining within-regime variation at
+small sizes. We prove the limits by charging different accounting
+prices for the two regimes, then check the finite decision with binomial
+sums. These are expectations under a known law with freely assignable
+weights. There are no hardware measurements or live predictions.
+
+\newpage
+\stamp{EQUAL MARGINALS}
+\head{1 \quad Change the batch, preserve the item}
+A prepaid pool chooses an integer $0\le K\le n$ and pays $c=.200$
+for each of $n+K$ scalar gains, including idle reservations.
+In the primary comparison, only then draw the common regime.
+With probability $1/3$ it is central ($M$), giving independent integer
+scores $i$ uniform on 34 through 66. With probability $2/3$ it is
+outer ($O$), uniform on the complement within 1 through 99.
+Both sides learn the regime and all scores before any inspection.
+In the independent control, draw one such regime per item after
+reservation. In the disclosure control, reveal the common regime before
+reservation, still before scores. Every score has marginal probability
+$(1/3)/33=(2/3)/66=1/99$.
+
+\sub{Rights and charges.}
+Conditional on each score, draw a sign $H$ positive with probability
+$p=i/100$ and an independent standard normal $A$. True gains are $(A,HA)$.
+Either design may buy one clue per item for $.020$, correct about $H$
+with probability $.72$ independently given $H$. Both may use any order
+and stop based on all paid replies. Item randomness is independent
+conditional on the scores. Each installation gets one slot fitting
+$(a,\pm a)$ or two fitting any pair. Commit counts and any relative
+sign before observing any calibration labels. On-demand ordering pays
+$c$ per actual gain, plus a flat premium of $.001$ per installation
+regardless of use. There is no borrowing during fits.
+
+Refit optimally on a single noisy pair at input one. Score mean squared
+error (MSE) across both outputs and 16 new requests with fair sign inputs,
+no feedback and independent unit Gaussian noise on every calibration
+and service label. Charge $.001$ for the one-slot route and $.002$
+for policy and posterior computation on all items including coordination.
+
+\sub{Six plans per score.}
+At prefit probability $r$ of a positive sign, let $V(r)$ be the expected
+squared posterior mean of the positive direction, in half-sum and
+half-difference coordinates. The other direction has energy $V(1-r)$.
+The monotonicity, optimal projection and cell enclosures are from
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/12a37eed1cc6fff0fa0bd1453e17028bc5b352e1/research/adaptive_growth/41-mechanism/paper.pdf#page=2}{study 41, Sections 1 and 4}.
+Since signal and service noise each contribute one, optimal risks are
+\[
+ R_1(r)=2-V(\max(r,1-r)),\qquad R_2(r)=2-V(r)-V(1-r).
+\]
+Use $r=p$ on skip. On inspection set $t=.28+.44p$,
+$r_+=.72p/t$ and $r_-=.28p/(1-t)$ with probabilities $t,1-t$.
+A plan skips with one count or buys with one count per reply.
+Write $(d,f)$ for its probability of using a spare and expected bill
+including all charges except that spare and the premium.
+At price $u$ it costs $f+ud$. A paid spare always saves
+$.001+V(\min(r,1-r))>0$, so a pool may fill all slots.
+
+\newpage
+\stamp{THE GENERAL TEST}
+\head{2 \quad Which uncertainty survives pooling?}
+For regime $g$, average over its score law. Let $J_g(u)$ be the
+average of the smallest $f+ud$ at each score. Write $D_g(u)$ for
+the interval of mean spare rates attained by the minimizing plans,
+including random mixtures on ties. The unpriced on-demand bill is
+$J=\sum_g w_gJ_g(c)$, with regime probabilities $w_g$.
+Here unpriced omits only the option premium.
+
+\sub{Proposition.}
+For any finite set of positive-probability regimes with conditionally
+independent, identically distributed items and the above finite menus,
+let $F_g(k)$ be the minimum average $f$ among mixtures of plans given
+each score with mean spare rate exactly $k$. The limiting pool bill
+when reserving before the common regime is
+\[
+       \min_{0\le k\le1}\left\{ck+\sum_g w_g F_g(k)\right\}.               \tag{1}
+\]
+It equals $J$ exactly when $\bigcap_g D_g(c)$ is nonempty.
+A pool informed before reservation, or an independent regime per item,
+has limiting bill $J$.
+
+\emph{Proof.}
+Fix a reservation, regime and one item's score. Condition also on
+all public scores, private coins and other items' potential answers.
+An adaptive strategy must either skip this item or buy without
+knowing its reply. In the latter case later choices, including what
+to inspect next, induce a count for each possible reply. Conditional
+independence and the calibration deadline make the six plans sufficient.
+Averaging gives a mixture at each score. Thus neither coordinated
+purchase nor randomization can lower the on-demand bill. With $K$
+prepaid, use all slots, so each regime has mean spare rate $K/n$.
+This proves the lower bound in (1) even for randomized reservations.
+
+Conversely choose $K$ nearest $nk$ and independently implement an
+optimal mixture conditional on regime and score. With $T$ provisional
+spares, $\E T=nk$ and $\operatorname{Var}(T)=nk(1-k)$ given the regime.
+Before calibration correct $|T-K|$ counts using the observed posteriors.
+The cost per correction excluding capacity is bounded by one, since
+$V\le2/3$ by the fully revealed sign risk. Expected excess per item is
+at most $(\sqrt{nk(1-k)}+1)/n$, including rounding. This proves
+attainment in the limit. The finite mixtures form compact polytopes,
+so minima exist. Each term $ck+F_g(k)$ is at least $J_g(c)$ and
+equality is equivalent to $k\in D_g(c)$. This proves the intersection
+test. Disclosure allows a different minimizer per regime. Independent
+draws instead give a single iid mixture law to which the construction
+applies directly. \hfill$\square$
+
+\sub{A lower bound without solving (1).}
+Any prices $u_g$ with $\sum_g w_g u_g=c$ yield a bound
+$\sum_g w_g J_g(u_g)$ for every advance pool. The average charge
+for $K$ spares is unchanged. Optimizing each item freely at its
+regime price can only lower the bill.
+\newpage
+\stamp{LIMITING COST}
+\head{3 \quad Two scores absorb the entire mismatch}
+\sub{Theorem 1.}
+The optimal limiting spare fraction before the common regime is
+$o=3057/27500$. Put $m=548/4125$ and
+$\delta=.001+V(217/559)-c$. Then the optimal excess over $J$ is
+\[
+                 \Delta_\infty=\frac{(m-o)\delta}{3}
+                         \simeq 0.000001839738614.                       \tag{2}
+\]
+\emph{Proof.}
+At $c$, comparison of all six plans gives inspection exactly at
+scores 25 through 75, using two slots only on positive replies at
+25--38 or negative replies at 62--75. Otherwise one slot suffices.
+By reflection the central and outer demands are respectively
+\[
+  \tfrac{2}{33}\sum_{i=34}^{38} (.28+.0044i)=m,\qquad
+  \tfrac{2}{66}\sum_{i=25}^{33} (.28+.0044i)=o.
+\]
+For a positive reply at 38 the minority probability is $217/559$.
+An extra $\delta\simeq.0002545194561$ per spare makes one
+and two equally good there, and at 62 on negative. Use
+$u_M=c+\delta$, $u_O=c-\delta/2$. The original plans remain optimal
+at these prices (direct check in Section 5). The last bound in
+Section 2 raises the bill by $\delta m/3-\delta o/3$.
+
+To attain this bound keep the outer plans and every inspection.
+In the central regime relinquish a fraction $1789/2236$ of spare
+assignments on the two tied events. Indeed their total mass is
+$2(.4472)/33$, and multiplying by this fraction gives $m-o$.
+Commit a single gain with the likelier sign on those branches.
+The expected rate in both regimes is now $o$, and Section 2 handles
+fluctuations. Since the outer choices are strict at $u_O$, equality
+requires this rate. \hfill$\square$
+
+\begin{center}\setlength{\unitlength}{1pt}\profile\end{center}
+{\small\textbf{Figure 2.} Limiting excess in millionths per installation,
+from the lower convex hulls of the plan costs. The mean on-demand
+fraction $14651/123750$ is suboptimal for advance reservation.}
+
+\newpage
+\stamp{FINITE BATCHES}
+\head{4 \quad Disclosure need not move the switch}
+\sub{Theorem 2.}
+With the $.001$ premium, on demand wins for $n\le29$ and the pool
+wins for $n\ge30$ under either common-regime timing. Independent
+draws restore the switch at 24.
+
+\emph{Proof.}
+Apply the two rankings in
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/12a37eed1cc6fff0fa0bd1453e17028bc5b352e1/research/adaptive_growth/54-mechanism/paper.pdf#page=3}{study 54, Lemmas 1 and 2}
+conditional on each regime. We detail their use because averaging
+before ranking would remove the common shock.
+Reflect scores above 50, so positive is the more surprising reply.
+At a fixed score let $s,b$ be the expected one-slot bills on skip and
+buy, and $x,h,l$ the savings from a paid spare on skip, positive,
+negative respectively. These savings equal $.001+V(\min(r,1-r))$.
+Set $B=\min(s,b)$ and
+\[
+ P=B-\min(s-x,b-th-(1-t)l),\qquad
+ H_*=\max(P,h-(b-B)/t),\qquad L_*=(P-tH_*)/(1-t).
+\]
+Give each item a potential value $Y$ equal to $H_*$ or $L_*$ according
+to its reply, including for skipped items. The first lemma bounds
+expected savings relative to $B$ by the expected top-$K$ sum of $Y$.
+Its comparison conditions on other items' potential replies and
+checks every selection pattern, so it covers adaptive inspection.
+
+For the attainable ranking $Z$, inspect folded scores 31--50 and
+enter their actual savings. Skip 1--9 and enter $x$. Visit 10--30
+in descending $H_*$, inspecting until $K$ observed alternatives
+reach the next index. Assign the best $K$ actual savings including
+skipped items. For analysis only, give the 10--30 group $Z=H_*$ on
+positive and $l$ otherwise. Each inspected positive wins a slot,
+and the expected reduction from replacing $h$ by $H_*$ offsets
+its group's inspection penalty. This is the second lemma. Its ordering
+inequalities hold item by item, independent of regime frequencies.
+
+Within each regime let $v_j$ list the distinct levels of either ranking
+in decreasing order, ending with an extra zero. Expected top-$K$ sum is
+\[
+ \sum_j(v_j-v_{j+1})\E\min(K,\mathrm{Binomial}(n,\Pr[W\ge v_j])),
+ \qquad W=Y\ \text{or}\ Z,                                               \tag{3}
+\]
+by counting selected items above each level. Subtract this sum divided
+by $n$ from $\E B+cK/n$. For sizes 1--29 even the disclosed lower
+bound, minimizing separately before averaging, exceeds $J+.00102841$.
+For sizes 30--59 feasible common reservations cost below $J+.00099482$.
+These finite inequalities use exact binomial expansion. Every larger
+size partitions into groups of 30 and a final 30--59. Sum the prepaid
+reservations and implement within groups. Expected costs add even
+with a shared regime. Independent regimes reproduce the iid law
+and all timing rights of study 54, Theorem 1. \hfill$\square$
+
+\newpage
+\stamp{CHECKS AND SCOPE}
+\head{5 \quad What changes in the bill?}
+\begin{center}\small
+\begin{tabular}{lrrrrr}\toprule
+Design & MSE & Clues & Route & Capacity & Total\\\midrule
+On demand &1.472203185& .010303030& .000881608& .223678384& 1.709066207\\
+Advance pool &1.473643453& .010303030& .000888836& .222232727& 1.709068046\\
+\bottomrule\end{tabular}
+\end{center}
+{\small\textbf{Table 1.} Common regime, limiting cost per item. Both totals
+include $.002$ for computation. Add $.001$ to on demand for the net
+comparison. All reservations are used. The controls attain the first
+row's bill without the premium in the limit.}
+
+The limiting variance of the on-demand spare fraction is
+$2(m-o)^2/9\simeq.0001044961$ with a shared regime and zero under
+independent draws. This between-batch variance persists even
+with advance disclosure. Its price vanishes in that control because
+reservation can move with the regime. Conversely the gap in (2)
+is positive, yet 99.8 percent of the premium remains available as
+a net saving from pooling. Any positive fee below (2) reverses
+the limiting decision for the primary comparison. Exact equality ties.
+
+\sub{Verification.}
+The released variance cells have width $10^{-20}$. Plan intercept
+errors at their midpoints are at most $10^{-20}$, including weighted
+averages over answers. Comparing the six plans at both actual and
+accounting prices in \texttt{audit.py} gives a minimum nonzero separation
+above $.00007025$. The two exact ties at the accounting price follow
+from the definition of $\delta$. The separate calculation in
+\texttt{frontier.py} takes lower convex hulls in $(d,f)$ at each score.
+Within a regime, fill segments by decreasing saving per spare until
+rate $k$ is reached. This is optimal by exchanging equal amounts of
+capacity, since each chain has decreasing marginal savings. Merging
+the regime breakpoints gives Figure 2 and the same optimum.
+The saved asymmetric mixture at 38 and 62 and the symmetric choice
+in Section 3 have identical costs. The direct sum in
+\texttt{boundary.py} verifies the finite inequalities of Section 4.
+Numerical tolerances and source hashes accompany the programs.
+
+\sub{Related work and limits.}
+\href{https://courses.ie.bilkent.edu.tr/ie460/wp-content/uploads/sites/12/2019/02/Eppen-1979-MS.pdf#page=4}{Eppen (1979), p.~500, Eqs.~12--15},
+relates centralized inventory cost to demand covariances.
+\href{https://arxiv.org/pdf/2602.18114#page=8}{Feng, Jiang and Wang (2026 preprint), Lemmas 1--2},
+bound offline reward with an average-capacity program and give
+threshold structure for service. Here it is entire inspection plans
+that enter the average constraint.
+\href{https://arxiv.org/pdf/2410.19011#page=17}{Scully and Doval (2025 revision), Theorem 5.2},
+bound combinatorial selection with optional inspection using surrogate
+costs. In this model a clue can improve a one-slot fit even without
+selection. The new comparison prices the timing of a common reservation
+while preserving the individual score law. It relies on calibrated
+probabilities, a fixed sign deadline and free reassignment within
+a batch. Neither energy cost nor real-world generalization is measured.
+\end{document}
