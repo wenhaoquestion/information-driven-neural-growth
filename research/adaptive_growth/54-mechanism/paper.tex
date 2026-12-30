@@ -1,0 +1,378 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,102,106}
+\definecolor{grid}{RGB}{205,215,218}
+\definecolor{rust}{RGB}{170,63,28}
+\definecolor{ink}{RGB}{30,45,58}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={When a fixed pool beats ordering weights on demand}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\T}{\mathcal T}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 003 \hfill #1}\par\smallskip\hrule\medskip}
+\input{exhibit.tex}
+\begin{document}\color{ink}
+\stamp{MECHANISM \quad / \quad 54}
+{\huge\bfseries When a fixed pool beats\\ordering weights on demand\par}
+\medskip
+
+Each of two outputs needs a gain. The learner can share one gain with a
+fixed relative sign or install a second gain for independent fitting.
+It can pay to learn about the sign before committing. Does this make it
+worth paying extra to order weights after seeing the answers?
+
+\sub{Result.}
+In the Gaussian model of
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/48}{study 41},
+paying 0.200 per gain, access to on-demand ordering at a flat premium
+of 0.001 per installation wins for batches of \textbf{1 through 23}.
+A prepaid pool wins for \textbf{every batch of 24 or more}. At 24 it
+reserves 27 gains before any scores. All are paid for, and every sign
+and assignment is fixed before calibration. The margin is small. A further
+pool charge of just 0.000004 per installation would erase the demonstrated
+win at 24 for our feasible policy.
+
+\begin{center}\setlength{\unitlength}{1pt}\plotgap\end{center}
+{\small\textbf{Figure 1.} Expected excess over on-demand ordering before
+its premium. Left, two feasible policies. Copy repeats on-demand purchases
+and reallocates the pool. Adaptive stops buying once the available slots
+have sufficiently valuable uses. Right, the optimal gap lies between the
+bars' caps. The first adaptive rule left 24 unresolved.
+The refined one clears the premium.}
+
+\sub{What pooling changes.}
+Even with an identical purchase menu, an installation can become worth
+probing because the pool would otherwise leave a gain in a low-value
+assignment. The learner compares clues to opportunities elsewhere in
+the batch. We give a bound for all adaptive inspection policies and an
+implementable rule with the same leading asymptotic cost. The unpriced
+gap stays positive at every finite size and falls as $n^{-1/2}$.
+The comparison assumes independent workloads and freely assignable
+slots. It is a calculation under a known law, with no field trial.
+
+\newpage
+\stamp{MODEL AND INDIVIDUAL DECISIONS}
+\head{1 \quad A price for the second direction}
+A pool commits to $n+K$ slots for $0\le K\le n$ before seeing any of the
+$n$ simultaneous scores. Slots cost $c=.200$ each, idle or active.
+On demand, order only the chosen counts at $c$ plus a flat premium of
+$.001$ per installation before scores. Both designs see all scores, then
+may inspect any subset sequentially, using earlier answers. Each
+inspection costs $.020$. After this phase assign one or two slots to
+each installation and commit any one-slot sign. No borrowing during fits.
+
+\sub{Released law.}
+Independently per installation draw $p$ uniformly on $.01,\ldots,.99$,
+a sign $H$ positive with probability $p$ and an independent
+standard normal $A$. The gains are $(A,HA)$. A single available clue
+equals $H$ with probability $.72$ independently given $H$. After
+ordering, see both gains with independent unit Gaussian noise and fit
+optimally. Two slots store any pair, one stores $(a,\pm a)$ for the
+committed sign. Over 16 requests a fair sign input multiplies the
+gains, with fresh independent unit Gaussian noise on each response.
+Average squared error across responses and outputs. No service feedback.
+Add $.002$ per installation for policy and posterior computation, plus
+$\rho=.001$ for each one-slot sign route. Allocation control is included
+in lookup. These tariffs are common to both designs.
+
+\sub{Conditional bills.}
+Let $r$ be the probability of a positive sign given the score and any
+purchased answer. In sum and difference coordinates (half the sum
+and half the difference), output MSE is the sum of coordinate losses.
+Write $V(r)$ for the expected squared posterior mean of the first
+coordinate after calibration. The other has energy $V(1-r)$. By
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/49654c275540ce9f1ad3cbac985fd06599cb8302/research/adaptive_growth/41-mechanism/paper.pdf#page=2}{study 41, Sections 1 and 4},
+$V$ is increasing. Its released cells enclose both values.
+Squared loss projects the posterior mean onto the chosen subspace.
+The best single direction retains the larger energy, favoring positive
+at a tie. Signal and service noise each contribute one before refitting.
+The one-slot bill excluding inspection, and the saving from an already
+paid second slot, are
+\[
+ A_1(r)=2-V(\max(r,1-r))+c+\rho+.002,\qquad
+ X(r)=V(\min(r,1-r))+\rho.
+\]
+Every $X$ is positive, so one can always fill the pool. Empty slots
+would still be charged. Conditional independence makes other data
+irrelevant for this refit, even if inspection order depends on the batch.
+
+\sub{Notation at one score.}
+By reflection take $p\le.5$. A positive answer has probability
+$t=.72p+.28(1-p)$, leading to $r_h=.72p/t$ versus $r_l=.28p/(1-t)$.
+Set $h=X(r_h)\ge l=X(r_l)$, $x=X(p)$, $s=A_1(p)$ and
+$b=.020+tA_1(r_h)+(1-t)A_1(r_l)$. Let $B=\min(s,b)$ and $e=b-B$.
+Thus $e$ is the excess bill from inspecting if assigned only one slot.
+
+\newpage
+\stamp{ALL-POLICY BOUND}
+\head{2 \quad Give the pool an optimistic ranking}
+Measure savings relative to $B$, before paying for spare slots. Define
+\[
+ P=B-\min\{s-x,\ b-th-(1-t)l\},\qquad
+ H_*=\max\{P,h-e/t\},\qquad L_*=\frac{P-tH_*}{1-t}.
+\]
+The first number compares separately optimized one- and two-slot actions.
+The second charges the excess inspection cost entirely to a high answer
+when worthwhile. Introduce a potential answer even for uninspected
+items. Give it value $Y=H_*$ on high and $L_*$ on low. Thus
+$\E[Y\mid p]=P$. This is a device for bounding achievable savings.
+A policy cannot see unpaid answers.
+
+\sub{Lemma 1.}
+Let $\T_K$ sum the $K$ largest entries and $\bar B=\E B$.
+Every pool with $K$ spares has expected per-installation bill at least
+\[
+       \bar B+\frac{cK-\E\T_K(Y_1,\ldots,Y_n)}{n}.                         \tag{1}
+\]
+On-demand ordering before its premium costs exactly
+$J=\bar B-\E(Y-c)_+$ per installation.
+
+\emph{Proof.}
+Fix all scores, randomization and the other items' potential clues.
+The decision to inspect this item cannot depend on its own unseen answer.
+If skipped, selecting it for a second slot is also independent of that
+answer. Relative to $B$, the expected saving is at most zero without
+selection and at most $P$ with selection. If inspected, the final
+selection can depend on its answer. Selecting neither, both, high only
+or low only saves respectively
+\[
+ -e,\quad th+(1-t)l-e,\quad th-e,\quad (1-t)l-e.
+\]
+The corresponding expected selected $Y$ values are
+$0,P,tH_*,(1-t)L_*$. The first three bounds follow by definition.
+If $H_*>P$, then $L_*\ge l$ by the second bound. Otherwise
+$L_*=P\ge th+(1-t)l-e\ge l-e$, which also suffices.
+Sum, remove the conditioning and bound the selected sum by $\T_K$.
+We may require all $K$ slots to be assigned by positivity of $X$.
+
+On demand this argument bounds net savings by $\E(Y-c)_+$.
+The largest $P$ on the grid is $M\simeq0.144275876<c$.
+When $H_*\le c$, choose the best one-slot action. Otherwise inspect
+and assign two only on high, earning $t(h-c)-e=t(H_*-c)$.
+This attains the bound even against fully coordinated acquisitions.
+\hfill$\square$
+
+\sub{Bills.}
+$\bar B=1.712469771039$, $J=1.709066206738$, and
+$\alpha=\Pr(Y>c)=14651/123750$. The on-demand bill after premium
+is $1.710066206738$. With $K=n$ the optimal pool skips every clue
+and costs $1.818512246113$. With $K=0$ it buys on scores $.31$ through
+$.69$ and pays $\bar B$.
+
+\newpage
+\stamp{A FEASIBLE STOPPING RULE}
+\head{3 \quad Inspect until the pool has better uses}
+The following three cases are exhaustive on the folded score grid.
+Count ties in on-demand ordering favor two, purchase ties favor skipping,
+and equal ranked items use the smaller index. The tests below separate
+all inspection cutoffs that affect the result.
+
+\begin{enumerate}
+\item At $.31$ through $.50$, $b<s$. Inspect regardless of the available
+pool. The clue pays even for one slot. Its realized saving $X$ is now
+available for allocation.
+\item At $.01$ through $.09$, $b>s$ and $H_*=P$. Skip and enter $x$
+among the available savings.
+\item At $.10$ through $.30$, $b>s$ and $H_*>P=x$. Visit these pending
+items by descending $H_*$. Before each, stop if $K$ available savings
+already reach its $H_*$. Otherwise inspect it and add the observed
+$h$ or $l$ to the available savings. Skip all remaining items on stopping.
+\end{enumerate}
+Finally assign the $K$ largest actual savings, counting a skipped
+item at $x$. Signs use the available posterior probabilities. No
+post-calibration reassignment occurs.
+
+\sub{Lemma 2.}
+On the same potential answers construct $Z$ equal to the actual saving
+for cases 1 and 2. For a pending item use $Z=H_*$ on high and $l$ on
+low, even if skipped. The policy's expected bill equals
+\[
+          \bar B+\frac{cK-\E\T_K(Z_1,\ldots,Z_n)}{n}.                     \tag{2}
+\]
+\emph{Proof.}
+For pending items $l<P<H_*<h$ on this grid.
+Every inspected high is selected. When it arrives, fewer than $K$
+available savings reach its index, and all future indices are at most
+its own. To see this precisely, replace each inspected high by its
+index. The number meeting the next cutoff does not change. Each high
+is now among the first $K$ at arrival and stays there, resolving equal
+indices in visit order. At stopping all pending $Z$ values and all
+uninspected $x$ values are bounded by the cutoff. Reinstating $h$
+for every inspected high preserves those selections. Thus the sum
+of actual selected savings is the top-$K$ sum of $Z$ plus $h-H_*=e/t$
+for each inspected high. Because the decision to inspect precedes its
+answer, these additions cancel the expected excess inspection charges
+exactly. Cases 1 and 2 pay their one-slot optima. This gives (2).
+\hfill$\square$
+
+\sub{Where it loses.}
+For two scores both $.28$ with one spare, the exact optimum inspects
+either one and stops. Give the spare to that item on positive and to the
+other otherwise. Total bill $3.55638439$. Our rule can inspect again
+on negative and pays $3.55977113$. Thus (2) gives a feasible bound
+without claiming optimal search.
+
+\newpage
+\stamp{THE FINITE REVERSAL}
+\head{4 \quad Why the boundary falls at 24}
+\sub{Theorem 1.}
+Let $\Delta_n$ be the minimum expected pool bill per installation
+minus $J$. Then $\Delta_n>.001$ for $1\le n\le23$ and
+$\Delta_n<.001$ for all $n\ge24$.
+
+\emph{Proof by finite inequalities and composition.}
+For $W=Y$ or $Z$ form the unconditional discrete distribution. Write its
+distinct values $v_1>\cdots>v_m>v_{m+1}=0$ and
+$s_j=\Pr(W\ge v_j)$. Counting the selected items at each height gives
+\[
+ \E\T_K(W)=\sum_{j=1}^m(v_j-v_{j+1})
+ \sum_{i=0}^n\min(i,K){n\choose i}s_j^i(1-s_j)^{n-i}.                    \tag{3}
+\]
+The separate tail counts need not be independent. Their binomial
+marginals follow from independent installations.
+
+Using (3), \texttt{audit.py} checks all 1,175 pairs $(n,K)$ with
+$1\le n\le47$, by rational arithmetic on the released variance cells
+(Section 6). For $1$ through $23$ the smallest lower gap from (1)
+exceeds $.00100256$. For $24$ through $47$ the largest achievable
+gap from (2), using the listed $K$ at each size, is below $.00099626$.
+At 23 and 24, respectively, $K=2$ and $K=3$ are the only choices
+whose lower bounds can match the feasible bills. For any $n\ge24$
+write $n=24q+r$, $0\le r<24$. Reserve for $q-1$ groups of 24 and
+one of $24+r$, ignoring all cross-group opportunities. Their weighted
+average still beats the premium. This proves the claim without
+monotonicity or a large-sample approximation. \hfill$\square$
+
+\begin{center}\small\setlength{\tabcolsep}{3.8pt}\costs\end{center}
+{\small\textbf{Table 1.} Bills under the feasible rule (2), per
+installation. Slots includes all reserved capacity at $.200$ each.
+Total also includes $.002$ computation. Gap is relative to $J$.
+Entries rounded separately.}
+
+\sub{What changed at 24.}
+Copying the on-demand purchases and assigning the best three spares
+costs $.00147021$ above $J$. Our first adaptive rule stopped considering
+optional inspections with $H_*\le M$. Its gap of $.00100254$ left
+the decision unresolved against the lower bound $.00099311$.
+The refined rule keeps inspecting when the current alternatives are
+weak, including below $M$. It cuts the gap to $.00099625$.
+This refinement followed inspection of the first bounds. All comparisons
+are deterministic integrals under the same frozen law.
+
+\newpage
+\stamp{LARGE BATCHES}
+\head{5 \quad The remaining cost of prepayment}
+\sub{Theorem 2.}
+Let $\sigma^2=\alpha(1-\alpha)$, and write $\phi,\Phi$ for the standard
+normal density and distribution function. On either side of $c$ the
+nearest values in \emph{both} distributions $Y,Z$ are $c-a,c+b$,
+with $a\simeq.000309447$ and $b\simeq.000254519$. Then
+\[
+ \sqrt n\,\Delta_n\longrightarrow
+ (a+b)\sigma\phi(z_*)\simeq\limitvalue,\qquad
+ z_*=\Phi^{-1}\!\left(\frac{b}{a+b}\right)\simeq\quantile .
+\]
+Every optimal spare count obeys
+$K_n=n\alpha+\sigma z_*\sqrt n+o(\sqrt n)$.
+At each finite $n$ the gap before the premium is strictly positive.
+
+\emph{Proof.}
+The rankings agree above $.15$, with probability about $\tailmass$. In particular they have identical
+positive net surpluses at price $.200$. The closest values arise from
+high answers at folded scores $.24$ and $.38$.
+Write $T=\#\{i:Y_i>c\}=\#\{i:Z_i>c\}$, binomial with parameters
+$n,\alpha$. With either set of values, relative to buying exactly the
+positive surpluses, a fixed $K$ loses at least
+\[
+               b(T-K)_+ + a(K-T)_+                                      \tag{4}
+\]
+in total. If $K<T$, discard the smallest positive surpluses. If $K>T$,
+accept the best negative ones. This also proves strict positivity in
+expectation by (1), since $T$ is nonconstant.
+
+For $|K-n\alpha|=O(\sqrt n)$, (4) is exact except on an event of
+exponentially small probability. Indeed the count strictly above $c+b$
+has mean a fixed fraction of $n$ below $n\alpha$, while the count at
+least $c-a$ has mean a fixed fraction above it. The chance either count
+is on the wrong side of $K$ is exponentially small by the bounded
+independent Bernoulli tail bound. The total loss is at most $n$,
+so the expectation error is $o(\sqrt n)$. Conversely (4) lower bounds
+the expectation by $\min(a,b)|K-n\alpha|$. The feasible nearest integer
+to $n\alpha$ has expected loss $O(\sqrt n)$ by the variance bound.
+Hence every optimum is in this window.
+
+Take any subsequence on which $(K-n\alpha)/(\sigma\sqrt n)\to z$.
+The binomial central limit theorem and bounded second moments of the
+standardized count give convergence of the expected positive parts
+by uniform integrability. Both bounds, scaled by $\sqrt n$ per item,
+converge to $\sigma\E[b(G-z)_++a(z-G)_+]$ for $G$ standard normal.
+Its derivative is $\sigma((a+b)\Phi(z)-b)$, so the unique minimizer
+is $z_*$. Rounding its target to an integer gives an attainable upper
+bound with this limit. Every optimal subsequence must have the same
+limit. Integrating $g\phi(g)=-\phi'(g)$ gives the stated constant.
+\hfill$\square$
+
+The limit is a poor shortcut at moderate sizes. Even at $n=4096$ the
+feasible gap is about $.00000237$, roughly twice the leading term.
+
+\newpage
+\stamp{EVIDENCE AND LIMITS}
+\head{6 \quad Auditing the comparison}
+\sub{Costs and missed assignments.}
+Relative to a common set of potential clues, on demand uses $T$ spares.
+The refined rule places the first $\min(T,K)$ on those same candidates,
+since each has $Z>c$ and other values are below $c$. It therefore misses
+$(T-K)_+$ second slots and makes $(K-T)_+$ surplus assignments.
+At 24 these average $.022598$ and $.029206$ per installation. Idle
+capacity is zero. For comparison the on-demand MSE, clue, route and slot
+charges are $1.472203,.010303,.000882,.223678$ before computation.
+To recover each optional group's expected inspections, count its selected
+high answers via differences of adjacent expected capped counts in (3)
+and divide by its high probability. Optional high values are separated
+from all other types. The remaining bill after charges is MSE.
+
+\sub{Error control.}
+The released variance cells have width $10^{-20}$. With $E=10^{-20}$,
+one- and two-slot plan intercepts have midpoint errors at most $E$.
+Taking minima preserves the bound. Errors of $P,H_*,L_*$ are at most
+$2E,10E,20E$ respectively, since
+$.28\le t\le.5$. All branch choices used in the refined rule separate
+by more than their errors, except exact symmetries.
+A top-$K$ sum changes by at most $K$ times the largest component error.
+The finite comparison in Section 4 uses exact binomial powers.
+Its margin exceeds $2\cdot10^{-6}$, far beyond the conservative
+$10^{-14}$ numerical allowance. Supplementary larger batches use a
+scaled binomial recurrence with an error bound in the README.
+The recurrence and the exact check share the released risks.
+The separate exhaustive recursion in \texttt{small.py} optimizes the
+inspection tree for one and two items, giving $K=0$ in both cases.
+
+\sub{Relation to prior work.}
+\href{https://arxiv.org/pdf/2410.19011#page=17}{Scully and Doval (2025 revision), Definition 3.2 and Theorem 5.2},
+use surrogate prices to bound combinatorial selection with optional
+inspection. Our optimistic ranking is in that tradition. Here inspection
+also changes the bill for the unselected one-slot action.
+\href{https://arxiv.org/pdf/2608.20316#page=8}{Fisch et al. (2026 preprint), Algorithm 1},
+evaluate candidate fallback models for routing using a Gaussian signal
+model. Here independent binary clues govern simultaneous allocations.
+\href{https://arxiv.org/pdf/1710.07719#page=5}{Arlotto and Gurvich, Theorem 1},
+compare sequential selection with offline selection at equal capacity.
+We compare advance commitment with purchasing the realized count.
+\href{https://web.stanford.edu/~kostasb/papers/inventory_pooling.pdf#page=10}{Bimpikis and Markakis, Theorem 1},
+analyze the inventory pooling ratio under stable demand. The square-root
+scale is familiar. The model-specific finding is that the optimistic and
+attainable rankings agree near the price, fixing the same asymptotic
+constant despite incomplete inspection.
+
+\sub{Scope.}
+A shared supply of gains removes most of the value of ordering capacity
+late while retaining adaptive routing. The conclusion depends on free
+coordination, immediate assignment, a known calibrated law and independent
+installations. It does not establish a hardware or field advantage.
+\end{document}
