@@ -165,6 +165,8 @@ def posterior(c, linked):
         t = lam*l1[o]/mass
         h = category(o) if linked else 0
         assert t == [c["minus"], lam, c["plus"]][h+1]
+        assert u > 0 and l1[o] > 0
+        assert (l1[o] == u) == (h == 0)
         old, weight = by_class.get(h, (t, 0))
         assert t == old
         by_class[h] = t, weight+mass
@@ -178,6 +180,18 @@ def lower(c, linked):
     lam = c["lambda_prior"]
     benchmark = (1-lam)*minimum(0)+lam*minimum(1)
     optimal = sum(p*minimum(t) for t, p in mix.values())
+    # Verify the only prior-optimal freedom that can affect midpoint risk.
+    # Within tied cells the action costs at either true endpoint agree
+    # across orientations, hence so do their affine interpolants.
+    ties = []
+    for h, (t, _) in mix.items():
+        for o, u in fit(2, t).items():
+            one, both, _ = options(u)
+            assert (avg(u, one) == avg(u, both)) == (h == 0 and category(o) == 1)
+            if h == 0 and category(o) == 1:
+                ties.append(tuple(avg(fit(2, r)[o], v)
+                                  for r in (0, 1) for v in (one, both)))
+    assert len(ties) == 8 and len(set(ties)) == 1
     target = c["linked"] if linked else c["unrelated"]
     assert optimal-benchmark == target
     if not linked:
