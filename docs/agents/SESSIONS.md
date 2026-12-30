@@ -6,11 +6,11 @@ Start from the [research mandate](../../RESEARCH_TASK_EN.md). What can a learner
 
 ## Find the existing team first
 
-Open the Codex Command Center on the same host and account with `codex agents`. Search for `ING ·` under this project. The December 28 team uses the **Neural Growth** section and eight separate top-level conversations. The scheduler is the starting point. The other conversations can use bounded helpers for internal work. Only the reviewer publishes reviews.
+Open the Codex Command Center on the same host and account with `codex agents`. Search for `ING ·` under this project. The December 28 team uses the **Neural Growth** section and eight separate top-level conversations. The scheduler is the starting point. Use the existing conversations only. Do not launch helpers or independent background work. Only the reviewer publishes reviews.
 
 | Role | Main responsibility | Deliverable |
 | --- | --- | --- |
-| scheduler | Read owner scope, inventory active tickets, assign compute, resolve overlapping paths and contradictions | One status and synthesis PR, with links and the next decision |
+| scheduler | Read owner scope, inventory active tickets, assign compute, resolve overlapping paths and contradictions | Current scope handoff and a separate synthesis PR with links and the next decision |
 | issues | Search previous issues, results and primary literature. Coordinate a distinct question for each writer | English issues with falsifiers, permitted inputs, tests and independent checker |
 | review | Stay independent of authorship. Reconstruct the decisive claim on the exact submitted revision | One review per revision as needed, with blockers, limits and retest instructions |
 | discovery | Choose a question from first principles before reading suggested solutions | A worked example, counterexample or experiment outside the existing path |
@@ -19,7 +19,7 @@ Open the Codex Command Center on the same host and account with `codex agents`. 
 | formal | Look for a gap in a proof, formalize a tractable claim or independently replicate it | A buildable proof with assumptions and axioms, or a precise replication report |
 | synthetic | Stress the most fragile premise with a controlled shift | Frozen design, threshold or failure case and a runnable check |
 
-The current authorization ends with offline round 001 and its reviewed backlog. Pause before any new research. Keep live predictions, settlement, recurring checks and unfinished controlled assessments paused. See [the scheduler assignment](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/7). Reconfirm the latest owner instruction and [status](../../research/growth_coordination_20261120/STATUS.md) each time. A copied brief conveys no new permission.
+**December 30, 2026 Pacific.** The owner resumed continuous offline work with round 002. Check the [owner decision](../../research/growth_coordination_20261120/STATUS.md#offline-round-002) and [restart checklist](OFFLINE_LOOP.md#before-any-restart) against the latest handoff and live stops. The local supervisor can interrupt a turn. Reconcile interrupted work before reusing the conversation. Keep trial operations, field work, held data and the unfinished assessment paused.
 
 On the original host, after [configuring scratch](STORAGE.md), inspect the private handoffs. Keep IDs and absolute paths local.
 
@@ -30,7 +30,7 @@ tmux list-windows -t neural-lab
 tmux attach -t neural-lab
 ```
 
-In tmux press **Ctrl+b**, then **w** to select a window. Detach with **Ctrl+b**, then **d**. A detached terminal can still be running. If a window is missing, check the Command Center and its last handoff. Use the same ID to resume a saved conversation on the shared server.
+In tmux press **Ctrl+b**, then **w** to select a window. Detach with **Ctrl+b**, then **d**. A detached terminal can still be running. If a window is missing, check the Command Center and its last handoff. After the restart checks and authorization, use the same ID to resume a saved conversation on the shared server.
 
 ```bash
 role=scheduler
@@ -40,6 +40,8 @@ codex resume --remote unix:// "$(cat "$LAB/status/$role.id")"
 If another process owns the conversation, finish its current turn there and exit that client before moving it. Never start a second writer to recover an active task. On a new computer, recover the Git and data receipts and start from the issue and PR history. Terminal state does not travel with Git.
 
 ## Start a new team only for a new assignment
+
+The December 30 restart does not authorize these setup steps.
 
 1. Check the owner scope, open issues and PRs, and existing conversations. Follow [Git synchronization](README.md) and verify the base. Keep the primary checkout read-only during the run. Each writer claims their own issue before editing a separate scratch worktree.
 2. Prepare a private English brief outside Git. Name the question, base SHA, role assignments, allowed paths, inputs and publication rights. List the stop conditions, resource budget, excluded material and the current pause. Include a decision rule, evidence target and independent reviewer. Keep secrets out.

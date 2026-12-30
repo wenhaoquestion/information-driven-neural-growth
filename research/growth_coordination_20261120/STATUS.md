@@ -1,5 +1,15 @@
 # Post-deployment growth research
 
+## Offline round 002
+
+**December 30, 2026 Pacific · Owner decision.** The owner resumed continuous offline research with the existing team. This supersedes the [December 28 stop](#offline-round-001-closeout) for offline work only. [Round 001](https://github.com/wenhaoquestion/information-driven-neural-growth/commit/336f8df40f92d8c2ca16779669dc7c3f05b2e1f9) is integrated. Keep an adaptive fixed design as the benchmark, as recommended in the [decision record](../adaptive_growth/36-scheduler/README.md).
+
+**Authorized work.** Limit research to theory, formal verification, synthetic experiments, public literature and checks of released results. Publish only authorized English contributions to this GitHub project. The only external computation permitted is one isolated DSH Sol replication of public material per suitable assigned theory, formal or synthetic ticket. Verify it locally. No private inputs, fallback providers or purchases.
+
+**Continuing holds.** Keep the fixed bank for Jersey City. Leave both trial ledgers, seals and partial evidence intact. Do not issue or settle real forecasts, monitor trials, start scheduled checks, run field studies or replays, access held inputs or resume the unfinished controlled assessment. The dated trial instructions below require separate owner authorization.
+
+**Stop and handoff.** Checkpoint frequently. Stop safely on an owner pause or a local supervisor stop, including mid-round. Preserve partial work and follow the [restart checklist](../../docs/agents/OFFLINE_LOOP.md#before-any-restart) before continuing. Each changed head requires a fresh independent review. Only the scheduler on a separately assigned integration turn may merge or close reviewed work. Do not grant approvals. Authors and reviewers must never merge during their assignments.
+
 ## Offline round 001 closeout
 
 **December 28, 2026, 09:30 Pacific · Owner decision.** Research stops with offline round 001 and remains paused until the owner explicitly authorizes resumption. Only final reviews, necessary repairs and retests, and integration of the existing backlog are permitted. Leave future questions dormant. No new studies, further Sol work, follow-up tickets or round 002.
