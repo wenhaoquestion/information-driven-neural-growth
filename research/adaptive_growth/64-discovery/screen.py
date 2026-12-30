@@ -21,11 +21,11 @@ GAIN = {(i, j, d): benefits(i, j, d)
         for i in SITES for j in SITES for d in range(4)}
 
 
-def best_cost(graph):
+def best_cost(graph, masks=range(64)):
     # Follow one packet per source across paid sites and two-hop neighborhoods.
     two = [{i, graph[i], graph[graph[i]]} for i in SITES]
     best = [12*UNIT]*4
-    for mask in range(64):
+    for mask in masks:
         bill = [12*UNIT + mask.bit_count()*(UNIT//8)]*4
         for j in SITES:
             frontier, seen = two[j], set()
@@ -48,8 +48,8 @@ def total(row):
     return Q(sum(v*w for v, w in zip(row, WEIGHTS)), 32*UNIT) + Q(3, 16)
 
 
-def main():
-    costs = {g: best_cost(g) for g in permutations(SITES)}
+def optimize(masks):
+    costs = {g: best_cost(g, masks) for g in permutations(SITES)}
     assert len(costs) == 720
     contenders = {}
     for g in costs:
@@ -68,7 +68,15 @@ def main():
             assert change[k] == costs[opposite][k] + 6*UNIT
     fixed = {g: total(costs[g]) for g in costs}
     editable = {g: total(map(min, costs[g], contenders[g])) for g in costs}
-    results = {}
+    return fixed, editable, costs, contenders
+
+
+def main():
+    no_memory = optimize([0])
+    plain_bills = [min(pool.values()) for pool in no_memory[:2]]
+    assert plain_bills == [Q(1293, 224), Q(2355, 448)]
+    fixed, editable, costs, contenders = optimize(range(64))
+    results = dict(no_memory=plain_bills)
     for label, pool in [('fixed', fixed), ('editable', editable)]:
         assert min(pool.values()) == Q(68445, 14336)
         assert {g for g in pool if pool[g] == min(pool.values())} == set(CYCLES)
