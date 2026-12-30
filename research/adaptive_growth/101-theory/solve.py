@@ -75,12 +75,15 @@ def certificate():
     # on double concordant probes, even with a record-dependent refit.
     gap = P*min(mass(1, lam)*advantage(m*t[1]),
                 -mass(-1, lam)*advantage(m*t[-1]))
-    assert 0 < gap < fee
+    # With optional use a mistaken installation can cost just the flat fee.
+    optional_gap = min(gap, P*mass(1, lam)/2)
+    assert 0 < optional_gap < gap < fee
     return dict(lambda_prior=lam, no_history_skip=w, minus=t[-1], plus=t[1],
                 residual_zero=r0, residual_one=r1, linked_neutral_skip=z,
                 alpha=a, beta=b, gamma=c, no_history=base, unrelated=base,
                 linked=linked, unrelated_fee=0, linked_fee=fee,
-                midpoint_gain=fee-c/4, fixed_purchase_gap=gap)
+                midpoint_gain=fee-c/4, fixed_purchase_gap=gap,
+                optional_fixed_purchase_gap=optional_gap)
 
 
 if __name__ == "__main__":
