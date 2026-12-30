@@ -1,0 +1,435 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,101,105}
+\definecolor{rust}{RGB}{168,61,28}
+\definecolor{ink}{RGB}{28,44,58}
+\definecolor{grid}{RGB}{206,215,218}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={When is a trained weight too costly to reclaim?}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 005 \hfill #1}\par\smallskip\hrule\medskip}
+\input{exhibit.tex}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 78}
+{\huge\bfseries When is a trained weight too costly\\to reclaim?\par}
+\medskip
+{\large A return visit can justify expansion even when the option\\is worth less than one lookup.\par}
+\medskip
+
+\textbf{Abstract.}
+Three scalar slots serve two successive tasks. To fit the second with two gains,
+the learner can compress the first fit to a single signed gain or buy a fourth
+slot. The old calibration labels are gone. We price the edit by the smaller of two squared
+components of the stored posterior mean. We optimize both installations,
+including paid clues, against optimal recycling and four slots prepaid.
+
+In the specified Gaussian law, paying only on purchase beats both rivals for
+every positive chance of return. At zero it ties recycling. The strict gain
+comes from rare fits with two large components despite strong evidence that
+usually suppresses one. We derive its small-return asymptotic and bound the
+gain at certain return between $3.62$ and $4.36$ millionths per episode.
+An extra flat access fee of $0.001$ reverses the comparison with recycling
+throughout. These are expected bills in a model with continuous weights.
+
+\head{1 \quad What can be decided from the weights?}
+An arriving task may need a weight that a previous task already uses.
+Even if the old fit is important, it may be easy to compress. The relevant
+quantity is the conditional loss from the best \emph{allowed} edit. Here it
+can be read directly from the two old gains. The next task then faces an
+ordinary decision at that price, with an option to cap the price by expanding.
+\begin{center}
+\setlength{\unitlength}{1pt}\rare
+\end{center}
+{\small\textbf{Figure 1.} Each tick up multiplies the value by ten. Teal
+intervals bound the optimized gain and purchase frequency. Rust dots check
+both by a second integration. At zero return both quantities vanish exactly
+and lie off the log scales. Sections 6 through 8 give the computations.\par}
+
+\newpage
+\stamp{INFORMATION AND SERVICE}
+\head{2 \quad A fit that must survive on its own}
+\textbf{Reserve.} Announce the return probability $\rho\in[0,1]$.
+Reuse and Late prepay three slots and Four prepays four, at $0.200$ each
+including idle slots. Late alone can buy one more for $c=0.201$ on the second
+arrival. Its transaction premium equals one lookup. A separate comparison
+charges Late another $0.001$ per episode regardless of purchase.
+
+\textbf{Arrive, fit, serve.} Each arrival reveals an independent uniform score
+$p$ on the 99 interior hundredths, the independent control of study 66.
+The two true gains are $(A,HA)$ with $A$ standard normal and $H$ an independent
+sign positive with probability $p$. A clue costs $0.020$ and reports $H$
+correctly with probability $0.72$ independently given $H$. Choose whether to
+ask, then commit a pair or a single $(b,sb)$ with $s=\pm1$. Observe
+one calibration pair $z$ at input $+1$ and fit. Each visit costs mean squared
+error over two outputs and 16 fresh requests with a common fair sign input
+per request. Each label is the gain times the input plus independent standard Gaussian noise.
+
+Retain only the old fit and route. At the next arrival both can inform the
+new clue decision. Before the new calibration, keep or compress the old pair
+or, for Late, buy. Serve the new task. Independently with probability $\rho$,
+serve the first again using only its surviving representation and fresh
+requests with its original gains. Sum visit losses. No service feedback,
+replay or side storage. Charge $0.002$ for control and fitting per installation,
+$0.001$ for each signed route created and $0.001$ additionally to project.
+An unchanged route costs nothing extra on return.
+
+\sub{Posterior fit.}
+Write $r$ for the sign probability after any clue. With no clue $r=p$.
+A positive reply has mass $q=.28+.44p$ and gives $r=.72p/q$, a negative
+one gives $r=.28p/(1-q)$. Put $t_\pm=(z_1\pm z_2)/2$.
+Given positive sign, these independent normals have variances $3/2,1/2$,
+reversed for negative sign. The likelihood ratio and normal regression give
+\[
+ \operatorname{logit}w=\operatorname{logit}r+\tfrac23(t_+^2-t_-^2),
+ \qquad u=\tfrac23 wt_+,\qquad v=\tfrac23(1-w)t_- .
+\]
+Indeed, in the true direction signal variance one faces noise variance $1/2$.
+The unrestricted posterior mean is $(b,f)=(u+v,u-v)$. Under output-averaged
+squared loss, $(1,1)$ and $(1,-1)$ form an orthonormal basis. Excess
+conditional risk over this mean equals squared displacement in that basis,
+by expansion and the zero mean of the residual.
+
+\sub{Reclamation price.}
+The best scalar at sign $s$ is $(b+sf)/2$. Keeping the larger absolute
+component loses $D=\min(u^2,v^2)$ on a return in conditional expectation.
+Thus reclaiming costs $d=e+\rho D$, with $e=.002$ for projection and routing.
+This comparison needs neither the old score nor a stored uncertainty estimate.
+
+\newpage
+\stamp{OPTIMAL DECISIONS}
+\head{3 \quad The price faced by the second task}
+Let $V(r)=\E_r u^2$ before calibration. Symmetry gives $\E_r v^2=V(1-r)$.
+The baseline zero predictor costs two. Subtracting explained variance gives
+the best risks for a precommitted single and a pair,
+\[
+ R_1(r)=2-\max\{V(r),V(1-r)\},\qquad
+ R_2(r)=2-V(r)-V(1-r).
+\]
+The single commits the maximizing direction. For any branch cost $F$, let
+$B_p F$ be the smaller of $F(p)$ and
+$.020+q F(.72p/q)+(1-q)F(.28p/(1-q))$. Define
+\[
+ F_x(r)=\min\{R_1(r)+.001,\ R_2(r)+x\},\qquad h(x)=\E_p B_p F_x .
+\]
+Each plan gives an affine bill of slope equal to its pair frequency. Hence
+$h$ is nondecreasing, concave and piecewise linear, with slopes in $[0,1]$.
+It is flat by price one since every omitted variance is at most $2/3$
+(by conditioning on $H$ before fitting). Signed enumeration gives
+\[
+\begin{array}{crrrr}
+ x&0&e&c&1\\\hline
+ h(x)&1.41651225&1.41851225&1.50717786&1.51046977\\
+ \text{clue frequency}&0&0&17/33&13/33\\
+ \text{pair frequency}&1&1&4511/41250&0
+\end{array}
+\]
+At each of these prices each score has a unique minimizing plan. The bills
+are rounded. Section 7 checks margins.
+
+\sub{Proposition 1.}
+For $j$ equal to Reuse, Late or Four put $x_j(d)=d,\min(d,c),0$ respectively.
+The optimized episode bill, with $m_j$ prepaid slots, is
+\[
+ .200m_j+.004+\E_p B_p\!\left[
+ \min\left\{\begin{aligned}
+ &(1+\rho)R_1+.001+h(0),\\
+ &(1+\rho)R_2+\E_r h(x_j(e+\rho D))
+ \end{aligned}\right\}\right]. \tag{1}
+\]
+Here the minimum is pointwise at the first branch probability $r$.
+
+\textbf{Proof.}
+A first single leaves two free slots. A first pair gives the new pair an opportunity cost. Conditional on the old fit the new task is independent, and paying
+that price has no use if the new task takes one slot. Thus $B_p F_x$ handles
+even a clue bought to decide whether to reclaim. The old unedited loss is
+common conditional on its data and integrates to the first term of each
+branch. The first task now has the same clue operator applied to these
+continuation bills. Randomization averages feasible bills. Each minimum is
+attainable. Break ties by skipping, avoiding purchase, avoiding conversion,
+preferring an arriving pair and then positive sign, in order. \hfill$\square$
+
+\newpage
+\stamp{WHEN THE OPTION PAYS}
+\head{4 \quad A strict gain with a small ceiling}
+Write $G$ for Reuse minus Late after optimization and $a=c-e=.199$.
+The conditional saving for the same first pair plan is
+\[
+ g_r(\rho)=\E_r [h(e+\rho D)-h(\min(e+\rho D,c))]
+ =\int_c^1 h'_+(z)\Prob_r\{\rho D>z-e\}\,dz . \tag{2}
+\]
+The last identity integrates the piecewise slope only where the price cap
+binds. In particular, buy exactly when $\rho D>a$ and the new task takes
+a pair at price $c$ after an optimal clue decision. A first single saves zero. Let $g(P)$ average these quantities under
+a first plan $P$ including clue replies. If $P_R,P_L$ optimize the two
+first plans, evaluating each in the other problem gives
+\[
+ g(P_R)\le G\le g(P_L). \tag{3}
+\]
+Subtracting unrelated numerical bounds on the two total bills would lose
+most of this precision.
+
+\sub{Theorem 2.}
+Reuse and Late tie at $\rho=0$. For $0<\rho\le1$,
+\[
+ 0<G<.003292\exp[-7.5a/\rho]<.000741 .
+\]
+Four costs over $.106$ more than Reuse for every $\rho$. A flat $.001$
+access fee therefore makes Reuse the least expensive of all three.
+
+\textbf{Proof.}
+At zero return $d=e<c$. At positive return, consider first score $.50$.
+Even after a clue $r$ belongs to $\{.28,.50,.72\}$. At each, the variance
+$m=R_1-R_2$ exceeds $.131$. Reuse can always take a pair then convert it
+and give the second task a free pair. Since $\E_r D\le m$, this beats an
+initial single by at least $m+.001-e>0$. Hence every Reuse optimum takes
+a pair at this score. For each such $r$ there are arbitrarily large $|t_\pm|$
+with $w=1/2$ by fixing their squared difference. Open neighborhoods have
+positive density. Thus $D$ has unbounded support. The positive right slope
+at $c$ now forces strict gain by (2) and (3).
+
+Put $X=t_+^2,Y=t_-^2$. If $D>z>0$ then
+$X>9z/(4w^2)$ and $Y>9z/(4(1-w)^2)$. Convexity gives $X+Y>18z$
+and $\min(X,Y)>9z/4$. Conditional on either sign, the sum of squares
+standardized by their respective variances is at least
+$2(X+Y)/3+4\min(X,Y)/3>15z$. Its $\chi^2_2$ survival is exponential.
+Use $h(1)-h(c)<.003292$ in (3) to obtain the ceiling.
+
+Finally copy Four's first plan in three slots and always take a single for
+task two, optimizing its clue. The extra service and decision bill is
+$h(1)-h(0)<.094$ against $.200$ saved in reservation. \hfill$\square$
+
+\sub{A boundary case.}
+If the fitted components instead obeyed $D\le M$ almost surely and
+$\rho M\le a$, the option would tie recycling under the same second law.
+Even at high return probability, a fit with one vanishing direction is cheap
+to surrender. The strict comparison uses unbounded joint damage.
+
+\newpage
+\stamp{WHY PURCHASES BECOME RARE}
+\head{5 \quad The cost of keeping two directions large}
+A large observation in just one direction makes its posterior probability
+near one. Large damage needs both directions to survive that competition.
+The next result gives the rate at which such states disappear.
+
+\sub{Theorem 3.}
+Let $K_r=\sqrt{r(1-r)}/(24\pi\sqrt3)$, $\bar K=\E_p K_p$,
+and $\lambda=h'_+(c)=4511/41250$. As $z\to\infty$,
+\[
+ \Prob_r(D>z)\sim K_r z^{-2}e^{-12z}.
+\]
+Consequently, as $\rho\downarrow0$, the optimal Late purchase probability
+$P_b$ and its saving over Reuse satisfy
+\[
+ P_b\sim\lambda\bar K(\rho/a)^2 e^{-12a/\rho},
+ \qquad G\sim(\rho/12)P_b. \tag{4}
+\]
+
+\textbf{Proof.}
+Write $S=X+Y$, $T=X-Y$, $T_0=-\tfrac32\operatorname{logit}r$.
+Squaring the two independent normals under each sign and mixing gives
+joint density on $S>|T|$
+\[
+ \frac{e^{-2S/3}[r e^{T/3}+(1-r)e^{-T/3}]}{\pi\sqrt3\sqrt{S^2-T^2}} .
+\]
+With $w$ from Section 2, $D>z$ requires and suffices that
+\[
+ S>\max\{9z/(2w^2)-T,\ 9z/(2(1-w)^2)+T\}.
+\]
+Put $T=T_0+v/z$ and $S=18z+s$. At fixed $v$ the new lower boundary
+for $s$ tends to $|12v+T_0|$ by expanding $(1+\exp(\pm2v/(3z)))^2$.
+After multiplying the integral by $z^2 e^{12z}$ the Jacobian leaves
+$z/\sqrt{S^2-T^2}\to1/18$. The mixture factor tends to
+$2\sqrt{r(1-r)}$.
+
+For domination, $S\pm T>9z/2$ bounds that ratio by $2/9$.
+The larger inverse squared probability gives
+$s\ge12|v|-|T|$ by the tangent inequality for the exponential. For $z\ge1$
+we have $s\ge0$ and $s\ge11|v|-|T_0|$. The integrand is thus bounded
+by a constant times $e^{-2s/3+|v|/3}$ on this wedge, integrable by taking
+$v$ first. The remaining integral over $s>|12v+T_0|$ of $e^{-2s/3}$
+is $\int_0^\infty (s/6)e^{-2s/3}\,ds=3/8$. This proves the constant.
+
+At zero return $h(e)=h(0)+e$, so the first menu uses effective pair price
+$e$. Its strict margins imply by continuity that both first plans still
+skip and fit pairs near zero. Conditional on $d>c$ the second pair rate is
+$\lambda$. Apply the tail equivalent at $a/\rho$ and in (2), substituting
+$z=c+\rho y$. The survival ratio to its value at $a/\rho$ tends to
+$e^{-12y}$ and is bounded by a constant times that exponential for all
+$y\ge0$ by the equivalent, uniformly over the finite priors. The right slope
+tends to $\lambda$ and the integral gives $1/12$. \hfill$\square$
+
+\newpage
+\stamp{COMPUTED COMPARISONS}
+\head{6 \quad What changes when the first task returns?}
+Both three-slot policies and Four always fit two gains initially at all five
+registered points. They can disagree on buying information. The intervals
+below are inclusive first-score percentages where the policy buys a clue.
+After seeing the clue, the optimal fit uses its answer even if the count is
+unchanged. The final columns give outward bounds on optimized differences
+and purchase frequencies, in millionths of an episode bill and purchases
+per million episodes respectively.
+
+\begin{center}
+\small
+\begin{tabular}{@{}cccrr@{}}
+\toprule
+$\rho$ & Reuse and Late & Four & $10^6G$ & $10^6P_b$\\
+\midrule
+0 & none & none & 0 & 0\\
+.25 & 32--68 & 34--66 & $[.000180,.000422]$ & $[.0116,.0338]$\\
+.50 & 25--75 & 26--74 & $[.104,.150]$ & $[5.84,8.20]$\\
+.75 & 20--80 & 21--79 & $[1.048,1.334]$ & $[51.52,64.42]$\\
+1 & 18--82 & 18--82 & $[3.622,4.351]$ & $[165.52,196.32]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{First decisions.}
+The coarser integration left several scores unresolved. At 1,024 cells per
+axis one symmetric pair still remained at each positive $\rho$. For example
+at $\rho=.50$, score 24, the strip refinement bounds skip minus inspection
+in $[-.000051,-.000026]$ for both three-slot designs. At $\rho=.25$,
+score 32, the analogous interval is $[.000034,.000050]$. The table uses
+these refinements for first decisions. The gain bounds already cover all
+initially unresolved decisions.
+
+\sub{Where the money goes.}
+Here are component estimates for certain return from cell centers.
+Conversion includes the signed route. The fixed row includes both fits.
+The last column subtracts Late from Reuse in millionths before rounding.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Item & Reuse & Late & Four & Difference\\
+\midrule
+Reservation and fits & .6040000 & .6040000 & .8040000 &0\\
+First service &1.4064215&1.4064215&1.4064215&0\\
+Return service &1.4114542&1.4114391&1.4064215&15.09\\
+New service &1.4174370&1.4174097&1.4165122&27.29\\
+First clue &.0131313&.0131313&.0131313&0\\
+Second clue &.0004442&.0004466&0&$-2.32$\\
+New signed route &.0000559&.0000558&0&.11\\
+Conversion &.0018882&.0018881&0&.14\\
+Fourth slot on demand &0&.0000363&0&$-36.32$\\
+\midrule
+Total &4.8548324&4.8548284&5.0464866&3.98\\
+\bottomrule
+\end{tabular}
+\end{center}
+Reuse converts about $94.41\%$ of fits. Expansion can spare the old task or
+give the new one an extra direction. The estimated new loss reduction is
+larger. Extra clues and the purchase itself consume most of the savings.
+Individual component estimates are diagnostics. Only the intervals and
+first decisions above use the box certificates.
+
+\newpage
+\stamp{NUMERICAL AUDIT}
+\head{7 \quad How to verify a difference this small}
+\sub{Discrete part.}
+Study 41 encloses each $V$ in a cell of width $10^{-20}$.
+\texttt{menus.py} uses rational midpoints. A service risk moves by at most
+$10^{-20}$, and taking minima or averaging preserves a uniform error bound.
+Enumerate skip with either count, and inspect with four contingent counts.
+Intersect the affine bills within each score and sum the active lines, giving
+91 linear pieces. \texttt{audit.py} independently expands all twelve signed
+plans at four prices using cell endpoints and integer answer masses.
+The smallest winning margin exceeds $.00033$ there. Thus the purchase
+slope at $c$ is unambiguous. Prices at intermediate knots need only the
+continuous cost for the bounds.
+
+\sub{Boxes.}
+Conditional on $H$, integrate $|t_+|,|t_-|$ on $[0,8]^2$ with exact
+dyadic edges and folded Gaussian masses. Use both mixtures. The magnitude
+$|u|$ increases in the first coordinate and decreases in the second,
+with $|v|$ reversed. Their individual corner extrema bound the minimum
+even across a switch. Round $\sqrt D$ down and up on a mesh of $2^{-15}$
+with one extra bin each way. Clipping at two preserves all tested costs
+and purchases since even $\rho=.25$ gives $d>1$ there. Accumulate both
+histograms and apply the monotone continuations, the monotone difference
+in (2), and $\lambda\,{\bf1}_{d>c}$ for purchase. Carry every first plan
+whose lower bill does not exceed the best upper bill. Take extrema over
+these candidates in (3). At $\rho=0$ use the exact tie.
+
+\sub{Error budget.}
+Mills' bound gives omitted mass below $10^{-10}$ (one broad
+and one narrow normal). Arb at 160 bits verifies axis masses and exponential
+factors on conversion to binary64 within $10^{-15}$ relative plus $10^{-35}$
+absolute. Computing the two components by ratios of positive terms takes
+fewer than 20 rounded operations with magnitudes below $10^{21}$.
+Root errors below $10^{-12}$ are covered by padding. Rounding rectangle
+masses to multiples of $2^{-52}$ adds at most $2^{20}2^{-53}$ in total
+absolute error. Bin sums are exact integers below $2^{53}$. Including the
+mixture products, discarding tails and normalizing gives total absolute
+mass error below $10^{-9}$. Use ordinary round-to-nearest arithmetic.
+
+For a dot product of 65,537 entries the standard sequential product and
+sum bound $2n\epsilon/(1-2n\epsilon)$ is below $1.5\,10^{-11}$ for unit
+roundoff $\epsilon=2^{-53}$. Multiply by the maximum absolute entry
+(below $1.52$ for bills, $.003292$ for gains). Knot conversion and line
+evaluation add under $10^{-13}$ by unit Lipschitz continuity. We allow
+$3\,10^{-9}$ for bills and purchase rates and $6\,10^{-12}$ for gains
+before final outward padding. In the strip refinement no histogram is used.
+Interpolate the continuous bill directly between knots, sum blocks of at
+most $64\cdot6400$ products and combine 100 blocks, allowing $10^{-8}$
+including tails and rounding. The point estimates use rounded cell centers or
+separate quadrature, outside this error claim.
+
+\newpage
+\stamp{CHECKS AND SCOPE}
+\head{8 \quad What would change the answer?}
+\sub{Independent calculations.}
+At first score $.50$ without a clue and calibration $(3,0)$, the sign
+stays fair. The conditional amplitude has mean one and variance $1/3$.
+For $(1,0)$ the loss is $1+(1/3+4/3)/2=11/6$. Projecting to $(.5,.5)$
+adds $1/4$, giving $25/12$. At half return, compression costs $.127$
+including fees versus $.201$ to buy. Both signs tie. A separate public
+arithmetic check and enumeration over signs and service inputs agree.
+
+As a numerical check, \texttt{tail.py} uses Section 5's transformed
+density. Split $v$ at the crossing of the two lower boundaries and apply
+Gauss--Legendre integration on each side inside $[-6,6]$. Integrate the
+excess $S$ above the boundary by Gauss--Laguerre with scale $3/2$.
+Use 32 and 64 nodes for each, and four and eight nodes respectively per
+price interval in (2). The resulting certain-return gains are
+$3.979796$ and $3.979797$ millionths. All four positive-return gains and
+purchase frequencies fall inside their box bounds. For $r=1/2$ the scaled
+tail divided by $K_r$ is about $.731,.964,.996,.9996$ at $z=1,10,100,1000$.
+These calculations check the transformation numerically without certifying
+truncation or quadrature error.
+
+\sub{Relation to prior work.}
+\href{https://proceedings.neurips.cc/paper_files/paper/1992/file/303ed4c69846ab36c2904d3ba8573050-Paper.pdf#page=2}{Hassibi and Stork, \emph{Optimal Brain Surgeon} (1992), Eqs.~2--5},
+price weight deletion under a local quadratic training error and adjust the
+remaining weights. Here predictive loss is exactly quadratic about a
+posterior mean and the constraint ties two outputs.
+\href{https://arxiv.org/pdf/1711.05769#page=3}{Mallya and Lazebnik, \emph{PackNet}, Fig.~1 and Sec.~3},
+prune and retrain to release weights and preserve earlier assignments through
+masks. \href{https://arxiv.org/pdf/1910.06562#page=5}{Hung et al., \emph{Compacting, Picking and Growing}, Algorithm~1},
+already combine compaction with expansion when accuracy targets fail.
+\href{https://arxiv.org/pdf/2609.38356#page=4}{Hashemi, Durstewitz and Koppe, \emph{Recyclable Unit Gating}, Sec.~2.2, Eqs.~4--6},
+penalize gates and freeze committed dynamics. Our question is the value
+of undoing part of a commitment without old training data, when that
+commitment may be tested again. The distinctive calculation is the
+interaction of a paid decision for the next task with the tail of conditional
+damage to the old one.
+
+\sub{Limits.}
+Studies 41, 54 and 66 in this repository supply the risks, fitting law
+and independent control respectively. Simultaneous pooling there allows
+assignment before any calibration. Here only the later decision sees a
+trained pair. Real-valued gains, signed sharing, known priors, exact fits,
+the service weighting and a fixed edit tariff all matter. A richer codec,
+replay, different support or a charge for persistent option access could
+change the conclusion. No hardware measurements or prospective observations
+enter these comparisons.
+\end{document}
