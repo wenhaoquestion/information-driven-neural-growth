@@ -1,0 +1,417 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.89in,bottom=.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\definecolor{ink}{HTML}{18374D}
+\definecolor{teal}{HTML}{006C61}
+\definecolor{rust}{HTML}{A6441E}
+\definecolor{gold}{HTML}{946006}
+\usepackage[colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal,
+ pdftitle={When a reserved bit replaces a wire change},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{ink}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\given}{\mid}
+\newcommand{\lo}{u_{\rm L}}
+\newcommand{\hi}{u_{\rm H}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+{\small\color{teal}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 76}}
+\par\vspace{6pt}
+{\LARGE\bfseries\color{ink}When a reserved bit replaces a wire change}\par
+{\small A price bound for a six-site circuit \hfill 30 December 2026}
+
+A fixed circuit can erase the one-bit advantage of rewiring \cite{one}
+even when extra transmissions cost money. The location of the purchase
+matters. On the critical log, some extra capacity is indispensable on
+the \textbf{second request}. No particular send on that request is
+indispensable for a tie at sufficiently low prices.
+
+\sub{Theorem}
+Let $u\ge0$ be the price of reserving one extra bit on one wire for
+one round of one request. Let $F(u)$ and $E(u)$ be the minimum expected
+bills of fixed and optionally editable wiring under the rules below.
+There is a unique transition price $u_*$ with
+\[
+ F(u)=E(u)\ \text{for }u\le u_*,
+ \qquad F(u)>E(u)\ \text{for }u>u_*.
+\]
+This computer-assisted proof brackets the transition by
+\[
+ \lo=\frac{1765}{112896}\ \le\ u_*\ \le\
+ \frac{1563309659}{73500000000}=\hi.
+\]
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[teal!14] (0,0) rectangle (6.51,.72);
+\fill[gold!18] (6.51,0) rectangle (8.86,.72);
+\fill[rust!12] (8.86,0) rectangle (12.5,.72);
+\node[teal] at (3.255,.36) {\textbf{Fixed ties editable}};
+\node[gold] at (7.685,.36) {Open bracket};
+\node[rust] at (10.68,.36) {\textbf{Editing saves}};
+\foreach \x/\lab in {0/0,6.51/0.01563,8.86/0.02127,12.5/0.030}{
+\draw[ink] (\x,0)--(\x,-.10);
+\node[below,ink] at (\x,-.10) {\lab};}
+\end{tikzpicture}
+
+{\small Unit price, rounded labels. The strict region continues to the right.}
+\end{center}
+At $u=1/40$ the guaranteed saving is at least 0.00489 per deployment.
+The exact transition and general optimal codes inside the bracket remain
+open.
+
+\heading{1. The common experiment}
+Six named sites predict the average of the two preceding current signs
+on a hidden cyclic order, $G_0=(0,1,2,3,4,5)$ or $G_1=(0,1,4,5,2,3)$,
+chosen fairly once. Four requests, indexed $t=0,1,2,3$. Each site starts
+with an independent fair sign, then independently copies its previous
+sign with probability $r=3/4$ or redraws fairly. The chance of staying
+equal is $7/8$. Signs are independent of the order and calibration.
+
+Choose any initial permutation before the log, including loops and short
+cycles. Pay $3/16$ for three common readings of the hidden bit, each
+independently wrong with probability $1/4$. Only the editable class may
+now replace wires once, at 2 per changed input. Both may now equip any
+subset of sites with one empty six-bit register each at $1/8$ per site
+and reserve any nonnegative integer extras on specified final sends.
+All reservations are paid even if idle.
+
+\newpage
+\heading{2. Only one conditional comparison matters}
+Each request starts with the local sign and any local register. Send
+synchronously twice, using the first reception only after the first send.
+Each message has one base bit plus its reserved bits. Predict and update
+registers locally after round two. Clear all other service information.
+No spares, feedback, silence channel or pending messages. Program, clock,
+log and allocations are known. Local work, temporary storage and offline
+design are free. Allow arbitrary causal coding and independent random
+coins, including shared coins. Minimize total expected squared loss on
+24 outputs plus fees. Conditioning on coins reduces the bounds to
+deterministic policies.
+
+\sub{Wide control}
+For $k$ positive readings the posterior chance of state one and the
+probability of the count are respectively
+$p_k=(1,7,21,27)_k/28$ and $w_k=(7,9,9,7)_k/32$.
+Let $d_{ij}$ be the fewest boundaries a sign must cross from $j$ to $i$,
+using at most two forward hops per request and waiting across a boundary
+only at a paid site. Write $\alpha_{ij}$ for the posterior probability of
+inclusion in the target. With unrestricted messages the conditional mean
+and service loss \cite{wide} are
+\begin{align}
+ M_{it}&=\tfrac12\sum_{j:d_{ij}\le t}\alpha_{ij}r^{d_{ij}}S_{j,t-d_{ij}},\nonumber\\
+ L&=12-\tfrac14\sum_{i,j:d_{ij}<4}\alpha_{ij}^2(4-d_{ij})r^{2d_{ij}}. \tag{1}
+\end{align}
+Here $S_{jt}$ denotes a sign. The Markov property makes the freshest
+reachable sign sufficient. Timestamps are deterministic, so six bits
+suffice to keep one per source. Orthogonal projection and independence
+give (1), also a lower bound for narrower codes.
+
+\sub{Layout reduction}
+Minimize (1) plus storage over 64 masks for each final permutation,
+then add edit fees and minimize over final permutations for each of 720
+initials. Average over logs before choosing an initial. The best wide
+bill from the 718 starts outside the named cycles is $607077/114688$.
+It exceeds the editable no-storage witness $2355/448$ at every price.
+Exchanging blocks $(2,3)$ and $(4,5)$ and complementing the log identifies
+the two named starts. The table excludes the common fee.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+From $G_0$ & $k=0$ & $k=1$ & $k=2$ & $k=3$\\
+\midrule
+Stay, wide & $495/784$ & $63/16$ & $7221/1024$ & $6357/1024$\\
+Require edit, wide & $943/112$ & $169/16$ & $159/16$ & $5199/784$\\
+Stay, plain & $495/784$ & $63/16$ & $135/16$ & $7047/784$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Plain sends fresh then forwards, with no purchases. It beats any real
+edit on seven logs. On 111 an actual change to $G_1$ followed by plain
+attains $C=5199/784$, including 6 for rewiring. Thus only the cost of
+retaining $G_0$ on 111 can decide whether the option has value.
+
+\newpage
+\heading{3. Buying the right sends}
+Let $H(u)$ minimize that conditional retention bill. If $H(u)\le C$,
+an optimal editable design can stay on every log. If $H(u)>C$, copy
+the best fixed code on seven logs and switch on 111. For a named start
+this saves exactly $(7/32)(H(u)-C)$. Other starts lose by at least
+$607077/114688-2355/448$ to the plain editable witness. Hence in the
+strict case
+\[
+ F-E\ \ge\ \min\left\{\tfrac7{32}(H-C),\
+                   \tfrac{607077}{114688}-\tfrac{2355}{448}\right\}. \tag{2}
+\]
+
+\sub{Full schedule}
+On $G_0$ equip all sites, run plain at $t=0$, then send the local
+fresh sign and the preceding request's sign from two sites upstream.
+Forward both received bits in round two. Store the two fresh receptions.
+This supplies the nine missing state-one pairs at age one and both fresh
+predecessors. It realizes (1) with 36 extras on the log. With $W=6357/1024$,
+$H(u)\le W+36u$. Thus no policy with more than 36 extras improves on this
+line. $H$ is the minimum of finitely many affine functions. For each count
+there are finitely many message and memory tables, with conditional means
+optimal at their outputs. The zero-purchase line is strictly above $C$
+by Section 6. All other slopes are positive, so there is exactly one
+crossing, with a tie at the crossing.
+
+\sub{Spend less on the final request}
+Use full through $t=2$. At $t=3$ send the stored sign from two sites
+upstream, then forward it. Each even site also sends its fresh sign once,
+in either round. Do not forward that extra bit. The old inputs and three
+common fresh pairs arrive. Replace the nine missing fresh signs by
+$r$ times their exact samples from $t=2$. Their squared-error increments
+sum to $9(1/28)^2(1-r^2)/4=9/7168$. Consequently
+\[
+ H(u)\le W+9/7168+27u=11127/1792+27u.
+\]
+This reaches $C$ at $\lo$. Full alone only proves a tie through
+$7081/602112$. These lines are upper bounds, with no optimality assumption.
+Both pay $3/4$ for storage. Their respective service losses on 111
+are $5589/1024$ and $9783/1792$, with no edit charge. A code that
+deliberately accepts a small error can therefore establish a tie at
+prices where reproducing the exact wide predictions costs too much.
+
+\sub{Exact bills near zero}
+For $0\le u\le 1/14336$ both optima equal
+\[
+                    68445/14336+18u. \tag{3}
+\]
+Use plain for $k\le1$ and full otherwise. For $k=2,3$, respectively,
+the best wide bills missing at least one register are $57959/8192$
+and $2540183/401408$. Both exceed the corresponding full bills by more
+than $36/14336$. The individual-send argument on the next page proves
+that no smaller purchase on the full mask improves (3).
+
+\newpage
+\heading{4. When is a particular bit necessary?}
+Write sites in blocks $A_i=2i,\ B_i=2i+1$ modulo three with local signs
+$X_i,Y_i$. At $t\ge1$ consider the four sends marked below. The subscripts
+give the rounds. The two outputs are at $A_{i+1}$ and $B_i$.
+\begin{center}
+\begin{tikzpicture}[x=3.1cm,y=1cm,font=\small]
+\foreach \x/\lab in {0/B_{i-1},1/A_i,2/B_i,3/A_{i+1}}{
+  \node[ink] at (\x,0) {$\lab$};}
+\draw[->,rust,thick] (.16,-.13)--(.85,-.13) node[midway,below] {$h_1$};
+\draw[->,rust,thick] (1.15,-.13)--(1.85,-.13) node[midway,below] {$g_2$};
+\draw[->,teal,thick] (1.15,.13)--(1.85,.13) node[midway,above] {$f_1$};
+\draw[->,teal,thick] (2.15,.13)--(2.84,.13) node[midway,above] {$j_2$};
+\end{tikzpicture}
+\end{center}
+For this block put $X=X_i(t)$, $U=X_{i-1}(t-1)$,
+$Z=Y_{i-1}(t)$ and $V=Y_{i+1}(t-1)$. Condition on the four source
+prefixes strictly before the indicated samples and on both other
+sources. The four signs are then independent. Later versions of $U,V$
+cannot reach the current outputs. Do not disclose later samples of the
+source being estimated.
+
+\sub{Two paths}
+The only way for either $X$ or $U$ to affect the even output is via
+$f$ and $j$. For $U$ the sign must also cross the preceding boundary
+at $A_i$. Similarly $Z,V$ need $h$ and $g$ for the odd output, with
+$V$ crossing at $B_{i-1}$. These follow from the two-hop deadline and
+distances two and four. Disclose the other sources separately for each
+output. At either output the remaining part of the all-register wide
+mean is
+\[
+              ((1-p)X+prU)/2
+\]
+or the same expression in $Z,V$, with $p=p_k$. The four values differ
+for both $k=2,3$. Every input pair has positive probability, even with
+its past supplied. A single narrow send anywhere on the relevant path
+reduces those four possibilities to at most two messages. Downstream
+processing has no other information about the pair.
+
+\sub{Quantitative cost}
+For any code, squared loss equals the all-register wide loss plus
+$\sum_{it}\E(\widehat Y_{it}-M_{it})^2$ with all registers in (1).
+Minimize that residual on the pair by trying all 16 binary partitions,
+using the conditional mean in each cell. Average after minimizing for
+each prefix. The residual is at least $7/1024$ for $k=2$ and $1/7168$
+for $k=3$, on each of the three requests. The 18 output paths partition
+the 36 sends. For $m$ missing extra bits relative to full, at least
+$m/2$ outputs pay this penalty, even with arbitrary width elsewhere.
+This proves (3) and necessity of \emph{each} of those 36 upgrades for
+exact wide performance on the two counts. Request zero needs none.
+
+\sub{Example}
+For $i=0$ the even receiver is site 2. It needs site 0's new sign and
+site 4's previous sign. Site 4 is four hops upstream, so the older sample
+must already have reached site 0 at the preceding boundary. Fix all other
+sources and the two prefixes. Both remaining signs must now pass through
+$0\to1$ in round one and $1\to2$ in round two. Their weighted sum takes
+four values. Extra bits at another site or in another request cannot
+resolve a collision on either of those sends.
+
+\newpage
+\heading{5. A converse with arbitrary reservations}
+Fix 111. The remaining argument allows a code to trade error today
+against delivery tomorrow. Charge current even and odd outputs $E,O$
+in block $i$ at $t$ and, when applicable, next outputs $P,Q$ in block
+$i+1$ at $t+1$. They are four distinct site-time pairs. Let $(a,b,c,d)$
+be the register indicators at $(A_i,B_{i-1},A_{i+1},B_i)$.
+Scale the means by 224 and discard disclosed offsets. Use
+$\mathcal V(R\given D)=\E\V(R\given D)$ within a prefix.
+
+\sub{Separate path bounds}
+For the even path, give the decoder all other sources. If either $f$
+or $j$ is narrow, let $K$ be an arbitrary binary function of $(X,U)$.
+If both are widened, give the pair itself. If $a=0$, give only $X$
+because $U$ cannot reach the output. The following two residuals use
+the same $K$. Their expressions are
+\[
+ E:\ \mathcal V(4X+81U\given K),\quad
+ P:\ \mathcal V(81X\given U,cK).
+\]
+Here $cK$ denotes erasure when $c=0$. The four-hop path of $X$ to the
+next even output must pass the same cut and wait at $A_{i+1}$. Reveal
+every other source to this future decoder. Apply the identical rule
+to $O,Q$ with $(Z,V)$, $(h,g)$ and $(b,d)$. The two separate
+minimizations may choose incompatible messages, which only lowers cost.
+
+\sub{Coupled bound}
+If $f,g$ are both narrow, also use the shared-message argument
+of \cite{one}, now with weights. Minimize over all
+$f(X,U)$ and $g(X,U,V,Z)$, dropping $U$ from $f$ if $a=0$ and
+$V$ from $g$ if $b=0$. The first send cannot see $Z$ or $V$.
+Even unlimited $h$ cannot deliver $V$ without its stored midpoint.
+Use the four residuals
+\begin{align*}
+ E&:\ \mathcal V(4X+81U\given f),&
+ O&:\ \mathcal V(112X+81V+4Z\given f,g),\\
+ P&:\ \mathcal V(81X\given U,cf),&
+ Q&:\ \mathcal V(81Z\given X,U,V,dg).
+\end{align*}
+The even output cannot use $g$ on time. The future odd output needs
+$Z$ through $g$ and a paid $B_i$. A disclosure made to one decoder
+does not change an encoder's inputs. For either bound minimize a
+weighted sum before averaging over equiprobable predecessor signs.
+At $t=1$ the old signs have no predecessors. Take the larger available
+bound, divide by $224^2$ and round down to $10^{-10}$. This holds
+for each choice of coins and for arbitrarily large reserved widths.
+
+\sub{Finite verification}
+For the separate bound try every binary partition of four pairs whenever
+the path is narrow. For the coupled bound try truth tables on four rows
+for $f$ and sixteen rows for $g$. At fixed $f$ the second bit may be
+optimized separately within each fiber of $f$, since the odd output
+knows $f$ and its future counterpart is given $X,U$. The audit repeats
+this calculation without splitting fibers. All 648 weighted minima
+fall within its integer bounds.
+
+\newpage
+\heading{6. Combining blocks without double counting}
+A block has five relevant cases. The count below is a lower bound on
+the number of extra bits paid. Widening means reserving at least one.
+An open path has both sends widened.
+\begin{center}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+Condition & Count & Available bounds\\
+\midrule
+Both $f,g$ narrow & 0 & Separate and coupled\\
+Otherwise, neither path open & 1 & Separate\\
+Only $f,j$ open & 2 & Separate\\
+Only $h,g$ open & 2 & Separate\\
+Both open & 4 & Separate\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every send at $t\ge1$ belongs to exactly one block. Extra bits on the
+first request and any charges above the table can be discarded for a
+lower bound. Past state was already disclosed up to the selected samples.
+
+Start three chains, one per block at $t=1$. In each chain advance one
+block per request. Thus $(P,Q)$ at one step are exactly $(E,O)$ at
+the next. Let $B_t(e,o,y,z)$ be the local bound of Section 5 with
+weights in that order. For a given mask and triple of cases use
+\begin{align*}
+\max_{\lambda,\mu,\nu,\xi\in\{0,1/2,1\}}\big\{&
+ B_1(1,1,\lambda,\mu)+B_2(1-\lambda,1-\mu,\nu,\xi)\\
+ &+B_3(1-\nu,1-\xi,0,0)\big\}.
+\end{align*}
+Each actual output residual is charged with total weight one. Each
+choice is a valid bound on the same chain, so taking the maximum is
+valid. Discard request zero's nonnegative residual.
+
+Enumerate $5^3$ case triples per chain. Keep the smallest bound for each
+count, add across the three disjoint chains by total count, and add
+$5589/1024$ for all-register wide service and $1/8$ per actual register.
+Minimize over 64 masks to obtain $D_n$ at each relaxed count $n$. Hence
+\[
+ H(u)\ge\min_n(D_n+nu),\qquad
+ \max_{n>0}(C-D_n)/n=\hi .
+\]
+The maximum occurs at $n=6$ with $D_6=1625940109/250000000$.
+Both $D_0=6.6899613357$ and $D_1=6.6614766304$ exceed $C$.
+This proves the strict region and the crossing argument in Section 3.
+At $u\ge12$ one extra bit alone costs at least the entire conditional
+service loss of predicting zero. Dropping all extras and predicting
+zero on that log cannot increase cost. Both optimized classes therefore
+recover their one-bit bills.
+
+Restrict all blocks at $t=1$ to the first case. Even the smallest
+intercept then exceeds $6.64769>C$. Thus some even site must reserve
+on that request in any deterministic code matching the edit, even if
+capacity elsewhere is free. A mixture confined to that restricted menu
+also fails. This statement concerns retaining $G_0$ on 111, with the
+symmetric requirement for $G_1$ on 000.
+
+\newpage
+\heading{7. What can be bypassed?}
+The second-request obstruction is collective. For each of its six
+first sends in turn, drop the old sign and omit its forwarding in round
+two. Fill missing old contributions with zero. At most two terms are
+lost, adding at most $2(81/224)^2$ to $W$. This 34-bit schedule matches
+or beats $C$ for $u\le8121/1705984$. Every individual send can thus
+remain narrow in some successful schedule.
+
+\sub{No extras on the fourth request}
+Run full through $t=2$. Then even sites send fresh, odd sites send
+the old sign from two sites upstream, and all forward the first bit.
+Use the prior visible sample multiplied by $r$ for missing signs.
+The conditional bill is $731763/114688+24u$. This suffices through
+$u=67145/6422528$.
+
+\sub{No extras on the third request}
+After full at $t=1$, let odd site $B_i$ send the OR of two
+flip indicators at $t=2$. These track its own sign from 1 to 2 and $Y_{i-1}$ from 0 to 1.
+Even sites send fresh then relay the OR. In round two $B_i$ sends
+$X_i(2)$ when the OR is zero, otherwise $Y_i(2)$. Thus $A_{i+1}$
+can reconstruct $Y_i(2)$ in either case. Conditional on a positive OR
+each flip has probability $8/15$. Another receiver that knows one
+flip can sometimes decode the other exactly. At $t=3$ use wider sends
+to pass the stored OR and reference signs. The full register and
+prediction rules are in \texttt{BYPASS.md}. Integration over all
+$2^{18}$ sign prefixes gives
+$34365047/5242880+42u$, sufficient through $u=19721017/10789847040$.
+These are separate restrictions. We have not shown that both later
+requests can be narrow simultaneously. When imposing one restriction
+on both classes, Section 2 still applies because both plain actions
+remain feasible. Hence each successful bypass gives a tie in its own
+restricted comparison.
+
+\sub{Scope and prior results}
+Xu and Raginsky \cite{xu} bound conditional information by cut capacity
+over time. The analogous noiseless count limits any fixed set of sends
+to its reserved width including the base bits. Guang, Yang and Zhang
+\cite{guang} lower-bound a zero-error coding rate using clique entropy
+maximized over laws equivalent for a strong partition of a cut. Our
+exact-mean obstruction also uses distinguishability. Neither aggregate
+rate directly prices expected loss across these distinct receivers and
+deadlines. We charge fixed reservations, even idle ones, and allow
+free computation. This finite proof gives no hardware or field estimate.
+
+{\footnotesize
+\begin{thebibliography}{4}\setlength{\itemsep}{1pt}
+\bibitem{one} ING discovery. \href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/5c3d6a077363bfa3df57028995ca9d580d1a17aa/research/adaptive_growth/64-discovery/onebit.pdf}{One bit per hop restores the value of rewiring}. Sections 3--5.
+\bibitem{wide} ING discovery. \href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/5c3d6a077363bfa3df57028995ca9d580d1a17aa/research/adaptive_growth/52-discovery/memory.pdf}{When can local memory replace rewiring?} Sections 2--4.
+\bibitem{xu} A. Xu and M. Raginsky. \href{https://arxiv.org/pdf/1509.00514#page=5}{Information-theoretic lower bounds for distributed function computation}. Lemma 2.
+\bibitem{guang} X. Guang, J. Yang and R. Zhang. \href{https://arxiv.org/pdf/2509.10775#page=27}{Uniquely-Decodable Coding for Zero-Error Network Function Computation}. Theorem 3.
+\end{thebibliography}}
+\end{document}
