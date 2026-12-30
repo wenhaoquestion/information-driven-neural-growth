@@ -24,7 +24,7 @@ def dot(x, y, color, diameter):
 
 def curve(x, y, u, v, color):
     print(r'{\color{'+color+r'}\linethickness{1pt}'
-          +rf'\qbezier({x:.3f},{y:.3f})({(x+u)/2:.3f},{(y+v)/2:.3f})({u:.3f},{v:.3f})'+'}')
+          +rf'\qbezier({x:.3f},{y:.3f})({(x+u)/2:.3f},{(y+v)/2:.3f})({u:.3f},{v:.3f})'+'}%')
 
 
 def finite():
