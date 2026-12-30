@@ -1,0 +1,523 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,101,105}
+\definecolor{rust}{RGB}{169,65,24}
+\definecolor{ink}{RGB}{28,44,58}
+\definecolor{grid}{RGB}{203,214,218}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={A change of basis that loses even with a free flag}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 007 \hfill #1}\par\smallskip\hrule\medskip}
+\input{exhibit.tex}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 102}
+{\huge\bfseries A change of basis that loses\\even with a free flag\par}
+\medskip
+{\large When replacing two rounded gains with one improves prediction\par}
+\medskip
+
+\textbf{Abstract.}
+A learner fits two successive tasks in three scalar slots. Before each
+calibration it may choose between output coordinates and orthonormal
+sum and difference coordinates. It rounds the fit to four levels. On the
+second arrival it can convert the old pair into one signed gain or pay for
+a fourth slot. The first task will return.
+
+We show that the output axes dominate the alternative even when recording
+the choice is free. The adaptive class ties by using output axes everywhere
+and loses at every positive fee per pair. Expansion has zero value in all
+classes. Yet an old transformed code with exactly one large entry should
+always be converted, even when capacity is ample. Replacing it with one
+gain can reduce expected return loss by more than the price of the edit.
+Our comparison accounts for the way choosing a basis changes the mixture
+of histories behind every stored code.
+
+\begin{center}
+\setlength{\unitlength}{1pt}\comparison
+\end{center}
+{\small\textbf{Figure 1.} Best signed replacement of each stored code under
+one optimal fixed sum and difference policy. H and L denote magnitudes
+$1$ and $1/3$. The sum comes first. Teal uses independent numerical
+integration over histories yielding the observed code. Rust treats the
+inverse transform as a posterior mean. The $.002$ conversion fee is excluded.
+Sections 2 and 3 verify that the change on HL and LH has the opposite
+sign from the shortcut prediction.\par}
+
+\newpage
+\stamp{THE GAME}
+\head{1 \quad Pay for a bit before knowing the fit}
+Changing coordinates before quantization can put most of a signal into
+one scalar. It can also exhaust the range of that scalar while the other
+coordinate has no way to represent zero. Which effect matters when a later
+task may need to reclaim one of the weights?
+
+\sub{Timing.}
+Use the four-level experiment of study 90. Reserve three slots at $.200$
+each, even if idle. Each task independently reveals a score $p$ uniform on
+the 99 interior hundredths. Its true gains are $(A,ZA)$ with $A$ standard
+normal and an independent sign $Z$ positive with probability $p$. A clue
+costing $.020$ reports $Z$ correctly with probability $.72$ independently
+given $Z$. If purchased, a positive reply of probability $q=.28+.44p$
+updates the sign probability to $r=.72p/q$, a negative one gives
+$r=.28p/(1-q)$. Otherwise $r=p$.
+
+After this decision and any reply, commit one or two slots and the single's
+relative sign or the pair's basis. Observe one calibration pair at input
+$+1$, fit and serve. Only the stored code, actual route and any paid
+basis flag survive. Now the second score arrives. The old fit can inform
+the second clue decision. Before new calibration, keep the old fit or
+replace its pair irreversibly by a signed single. The replacement must be
+selected from the old code alone. We also test optional purchase of a
+fourth slot for $c=.201$. Even an edit leaving a slot idle is legal.
+
+Serve task two, then task one with its original gains from its surviving
+fit. Sum the mean squared errors of all three visits, each averaged over
+both outputs and 16 fresh requests with a common fair sign input. Labels
+are gains times input with independent standard Gaussian noise throughout.
+No feedback from service, replay, residuals, saved scores or replies, or
+other state may inform the decisions.
+
+\sub{Representation and fees.}
+Round to the nearest of $\{-1,-1/3,1/3,1\}$ with saturation, preferring
+smaller magnitude then the larger value on ties. A single $(a,sa)$ rounds
+the scalar posterior projection for the committed sign $s$. Fixed O rounds
+the two outputs of the posterior mean. Fixed H applies
+\[
+ T=2^{-1/2}\begin{pmatrix}1&1\\1&-1\end{pmatrix},
+\]
+rounds, then applies $T^{-1}$ for prediction without further clipping.
+Adaptive can do either. It pays $f\ge0$ once per installed pair, even if
+choosing O or converting later. The flag lasts until conversion or last
+use. Fixed classes need none. All pay $.002$ per installation for control
+and fitting and $.001$ per signed route created. Conversion costs another
+$.001$, giving $e=.002$ including its route.
+
+\newpage
+\stamp{WHAT CAN BE RECLAIMED?}
+\head{2 \quad Price the return from the surviving code}
+Let $t_\pm$ be the half-sum and half-difference of the calibration labels.
+They are independent centered normals of variances $3/2,1/2$ given
+$Z=+1$, exchanged for $Z=-1$. The likelihood ratio and Gaussian
+regression with noise variance $1/2$ give
+\[
+ \operatorname{logit} w=\operatorname{logit}r+\tfrac23(t_+^2-t_-^2),
+ \quad u=\tfrac23 wt_+,\qquad v=\tfrac23(1-w)t_- .
+\]
+The posterior mean in output coordinates is $(u+v,u-v)$. Half-sum and
+half-difference coordinates make the output-averaged squared norm equal
+to ordinary squared length. Thus O rounds $u+v,u-v$, while H rounds
+$\sqrt2 u,\sqrt2 v$ and serves with directional magnitudes
+$l=1/(3\sqrt2)$ or $h=1/\sqrt2$. Write $U=|u|$ and $V=|v|$.
+
+\sub{Conditional change of loss.}
+Given the stored pair let $m$ be the conditional mean of the
+\emph{unrounded} vector $(u,v)$ under the producing policy. For a decoded
+pair $y$ and a legal single $z$ in these coordinates the return bill
+changes by
+\[
+ e+\|z-m\|^2-\|y-m\|^2 .                                      \tag{1}
+\]
+Expansion of the squares and iterated conditioning cancel all common
+variance and noise. Legal singles have one zero component and the other
+in the original four-level alphabet. Align signs, keep the direction
+with larger absolute conditional mean and round that magnitude at $2/3$.
+Signs of the two unrounded directions are independent and fair given
+their magnitudes. Each H magnitude code has four equiprobable sign patterns
+with identical folded decisions.
+
+For H let $P_g$ be the probability of code type $g$ including the decision
+to fit a pair. Given that type, $m_g$ in folded coordinates is the
+mass-weighted average of $(U,V)$ over precisely the contributing first
+branches. A branch has a score, a clue decision and possibly an answer.
+The stored bit can distinguish bases but cannot distinguish those branches.
+For the chosen replacement, multiply (1) by $P_g$ to obtain integrated
+change $T_g$. For a fixed replacement this is linear in the branch masses.
+
+\sub{The decoded shortcut.}
+For H code $(1,1/3)$, the folded means satisfy
+$m_1\ge\sqrt2/3\ge m_2$. Choosing magnitude $a$ on the sum direction
+gives loss change before fees
+\[
+ a^2-5/9+(\sqrt2-2a)m_1+(\sqrt2/3)m_2 .
+\]
+Putting $(m_1,m_2)=(h,l)$ chooses $a=1$ and gives $14/9-\sqrt2$
+or about $.14134$. A separate public arithmetic check agreed. The
+true change for that same action is negative, as proved next.
+
+\newpage
+\stamp{LOCAL CERTIFICATES}
+\head{3 \quad Why an extra slot never helps here}
+For a pre-calibration prior $r$, write $R_S,R_O,R_H$ for one-visit
+risks of the best precommitted single, O pair and H pair. For each H cell
+let $p_g(r)$ denote its conditional mass given this prior and a pair fit.
+Let $t_{gj}(r)$ integrate (1) in that cell for direction $j$, with the
+magnitude specified below. Section 7 gives the strip calculation.
+\texttt{verify.py} checks these simultaneous inequalities with exact
+fractions from the resulting intervals.
+\[
+ \min_r(R_H-R_O)>.06676,\qquad
+ \max_r(R_S+.001-R_H)<.19772.                                 \tag{2}
+\]
+The sweep includes every score and paid reply. A pair commitment
+precedes calibration. Thus, within a cell, the mixture over any subset
+of those priors preserves every common linear inequality below.
+
+\sub{Fixed H.}
+H and L in a code name mean high and low magnitude. The high
+threshold on $U$ and $V$ is $\sqrt2/3$.
+\begin{itemize}
+\setlength{\itemsep}{3pt}
+\item In HL or LH the high coordinate has conditional mean above $2/3$,
+the low one below it. Keep magnitude one in the high direction.
+Its $t_{gj}$ is strictly negative even with the edit charge.
+\item In LL both means lie below $2/3$. Use magnitude $1/3$ in the
+direction with the larger pooled mean. Each direction satisfies
+$t_{gj}<c p_g$. An edit can release a slot for less than $c$.
+\item In HH the cell bounds put both conditional means below $2/3$,
+despite both decoded magnitudes being above that threshold. Both
+one-third replacements have $t_{gj}>c p_g$.
+\end{itemize}
+Even in HH, buying cannot pay. After any second reply the best signed
+single costs less than an H pair plus the slot price by (2). Preserve the
+inspection decision, substitute that single and keep the old fit. In
+particular an expensive old fit alone does not imply a demand for growth.
+
+\sub{Fixed O.}
+Equal stored magnitudes permit an exact conversion for $e$.
+Otherwise the best conversion lowers the larger magnitude to $1/3$
+with both signs preserved. Study 90, Section 3 bounds the damage between
+zero and $.145$ uniformly over priors and both relative signs. We recheck
+its linear inequalities. Thus every purchase can be replaced by conversion
+at total cost below $.147$. This comparison still holds with a common
+pair fee. Fixed O and fixed H each tie their own expanded class.
+
+\newpage
+\stamp{COMPARING THE BASES}
+\head{4 \quad Why the break-even price is zero}
+\textbf{Theorem 1.}
+With or without optional expansion the optimal adaptive bill equals
+fixed O at $f=0$ and strictly exceeds it at every $f>0$. No nonnegative
+flag price gives strict adaptive savings. Fixed H is strictly more
+expensive than fixed O. An ex ante choice to avoid the adaptive contract
+therefore attains the fixed O bill throughout.
+
+\textbf{Proof.}
+At the second installation an adaptive pair always prefers O by (2).
+It has no later use as a source of slots. Let $H_f(x)$ be the optimized
+second bill excluding common fitting cost, including the fee per pair,
+with additional price $x$ for a pair. Optimize its clue and count from
+each second score. This is a nondecreasing minimum of affine policies
+with slopes from zero to one. In particular it is 1-Lipschitz.
+
+Consider replacing all first H branches by O pairs, preserving first
+inspections and counts. Existing O histories can no longer be distinguished
+from the new ones. For an O cell let $P$ be the old mass and $d$ its
+conditional cost of conversion including $e$. For added mass $p$ with cost
+$b$ the increase in continuation cost is
+\[
+ (P+p)H_f\big((Pd+pb)/(P+p)\big)-P H_f(d)
+ \ \le\ p[H_f(0)+\max(d,b)].                                  \tag{3}
+\]
+For $b\le d$ use monotonicity. Otherwise use the Lipschitz bound and
+$H_f(d)\le H_f(0)+d$. Zero masses follow directly. The common optimal
+replacement in Section 3 makes the weighted average valid. Therefore
+the added continuation per branch at $r$ costs at most
+$H_f(0)+e+.145 M(r)$, where $M$ is the O probability of unequal magnitudes.
+
+For the removed H histories give the controller even its forgotten prior
+and allow only favorable edits. Relative to two retained visits and
+$H_f(0)$, a lower bound on its extra cost at that prior is
+\[
+ L(r)=t_{\rm HL,sum}+t_{\rm LH,diff}
+          +\min(0,t_{\rm LL,sum},t_{\rm LL,diff}).
+\]
+An expansion payment is nonnegative. HH cannot improve return loss.
+The new and old first pair fees cancel. The same interval check gives
+\[
+ \min_r \{2(R_H-R_O)+L(r)-e-.145M(r)\}>.07651 .                 \tag{4}
+\]
+Hence every positive mass of first H choices strictly hurts. The proof
+also applies at zero fee to fixed H by allowing it to improve its second
+basis first.
+
+Only O remains. Section 3 removes purchases. At zero fee the two classes
+coincide. At any positive fee equality would require an O optimum using
+no pair. Section 6 certifies a pair at every first score in every zero-fee
+optimum. Minima are attained by finite plans as shown next. \hfill$\square$
+
+\newpage
+\stamp{OPTIMIZATION}
+\head{5 \quad Solve the policy with the history erased}
+For either remaining basis, at the appropriate tariff, write $H(x)$ for
+the second bill defined in Section 4. At each score there are six plans.
+Skip with a single or pair, or inspect with one of four contingent counts.
+For a single use the sign favored by $r$, positive on equality. Each plan contributes
+\[
+ R + .020 I+.001(1-\beta)+(f+x)\beta ,
+\]
+where $R$ is expected visit loss, $I$ indicates inspection and $\beta$
+is the pair probability. For fixed bases set $f=0$. To allow an edit
+profitable in its own right, set
+$G(x)=H(\max(0,x))+\min(0,x)$. For $x<0$ edit regardless of the new
+count. This extension is concave since its added line has slope one.
+
+Let $J$ combine twice the first visit risk with the initial inspection,
+single route and any first flag. Add $.604$ for reservation and two fits.
+The remaining cost is one of the following.
+\begin{align*}
+ {\rm O:}\quad &H(0)+\pi[H(e)-H(0)]\\
+ &\quad+\sum_{g}\! P_g[H(e+D_g/P_g)-H(e)],\\[2pt]
+ {\rm H:}\quad &H(0)+T_{\rm HL}+T_{\rm LH}+P_{\rm HH}[H(c)-H(0)]\\
+ &\quad+P_{\rm LL}[G(T_{\rm LL}/P_{\rm LL})-H(0)] .
+\end{align*}
+Here $\pi$ is the first pair probability. The O sum uses the two relative
+signs of unequal magnitudes and $D_g$ integrates the damage before fees.
+For H, $T$ includes the edit fee. Use the cheaper of the two LL directions.
+Zero masses contribute zero. A first single leaves a free slot. The two
+always profitable H edits also leave a free slot. In HH, $H(c)$ already
+takes a single on every reply by (2). These cases prove the formulas.
+
+\sub{Enumeration.}
+On each price interval fix an active second line
+$\ell$ of slope $\beta$ for each variable cell. For anchor $a=e$ or zero
+its excess contributes $\alpha P+\beta D$, where
+$\alpha=\ell(a)-H(a)\ge0$ and $D$ is integrated price above the anchor.
+Taking the minimum over lines recovers the expression even for negative LL
+prices. Fixing the lines and LL direction separates the six first decisions
+at each score. Minimize first over these plans, then over lines and directions.
+A mixture of policies cannot improve the minimum because for fixed lines
+and directions its cost is linear. Orientation choices may differ across
+sign patterns, but all folded distributions coincide. A common best
+direction attains the minimum.
+
+\texttt{optimize.py} sweeps exact crossings in the six-plan second menus.
+The fixed O calculation considers $80^2$ combinations of active lines,
+the H calculation 53 lines for each LL direction. Reflection gives the same
+H optimum for either direction. The three positive adaptive prices give
+79, 79 and 41 lines per O cell, respectively.
+
+\newpage
+\stamp{PRICE AND USE}
+\head{6 \quad What does a flag displace?}
+Each row below reoptimizes both installations. The intervals bound episode
+bills. Visit loss and fees are shown as rounded midpoints of their own
+enclosures. Fees include reservation. The last column bounds the expected
+number of flags installed, counted even at zero price. No row ever buys
+the fourth slot.
+\begin{center}
+\small
+\begin{tabular}{@{}lcrrc@{}}
+\toprule
+Class or $f$ & Total bill & Visits & Fees & Flags\\
+\midrule
+Fixed O &$[5.110659,5.110684]$&4.49125&.61943&0\\
+Fixed H &$[5.238703,5.238758]$&4.60739&.63134&0\\
+0 &$[5.110659,5.110684]$&4.49125&.61943&$[1.9547,1.9551]$\\
+.001 &$[5.112601,5.112626]$&4.49124&.62137&$[1.9353,1.9355]$\\
+.010 &$[5.129489,5.129512]$&4.49175&.63775&$[1.8378,1.8381]$\\
+.100 &$[5.246337,5.246344]$&4.52293&.72341&$[.9012,.9014]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $f=.100$ the charged choice costs even more than fixed H. Flags
+discourage fitting pairs at all. A decision to use the better global basis
+before either score avoids this expense. The fixed O endpoints reproduce
+study 90 at 12 decimals.
+
+\sub{First decisions.}
+P means pair and S means signed single. One letter
+skips the clue. Two letters give the commitments after positive and negative
+replies in that order. Ranges are inclusive score percentages.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Policy & First schedule\\
+\midrule
+O, $f=0,.001$ & 1--18 P, 19--81 PP, 82--99 P\\
+$f=.010$ & 1--2 S, 3--18 P, 19--81 PP, 82--97 P, 98--99 S\\
+$f=.100$ & 1--8 S, 9--30 PS, 31--69 PP, 70--91 SP, 92--99 S\\
+Fixed H & 1--9 S, 10--34 PS, 35--67 PP, 68--90 SP, 91--99 S\\
+\bottomrule
+\end{tabular}
+\end{center}
+The H schedule chooses the sum direction for LL. A reflected schedule
+with the difference direction ties. The slight asymmetry matters. Two
+histories with different sign priors can lead to the same LL record and
+must share the direction choice.
+
+\sub{Which signal survives?}
+By symmetry the difference of the pooled
+first moments of $U,V$ is the sum over $r<1/2$ of the signed prior mass
+difference times the prior-specific integral of $U-V$ in that cell.
+For the displayed H schedule only $77/479$ and $119/713$ have nonzero
+mass differences. \texttt{directions.py} gives an unnormalized gap above
+$.000722$ in LL and below $-8.0\,10^{-8}$ in HH. Thus the best HH single
+would use the difference, although keeping HH wins. The retained gain
+aligns with the sign of its observed coordinate.
+
+\newpage
+\stamp{NUMERICAL CERTIFICATES}
+\head{7 \quad Bounding the cells and the schedules}
+\sub{H cells.}
+Use $x=|t_+|, y=|t_-|$, $A=r\exp(2x^2/3)$,
+$B=(1-r)\exp(2y^2/3)$. Then $U=2xA/[3(A+B)]$ and
+$V=2yB/[3(A+B)]$. For $\tau=1/\sqrt2$ the two high events are
+\[
+ A(x-\tau)>B\tau,\qquad B(y-\tau)>A\tau .
+\]
+Each side increases with its coordinate, since
+$1+4x(x-\tau)/3\ge1-\tau^2/3$. Split each folded axis from zero to eight
+into 16,384 equal steps. In each $x$ strip search ordered $y$ factors at
+both endpoints. Intersect the resulting inner and outer ranges to classify
+all four code types. $U$ increases in $x$ and decreases in $y$, with the
+reverse for $V$, so corners bound affine changes on the uncertain bands.
+Allow zero contribution on those bands as well.
+
+\sub{Moments and risk.}
+Conditional on sign, folded density factors into
+normals of variances $3/2,1/2$ or the reverse. Multiplication by $U$
+cancels the mixture denominator and leaves the positive density times
+$2rx/3$, analogously for $V$. Conditional $\E[A_{\rm gain}^2\mid x,y]$
+is $1/3+4[wx^2+(1-w)y^2]/9$, where $A_{\rm gain}$ denotes the original
+amplitude. Thus the released incomplete moments through order two suffice.
+For $k=\sqrt2/3$ the H pair risk is
+\[
+ 2+2l^2-2l\,\E(U+V)-2(h-l)\E[(U-k)_++(V-k)_+] .
+\]
+This follows by comparing the two magnitudes pointwise. The linear term
+has $\E(U+V)=2\sqrt{3/\pi}/3$ by cancellation. Single and O risks come
+from the pinned study 90 intervals.
+
+\sub{Error allowances.}
+As in study 90, Section 7, Mills' bound gives omitted
+broad and narrow probabilities below $6.7\,10^{-11}$ and $1.2\,10^{-29}$.
+The omitted amplitude second moment is below $2.1\,10^{-9}$. Linear
+corrections cost less than $10^{-9}$ in the tails. Arb at 144 bits checks
+binary64 conversion of individual edge factors and folded moments within
+relative $2\,10^{-16}$ plus $10^{-31}$. Search padding of $2\,10^{-14}$
+times one plus the largest left endpoint magnitude covers rounded factors
+and the absolute error in $\tau$. Near cancellation at $x=\tau$ the
+exponential factor is below two. Away from it, factor errors scale with
+the compared terms. For the signed changes in (1) the coefficients have
+magnitude at most two. Disjoint axis differences, weighted products and
+summation give under $6\,10^{-11}$ per integrated moment per band by the
+same bound as study 90. Allowing 100 such terms and tails, we pad each
+endpoint by $10^{-8}$ before rounding to 12 decimals.
+
+\newpage
+\stamp{FROM INTERVALS TO DECISIONS}
+\head{8 \quad Checking the optimizer}
+\sub{Bill bounds.}
+Use lower risks throughout both menus, then upper risks.
+At fixed cell inputs this preserves order because each second continuation
+has a nonnegative mass. For fixed risks the variable terms in Section 5
+are minima of forms with nonnegative coefficients $\alpha,\beta$.
+The always-edit line has coefficients zero and one, so monotonicity
+also holds when integrated cost is negative. The HH premium over a free
+slot is nonnegative. Thus mass and price-integral endpoints may be
+substituted in the same direction. Endpoints preserve nonnegative residual
+mass. After reading the intervals all cost comparisons use integers or
+fractions. Bill endpoints have $10^{-11}$ of outward padding.
+
+\sub{Optimal schedules.}
+Endpoint agreement alone would not identify the
+true plan. \texttt{policy.py} starts with six plans at each score and fixes
+the sum direction for LL, checking its reflection by symmetry. For every
+possible optimum, fix active lines. The first decision at each score must
+then minimize its linear bill or joint reoptimization could improve it.
+Bound each pooled price by summing extreme masses and integrated changes
+over the remaining plans. When the mass could be zero use the full feasible
+price range, since at zero mass any line will do.
+
+Over a price interval the active slope only decreases. For prices at or
+above the anchor the intercept there only increases, as seen by comparing
+the two supporting lines at the lower price and extending back. Below
+zero the always-edit line has zero excess intercept. At each endpoint
+retain every second plan that could win given the risk bounds. Their
+slopes and the endpoint bill bounds enclose all possible coefficients.
+Remove a first action only when its difference from another is strictly
+positive using the \emph{same} coefficients for both and allowing all
+values in their box. Repeat until stable. All six runs reached one first
+plan per score for the chosen orientation. Compare second plans over the
+resulting price interval by bounding their affine differences.
+
+\sub{Two close switches.}
+For unequal O magnitudes at $.001$ the original
+interval could not decide scores 38 and 62. At $.010$ it left 41 and 59
+open. Repeat only the relevant O mass and damage integration at 32,768
+steps, doubling the per-endpoint allowance to $2\,10^{-8}$. At $.001$
+the conversion price including the fee lies in $[.081641,.082098]$.
+Score 38 buys a clue and chooses PS. At $.010$ the corresponding interval
+is $[.081874,.082325]$. Score 41 skips and takes a pair. Reflected decisions
+give SP and P. This refinement changes no reported bill bound.
+
+The file \texttt{policy.json} reports schedules, losses, fees and flags.
+Cost accounting propagates
+the mass intervals through the certified actions and intersects visit
+loss with total bill minus fees. Removing an old flag earns no refund.
+
+\newpage
+\stamp{RECONSTRUCTION AND SCOPE}
+\head{9 \quad What the rotated code hides}
+\texttt{quadrature.py} independently bisects tests on the posterior
+coordinates and integrates both sign hypotheses, including the conditional
+amplitude variance $1/3$ and service noise. It rounds and inverse-transforms
+the predictions directly. It splits outer panels where cells appear and
+meet and uses a quadratic substitution where the high sum first becomes
+possible. The estimate uses product Gauss--Legendre integration to nine
+on both folded axes. With both 16 and 24 nodes per panel, all pair risks,
+cell masses and moments, and tested changes fall inside the corresponding
+intervals at all 147 priors through one half. Reflection supplies the
+remaining priors. This numerical comparison is separate from the bounds.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Basis&Old code&Mass&Keep&Best single&Change\\
+\midrule
+O &Unequal, same signs&.039991&1.622567&1.702436& .079869\\
+O &Unequal, opposite&.039991&1.622567&1.702436& .079869\\
+H &LL &.278387&1.444194&1.489644& .045450\\
+H &LH &.115580&1.765747&1.674494&$-.091253$\\
+H &HL &.120193&1.761291&1.669321&$-.091969$\\
+H &HH &.000842&2.086848&2.469731& .382883\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Numerical return MSEs before fees under the displayed fixed policies.
+Mass is per episode and includes all equivalent sign patterns. Other cases
+are first singles or equal O magnitudes.\par}
+
+The H grid restricts a directional magnitude to about $.707$ at most and
+forces the other to at least $.236$. A signed single can instead use
+$(1,0)$ in directional coordinates. After a high sum and low difference
+this improves prediction enough to justify converting even if the new
+task takes a single. For example at second score one percent the fixed H
+policy skips the clue and uses a single. Treating the decoded fit as exact
+would keep the old code for lack of any reason to free a slot.
+
+\sub{Related work.}
+\href{https://arxiv.org/pdf/2405.16406#page=5}{Liu et al., SpinQuant, Sec.~3.2},
+use Cayley optimization for rotation matrices.
+\href{https://arxiv.org/pdf/2605.29843#page=5}{Zagitov et al., HARP, Secs.~3.5.2--3.5.3},
+fit per-layer processors using calibration statistics and discuss storing
+quantized parameters. In video coding
+\href{https://www.eurasip.org/Proceedings/Eusipco/Eusipco2017/papers/1570347040.pdf#page=1}{Puri et al., pp.~1--2 of the paper},
+predict a transform index to reduce signaling cost. Here the decision
+precedes calibration and the recorded choice affects a later replacement.
+The local dominance test (3)--(4) prices the resulting change in old
+histories. Its margins use the particular prior, fixed scale, four levels
+and signed routes. They do not settle learned rotations, a separately
+optimized range, coding the index jointly or hardware performance.
+\end{document}

@@ -73,6 +73,9 @@ def shortcut():
 
 def check():
     cells = load()
+    for r, (o, _) in cells.items():
+        if r < F(1, 2):
+            assert o['minus_hi'] < o['plus_lo']
     rows = {r: evidence(o, h) for r, (o, h) in cells.items()}
     for i, (label, op) in enumerate([('second margin', min), ('first margin', min),
                                      ('max fixed H demand', max)]):
