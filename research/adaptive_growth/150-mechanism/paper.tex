@@ -1,0 +1,578 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,102,104}
+\definecolor{rust}{RGB}{164,60,23}
+\definecolor{ink}{RGB}{26,45,60}
+\definecolor{grid}{RGB}{198,213,219}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={A price for the missing pair}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 011 \hfill #1}\par\smallskip\hrule\medskip}
+\newcommand{\pos}[1]{[#1]_+}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 150}
+{\huge\bfseries A price for the missing pair\par}
+\smallskip
+{\large When do two frozen weights and a signed route suffice?\par}
+\medskip
+
+\textbf{The fourth slot is worth buying precisely below 0.161.}
+At the original price of 0.201 the best three-slot policy ties the
+buyer exactly. Both may redesign the old weights and choose routes
+after seeing the same two new labels. A third magnitude restores
+demand for some prices but leaves the original purchase uneconomic.
+
+\head{Where the threshold comes from}
+The two old weights are still used on return. When their magnitudes
+differ, the new task can attain every desired pair. When both
+magnitudes are 0.6, the new task can lack a way to produce 0.2 on
+one output and 1 on the other. If the smaller posterior magnitude is near
+zero, moving its prediction from 0.2 to 0.6 can cost almost 0.16.
+A fresh pair also avoids a 0.001 connection fee.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(438,125)(-4,-15)
+\sffamily\small
+\put(0,103){\makebox(429,0)[l]{\bfseries\color{teal}Largest price at which a purchase can tie, by frozen magnitude}}
+\put(0,78){\makebox(99,0)[l]{Different}}
+\put(0,55){\makebox(99,0)[l]{Both 0.2}}
+\put(0,32){\makebox(99,0)[l]{Both 0.6}}
+\put(0,9){\makebox(99,0)[l]{Both 1}}
+\put(104,74){\color{teal}\rule{1.45pt}{8pt}}
+\put(104,51){\color{teal}\rule{117.45pt}{8pt}}
+\put(104,28){\color{teal}\rule{233.45pt}{8pt}}
+\put(104,5){\color{teal}\rule{117.45pt}{8pt}}
+\put(110,78){\makebox(0,0)[l]{.001}}
+\put(226,55){\makebox(0,0)[l]{.081}}
+\put(342,32){\makebox(0,0)[l]{.161}}
+\put(226,9){\makebox(0,0)[l]{.081}}
+\put(395.45,0){\color{rust}\line(0,1){86}}
+\put(395.45,-9){\makebox(0,0){\color{rust}.201}}
+\end{picture}
+\end{center}
+{\small\textbf{Figure 1.} Conditional limits, including the route fee.
+The two old coordinates remain in separate slots even when identical.
+A tie is resolved against buying.\par}
+
+\sub{Why redesign cannot remove demand.}
+At old means near $(.6,.6)$, forcing different magnitudes costs
+more across the two old visits than it can save on average later.
+An optimal three-slot encoder must keep some such pairs. The new
+task independently presents expensive missing pairs with positive
+probability. This argument determines the exact cutoff without
+numerical integration.
+
+\sub{How often this matters.}
+At 0.121, only about 0.00575\% of episodes buy. The expected saving
+lies between $8.706$ and $8.885$ times $10^{-7}$. Distinguishing
+a rare gain from an exact tie requires a comparison that cancels
+common losses.
+
+\newpage
+\stamp{MODEL}
+\head{1 \quad Two choices made after calibration}
+Two independent tasks have scores $p$ uniform on the interior
+hundredths. For each task the gains are $(G,HG)$, with $G$ standard
+normal independent of a sign $H$ that is positive with probability $p$.
+Observe $p$. One optional clue costs $.020$ and reports $H$ correctly
+with probability $.72$, independently given $H$. The probability of a
+positive reply and the two updated priors are
+\[
+ w=.28+.44p,\qquad r_+=.72p/w,\qquad r_-=.28p/(1-w).
+\]
+Without a clue use $r=p$. Now observe both gains with independent
+standard normal errors at input $+1$.
+
+\sub{First decision.}
+Any first history may select any ordered pair on the six levels with
+magnitudes $L=.2$, $M=.6$, $H_{\rm lev}=1$ and either sign. Write
+$H_{\rm lev}$ as the index $h$ below. Both actual weights must predict
+on both old visits. Retain only these two occupied scalars and their
+fixed arrangement. No conversion, extra state, replay or service
+feedback is available.
+
+\sub{Second decision.}
+After the second labels, both classes can fit $(z,sz)$ with either
+relative sign $s$, or copy either frozen weight with either sign onto
+either output and fit the other coordinate in the third slot.
+Charge $.001$ per chosen route, even a positive copy. The buyer can
+instead pay $c\ge0$ for a fresh pair using a fourth slot, with no
+route fee. Both pay $.600$ for three reserved slots plus $.002$ per
+task including selection and fitting.
+
+\sub{Service.}
+Serve tasks $1,2,1$ in order. Each visit averages squared error over
+two outputs and 16 fresh common fair input signs with independent
+standard normal label errors. Sum all losses and fees. Conditional on
+the labels, the part of visit loss varying with the pair $(a,d)$ is
+\[
+    \ell(a,d)=\tfrac12[(a-x)^2+(d-y)^2]
+\]
+for posterior means $x,y$. Round a free coordinate to nearest and
+the single to the nearest level to $(x+sy)/2$. Ties prefer smaller
+magnitude then larger signed value. At equal bills skip a clue,
+avoid purchase, prefer a single, then earlier destination and source
+and positive sign. For the first encoding prefer the ordinary rounded
+pair when optimal, then lexicographic order.
+
+\newpage
+\stamp{SUBSTITUTION}
+\head{2 \quad The cheapest substitute}
+Write $b=\max(|x|,|y|)$, $f=\min(|x|,|y|)$. Call the independently
+rounded pair the target. Signs can be matched freely, including by
+copying a negative weight with a negative connection. A pair is
+attainable for some choice of the third scalar if its magnitudes
+agree or either magnitude occurs in the old code. Conversely each
+permitted route satisfies one of these conditions.
+
+For a fixed route the prescribed fit minimizes $\ell$ over its
+possible outputs. Thus this set description gives the true minimum
+cost even if a tie changes the particular output. If the old magnitudes
+differ, every pair belongs to the set. Otherwise denote their common
+magnitude by $j$. The only missing targets use both other magnitudes.
+
+\sub{Lemma 1.}
+With $\pos{z}=\max(0,z)$, the excess loss of the cheapest route over a
+fresh pair, excluding the route fee, is zero for distinct old magnitudes
+and otherwise equals
+\[
+\begin{aligned}
+ D_L &= .4\,\pos{\min(b-.8,\ .8-f,\ f-.4)},\\
+ D_M &= .4\,\pos{\min(b-.8,\ .4-f)},\\
+ D_h &= .4\,\pos{\min(b-.4,\ .8-b,\ .4-f)} .
+\end{aligned}                                                     \tag{1}
+\]
+
+\textbf{Proof.}
+In a missing cell one can change either coordinate to the other
+coordinate's magnitude or to the old magnitude. Any other feasible
+pair must also change at least one coordinate, and every alternative
+magnitude on it is already in that list. The extra loss to move to an
+adjacent level is $.4$ times distance to its rounding boundary. A
+two-step change cannot beat the intervening level, which is itself a
+repair. For old $L$ the target is $(1,.6)$ in sorted magnitudes.
+Lower the first, raise the second, or lower the second. For old $M$
+the target is $(1,.2)$, with either coordinate moving to $.6$.
+For old $h$ the target is $(.6,.2)$, with the three alternatives in
+the last line. Outside each cell its minimum is nonpositive.
+\hfill$\square$
+
+The first and last lines are bounded by $.08$ because a middle
+coordinate is within $.2$ of a boundary. The second is bounded by
+$.16$ since $f\ge0$. All three bounds are sharp. Examples $(b,f)$
+are $(2,.6)$, $(2,0)$ and $(.6,0)$ respectively. With an old pair
+of magnitude $.6$, at $(2,0)$ a copy on the smaller coordinate
+costs $(.6^2-.2^2)/2=.16$ extra. Buying is optimal strictly when
+$c<.001+D_j$.
+
+\newpage
+\stamp{STRICT DEMAND}
+\head{3 \quad Why a missing pair has positive value}
+\textbf{Theorem 1.}
+After optimizing both encoders, both clue rules and all serving
+decisions, the purchase option strictly reduces the expected bill
+if and only if $0\le c<.161$. At and above $.161$ the optimal bills
+are equal. The supremum itself does not give a strict saving.
+
+\sub{Support.}
+For every pre-calibration prior $0<r<1$, the two posterior means
+have full support. Let $X,Y$ be the signed half-sum and
+half-difference of the observations. The posterior probability $p_+$
+of a positive latent sign satisfies
+\[
+ \frac{p_+}{1-p_+}=\frac r{1-r}\exp\{2(X^2-Y^2)/3\}.
+\]
+The two signed posterior projections are $u=2Xp_+/3$ and
+$v=2Y(1-p_+)/3$, giving output means $(u+v,u-v)$.
+Given any finite $u,v$, substitute $X=3u/(2t)$ and
+$Y=3v/[2(1-t)]$ into the right side. As $t$ increases from zero
+to one it starts strictly above $t/(1-t)$ and ends below it, also
+when either projection vanishes. Continuity gives a solution.
+Every open neighborhood has positive probability because the
+observation density is everywhere positive and the map is continuous.
+
+\sub{Upper bound.}
+Replace any purchase with the cheapest route. By (1) it costs at
+most $.161$ including the fee. This preserves both old visits and
+all information used to reach the decision. The buyer can always
+decline. This proves equality above and at the threshold.
+
+\sub{Lower bound.}
+Start from an optimal three-slot policy. At first means $(.6,.6)$
+the two-visit price of changing either magnitude is $.4^2=.16$.
+Keeping both magnitudes costs strictly less than $.16$ in expected
+future disadvantage against even universal coverage. Indeed one can
+use the universal policy's clue decisions and pay at most $D_M$ extra.
+This variable is bounded by $.16$ and vanishes on an open set.
+The strict inequality persists in a neighborhood of $(.6,.6)$.
+Hence the optimum must keep both middle magnitudes on a set of
+positive probability.
+
+On those histories the independent second task has positive
+probability of an open neighborhood of $(2,0)$ where
+$.001+D_M>c$ for any fixed $c<.161$. This holds after either reply
+and after skipping. Keep all earlier choices and buy there. This
+strictly improves the three-slot optimum. Reoptimization can only
+help. Finite conditional minima below ensure attainability.
+\hfill$\square$
+
+\newpage
+\stamp{OPTIMIZATION}
+\head{4 \quad Paying twice to change the old code}
+Let $P(r)$ be expected nearest-pair loss including noise at prior $r$.
+For $F$ a cost on priors put
+\[
+ (\mathcal A F)(p)=w F(r_+)+(1-w)F(r_-),\qquad
+ \mathcal D F=\min(F,\ .020+\mathcal A F).
+\]
+Let $L(F)$ be the mean of $\mathcal D F$ over the 99 scores.
+Set $q=\min(.16,\pos{c-.001})$, $a=\min(c,.001)$.
+For three slots set $q=.16$ and $a=.001$.
+
+\sub{New task.}
+With $T_j(r,q)=\E_r\min(D_j,q)$, the optimum with a repeated old
+magnitude $j$ costs $a+L(P+T_j)$ excluding fixed fees.
+With two distinct magnitudes the cost is $a+L(P)$. The repeated
+magnitude therefore carries a nonnegative premium
+\[
+                  g_j=L(P+T_j)-L(P).                              \tag{2}
+\]
+When $c<.001$ buy everywhere. At $.001$ buy only for strictly positive
+$D_j$. At larger prices buy precisely if $D_j>c-.001$.
+
+\sub{Old task.}
+Use $b,f$ now for the old posterior means in sorted absolute value.
+The two-visit costs of leaving a repeated nearest cell for a pair
+of distinct magnitudes, defined as zero outside that cell, are
+\[
+ E_L=.8\pos{.4-b},\quad E_M=.8\pos{\min(.8-b,f-.4)},\quad
+ E_h=.8\pos{f-.8}.
+\]
+These follow by the same adjacent-step argument with two visits.
+A different repeated magnitude incurs both coordinate changes,
+while just one change restores universal coverage. If the nearest
+pair is already distinct it wins immediately. Otherwise keep it when
+$E_j\ge g_j$ and use the least expensive distinct pair when $E_j<g_j$.
+With $Z_j(r,t)=\E_r\min(E_j,t)$ the optimized bill is
+\[
+     .604+a+L(P)+L\left(2P+\sum_j Z_j(\cdot,g_j)\right).           \tag{3}
+\]
+This is also a lower bound for every randomized encoder. Given the
+old code, its continuation contains no other state about task one
+and cannot affect return loss. Each conditional randomization pays
+at least the minimum of its finite menu.
+
+The program enumerates all 36 old pairs for actual fits. At the
+registered prices the midpoint premiums in the program differ
+from the optima by less than $6\,10^{-8}$ each. The resulting choice
+costs at most twice that error in expectation given the certified clue
+rules. The reported bounds concern the optimum.
+
+\newpage
+\stamp{INFORMATION}
+\head{5 \quad Only the first clue changes}
+The second clue is always skipped. The first is bought at scores
+19 through 81 percent below one critical price in $(.030,.036)$,
+and at 20 through 80 from that price onward. Score endpoints are
+included. This smaller price is a decision about evidence. Its
+remaining numerical interval does not affect Theorem 1.
+
+\sub{All prices for the second clue.}
+For each prior, $T_j$ is increasing in the weak sense and concave
+in $q$. Its right derivative is $\Pr(D_j>q)$. Compute enclosures for
+the values and these masses at $0,.04,.08,.12,.16$. For each interval
+between successive knots take the chord through the lower bounds
+as a lower line. For an upper envelope take the smaller endpoint
+tangent, using the upper slope at the left and lower slope at the
+right. For each of 100 equal subintervals use the lower line at its
+left for the queried branches and the upper envelope at its right
+for skipping. The smallest certified asking disadvantage exceeds
+$.000642$ over all scores and old types, including $q=0$ which
+covers universal access. Thus $g_j$ is simply the score average
+of $T_j$ without clues.
+
+\sub{All prices for the first clue.}
+Let $R_j(r,t)$ be the probability of a repeated nearest cell of
+type $j$ with $E_j>t$. It is the right derivative of $Z_j$.
+At zero it is that cell's entire probability up to null boundaries.
+The derivative of the asking bill minus the skipping bill with
+respect to $g_j$ is
+\[
+                    \mathcal A R_j(p,g_j)-R_j(p,g_j).              \tag{4}
+\]
+Bound each term by its values at zero and the three-slot premium.
+Multiply the negative and positive parts of the resulting slope
+bounds by the largest possible premium, and add to the margin at
+zero. Outside 19 and 81 the indicated decisions have margin over
+$.0008$ throughout.
+
+At 19 and its reflection all three slopes exceed $.0008$. The
+middle premium increases strictly until $.161$ by (1) and full
+support. Thus the asking disadvantage increases strictly between
+$.001$ and $.161$. To locate its zero, bound the change back from
+$.041$ by (4), now using the smaller premium range up to $.041$.
+At $.030$ the margin is below $-6.9\,10^{-7}$ and at $.036$ it is
+above $3.4\,10^{-7}$. Continuity and the no-clue tie rule give the
+stated switch. At $.034$ the optional numerical quote leaves the
+two boundary scores unresolved.
+
+\newpage
+\stamp{ACCOUNTING}
+\head{6 \quad Small changes to old predictions}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Fourth price & Bill lower & Bill upper & Purchase probability\\
+\midrule
+0 &5.04554800&5.04554870&1\\
+.001 &5.04654800&5.04654870&[.0591665,.0594172]\\
+.041 &5.04784769&5.04784867&[.0148500,.0149392]\\
+.081 &5.04810120&5.04810219&[.0002652,.0002681]\\
+.121 &5.04810688&5.04810786&[.0000570,.0000581]\\
+.161 or .201 &5.04810776&5.04810874&0\\
+Three slots &5.04810776&5.04810874&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table gives outward bounds. The next table gives separate
+quadrature estimates, rounded individually. Old loss is per visit,
+paid twice. Changed is the probability of departing from nearest
+on the old pair. Single and Copy count actual routes, preferring
+a single whenever it gives the same best loss.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Fourth price & Old loss & New loss & Changed & Single & Copy\\
+\midrule
+0 &1.473139&1.482544&0&0&0\\
+.001 &1.473139&1.482544&0&.780718&.159991\\
+.041 &1.473343&1.483242&.003685&.818967&.166138\\
+.081 &1.473344&1.484068&.004428&.828912&.170822\\
+.121 &1.473344&1.484088&.004475&.828912&.171031\\
+.161 and above &1.473344&1.484096&.004482&.828912&.171088\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Add $.604$ in fixed fees, the first clue fee of $7/550$ in the
+first two rows or $61/4950$ otherwise, and $.001(1-B)+cB$ at
+purchase probability $B$. The three-slot rule uses the last row
+with $B=0$. \texttt{bills.json} bounds each component.
+
+\sub{The surprising ranking.}
+For three slots the mean premia for repeating low, middle and high
+are about $.000952,.000472,.004507$. The middle has the smallest
+mean despite the largest possible loss. A first pair of magnitudes
+$(.801,.95)$ should move the smaller one down to $.6$. Its two-visit
+cost is $.0008$, below the high premium. At $(.6,.6)$ the same
+strategy of forcing diversity would be too expensive. Across the
+optimal three-slot policy, the distortion per old visit versus
+nearest with the same clue rule is below $.00000346$.
+
+\newpage
+\stamp{PRICING RARE EVENTS}
+\head{7 \quad A tighter comparison than subtraction}
+At $.121$ the ranges of the total bills overlap. The buyer and the
+three-slot class nevertheless share the same clue decisions. Beyond
+$.081$ only $g_M$ can differ. The high and low missing-pair losses
+are bounded by $.08$. Write $g$ for the buyer's middle premium and
+$G$ for its three-slot counterpart. Average $R_M$ over the actual
+first priors after the chosen clue policy, obtaining $\bar R_M$.
+Cancellation in (3) gives
+\[
+  \bar R_M(G)(G-g)
+   \ \le\ V_{\rm three}-V_c
+   =\int_g^G\bar R_M(t)\,dt
+   \ \le\ \bar R_M(g)(G-g).
+\]
+This comparison gives the following bounds on the saving.
+\[
+ \begin{array}{cl}
+ c=.081 & [6.5410,6.5691]\times10^{-6}\\
+ c=.121 & [8.706,8.885]\times10^{-7}
+ \end{array}
+\]
+At $.041$ direct subtraction separates the bills by over $.000259$.
+
+\sub{Recovering the components.}
+For a repeated old cell the expected increase in first loss alone
+is $(Z_j-g_j R_j)/2$, averaged over the chosen branches. The
+corresponding new loss above fresh fitting equals
+$g_j-q\Pr(D_j>q)$ conditional on that type for $.001\le c\le.161$.
+Weight by the old retention probability. For an unavailable purchase
+set $q=.16$. Below the route fee buy everywhere and incur neither
+form of distortion.
+
+Equal target magnitudes always use a single almost surely when $c\ge.001$.
+For a missing pair repaired without buying, changing to the other
+target magnitude uses a single, changing to the frozen magnitude
+uses a copy. In the middle case either cheapest repair uses a copy.
+All other unequal targets are copied. Continuous calibration makes
+the separating lines null. The functions of the observations are
+piecewise analytic and a nonconstant level equation has zero mass
+on each open piece. The tie at the wire price on already covered
+pairs has positive mass and is explicitly resolved against purchase.
+
+\sub{Four-level check.}
+With only two magnitudes every unequal target contains an old
+magnitude and each equal target needs just a single. Hence demand
+ends at $.001$. Repeating the published first clue rule gives
+$[5.10844243,5.10844319]$. Optimizing the two clue decisions with
+the earlier 48 and 96 node estimates gives $5.10522731$ in each case.
+The four-level control and the six-level comparison use
+different precision.
+
+\newpage
+\stamp{ENCLOSURE METHOD}
+\head{8 \quad Gaussian rectangles}
+For each of 147 folded priors (293 before reflection), fold the
+two projections of the observations from Section 3 to $x=|X|$,
+$y=|Y|$. Write $U=|u|$, $V=|v|$. Then $b=U+V$, $f=|U-V|$.
+The optimal pair risk is
+\[
+ P(r)=2+\E_r\left[\min_{a\in\{.2,.6,1\}}(a^2/2-ab)
+                    +\min_{a\in\{.2,.6,1\}}(a^2/2-af)\right].
+\]
+The constant uses the unconditional second moments given $r$.
+Reflection swaps the two folded axes, leaving these statistics
+unchanged.
+
+Let $F_d(t)=\operatorname{erf}(t/\sqrt d)$ and
+$J_d(t)=\sqrt{d/\pi}(1-e^{-t^2/d})$. These are folded mass and
+first moment from zero for a normal of variance $d/2$.
+Conditional on a positive sign the two variances are $3/2,1/2$,
+exchanged otherwise. On any rectangle use endpoint differences
+subscripted by axis. Its exact mass and two projection integrals are
+\[
+\begin{split}
+ m&=r\Delta_x F_3\Delta_y F_1+(1-r)\Delta_x F_1\Delta_y F_3,\\
+ I_U&=(2r/3)\Delta_x J_3\Delta_y F_1,\\
+ I_V&=(2(1-r)/3)\Delta_x F_1\Delta_y J_3 .
+\end{split}
+\]
+The posterior denominator cancels against the mixture density.
+
+\sub{Adaptive subdivision.}
+Start at $[0,8]^2$. The extrema of $U,V$ occur at opposite corners
+since $U$ increases with $x$ and decreases with $y$ while $V$ does
+the reverse. Bound $b,f$ by interval sums and absolute differences.
+Split into four if a relevant rounding cell, projection sign,
+minimum line or clipping threshold remains uncertain. A resolved
+affine piece integrates by $m,I_U,I_V$. The two stages use separate
+partitions. Stop at $32768$ divisions per axis, with an additional
+$8192$ check for the two switch probes.
+
+On a last ambiguous cell, enclose the pair term by monotonicity
+or use $|I_U-I_V|\le\int f\le m\sup f$. For a known magnitude cell
+take the minimum of the lines' endpoint bounds and clip to the
+corresponding premium interval. An uncertain event contributes
+between zero and its entire rectangle mass.
+
+\newpage
+\stamp{ERROR BUDGET}
+\head{9 \quad Controlling numerical error}
+If a rectangle crosses a magnitude boundary, bound each potentially
+active surcharge by $.4$ times the larger of the widths of $b,f$,
+or $.8$ times that width for the old task. Indeed an adjacent move
+toward a crossed boundary either fixes the missing pair or exits
+a repeated cell. This also holds in the equal low and high cells
+by $f\le b$. Include zero as a lower bound. This preserves the
+vanishing of each surcharge at the boundary.
+
+\sub{Tails.}
+The omitted mass is at most
+$\operatorname{erfc}(8/\sqrt3)+\operatorname{erfc}(8)<7\,10^{-11}$.
+The absolute risk correction is bounded by $2(U+V)+1$.
+Integrating with $J_d$ and independence within each component gives
+a tail below $10^{-9}$. For example the larger folded coordinate's
+own first moment above 8 is $\sqrt{3/\pi}\exp(-64/3)$.
+All clipped costs and indicators are bounded by one.
+
+\sub{Arithmetic assumptions.}
+Use ordinary binary64 round to nearest without contraction and at
+least 64 significand bits for the extended sums. The 144-bit Arb
+table checks each stored quantity to $2\,10^{-16}$ relative plus
+$10^{-33}$ absolute. Positive products and ratios on $[0,8]^2$
+need fewer than 20 rounded operations for each projection. Even
+allowing absolute error in the complementary probability, projection
+errors are below $10^{-13}$. Widen each by $2\,10^{-12}$ and
+the affine tests by another $2\,10^{-12}$.
+
+A CDF or moment difference incurs at most $5\,10^{-16}$ absolute
+input error. For disjoint rectangles on an $n$ grid the sum of
+increments on either axis is at most $n$ by grouping on a finest
+strip of the other axis. A product integral thus incurs under
+$2n(5\,10^{-16})+6\,10^6(5\,10^{-16})^2$ summed error before its
+coefficients. Absolute coefficients summed over the mass and moment
+terms are below 20 per output. Even $6\,10^6$ extended additions on
+absolute totals below 50 contribute under $2\,10^{-11}$. The
+reported maxima are 3,289,966 and 1,178,545 leaves per prior.
+
+Pad every integrated endpoint by $10^{-8}$ for arithmetic and tails.
+After averaging 99 scores pad intermediate premia by $10^{-13}$,
+and use $10^{-12}$ before final outward reporting. The all-price
+slope and sign tests use strict slack. Bounds are conditional on
+these arithmetic assumptions. The earlier 8192 grid alone left
+the first clue at $.041$ unresolved.
+
+\newpage
+\stamp{INDEPENDENT CHECK}
+\head{10 \quad Search the actual pairs again}
+\textbf{Independent integration.}
+The second implementation fixes $x$, partitions $y$ at changes
+of the rounded levels and cost comparisons, and scores all nine
+magnitude pairs on each segment. A candidate pair must have equal
+magnitudes or intersect the old code, unless a purchase occurs.
+Each segment uses normal primitives and explicit pair losses. It
+repeats the old search with independently estimated future costs.
+
+With $A=r e^{2x^2/3}/(1-r)$, $B=e^{2y^2/3}$, each cut in
+$U,V,U+V,U-V,V-U$ becomes a comparison with $B$ or $B(y+d)$.
+For instance $U+V=k$ gives $B(y-1.5k)=A(1.5k-x)$.
+The largest required $k$ in this last equation is $1.1$, so even
+the negative shift gives an increasing function. No clipping cut
+is needed at the maximum $.16$. Bisection and outer eight-node
+Gauss--Legendre panels use $[0,9]^2$. With 128 and 256 panels
+the stored bills differ by at most $2.43\,10^{-9}$. Both runs
+meet the registered enclosures. This is a numerical check, separate
+from the bounds in Sections 8 and 9.
+
+\sub{Actual serving rules.}
+The exact checks cover 19,044 six-level cases, including signed
+zero ties and perturbations of $10^{-30}$ around rounding cuts.
+A first comparison with the four-level control failed for means
+$(0,-1/3)$ and old code $(-1,-1)$. The earlier construction aims
+at the nearest pair. Positive relative sign priority can instead
+return $(-1/3,-1/3)$. Of 3,600 boundary tests, 560 gave different
+pairs with identical loss. Both constructions attain the minimum.
+
+\sub{Scope and connections.}
+\href{https://arxiv.org/pdf/2105.04444\#page=5}{Shi et al.,
+Section 4.4} use estimated information gain to decide which bits
+to freeze across tasks. Our entire serving pair freezes and its
+magnitudes remain directly addressable.
+\href{https://arxiv.org/pdf/2401.06118\#page=5}{Egiazarian et al.,
+Section 3.3} update codebooks for additive quantization. Here each
+reusable entry has a second obligation to serve an old task, and
+changing it incurs two visit losses. The result applies to this
+tariff, grid, information order and independent law. It makes no
+claim about field performance or hardware cost.
+
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/issues/150}{Assignment 150}
+and \texttt{PROTOCOL.md} give the commitments.
+The files \texttt{bills.json} and \texttt{audit.csv} give bounds and estimates.
+Run \texttt{replay.sh} as described in the study README.
+\end{document}

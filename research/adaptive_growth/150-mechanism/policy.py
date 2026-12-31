@@ -1,14 +1,12 @@
 """Exact post-calibration choices at supplied posterior means and continuation costs."""
 from fractions import Fraction as Q
 from itertools import product
-from functools import lru_cache
 
 M = (Q(1,5),Q(3,5),Q(1))
 GRID = tuple(sorted(s*x for s,x in product((-1,1),M)))
 WIRE = Q(1,1000)
 
 
-@lru_cache(None)
 def nearest(x, grid=GRID):
     return min(grid, key=lambda z:(abs(z-x),abs(z),-z))
 
