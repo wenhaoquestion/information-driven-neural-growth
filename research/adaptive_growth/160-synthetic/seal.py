@@ -62,7 +62,7 @@ def generate():
     assert all(controls[k][3] == 1 for k in ("low", "high"))
     # Bind the order, states and complete conditional-mean fits.
     states, sizes, _, edges = graph
-    fits = {s: p.c.digest([(3*a, 3*b, 4*m) for a, b, m, *_ in p.c.model(graph, s)])
+    fits = {str(s): p.c.digest([(3*a, 3*b, 4*m) for a, b, m, *_ in p.c.model(graph, s)])
             for s in p.c.OFFSETS}
     seal = dict(files={f: p.digest(p.HERE/f) for f in
                        ("PROTOCOL.md", "inputs.sha256", "problem.py", "seal.py")},
