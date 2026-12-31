@@ -1,0 +1,441 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.85in,bottom=.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{rust}{HTML}{994320}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={One bit for wiring and service},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{sea}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\w}[1]{\texttt{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/bcc4e16e1c445e8dba3f2a72962a099886a65055/research/adaptive_growth/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.045}
+\raggedbottom
+\begin{document}
+{\small\color{sea}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 248}}
+\begin{flushleft}
+{\LARGE\bfseries\color{ink}One bit for wiring and service}\\[5pt]
+{\large Why keeping the whole editing gain can cost more}
+\end{flushleft}
+
+A central observer has three noisy readings about which cycle
+generates the targets. Sending the event that all three say B tells
+a network starting on A exactly when to rewire. What if that bit
+must also tell every site how to predict?
+
+\sub{Theorem}
+When one bit guides \emph{all} decisions after calibration, every
+optimal deterministic observer reports majority, up to inverting the
+bit. Either named cycle can be the start. Every optimal policy
+keeps it. The optimized saving from allowing editing is
+\textbf{exactly zero}. When only the wiring decision sees the bit
+and service sees the full log, optimal editing saves the full
+positive amount $G$ from \repo{236-discovery/stop.pdf}{[240]}.
+\[
+ \frac{6193569}{358400000000}\le G \le
+ \frac{247684944060249801}{80190822423514316800}.
+\]
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Evidence after calibration & Fixed bill & Editable bill\\
+\midrule
+None & $[6.73368,6.93750]$ & same\\
+One shared bit, forced 111 & $[5.87867,5.88175]$ & $65841/11200$\\
+One shared bit, majority & $[5.03785,5.16779]$ & same\\
+One shared bit, optimized & $[5.03785,5.16779]$ & same\\
+Bit for wires, full log for service & $[4.93193,4.99917]$ & $[4.93191,4.99608]$\\
+Full disclosure & $[4.93193,4.99917]$ & $[4.93191,4.99608]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All entries include $3/16$ for calibration. Brackets are outward
+bounds. Matching entries denote equality of optima.
+
+\sub{Stronger comparison}
+For \emph{each} of the 256 prescribed Boolean functions, optimizing
+starts separately gives the same editing saving in both bit
+experiments. It equals $G$ for just four functions, the indicators
+of 111 or 000 and their complements. It vanishes for the other
+252. Yet with a shared bit even the best editable bill from
+those four loses to fixed majority by more than $.710875$.
+
+The reason is that the other seven logs must share a single
+service program. Which bit to send depends on everything the
+receiver will use it for. This is a finite offline result under
+the specified information and prices.
+\newpage
+
+\head{1. From readings to programs}
+A fair hidden bit selects cyclic order $A=012345$ or $B=014523$.
+Before seeing any reading choose a starting permutation and
+a map on ordered triples. Each reading reports $B$ as 1 and is
+independently wrong with probability $1/4$ given that order.
+All three readings are mandatory. The observer sends one public
+bit at no additional cost. Every subsequent choice can use the log
+only through that bit. There is no side channel through the program,
+route, timing or feedback.
+
+\sub{Actions}
+Only editable wiring can change permutation once, at 2 per changed
+input. Either learner can pay $1/40$ to lease a three-bit receiver.
+Publish its eight locations before service signs. First placement is
+free, each consecutive move including across requests costs $1/40$,
+and there is no return fee. Pay $1/8$ per initially empty six-bit
+register. Lease fees apply even when unused.
+
+Keep the \repo{236-discovery/PROTOCOL.md}{six-site service law}.
+Independent fair signs flip independently with probability $1/8$
+per transition, independently of order and log. At each of four
+requests every site observes its sign, sends to its successor in
+two synchronous rounds, and predicts the mean of its two current
+upstream signs in the hidden order. The first reception can inform
+the second send. Use nonempty endpoint-common binary prefix books
+with depth two except three into a leased receiver. Pay $1/40$ per
+actual bit beyond the first. Keep only local paid writes. Sum all
+24 squared losses.
+
+\sub{Pooling}
+For log $s$ with $k$ ones put
+$x_s=3^{3-k},\ y_s=3^k$. Its mass is $(x_s+y_s)/128$.
+For a cell of logs sum the two columns to $x,y$. After the bit the
+only relevant posterior is $p=y/(x+y)$. Empty cells cost zero.
+If a legal program, predictions included, costs $a,b$ in the two
+orders, its contribution is
+\[
+                    (xa+yb)/128.
+\]
+Thus order-specific losses mix at the pooled posterior. Any
+adaptation to local signs is already part of the program. The
+observer cannot choose between two programs in the same cell.
+
+Fix the independent tapes of all participants before calibration.
+Each realization gives an admissible deterministic map and programs.
+Averages cannot improve the minimum. An optimal mixture uses
+minimizers almost surely. Minima exist since the sign histories,
+books, writes and discrete decisions are finite, and each estimator
+can use conditional means on its legal views.
+\newpage
+
+\head{2. Why majority wins}
+For a fixed start, two complete programs give two affine bills in
+the posterior. Assign each log to the cheaper program. The sign of
+their difference changes at most once, so some optimal map has a
+threshold in the number of ones, including constant maps. This
+is the scalar case of the convex partition principle in
+\href{https://doi.org/10.1214/aos/1176348789}{Burshtein et al.}
+We still check every ordered map to deal with ties.
+
+\sub{A legal fixed design}
+On $A$, majority gives two equally likely cells with $p=5/32$
+and $27/32$. For the former send each current sign then relay
+the first reception, using no storage. Predict posterior means,
+omitting unavailable signs. For the latter use the exact released
+\repo{212-discovery/policies.json}{count-two program, key
+\w{------}} with its original estimators. Use six registers and
+decline the lease. The name refers to its design history. Execute
+it unchanged throughout the high cell, even on 111.
+\[
+ L=9(1-(27/32)^2)=2655/1024,\qquad
+ U=\frac{6387347329082596809}{866927809983938560}.
+\]
+The second bill mixes the two replayed order losses with weights
+$5,27$ over 32, adding $6/8$ and actual extra bits divided by 40.
+Thus $3/16+(L+U)/2<5.167785$. The opposite start is equivalent
+by exchanging blocks $(2,3)$ and $(4,5)$ and complementing readings.
+
+\sub{Excluding rivals}
+Give all messages away without length limits. For each starting
+permutation $g$ and paid mask $m$, first reach from each source $j$
+the set $\{j,g(j),g^2(j)\}$. Each extra request permits another
+such step from a paid site. For each source-output pair with first
+age $d<4$, subtract
+\[
+                  (4-d)(9/16)^d\alpha^2/4
+\]
+from total second moment 12. Here $\alpha$ is the posterior
+probability the target includes the source. This follows by
+projection, since the newest accessible sign suffices under the
+Markov law. Include storage. Minimize over masks and optionally
+over changed layouts with the true fee. Page 4 gives the checks.
+
+Every nonmajority partition costs at least $172521/32768>5.26492$
+even with editing. For majority the other 718 starts cost at least
+$5684265/1048576>5.42093$. On $A$, actual edits cost at least
+$9937/1024$ and $8799/1024$ in the two cells, above $L,U$.
+Every editable optimum therefore retains. Its service program is
+feasible for fixed wiring, and the reverse inclusion always holds.
+\newpage
+
+\head{3. Can any prescribed bit reward an edit?}
+Write $K_g(p)$ for the unlimited-message floor after choosing the
+mask, and
+\[
+ D_g(p)=\min_{h\ne g}
+   \{K_h(p)+2\#\{i:g(i)\ne h(i)\}\}.
+\]
+For a cell of mass $q$ use $qK_g$ for retention or $qD_g$ for an
+actual change. Sum across nonempty cells, minimize over starts and
+add calibration. To require at least one change take the minimum
+over assignments with a changed cell of positive mass.
+
+\sub{Checks over all maps}
+Index a log by its binary integer $z$. Map $m$ emits bit $z$ of
+$m$. There are 63 distinct nonempty likelihood pairs $(x,y)$ and
+45 posteriors. For each pair the verifier checks $720\cdot64$
+allocations and prices all actual changes. The fee is invariant
+to describing permutations by senders or by receivers. Conditional
+layout costs become integers after scaling by $4\cdot16^3(x+y)^2$.
+In the second check interpolate each mask's quadratic at
+$1/4,1/2,3/4$ before minimizing, and track whether any edit
+has occurred.
+
+For each posterior pick the cheapest witness from plain forwarding
+and all programs in the \repo{212-discovery/replay.py}{sealed replay}.
+Include the lease and moves when present. This finite menu gives
+upper bounds only. The resulting tables \w{maps.json} verify two
+strict inequalities.
+\begin{itemize}
+\item For every map the best floor requiring an edit from any
+unnamed start exceeds the cheaper named fixed witness by more
+than $.353232$ in the total bill.
+\item For $A$ at every attainable posterior except $27/28$,
+$D_A$ exceeds the retention witness by more than $.642837$
+in conditional cost. Use reflection for $B$.
+\end{itemize}
+The largest possible posterior is an average of log posteriors
+only when every log in that cell maximizes it. Thus editing can
+matter only if a cell isolates 111 on $A$ or
+000 on $B$. This argument does not need to exclude unnamed starts
+that never edit. They are available to both classes. With zero
+disclosure an immediate edit is also dominated by choosing the
+destination at the outset.
+
+\sub{The exceptional cell}
+At $27/28$, $D_A=C=6+495/784$ has unique minimizing destination
+$B$. Plain forwarding realizes it. Write $h$ for optimal retention.
+The \repo{176-discovery/plain.pdf}{narrow},
+\repo{112-discovery/memory.pdf}{partial-mask} and
+\repo{224-discovery/lease.pdf}{lease} exclusions give
+$6.631456550625\le h\le6.645498$ with $h>C$.
+Hence $G=7(h-C)/32$. We still have to exclude switching starts
+to escape this comparison.
+\newpage
+\head{4. Does the start reverse under the 111 bit?}
+The bit 111 occurs with probability $7/32$. Starting at $A$ gives
+posterior $27/28$ on that event and $37/100$ otherwise. Starting
+at $B$, the corresponding probabilities of the \emph{opposite}
+cycle are $1/28$ and $63/100$. Let $R(p)$ denote optimal retention
+on $A$, including the lease option.
+
+\begin{center}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$p$ & Free floor & Paid floor & Witness upper\\
+\midrule
+$1/28$ & $495/784$ & $495/784$ & $495/784$\\
+$37/100$ & $5.391397$ & $5.427900$ & $5.427900$\\
+$1/2$ & $6.373535$ & $6.546187$ & $6.750000$\\
+$63/100$ & $6.949874$ & $7.135020$ & $7.693937$\\
+$27/32$ & $6.827224$ & $7.107937$ & $7.367797$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Free messages alone allow $B$ to look competitive. Pages 6--7
+justify the paid floors, granting three bits at every receiver and
+dropping all lease and move fees. The first three upper bills use
+plain forwarding. The last two use the unmodified program on page 3.
+
+\sub{Forcing the indicator}
+From $A$ fixed wiring costs
+\[
+       \frac3{16}+\frac{25}{32}(5.4279)+\frac7{32}h
+           <5.881750 .
+\]
+From $B$, neither cell should edit by page 4. Even its optimistic
+bill is at least
+\[
+       \frac3{16}+\frac7{32}\frac{495}{784}
+            +\frac{25}{32}(7.135020)>5.89984 .
+\]
+All other starts cost at least $278525097/45875200>6.07136$.
+Thus both classes must start at $A$. The editable optimum pays
+exactly $65841/11200$ by substituting $C$ for $h$. The saving is
+$G$. Complement the message without effect. For the indicator
+of 000, exchange the starting cycles. This completes the classification
+of all imposed shared bits.
+
+\sub{No disclosure}
+At $p=1/2$ the named starts tie by symmetry. All other starts have
+a total floor $3467/512$. Use the lower of this and the named
+paid floor plus calibration. A named start with plain service costs
+$111/16$. The best layout here remains unresolved. Both classes
+have the same optimum.
+\newpage
+
+\head{5. Paying for two hops}
+The bounds specialize \repo{200-discovery/SIDE.md}{the scalar
+path method of [200]} to pooled posteriors and add a second bound
+relative to the \emph{actual} reachable history of each mask.
+Grant depth three on both hops. Do not omit the extra-bit tariff.
+Put $a=(1-p)/2$, $b=3p/8$ and take $A$ with indices modulo six.
+For odd $j$ put $i=j+1$ and use
+\[
+\begin{array}{lll}
+ Z=S_{j,t}, & X=S_{i,t}, &Y=S_{i+1,t},\\
+ V=S_{j-2,t-1}, & U=S_{i-2,t-1}, &W=S_{i-1,t-1}.
+\end{array}
+\]
+For $t=1,2,3$ with unlimited messages and all sites storing,
+the two conditional means are
+\[
+ M_{j+2}=X/2+aZ+bV,\qquad M_{i+2}=a(X+Y)+b(U+W).
+\]
+Omit lags at zero. The reference loss is
+$9-9(1-p)^2-27b^2$. By orthogonality add each squared discrepancy
+from these means, plus fees. Drop any discrepancy or fee at zero.
+
+\begin{center}
+\begin{tikzpicture}[x=2.7cm,y=1cm]
+\foreach \d/\s in {0/j,1/i,2/j+2,3/i+2}
+\node[ink] at (\d,0) {$\s$};
+\draw[->,sea] (.13,.3)--node[above]{first} (.87,.3);
+\draw[->,sea] (1.13,.3)--node[above]{second} (1.87,.3);
+\draw[->,rust] (1.13,-.32)--node[below]{first} (1.87,-.32);
+\draw[->,rust] (2.13,-.32)--node[below]{second} (2.87,-.32);
+\end{tikzpicture}
+\end{center}
+Each path prices its two words and one output. Give away strict
+prefixes and unrelated inputs, without conditioning on descendants
+of varied lags. Repeat and change weights are $7,1$, initial weights
+$1,1$. For the upper path ordinarily vary $Z,V$ and disclose $X$.
+For the lower path ordinarily vary $X,U$ and disclose $Y,W$.
+The current sample and the lag two sites upstream can reach the
+output only through these two hops. The first receiver had no
+access to that lag three hops away. The second receiver also
+cannot distinguish those rows before the second send.
+
+Consequently the first partition must refine the second. Price both
+books using the latter partition alone. One representative leaf
+for each cell suffices to show this can only reduce cost. Charge
+the within-cell variance of the varying part of the mean. Require
+the second word to ignore the lag when the origin lacks storage.
+
+\sub{Separate bound}
+Start instead with each mask's free floor. At every paid origin
+the same two signs do reach the output in this reference. The
+remaining target terms are offsets under disclosure. Apply just
+the ordinary two-hop variance and fees at all such origins and
+drop the other discrepancies. At $37/100$ this proves plain optimal.
+\newpage
+
+\head{6. Missing memory and collision prices}
+Return to the all-storage reference. If $i$ has memory but $i+1$
+does not, also vary $W$ on the lower path. This relay cannot have
+stored it. The output could not yet know it either. Price
+$aX+b(U+W)$ on $(W,X,U)$, disclosing $Y$.
+
+\sub{When $i$ is empty}
+Follow the \repo{200-discovery/DETOUR.md}{two-request path proof}.
+Replace the lower path by the innovation of $U$, costing $b^2$
+at one and $7b^2/16$ later. On the upper path vary $(U,Z,V)$
+at fixed $X$. Neither the relay nor the output can know $U$ before
+its reception, by missing memory and distance respectively. Charge
+the current variance of $aZ+bV$ within its second word $g$.
+
+At one and two add the conditional variance of $b(Z+3U/4)$ given
+$g,V$ and the disclosures. Indeed, at the next request the same
+even output $i+2$ needs the delayed pair $Z$ and the next sample
+after $U$. The latter sample cannot travel four hops without
+waiting at $i$. To transport $U$ itself the only two possible
+successive storage locations as a pair are $j,j+2$. To transport
+$Z$ requires storage at $j+2$. Both routes need $g$. If a required
+site is absent this disclosure still helps. The later innovation
+is independent and paid separately above. No other discrepancy
+is charged to that even prediction.
+
+\sub{Across time}
+If a second word merges the two fresh signs on the realized lag
+slice, the next origin two sites ahead must ignore this new lag
+for both new fresh signs. Only the two-hop word could have supplied
+the flip to its write. At fixed other inputs the next relay has no
+independent access to the lag. This remains true on the realized
+slice of any third input. Price the collision by the next credit
+and deduct the incoming credit whenever the second word ignores
+the lag. The deductions cover the charges, possibly with excess.
+
+At three start with zero outgoing price. For each reference context
+let $m_r$ minimize local costs including outgoing charges. Choose
+the incoming credit as the minimum of $(c-m_r)/e$ over all rows
+of cost $c$ with positive probability $e$ of ignoring the lag,
+and over contexts. Use zero for empty origins. Thus every discounted
+table still costs at least $m_r$. Average over independent fair
+reference signs, using reflection to fix the fresh reference.
+Sum backwards and telescope. Also check all prices zero.
+Take the strongest \emph{whole} bound per mask before minimizing.
+
+The checks use all 15 or 4,140 partitions of four or eight rows.
+They verify the credits for each context and all 64 masks at each
+of five posteriors. See \w{CHECKS.md} for integer rounding.
+\newpage
+
+\head{7. Which decision needed the bit?}
+Allow the service planner to see the original log. Restrict only
+the choice of permutation to the bit. The layout choice precedes
+lease, movement, storage, messages and estimates. This is the
+\repo{182-scheduler/README.md}{selector control of [182]} with the
+same lease option as the shared-bit experiment.
+
+\sub{All subsets of edits}
+With full service access, start $A$ and let
+$t=R(3/4)$, $h=R(27/28)$. By the
+\repo{236-discovery/stop.tex}{mandatory comparison of [240]} the
+fixed and editable full-log bills are
+\[
+ F=\frac3{16}+\frac{7(495/784+h)+9(63/16+t)}{32},
+ \qquad E=F-G .
+\]
+The other 718 starts cost at least $607077/114688>F$ even if
+allowed to edit freely as a function of the log at the stated fee.
+The intervals on page 1 use our separate path bound at $3/4$.
+The unknown $t$ cancels in the saving.
+
+The only profitable nonempty set of edited logs is $\{111\}$.
+Any other edited log carries expected excess at least
+$(3/32)(159/16-135/16)=9/64$ over a retention witness, more than
+the entire possible saving on 111. The independent check tries
+all 255 nonempty sets, even granting separate best changes within
+a set. Under the bit constraint an edit set must be a union of
+message cells. Isolating 111 suffices. Start $B$ gives the reflected
+rule. Thus the same four functions identified on page 5 give the
+full gain, now with the optimal full-log bill. A fixed learner
+can ignore every topology bit. At majority or zero disclosure of
+topology the editable learner also retains and both attain $F$.
+
+\sub{How much is service information worth?}
+With a shared majority bit write $M$ for the common optimal bill.
+Giving service access to the log saves at least
+\[
+ M-F\ \ge\ \tfrac12(2655/1024)
+  -\tfrac7{32}(495/784)-\tfrac9{32}(63/16)=729/14336.
+\]
+Indeed the low cell's optimal plain program can refit on its two
+posteriors, and the high cell can keep its pooled program.
+Forcing 111 instead, the cost of hiding the service log is the
+same for both classes, exactly $65841/11200-E>.88258$.
+
+\sub{Scope}
+\href{https://arxiv.org/pdf/math/0608556#page=13}{Nguyen, Wainwright
+and Jordan, Theorem 9} give asymptotic threshold optimality for
+a sequential detection setting.
+\href{https://arxiv.org/pdf/2209.15347}{Zou et al.} study downstream
+loss at high resolution. Here finite program costs settle which
+threshold wins. Optimal distributed codes and several lease choices
+remain unknown. No prospective or biological conclusion follows.
+\end{document}
