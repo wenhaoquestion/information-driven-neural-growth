@@ -37,14 +37,21 @@ def costs(z, pay):
     flag = [charges(lambda a, b: b*g > 0 and (abs(b) >= 3) == large)
             for g in (1, -1) for large in (True, False)]
     winners = [x.index(max(x)) for x in sign]
-    margins = [max(x)-sorted(x)[-2] if j < 2 else 0 for x, j in zip(sign, winners)]
+    # A missing core is a separate type, never a single side addition.
+    # Charge it in full. For a complete core, one displaced side suffices.
+    def displacement(x, j):
+        if j >= 2:
+            return 0
+        runner = max(x[1-j], x[2])
+        return min((x[j]-runner)/4, x[j]-x[3])
+    margins = [displacement(x, j) for x, j in zip(sign, winners)]
     delta = min(margins)
     gate = z-sum(map(max, sign))
     any_pair = min(sum(pay[4]), sum(max(col) for col in zip(*pay[:4])))
     return dict(Score=z-max(joint), Gate=gate, Signs=gate,
-                Pair=z-any_pair, Flag=z-sum(map(max, flag)),
-                asymmetric=gate+delta/8,
-                distinct=gate+(delta/4 if winners[0] == winners[1] else 0))
+                Flag=z-sum(map(max, flag)), Pair=z-any_pair,
+                asymmetric=gate+delta/2,
+                distinct=gate+(delta if winners[0] == winners[1] else 0))
 
 
 def lower(d):
