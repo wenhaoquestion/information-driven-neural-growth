@@ -25,7 +25,8 @@ def ranges(parts):
 
 if __name__ == "__main__":
     a, b, c, d = ranges(64)
-    assert a >= 1 and b <= Q("1.013") and c >= 0 and d <= Q(".021")
+    assert a > Q("1.00005") and b < Q("1.01245")
+    assert c > Q(".00002") and d == Q(".020875")
     # Cubic envelope for the pair-specific test. Divide by u first.
     # (1-4u/3)^2 (1+3u) >= 1-u, (1-u)^2 (1+3u) <= 1+u
     assert min(bernstein([Q(4, 3), -Q(56, 9), Q(16, 3)], Q(0), Q(1, 4))) >= 0
