@@ -1,0 +1,395 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=0.88in,bottom=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{teal}{HTML}{00665A}
+\definecolor{rust}{HTML}{AF4216}
+\definecolor{ink}{HTML}{253949}
+\definecolor{grid}{HTML}{D4DFE5}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={A safe use of linked evidence}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{teal} ADAPTIVE GROWTH \quad / \quad THEORY \quad / \quad 30 DECEMBER 2026}
+
+{\sffamily\LARGE\bfseries A safe use of linked evidence}
+
+\textbf{Abstract.}
+Two noisy observations of one earlier device can help a learner
+decide whether to install a second input. Unrestricted use lowers
+the maximum regret from unknown source persistence but raises the bill
+at some persistence rates. We require the worst population at
+\emph{each} rate to fare at least as well as under a fixed unaided
+rule. The sharp minimax cost falls from $2.79161331$ to $2.76125694$.
+Equality with the informed benchmark at one rate forces the fits
+on every observation. The remaining freedom is to use history to
+break a purchase tie. A randomized test attains the optimal bill
+simultaneously at every rate and protects each population separately.
+We give another minimax rule that fails the latter guarantee.
+
+\section{What does the learner get to change?}
+
+If two probes favor the same input, should a learner pay for another
+one in case its source changes? The probes reveal the calibration
+source imperfectly. They carry no information about the chance of a
+change. One earlier device can supply evidence on this second question.
+In \href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/107}{study 107},
+the best unrestricted use of this record saved $0.07256822$ in
+worst-case cost yet lost $0.04133187$ at half retention and a fair
+population. We ask how much of the gain survives protection.
+
+\textbf{Experiment.} Nature fixes hidden $p\in\{5/8,7/8\}$,
+$q\in[0,1]$ with $|p-q|\le1/4$, and retention $\rho\in[0,1]$
+before private randomization. For each target device, calibration
+source $C$ is $+1$ with probability $q$ and $-1$ otherwise. The
+service source $S$ retains $C$ with probability $\rho$ and otherwise
+redraws once from $q$. Devices are independent given the parameters.
+An observation consists of fresh independent fair signs $X,Z$ and
+a response $Y$. The source selects $X$ for $+1$ or $Z$ for $-1$.
+Flip this copy independently with probability $1/8$.
+
+One historical device supplies one calibration and one service
+triple, free. Before any data, choose a lottery over nonnegative
+integer counts $(s,t,k)$ with $s+4t+4k\le8$ recruitment units.
+Buy $s$ fresh shifted audits with source probability $p$, $t$ fresh
+target audits with $q$, and $k$ probes sharing the current $C$.
+Observe triples and roles only. After data, randomize and fit freely.
+Read one input selected before the service signs, or pay $1/2$ to
+install both and $1/32$ per second read. We allow mandatory use or
+optional use after the first sign. Pay squared losses on 64 requests
+sharing one $S$, without outcome feedback. Storage, computation,
+fitting and first reads are free.
+
+\textbf{Criterion.} The oracle knows $S$ and pays $64(1-9/16)=28$.
+Write $R_\pi$ for expected service cost above 28. Let
+$W_\pi(\rho)=\max_{p,q}R_\pi(p,q,\rho)$ and let $V(\rho)$ be the
+optimal $W$ with $\rho$ known and no history. Fix the displayed
+unaided rule $\pi_0$ of study 107 throughout. With one rule
+independent of the hidden parameters, solve
+\[
+ \inf_{\pi}\ \sup_{0\le\rho\le1}\{W_\pi(\rho)-V(\rho)\}
+ \qquad\text{subject to}\qquad
+ W_\pi(\rho)\le W_0(\rho)\quad\text{for every }\rho .
+\]
+We call such a policy safe. The population maxima are taken separately.
+
+\textbf{The rule in brief.} Probe twice. If both probes single out
+the same input, check the historical votes. Opposite votes favor
+installing both inputs. Like votes favor keeping one. If either
+historical vote is zero, keep one with probability about $0.969$.
+In all other current cases install both. The exact probability
+matters, as Section 6 shows.
+
+\newpage
+\section{An exact contact with the informed rule}
+
+We derive the facts needed from
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/81}{study 81}
+and study 107. Given conditional source mean $v$, the fitted single
+predictors are $3(1+v)X/8$ and $3(1-v)Z/8$. Choose the larger
+coefficient, breaking ties fairly. Use their sum with two inputs.
+These conditional means uniquely minimize squared loss. Relative
+to predicting zero the respective savings for the best single and
+the pair are
+\[
+ K(v)=9(1+|v|)^2,\qquad B(v)=18(1+v^2)-5/2,
+ \qquad K(v)-B(v)=d(|v|)=5/2-9(1-|v|)^2.
+\]
+The second input contributes its squared coefficient regardless of
+the first sign. Neither current nor past input signs update the
+source. Installing then skipping gives at most $K(v)-1/2$. Thus
+optional reads preserve the late optimum, and a conditional optimum
+that installs reads both. Decline or skip at ties except for the
+specified purchase mixtures.
+
+\textbf{Probe likelihood.} Vote $+1$ or $-1$ when $X\ne Z$ according
+as $Y$ matches $X$ or $Z$, and zero otherwise. Conditional on
+source $+1$ these probabilities are $(7,1,8)/16$. Reverse the first
+two for source $-1$. At the feasible fair mix $(p,q)=(5/8,1/2)$
+the likelihood ratio from probe vote sum $b$ is $7^b$ and the
+posterior mean of $C$ is $M=(7^b-1)/(7^b+1)$. Thus $v=\rho M$.
+Set $n=3/4$, $m=24/25$, $P=25/128$. Multiplication gives
+\[
+\begin{array}{c|ccc}
+ & |M|=0 & |M|=n & |M|=m\\ \hline
+ k=0&1&0&0\\
+ k=1&1/2&1/2&0\\
+ k=2&39/128&1/2&P
+\end{array}
+\]
+The last cell is two like nonzero votes. At fixed parameters the
+other observations are independent of the current device. As both
+savings increase strictly with $|v|$, two probes win uniquely at the
+fair mix for $\rho>0$. All 22 designs tie at zero. The optimal fair
+saving above $B(0)=31/2$ is
+\begin{equation}
+ g(r)=Ar^2+P[d(mr)]_++\tfrac12[d(nr)]_+,\qquad
+ A=18(Pm^2+n^2/2)=3321/400 .
+ \label{eq:g}
+\end{equation}
+Here $[u]_+=\max(u,0)$ and $D=g(1)=62443/6400$. The function
+$g(r)-Ar^2/2$ is convex. At magnitude $j$ both quadratic branches
+stay convex after subtracting $9j^2r^2$. Take the larger, then average.
+
+\textbf{Population correction.} Write $a=2q-1$ and $x=\rho+(1-\rho)a^2$.
+For probe history $o$ of fair probability $P_0(o)$, summing the two
+calibration likelihoods gives
+\begin{equation}
+ \Pr(o)=P_0(o)(1+aM),\qquad
+ \E[S1_o]=P_0(o)(a+xM).
+ \label{eq:joint}
+\end{equation}
+For a fit fixed at $v=uM$, expansion of squared error gives savings
+$F(v)+F'(v)(S-v)$ for branch $F=K,B$, averaging single ties at zero.
+If purchase depends only on $|M|$, the intercept is even in $M$
+and the slope odd. Thus terms linear in $a$ cancel. The result is
+fair savings evaluated at retention $x$ with the fit held fixed.
+
+\newpage
+\section{What safety forces}
+
+A known-$\rho$ learner fits at $u=\rho$ and takes the better action.
+Its fixed-fit savings form a supporting line to $g$ above the
+constant baseline. The slope $\E_0[M F'(\rho M)]$ is nonnegative.
+Since $x\ge\rho$, the fair mix is worst, proving $V(\rho)=41/2-g(\rho)$.
+At zero all counts can ignore data and attain this value.
+
+\textbf{Fixed comparator.} Let $\lambda$ be the first purchase tie
+and $T$ the slope change from declining there with certainty,
+\[
+ \lambda=\frac{1-\sqrt{10}/6}{m},\qquad
+ T=18Pm(1-m\lambda)=9\sqrt{10}/16,\qquad
+ w_0=\frac{D-2A\lambda}{T}.
+\]
+Then $0<\lambda<1/2$, $d(m\lambda)=0$, $d(n\lambda)<0$ and
+$w_0\simeq0.886055$. The fixed $\pi_0$ takes two probes and fits
+at $\lambda M$. Install except on $|M|=m$, where it declines with
+probability $w_0$. Its savings above $31/2$ are
+$g(\lambda)+(2A\lambda+Tw_0)(x-\lambda)$, by the fixed-fit identity.
+Thus with $c_0=D\lambda-g(\lambda)$,
+\begin{equation}
+ R_0=41/2+c_0-Dx,\qquad W_0(\rho)=41/2+c_0-D\rho .
+ \label{eq:base}
+\end{equation}
+Convexity gives $g(\rho)\le D\rho$, so its objective is $c_0$ at
+either endpoint.
+
+\begin{lemma}
+Any safe rule must take two probes almost surely and use the
+conditional fits at $\lambda M$. It installs and reads both except
+that it may decline on two like nonzero current votes. These claims
+hold across all admissible states, up to null events.
+\end{lemma}
+
+\begin{proof}
+At $\rho=\lambda$, $W_0(\lambda)=V(\lambda)$. At the fair mix,
+even giving the learner the parameters cannot lower risk below
+this value. The historical and fresh observations give no further
+information on the current source there. Hence safety forces equality
+at that very state, with the unique best allocation. All ordered raw
+histories have positive probability there, as does every service sign
+pattern. Each conditional loss must attain its minimum. The strict
+squared-loss optimum fixes predictions for each action. The sole
+purchase tie occurs at $|M|=m$ and the preferred single input there
+is unique. Skipping after installation costs more than declining.
+The decision rule uses the same coins at every state. No other state can
+give positive mass to a previously null event.
+\end{proof}
+
+\textbf{How ties transfer.} At the fair mix, let $w(r)$ denote the
+average probability of declining conditional on two like current
+votes at retention $r$. This average includes the entire record,
+the ordered probes and any coins. On these probes the signed
+difference in costs, installing minus declining at the fixed fits,
+is $18m(1-m\lambda)(r-\lambda)$ in either orientation. It vanishes
+at contact and has this slope by expansion of the two losses.
+Consequently the fair reduction relative to the baseline is
+\begin{equation}
+ R_0-R_\pi=T(r-\lambda)\{w(r)-w_0\}.
+ \label{eq:contrast}
+\end{equation}
+The learner never observes $r$. It enters through record frequencies.
+This argument uses the full support of the noisy experiment. A raw
+observation impossible at contact could otherwise allow another
+fit or decision away from contact.
+
+\newpage
+\section{The best bill at every retention rate}
+
+Let $h$ be the product of the two historical votes. Given a
+source, a vote is nonzero with probability $1/2$ and then has mean
+$3/4$ times the source sign. The historical source product has
+mean $x$. Hence with $\delta=9/128$ the probabilities are
+\[
+ L_{-}(x)=1/8-\delta x,\qquad L_0(x)=3/4,\qquad
+ L_{+}(x)=1/8+\delta x.
+\]
+At the fair mix, the raw distribution within each class is independent
+of $r$. Indeed a zero vote has source-independent likelihood, and two
+nonzero votes of specified signs have probability $(1+9hr/16)/16$.
+Their raw orientations carry no additional information. The current
+probe distribution is also constant in $r$ and independent of the
+record there.
+
+\begin{theorem}
+Put $G=T\delta=81\sqrt{10}/2048$. For every safe rule and every
+$r\in[0,1]$,
+\[
+ W_\pi(r)\ \ge\ W_0(r)-G(r-\lambda)^2 .
+\]
+One rule attains all these bounds and satisfies
+$R_0-R_\pi=G(x-\lambda)^2$ at every population. The minimum objective
+is $c_* = c_0-G\lambda^2 \simeq 2.76125694$.
+\end{theorem}
+
+\begin{proof}
+Let $w_-,w_N,w_+$ be the conditional means of the decline decision
+on the current tie in the three historical classes at the fair mix.
+They are constants even if the decision uses all the raw data. Thus
+$w(r)=L_-(r)w_-+3w_N/4+L_+(r)w_+$ is affine with slope
+$s=\delta(w_+-w_-)\le\delta$. At the fair mix, $R_0=W_0$.
+Equation~\eqref{eq:contrast} must be nonnegative on both sides of
+$\lambda$, so continuity forces $w(\lambda)=w_0$ and $s\ge0$.
+This gives the stated lower bound by evaluating just that population.
+
+Set $w_-=0$, $w_+=1$, and on a neutral record use
+\[
+ z=w_N=\frac{w_0-1/8-\delta\lambda}{3/4}
+     \simeq 0.96855263 .
+\]
+The probabilities are feasible by direct substitution. Use these
+constants on the current tie and follow the lemma elsewhere.
+Independence at fixed parameters and~\eqref{eq:joint} let us replace
+$r$ by $x$ in both the record frequencies and the orientation-averaged
+cost contrast. The gain is therefore $T(x-\lambda)\delta(x-\lambda)$.
+The new risk $41/2+c_0-Dx-G(x-\lambda)^2$ decreases in $x$, since
+$D>2G\lambda$. Its worst population is fair. This proves simultaneous
+attainment even under the stronger statewise protection.
+
+The remaining objective at rate $r$ is
+$g(r)+c_0-Dr-G(r-\lambda)^2$. It is strictly convex since $A>2G$.
+It touches zero at $\lambda$ and has no interior maximum, including
+at the second switch $m\lambda/n$. The value at zero exceeds the
+one at unity by $G(1-2\lambda)>0$.
+\end{proof}
+
+Every safe minimax optimizer must saturate the slope bound at the
+fair mix or lose at $r=0$. This forces both extreme decisions and
+the mean $z$ on neutral records. Replacing the record by independent
+target draws, ignoring it, or seeing it only after the installation
+decision makes $s=0$. Each restriction restores the value $c_0$.
+
+\newpage
+\section{Two different protection requirements}
+
+\begin{center}
+\input{plot.tex}
+\end{center}
+{\small\textbf{Figure 1.} Expected saving over $\pi_0$. Left, service
+units at each rate for our rule and the unrestricted rule of study 107.
+Right, thousandths of a service unit at fixed $\rho^\dagger$ for our
+rule and the alternative with $e=1/200$. A negative value means harm.}
+
+\textbf{An alternative optimizer.} In the neutral class change the
+decline probability to $z-e\sigma U$, where $\sigma$ is the common
+current vote and $U$ the first historical vote. Let $0\le e\le1/100$,
+so both $z\pm e$ are feasible. This perturbation averages to zero at
+the fair mix. At a general population it adds $J e a^2$ to the
+protected rule's bill, where
+\[
+ J=\frac{3T(1-\lambda m^2)}{16m}.
+\]
+Indeed $\E[U1_{\{h=0\}}]=3a/16$. Given a current tie orientation
+$\sigma$, the cost contrast conditional on $S$ equals
+$18(1-m\lambda)(\sigma S-m\lambda)$. Multiply by $\sigma$, integrate
+over both tied orientations using~\eqref{eq:joint}, and obtain
+$T(1-\lambda m^2)a/m$ including their mass. Independence gives
+the stated penalty, with positive sign because declining became
+less likely when $\sigma U$ was positive.
+
+The remaining margin below $W_0$ is
+$G(x-\lambda)^2+[D(1-\rho)-Je]a^2$. It is nonnegative. For
+$\rho\le3/4$, use $J/100<D/4$. Above that split use
+$G(3/4-\lambda)^2>J/100$ and $a^2\le1$. At fixed $q$ the excess
+above $V$ remains strictly convex in $\rho$ since $x$ has slope
+$1-a^2$ and $A>2G$. At zero retention the worst mix stays fair
+by $D-2G\lambda>J/100$. At full retention $q=1$ is worst. Thus
+the perturbed rule is minimax precisely for
+$e\le G(1-2\lambda)/J\simeq0.00967958$ in this family.
+
+Take $q=3/4$, $p=5/8$, $\rho^\dagger=(4\lambda-1)/3$. Then
+$x=\lambda$. With $e=1/200$ this minimax rule costs $J/800$ more
+than $\pi_0$ there, about $0.00023710$. With $e=1/100$ the rule is
+still safe but misses the minimax value by $0.00006078$.
+
+\newpage
+\section{What breaks, and what transfers}
+
+\textbf{Exact randomization matters.} A deterministic decision based
+on raw observations cannot meet the safety constraint. Even a rule
+with rational decline probabilities in every raw cell fails.
+Such a rule has $w(r)=b+sr$ with rational coefficients, since all
+the conditional weights within each historical class are rational at the fair
+mix. In the equality $b+s\lambda=w_0$, substitute
+\[
+ \lambda=25/24-25\sqrt{10}/144,\qquad
+ w_0=41/8-48257\sqrt{10}/36000 .
+\]
+Matching irrational coefficients would force $s=48257/6250$, above
+$9/128$. The exact coin can be generated by comparing a uniform
+binary expansion to $z$ with successive rational enclosures. This
+terminates almost surely. A finite decimal replacement for $z$
+violates exact safety. Adding $0.01$ to the neutral
+probability keeps equality at contact but costs $0.00012090$ extra
+at the fair mix with $\rho=\lambda-0.01$.
+
+\textbf{Checks.} The exact solver stores each quantity as a rational
+plus a rational multiple of $\sqrt{10}$. It compares signs by squaring
+when the terms oppose each other. The independent reconstruction
+shares only this arithmetic. It sums raw likelihoods of all 64
+historical pairs and all ordered probe outcomes through length two,
+integrates the fresh audits, and fits by conditioning on observed
+signs. It checks the eight tied probe histories and sums the positive
+changes in raw record probabilities between endpoints to recover
+$9/128$. On a positive tie the cost of both minus single is
+$5-3\sqrt{10}(1-24\rho/25)$ at the fair mix, also checked separately.
+
+The 120 paired deployments cover eight populations and fifteen
+retentions, including both switches, neighbors, endpoints and
+interior contacts. They reproduce the informed profiles and released
+comparators. The protected rule saves $0.03035637$ at zero,
+$0.03219238$ at one and just $0.00000674$ at one half. Figure 1
+uses the saved coefficients. For the unrestricted curve the reduction
+from study 107 is $\Delta-\gamma r(1-r)$ with $\Delta\simeq0.07256822$
+and $\gamma\simeq0.45560035$. The proof supplies the continuous bounds.
+
+\textbf{Related results.}
+\href{https://arxiv.org/pdf/1607.03842#page=3}{Petrik, Chow and
+Ghavamzadeh, Definition 2}, maximize a guaranteed margin over a
+baseline in every transition model. The analogous common margin
+here is zero by contact. Our separate criterion optimizes regret
+subject to protection. Section 5 shows why the quantifiers matter.
+
+\href{https://arxiv.org/pdf/2312.17623#page=9}{Montiel Olea, Qiu
+and Stoye, Theorem 1}, obtain admissibility of every rule in a
+Gaussian treatment model. Opposite welfare signs on an open set of
+observational equivalences force equality of mean decisions, then
+completeness gives equality of rules. Here the extra observation
+changes the law with retention. One contact pins a mean and leaves
+a slope free.
+
+\href{https://stoye.economics.cornell.edu/docs/stoye-joe2009-pre.pdf#page=8}{Stoye,
+Proposition 1(iii)}, randomizes at a binomial threshold by balancing
+regret on both sides. Here contact fixes the test size and a finite
+total variation bound limits its slope. The optimal use of history
+is to choose structure with the original fits. This conclusion relies
+on a common retention law, known noise, a feasible fair mix and no
+service feedback. It does not prescribe growth in a trained network.
+\end{document}
