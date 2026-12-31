@@ -5,7 +5,7 @@ from fractions import Fraction as Q
 from pathlib import Path
 import json
 
-from paths import B, R, S, AB, ZERO, bit, parts, weights, cells, price, stats, stage, improve
+from paths import B, R, S, AB, ZERO, bit, parts, weights, cells, price, stats, stage, improve, symmetric
 
 
 @cache
@@ -44,6 +44,7 @@ def menu(z, u, v, h, g, more):
 
 @cache
 def empty_stage(t, caps, empty, future):
+    assert future == symmetric(future)
     h, g, _ = caps
     penalty = min(8*future[1]//7, 8*future[2], future[3])
     assert all(future[j] <= future[j | i] for i, j in product(range(8), repeat=2))
@@ -55,7 +56,7 @@ def empty_stage(t, caps, empty, future):
                      for s in range(8)])
     innovation = 63**2*S*(16 if t == 1 else 7)//(16*224**2)
     base = sum(r[0] for r in rows)//len(rows)+innovation
-    return base, tuple(min(r[k]-r[0] for r in rows) for k in range(8))
+    return base, symmetric(tuple(min(r[k]-r[0] for r in rows) for k in range(8)))
 
 
 def via(mask, ports):

@@ -12,6 +12,12 @@ AB = {2: (28, 63), 3: (4, 81)}
 ZERO = (0,)*8
 
 
+def symmetric(weights):
+    # Global sign reversal interchanges the h restrictions at U=0 and U=1.
+    flip = (0, 2, 1, 3, 4, 6, 5, 7)
+    return tuple(min(weights[i], weights[j]) for i, j in enumerate(flip))
+
+
 def bit(m, j):
     return m >> (j % 6) & 1
 
@@ -120,6 +126,7 @@ def even(n, u, cf, cj):
 
 @cache
 def stage(n, initial, caps, empty, future):
+    assert future == symmetric(future)
     ch, cf, cj = caps
     references = (None,) if initial else B
     rows = []
@@ -143,7 +150,7 @@ def stage(n, initial, caps, empty, future):
     base = sum(r[0] for r in rows)//len(rows)
     credit = tuple(min(r[k]-r[0] for r in rows) for k in range(8))
     assert min(credit) == 0
-    return base, credit
+    return base, symmetric(credit)
 
 
 def bound(n, mask, ports, carry):
