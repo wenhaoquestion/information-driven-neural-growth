@@ -12,6 +12,7 @@ from sharpen import GRID
 from tolerance import deletion, margin
 
 TRIALS = ((15,16),(39,32))
+LATER = ((15,48),(15,64))
 MESH = 4096
 
 
@@ -52,9 +53,9 @@ def envelope(fun):
     return knots/1000,np.array(result)
 
 
-def rows(p,s,fun,knots,height):
+def rows(p,s,fun,knots,height,trials):
     cuts,blocks = [],[]
-    for a,t in TRIALS:
+    for a,t in trials:
         for j in (0,1):
             raw,nodes = dense((p+s)/2,fun[j])
             x = np.unique(np.r_[nodes,knots,p/2,(1+p)/2])
@@ -74,14 +75,14 @@ def rows(p,s,fun,knots,height):
     return cuts,blocks
 
 
-def build(root):
+def build(root,trials=TRIALS,dest="paired.csv"):
     fun = curves(KNOTS)
     knots,height = envelope(fun)
     print('Upper signed gaps in millionths',height.tolist(),flush=True)
     d,*_ = setup(OLD)
-    with (root/'paired.csv').open('w') as f:
+    with (root/dest).open('w') as f:
         w = csv.writer(f,lineterminator='\n')
-        w.writerow(['score','terms','price']+[f'{a}_{t}_{s}_{j}' for a,t in TRIALS
+        w.writerow(['score','terms','price']+[f'{a}_{t}_{s}_{j}' for a,t in trials
                    for s in ('to_plus','to_minus') for j in range(12)])
         for i in BAND:
             p = i/100
@@ -89,7 +90,7 @@ def build(root):
             ref = np.ascontiguousarray(fit[6][:,2:])
             cuts,where,blocks = [],[0],[]
             for s in fit[8]:
-                lengths,arr = rows(p,s,fun,knots,height)
+                lengths,arr = rows(p,s,fun,knots,height,trials)
                 cuts.extend(lengths)
                 blocks.extend(arr)
                 where.append(sum(cuts))
@@ -106,3 +107,4 @@ def build(root):
 
 if __name__=='__main__':
     build(Path(sys.argv[1]))
+    build(Path(sys.argv[1]),LATER,"later.csv")

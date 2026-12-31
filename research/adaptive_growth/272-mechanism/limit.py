@@ -1,5 +1,5 @@
 """Combine the same-assignment comparator and the outside price floor."""
-from paired import TRIALS
+from paired import TRIALS, LATER
 from rates import (setup, OLD, BASE, BAND, ONE, Path, key, SIZE, DIV, ceil,
                    N, units, F)
 from search import load, SLOTS, INDEX
@@ -8,12 +8,12 @@ import csv
 import numpy as np
 
 
-def arrays(root,X):
+def arrays(root,X,trials=TRIALS,source="paired.csv"):
     d,low,*_ = setup(OLD)
-    with (root/'paired.csv').open() as f:
+    with (root/source).open() as f:
         rows = list(csv.reader(f))[1:]
     for i,r in zip(BAND,rows,strict=True):
-        assert int(r[0])==i and len(r)==3+24*len(TRIALS)
+        assert int(r[0])==i and len(r)==3+24*len(trials)
         z,pay = d.ch[i,1]
         assert z==units(F('6.624999')+F(r[2]))
         # Even the cheapest skipped-clue fit cannot win for the trial
@@ -28,13 +28,13 @@ def arrays(root,X):
         w = np.array([a//DIV for a in v])
         diff = np.array([start-X@w,start-(N-X)@w])
         # Move to plus (formerly minus), or move to minus.
-        lift = np.array([ceil(units(F(f)/n)-a) for j in range(2*len(TRIALS))
+        lift = np.array([ceil(units(F(f)/n)-a) for j in range(2*len(trials))
                          for f,n,a in zip(r[3+j*12:15+j*12],SIZE,pay[1-j%2])])
-        yield diff,lift.reshape(len(TRIALS),2,12)
+        yield diff,lift.reshape(len(trials),2,12)
 
 
-def offer(block,k,j):
-    a,t = TRIALS[j]
+def offer(block,k,j,trials=TRIALS):
+    a,t = trials[j]
     out = 0
     for gap,lift in block:
         # Compare when the old bit is one or zero. The sign orientation
@@ -65,15 +65,15 @@ def bound(X,cost,k,upper):
         t += (int(best[j])-1)//int(pulls[j,order].sum())+1
 
 
-def run(root):
+def run(root,trials=TRIALS,source="paired.csv",dest="limits.csv"):
     X,cost = load(root)['outside']
-    block = list(arrays(root,X))
-    with (root/'limits.csv').open('w') as f:
+    block = list(arrays(root,X,trials,source))
+    with (root/dest).open('w') as f:
         w = csv.writer(f,lineterminator='\n')
         w.writerow('multiplier trial count ratio_cents outside edited residual ceiling_cents'.split())
-        for j,(a,t) in enumerate(TRIALS):
+        for j,(a,t) in enumerate(trials):
             for k in range(1,7):
-                test = bound(X,cost,k,offer(block,k,j))
+                test = bound(X,cost,k,offer(block,k,j,trials))
                 row = [a,t,k,*test,max(t*100,test[0])]
                 print(*row,flush=True)
                 w.writerow(row)
@@ -81,3 +81,4 @@ def run(root):
 
 if __name__=='__main__':
     run(Path(sys.argv[1]))
+    run(Path(sys.argv[1]),LATER,"later.csv","later_limits.csv")
