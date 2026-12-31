@@ -1,0 +1,505 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.85in,bottom=.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{rust}{HTML}{994320}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={One relay rule for the same view},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{sea}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\w}[1]{\texttt{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/82862b189820e440597a250b934ab08bf0d73db7/research/adaptive_growth/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.06}
+\raggedbottom
+\begin{document}
+{\small\color{sea}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 148}}
+\begin{flushleft}
+{\LARGE\bfseries\color{ink}One relay rule for the same view}\\[5pt]
+{\large How much does a disclosure to the analyst save a fixed cycle?}
+\end{flushleft}
+
+Imagine hearing the one-bit word 0. One minimizing table calls for a
+reply of 0 in one case and 11 in another. The calculations differ only in a
+sign that never reached you. Even a perfect memory of everything you
+heard cannot implement those two replies.
+
+\sub{Result}
+Consider keeping cycle 012345 after log 111 under the four requests
+in Section 1. Use all six registers and allow arbitrary openings.
+Requiring consistent relays with legal prefix books raises the
+certified lower bound of \cite{views} by
+\[
+ \frac{10600837599-10599410079}{1600000000}
+ =\frac{4461}{5000000}=0.0008922 .
+\]
+This covers $13.225\%$ of the previous gap. It is a lower certificate.
+The exact price of enforcing every equality is unknown.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[line width=4pt,gray!30] (0,0)--(12,0);
+\draw[line width=4pt,sea] (0,0)--(1.587,0);
+\foreach \i/\c in {0/ink,1.587/sea,12/rust}
+ \fill[\c] (\i,0) circle (3pt);
+\node[above right,ink] at (-.18,.13) {Released floor \quad 6.62463130};
+\node[below right,sea] at (1.41,-.13) {New floor \quad 6.62552350};
+\node[above left,rust] at (12.18,.13) {Change \quad 6.63137755};
+\end{tikzpicture}
+\end{center}
+
+Two tests suffice. First, losing a sign can force a single
+interpretation of the next message across both sign values.
+Second, an accounting split can represent a single physical history
+twice. Its second word must have the same length in both copies.
+Each test allows substantial freedom elsewhere. The second test alone
+leaves the published bound unchanged.
+
+\sub{Decision}
+For the minimum retention bill $H_*$ in this class,
+\[
+ \boxed{\displaystyle
+ \frac{10600837599}{1600000000}\ \le H_*\le\
+ \frac{196478155573051089}{29561827675340800}.}
+\]
+The shortfall from switching is $458957649/78400000000$. The upper
+witness comes from \cite{fixed}. Neither a forced change nor a feasible
+tie follows. Partial allocations were already excluded separately
+\cite{memory}. The broader question remains open.
+\newpage
+
+\head{1. Which words must agree?}
+Signs $S_{j,t}$ start independent and fair, then flip independently
+with probability $1/8$ at each transition. At each $t=0,1,2,3$, each
+site estimates the average of the current signs of its two predecessors
+in a hidden order. Given 111, orders 012345 and 014523 have weights
+$1/28,27/28$, independently of the signs. Pay all 24 squared errors.
+On 012345 pay $1/8$ per initially empty six-bit register and $1/40$
+per actual extra bit in the two synchronous sends per request. No
+common calibration cost is included. The best switch costs
+$5199/784$ including the change \cite{task}. Retention wins ties.
+
+\sub{Equality system}
+Fix the entire source-independent random tape, including any shared
+coins, once across histories. At each site and time a first word is
+a function of the paid register and current local sign. Before the
+second send add the first word received. The sender knows its own
+first word as well. No feedback, pooling, silence, timing or other
+storage is available. Predict and update after receiving the second
+word. At fixed site and time impose
+\[
+ {\cal V}(s)={\cal V}(s')\ \Longrightarrow\ m_2(s)=m_2(s')
+\]
+for that pre-send view, including across proof disclosures. Each
+book consists of nonempty prefix-free binary words of length at most
+two. Its selector is constant along either endpoint's equal-view
+pairs before delivery, hence on their transitive closure. Apply this
+rule to both sends. In particular a private decoder bit cannot pick
+the book. The argument holds for each tape and so after averaging.
+
+\sub{Accounts}
+At even $i$ modulo six write $X,Y,Z$ for current signs at $i,i+1,i-1$
+and $U,W,V$ for previous signs at $i-2,i-1,i-3$. Two current hops
+and four from the preceding request give the reference means
+\[
+ 224M_{i+2}=4(X+Y)+81(U+W),\qquad
+ 224M_{i+1}=112X+4Z+81V.
+\]
+Omit delayed terms at zero. Each delay multiplies a sign by $3/4$.
+Subtract the sum of squared coefficients in unscaled units from
+$24/2$ to get the irreducible $5589/1024$. Orthogonality leaves
+squared discrepancies from $M$. With storage start at $6357/1024$.
+
+Use the relaxation of \cite{views}, Sections 3--7. Drop nonnegative
+discrepancy and fees at zero and grant each site its three reachable
+initial signs. Preserve the subsequent variance calculations and
+transfers. The tests below use only necessary consequences of the
+equality system. They do not solve for all compatible registers.
+\newpage
+
+\head{2. Where the two tests apply}
+\begin{center}
+\begin{tikzpicture}[x=3.1cm,y=1cm,font=\small]
+\foreach \i/\s in {0/{i-1},1/i,2/{i+1},3/{i+2}}
+ \node[ink] at (\i,.86) {$\s$};
+\foreach \i/\s in {0/h,1/f,2/H}
+ \draw[->,sea,thick] (\i+.1,.36)--(\i+.9,.36) node[midway,above] {$\s$};
+\foreach \i/\s in {1/g,2/J}
+ \draw[->,rust,thick] (\i+.1,-.18)--(\i+.9,-.18) node[midway,below] {$\s$};
+\node[sea,left] at (0,.36) {first};
+\node[rust,left] at (0,-.18) {second};
+\end{tikzpicture}
+\end{center}
+
+The even account pays for $f,J$ and output $i+2$. The odd one pays
+for $h,g$ and output $i+1$. Write $H$ for the neighboring $h$.
+At request one put $P=S_{i-2,0}$, $w=S_{i-1,0}$. In the following
+tests vary the indicated inputs with unrelated prefixes fixed,
+never conditioning on later samples at their origins. Here
+$f=f(X,P,w)$, $h=h_P(Z,V)$ and $g=g(X,P,h_P)$ at fixed $w$.
+No first reception at $i$ can change its simultaneous $f$.
+
+\sub{Lost sign}
+Let $d$ indicate that $g$ agrees across both values of $Z$ at fixed
+$X,P,V$. Let $L$ indicate that $h_P$ itself agrees there. Thus
+$L\le d$. Both tests compare the actual words and are constant in
+$Z$. They may depend on $P$.
+
+\sub{Overlapping histories}
+Use exactly the full and partial events of \cite{views}. Require a
+change of $X$ from its initial sign, an $f$ partition that determines
+$X$ but merges $P$ on this change, and both $h_P$ tables separating
+$Z$ at the actual $V$. Require $g$ to agree across $P$ when $Z=w$.
+Call the event full if $g$ also agrees across $P$ when $Z=-w$,
+partial otherwise. Their union $E$ excludes $L$. It is constant
+over $P,Z$ and $S_{i-2,1}$, since that last sign cannot reach $i$
+before the second send. We charge $d$ additionally only outside $E$.
+
+\sub{At request two}
+Now $U=S_{i-2,1}$ with predecessor $u=P$, and $W$ is the old $Z$
+with predecessor $w$. Let $x,y$ precede the new $X,Y$. Reflect
+all signs to set $x=+$. With strict prefixes and other inputs fixed,
+\[
+ f=f(X,U,W),\qquad H=H(Y,W),\qquad J=J(f,Y,W).
+\]
+Only $H,J$ can tell the even receiver about these four inputs.
+In particular $U$ needs three hops to reach the middle site in the
+preceding request. It had only two. The same holds for $W$ reaching
+the final site. These statements allow arbitrary lossy updates.
+
+\sub{How the lower bound works}
+A test at one can certify a more expensive set of continuations at
+two. Move part of that excess back as a price on the test. Then
+minimize the priced opening over all first partitions and replies.
+A program can avoid a price by changing its opening, so a strict
+local increase need not survive this last step.
+\newpage
+\head{3. A sign missing from the relay}
+If $d=1$ the register at $i+1$ before request two agrees across $W$.
+At one the first reception $f$ could not depend on the simultaneous
+$Z$, and the only other route was $g$. Hold all other relevant
+inputs fixed. No newer sample of $Z$ can reach $i+1$ before its
+second send at two. Consequently $H$ is constant or separates $Y$
+alone. For each $Y$ there is a single $J$ map on the received word
+$f$ across $W$. The first book is common across $(X,U,W)$ since
+its receiver lacks all three. This conclusion needs no assumption
+that $i$ has forgotten $W$.
+
+\sub{The $Y$ partition}
+Consider $d=1$ outside $E$. Conditional on $P$ these tests do not
+select $X,U,W,Y$ at two. Each independently has repeat and change
+weights $7,1$. Fix $Y$, even allowing separate solutions for each
+value. Order eight rows by $W,X,U$, minus first. For a word partition
+$q$ let $\ell(q)$ be the minimum expected extra length, equal to
+zero for at most two cells, one minus the largest mass for three,
+and one for four. These are the depth-two prefix possibilities.
+Let $D_X(q)$ be the probability of agreement when flipping $X$
+alone, and $I(f)$ the mass of $W$ slices where $f$ ignores $U$ for
+both $X$. Put
+\[
+ T=224^{-2}\E\Var(4X+81(U+W)\mid J).
+\]
+Up to the neighboring odd account, the lower cost here is
+\[
+ \frac{\ell(f)+\ell(J)}{40}+.011D_X(f)+.050371443 D_X(J)
+ +\min\{T-.033I(f),\ .7T+.0036\}.
+\]
+The last two choices are the ordinary and reserved treatments of
+\cite{views}. The known $4Y$ drops out. Charge the adjacent odd
+minimum $O(H)$ once, including the $H$ fee, the $-.011$ collision
+transfer, future losses and the $-.0483$ deduction if $H$ ignores
+$W$. The last deduction already compensates the old charge on $d$.
+
+\sub{Enumeration}
+Use all 2,795 partitions of eight rows into at most four cells for
+$f$ and every coarsening for $J$. For constant $H$ simply keep the
+released lower entry for that table. Its smallest value including
+$O(H)$ is $.078123855$, above every new $Y$ entry. The next page
+separates what a common first book already achieves from the effect
+of requiring a consistent second word.
+
+The reserve option already follows from the preceding
+$L$ test at this index. A collision of $h_P$ on the fresh sign
+reserves $.30$ of the current error for an earlier estimate of the
+future sum. This leaves $.70$ here and restores the old $.0036$
+offset. Otherwise the earlier blocked route can earn the $.033$
+deduction. Taking the smaller expression even when just one applies
+relaxes the lower bound.
+\newpage
+
+\head{4. What the second word adds}
+In a matched control allow $J$ to know $W$, retaining the common
+first book and one second book at fixed $Y$. Enumerate every $J$ on
+eight rows. Each first partition need only refine the corresponding
+$J$ slice. Its labels may be reused across slices. A common book has
+to fit the larger cell count. With three leaves, align the largest
+cell in each slice to the short word, even in a two-cell slice.
+These choices minimize the first fee since the control can interpret
+the labels separately.
+
+\begin{center}
+\begin{tabular}{@{}ccrrrr@{}}
+\toprule
+$u$ & $w$ & Old maximum & Control & Single map & Difference\\
+\midrule
+$-$ & $-$ & 37675645 & 38066271 & 42175646 & 4109375\\
+$+$ & $-$ & 38305600 & 43359543 & 47977208 & 4617665\\
+$-$ & $+$ & 37697804 & 43362726 & 47977208 & 4614482\\
+$+$ & $+$ & 38305600 & 38761568 & 42262325 & 3500757\\
+\bottomrule
+\end{tabular}
+\end{center}
+All tables use billionths unless stated otherwise. The first numeric
+column maximizes the published ordinary floor over the remaining
+reference signs. The next two entries include $O(H)$ and are invariant
+over those signs. The difference subtracts the control from the single
+map using the displayed entries. Thus the positive differences persist
+with exactly the same first-book constraint.
+
+\sub{A collision one can inspect}
+For $u=w=-$, one minimizing control uses the following labels.
+Rows within a slice run over $(X,U)$ in lexicographic order. Digits in
+the last column denote cells shared across both slices.
+\begin{center}
+\begin{tabular}{@{}clll@{}}
+\toprule
+$W$ & First partition & Actual first words & $J$ cells\\
+\midrule
+$-$ & \w{0112} & \w{10, 0, 0, 11} & \w{0112}\\
+$+$ & \w{0011} & \w{10, 10, 0, 0} & \w{2222}\\
+\bottomrule
+\end{tabular}
+\end{center}
+If cells 0, 1, 2 use \w{10}, \w{0}, \w{11}, hearing \w{0} requires
+two different replies. A minimizing single map instead uses the
+partition \w{01122222} for both words. The exact difference is
+$.004109375$. The positive minimum over all partitions rules out
+escaping this cost by a different tie.
+
+Relative to the old entries the minimum margins for $u=w$ and
+$u\ne w$ are $.003956725$ and $.009671608$. Allocate only
+$\lambda(P,w)=.0039$ and $.0095$ respectively. Section 7 also tests
+smaller prices covered entirely by the final column.
+\newpage
+
+\head{5. Two copies of one history}
+On the partial event, the repeat of $W$ gives the same register
+at $i+1$ across $P$ because both words from $i$ agree. At $i+2$
+the first word from $i+1$ at one cannot depend on $P$, and its
+second word sees the same $f$. Hence its register also agrees.
+The sign $U$ itself could reach neither site in time. Following
+\cite{views}, decompose the weights of $W$ as
+\[
+                (7,1)=(6,0)+(1,1).
+\]
+On the repeat-only part disclose the flip $\delta=\ind_{\{U\ne P\}}$
+in place of $P$. Then $U$ is fair. On the balanced part disclose $P$,
+so $U$ has weights $7,1$ and $W$ is fair. The odd account stays
+on its original law. Neither part uses an incoming deduction on $f$
+or a reservation. For the even account use Section 3 with just $T$
+in place of the minimum when $H$ separates $Y$ alone.
+
+\sub{Same history, same length}
+First suppose both $H$ partitions for $P=-,+$ separate $Y$ alone.
+At fixed $Y$, record the four extra-bit indicators of $J$ at $W=w$
+in $(X,U)$ order. Let $B_-(a),B_+(b)$ minimize the balanced costs
+at these signatures. Let $R(r)$ minimize the repeat-only cost.
+In each optimization vary $J$, refine it by $f$ separately per $W$,
+and take all feasible second lengths, including underfull books.
+Lengths $1+d_k$ for cells $k$ are possible iff
+$\sum_k(2-d_k)\le4$ for $d_k\in\{0,1\}$.
+
+Every repeat row occurs in both calculations. Its physical view
+is the same, so at zero-based indices the two signatures for $\delta$
+must be
+\[
+ r_0=(a_0,b_1,a_2,b_3),\qquad r_1=(b_0,a_1,b_2,a_3).
+\]
+Minimize the following expression over $a,b$, then add $O(H)$.
+\[
+ \frac{4B_-(a)+4B_+(b)+21R(r_0)+3R(r_1)}{32}.
+\]
+Indeed the balanced part has mass $1/4$ with $P$ fair, and the
+repeat-only part has mass $3/4$ with $\delta$ weighted $7,1$.
+Fairness of $U$ given $\delta$ does not make $\delta$ fair.
+This corrects the initial calculation recorded in \w{METHOD.md}.
+
+If either $H$ partition differs from the $Y$ partition, retain the
+released split, minimizing over those pairs of tables. This is valid
+since the repeat-only restriction agrees across $P$. Use the original
+odd cost once per actual table. Section 6 takes the smaller of
+these two bounds.
+\newpage
+
+\head{6. How much can the opening charge?}
+\begin{center}
+\begin{tabular}{@{}ccrrrr@{}}
+\toprule
+$y$ & $w$ & Old partial & Both $Y$ & Other pairs & New partial\\
+\midrule
+$-$ & $-$ & 54559527 & 56124016 & 56147330 & 56124016\\
+$-$ & $+$ & 54559527 & 56434425 & 56147330 & 56147330\\
+$+$ & $-$ & 54559527 & 56124016 & 55995941 & 55995941\\
+$+$ & $+$ & 54559527 & 56434425 & 55995941 & 55995941\\
+\bottomrule
+\end{tabular}
+\end{center}
+The new column exceeds the old partial by at least $.001436414$.
+Against the original ordinary average over $P$ it pays at least
+$.017994239$. Use $.0178$ instead of $.016$ on partial and keep
+$.025$ on full. Averaging is justified because neither event selects
+$P$. Off $E$ the bound in Section 4 pays the extra price at fixed
+$P$ whenever $d=1$. This leaves the released ordinary entry on
+every branch after integrating out $P$.
+
+\sub{One payment per event}
+With $\eta=.00035$, add to the old opening calculation the expectation
+of these terms summed over even $i$.
+\[
+ .0018\,\ind_{\rm partial}+
+ (\lambda(P,w)-\eta\,\ind_{\{P=w\}})\,d\,\ind_{E^c}
+ +\eta\,\ind_{\{P=w\}}L.
+\]
+Since $L\le d\,\ind_{E^c}$ the last two terms together never exceed
+the available price. Apply the last one to the preceding even
+account at $i-2$. Its table $H$ is this $h$ and its preceding signs
+agree precisely when $P=w$. It can therefore charge the actual mass
+on which $H$ loses its fresh input. The remaining amount goes into
+the odd minimum at $i$. Neither test spends the old $.0483$ again.
+
+\sub{Recomputing the minimum}
+At one put the prior of $X$ at plus by reflection. For each prior
+of $Y$ enumerate the $15^3$ triples $(H,f_-,f_+)$ with first
+partitions indexed by the initial $w$. Within each cell grouping
+of \cite{views} use every compatible $J$. In the odd minimum for
+each $f_w$ keep the same pair of $h_P$ tables across the repeat
+and change of $X$. On a merged change eligible for $E$, enumerate
+$g$ jointly over both $P$ with one book. Elsewhere grant $P$.
+When $f$ merges $X$ at fixed $P$, minimize over both relative
+orientations after reflecting $Z$. The audit checks this envelope
+after including the $h$ transfer. Keep the original cancelling
+partition prices and reserve terms throughout.
+
+In the notation of \cite{views}, equation (1), let $K$ be the
+opening fees and discrepancies, $G$ its old outgoing charges and
+$\Delta_i$ the three new terms above. For the joint prices we obtain
+\[
+ K+G+\sum_i\E\big[.025\,\ind_{\rm full}+.016\,\ind_{\rm partial}
+                   +\Delta_i\big]\ \ge\ 3(.094249224).
+\]
+The middle accounts pay these prices above their ordinary base.
+The terminal accounts and the proof of the original route transfers
+are unchanged.
+\newpage
+
+\head{7. Assembly and checks}
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Prices & Opening $-$ & Opening $+$ & Total increase\\
+\midrule
+Released & 93951824 & 93951824 & 0\\
+Overlap only & 93951824 & 93951824 & 0\\
+Lost sign only & 94138629 & 94138629 & 560415\\
+Joint with $\eta=0$ & 94251129 & 93951861 & 449013\\
+Increment only & 94198909 & 94198909 & 741255\\
+Joint & 94249224 & 94249224 & 892200\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each row minimizes afresh. Increment only uses $.0035,.0045$ for
+matching and differing references and adds $.0013$ on partial,
+with the same $\eta$. These prices fit within the improvements over
+the common-book control and the old split alone. Joint uses the
+available slack in the old entries too. The rows cannot be added.
+
+For joint, the minimizing $H$ partitions are \w{0122} and \w{0012}
+for negative and positive preceding $Y$ respectively. In each case
+the tied $(f_-,f_+)$ pairs are $(\w{0012},\w{0121})$ and
+$(\w{0102},\w{0012})$. These are local table choices. They need
+not be simultaneously realizable. With the unchanged middle average
+and two terminal entries of \cite{views}, the lower bound becomes
+\[
+ \frac{6357}{1024}
+ +3(.094249224+.037974518125+.006835937+.0001122165).
+\]
+This gives the stated result. The exact difference from replacing
+only the opening minima before rounding is
+$2148822997/2408448000000$, slightly larger than $.0008922$.
+
+\sub{Independent arithmetic}
+\w{certificate.py} rounds downward in billionths. \w{audit.py}
+uses rational pairwise squared differences within cells, starting
+from labeled maps. Given $J$ and its two first refinements, count
+first cells separately inside each $J$ cell. To match across $W$
+use the larger of the two counts there, then sum these maxima.
+Each first label must stay inside a single $J$ cell. Matching the
+two lists up to their shorter length attains this count. For three
+labels choose the largest sum of two aligned masses in a common
+$J$ cell, allowing an absent mass to be zero. This recovers the
+minimum length independently. The audit reverses the signature
+search in Section 5 and sums actual $(P,U)$ masses. All checked
+new lower entries agree to within ten billionths and all minimizing
+opening triples agree exactly.
+\newpage
+
+\head{8. What this says about changing the cycle}
+The two released starts both keep every fresh sign at one.
+Their second words forward the first receptions, so $d=L=0$.
+The earlier omission rule triggers only the full test and the later
+one triggers neither. Their opening costs above projection, including
+the full price, are $113763/401408+3/320$ and $3/10$. Both cover
+the new opening inequality. Exact replays of both starts and all
+three continuations per start recover the following bills, shown
+rounded to six decimals.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Start & Original & Repeat & Joint continuation\\
+\midrule
+Early & 6.670968 & 6.659604 & 6.646347\\
+Late & 6.674510 & 6.665861 & 6.652379\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The original relays at two just forward. The improved continuations
+index their relay by shared reference fields and the received word
+with a local stored bit. A private bit for the estimate enters only
+at decoding \cite{fixed}. At three their table is determined by
+the paid state, local observation and first exchange. No new program
+was scored. The stronger fixed-start lower bounds still apply only
+to those starts.
+
+\sub{Scope}
+Theorem 2.3 of Yüksel and Saldi \cite{ys} gives a deterministic
+mixture representation and equality of infima in its team setting.
+Dhingra and Kulkarni \cite{dk}, page 3, distinguish passive common
+randomness from informative coordination. In this finite experiment
+fixing the tapes directly suffices. What remains is to price the
+failure of local strategies to share a single interpretation of a
+word across indistinguishable histories. The first test detects
+a missing sign. The second needs only length equality across copies.
+Other disclosed contexts can still optimize separately, and no global
+code is reconstructed from the minima. This is an offline bound at
+one horizon and one price. It gives no general preference for growth.
+
+\begingroup\small
+\begin{thebibliography}{6}
+\setlength{\itemsep}{1pt}
+\bibitem{task} ING discovery. \repo{100-discovery/deadline.pdf}{What two bits can buy before a wiring change}.
+\bibitem{memory} ING discovery. \repo{112-discovery/memory.pdf}{When a fixed cycle needs every register}.
+\bibitem{fixed} ING discovery. \repo{124-discovery/ending.pdf}{When the first two requests rule out a tie}.
+\bibitem{views} ING discovery. \repo{136-discovery/views.pdf}{What survives two hops?}
+\bibitem{ys} S. Yüksel and N. Saldi. \href{https://arxiv.org/pdf/1609.07685\#page=11}{Convex Analysis in Decentralized Stochastic Control, Strategic Measures and Optimal Solutions}.
+\bibitem{dk} A. Dhingra and A. A. Kulkarni. \href{https://arxiv.org/pdf/2402.16862\#page=3}{Revisiting Common Randomness, No-signaling and Information Structure in Decentralized Control}.
+\end{thebibliography}
+\endgroup
+\end{document}
