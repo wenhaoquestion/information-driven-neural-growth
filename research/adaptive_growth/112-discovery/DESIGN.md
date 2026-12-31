@@ -40,3 +40,15 @@ five registers. We replaced the proposed prices after correcting the
 search. The verifier uses the sum of the weights, explicitly checks
 16 and recomputes the minima. It neither assumes nor tests optimality
 of these multipliers. No separation is certified for mask 47 here.
+
+## Follow-up on mask 47
+
+The previous paragraph concerns the first joint certificate only.
+The surviving partial orbit has a receiver with no register at site 4.
+At t = 2 split on the size of its first incoming book. A binary book
+restricts h. A larger book has at most one short word. After that word
+the receiver must still distinguish three possible old sums. Reserve
+7/20 of this output's discrepancy and its second incoming bit fee for
+that separate test. [missing.txt](missing.txt) holds separate prices
+for the two cases. Both must pass. This additional argument concerns
+the same frozen experiment and uses no new outcomes.

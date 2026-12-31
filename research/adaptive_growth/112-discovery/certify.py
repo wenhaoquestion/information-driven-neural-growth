@@ -36,10 +36,16 @@ def orbit(mask):
                (mask >> 4) | ((mask & 15) << 2))
 
 
-def read():
+def read(book=None):
     table = {}
-    for line in Path('prices.txt').read_text().splitlines()[1:]:
-        mask, t, i, *row = map(int, line.split())
+    src = 'missing.txt' if book else 'prices.txt'
+    for line in Path(src).read_text().splitlines()[1:]:
+        columns = line.split()
+        if book:
+            if columns.pop(0) != book:
+                continue
+            columns.insert(0, '47')
+        mask, t, i, *row = map(int, columns)
         p = Price(*row)
         assert min(row) >= 0 and p.c <= S
         assert not (t == 1 and any(p[1:5]))
@@ -49,7 +55,7 @@ def read():
         assert not (not mask >> ((i-1) % 6) & 1 and p.B)
         assert (mask, t, i) not in table
         table[mask, t, i] = p
-    assert len(table) == 24*9
+    assert len(table) == (9 if book else 24*9)
     return table
 
 
@@ -139,11 +145,12 @@ def jrows(u0, y, v, q):
     return rows
 
 
-def even(t, u0, here, nxt, equipped, downstream, discounted):
+def even(t, u0, here, nxt, equipped, downstream, discounted, split=0):
     """Minimize an even contribution, subtracting all credits assigned elsewhere."""
     w = weights(1, u0)
     n = sum(w)
     a, c, d = (0, here.c, here.D) if discounted else (here.A, 0, 0)
+    assert c+split <= S
     # Charge f once, including the transfer for losing X at the odd output.
     cost = {f: BIT*extra(f, w)+here.M*lost(f, w)-a*n*blind(f)
             for f in parts(4) if equipped or blind(f)}
@@ -158,7 +165,7 @@ def even(t, u0, here, nxt, equipped, downstream, discounted):
             if any(fp[p] is None for p in req):
                 continue
             first = fp[req[0]]*(den//n) if len(req) == 1 else q*fp[req[0]]+fp[req[1]]
-            val = first + length + down(loss, S-c)
+            val = first + length*(S-split)//S + down(loss, S-c-split)
             if together:
                 if downstream:
                     val += down(future, nxt.c)-nxt.D*den
@@ -198,15 +205,20 @@ def even(t, u0, here, nxt, equipped, downstream, discounted):
 
 
 @cache
-def oddrows(z0, v0, x0, mixed):
+def oddrows(z0, v0, x0, mixed, book):
     w = weights(z0, v0)
     xs = SIGNS if mixed else (x0,)
     wt = tuple(mass(x, x0)*n for x in xs for n in w)
     targets = [112*x+4*z+81*v for x in xs for z, v in PAIRS]
     rows = {}
     for h in parts(4):
+        if book == "binary" and max(h) > 1:
+            continue
         ids = [b*(max(h)+1)+k for b in range(len(xs)) for k in h]
         h_fee = extra(h, w)*BIT*(sum(wt)//sum(w))
+        if book == 'wide':
+            # Keep 13/20 of the length fee and add 7/20 of a half-bit fee.
+            h_fee = (13*h_fee + 7*BIT*(sum(wt)//2))//20
         for j in parts(max(ids)+1):
             g = tuple(j[i] for i in ids)
             val = h_fee+BIT*extra(g, wt)+down(risk(g, wt, targets), S)
@@ -230,13 +242,13 @@ def transfer(t, h, w, p, same):
     return 0
 
 
-def odd(t, v0, x0, same, here, nxt, left, equipped):
+def odd(t, v0, x0, same, here, nxt, left, equipped, book=None):
     # Reflect signs to put z0=+1. 'same' says that U=z0.
     w = weights(1, v0)
     credit = {h: transfer(t, h, w, left, same) for h in parts(4)}
     options = []
     for mixed in (0, 1):
-        den, rows = oddrows(1, v0, x0, mixed)
+        den, rows = oddrows(1, v0, x0, mixed, book)
         for (h, dz), bill in rows.items():
             if not equipped and not blind(h):
                 continue
@@ -245,7 +257,7 @@ def odd(t, v0, x0, same, here, nxt, left, equipped):
     return min(options)
 
 
-def prove(table, mask):
+def prove(table, mask, book=None):
     data = {}
     for t, i in product((1, 2, 3), SITES):
         here = table[mask, t, i]
@@ -254,9 +266,11 @@ def prove(table, mask):
         equipped = (mask >> i) & 1
         downstream = (mask >> ((i+2) % 6)) & 1
         olds = (0,) if t == 1 else SIGNS
-        e = [min(even(t, u, here, nxt, equipped, downstream, k)
+        split = 7*S//20 if book == 'wide' and (t, i) == (2, 2) else 0
+        restriction = book if (t, i) == (2, 4) else None
+        e = [min(even(t, u, here, nxt, equipped, downstream, k, split)
                  for k in range(1+int(t > 1 and equipped))) for u in olds]
-        o = [odd(t, v, x, same, here, nxt, left, mask >> ((i-1) % 6) & 1)
+        o = [odd(t, v, x, same, here, nxt, left, mask >> ((i-1) % 6) & 1, restriction)
              for v, x, same in product(olds, SIGNS, (False, True))]
         data[f'{t}{i}'] = [e, o]
     lower = F(5589, 1024)+F(mask.bit_count(), 8)
@@ -268,10 +282,18 @@ def main():
     table = read()
     checks = {mask: prove(table, mask) for mask in sorted(set(map(orbit, range(64))))}
     storage = [checks[orbit(m)][0] for m in range(64)]
+    assert F(146**2, 16*DEN) > F(1, 40)
+    missing = {b: prove(read(b), 47, b) for b in ('binary', 'wide')}
+    print('missing', [(b, str(r), float(r)) for b, (r, _) in missing.items()])
+    assert checks[47][0] < EDIT
+    storage = [max(v, min(r for r, _ in missing.values())) if orbit(m) == 47 else v
+               for m, v in enumerate(storage)]
+    assert min(storage[:-1]) > EDIT > storage[63]
     print('full', storage[63], float(storage[63]))
     print('best proper', storage.index(min(storage[:-1])), min(storage[:-1]),
           float(min(storage[:-1])))
     data = dict(scale=S, storage=storage, switch=EDIT,
+                orbit47_before=checks[47][0], missing=missing,
                 intercepts={m: row for m, (_, row) in checks.items()})
     Path('lower.json').write_text(json.dumps(data, default=str, indent=2)+'\n')
 
