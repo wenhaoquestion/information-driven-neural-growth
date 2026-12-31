@@ -2,6 +2,7 @@
 from collections import defaultdict
 from fractions import Fraction as F
 from hashlib import sha256
+from math import ceil, floor
 
 import problem as p
 from seal import verify, PRICES, LOW, HIGH
@@ -20,7 +21,9 @@ def show(x, digits=12):
 
 def interval(x, err=WIDTH, digits=22):
     scale = 10**digits
-    lo, hi = (x-err)*scale//1, -((err-x)*scale//1)
+    lo = floor((x-err)*scale)
+    hi = ceil((x+err)*scale)
+    assert F(lo, scale) <= x-err <= x+err <= F(hi, scale)
     assert hi-lo <= 2
     return f"[{show(F(lo,scale),digits)}, {show(F(hi,scale),digits)}]"
 

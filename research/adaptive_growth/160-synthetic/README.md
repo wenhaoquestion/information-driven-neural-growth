@@ -40,13 +40,14 @@ For a concrete history near the boundary, bits 10 in A, B order have probability
 
 ## Reproduction
 
-[Design freeze](https://github.com/wenhaoquestion/information-driven-neural-growth/commit/bf93f281ba1093d572e0cceb242af1bc9925ed48) · [Original seal](https://github.com/wenhaoquestion/information-driven-neural-growth/commit/001b7cc70d0670ed40c60040c38fc06e1d64014a) · [Key conversion correction before replay](AMENDMENT-20261230.md)
+[Design freeze](https://github.com/wenhaoquestion/information-driven-neural-growth/commit/bf93f281ba1093d572e0cceb242af1bc9925ed48) · [Original seal](https://github.com/wenhaoquestion/information-driven-neural-growth/commit/001b7cc70d0670ed40c60040c38fc06e1d64014a) · [Key conversion correction before replay](AMENDMENT-20261230.md) · [Rounding correction and original output](ROUNDING-20261230.md)
 
 Run in this directory with the released sibling directories present and Python 3.12 with assertions enabled. Only the standard library is needed.
 
 ```sh
 (cd .. && sha256sum -c 160-synthetic/inputs.sha256)
 python -B example.py
+python -B -m unittest -v test_intervals
 python -B seal.py | diff -u seal.json -
 python -B forward.py | diff -u results.txt -
 python -B independent.py | diff -u verification.txt -
