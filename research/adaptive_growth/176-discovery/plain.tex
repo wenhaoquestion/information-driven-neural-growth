@@ -1,0 +1,616 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.85in,bottom=.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{rust}{HTML}{994320}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={When two changes hide a sign},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{sea}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\w}[1]{\texttt{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/b56d8452b8ac32de984b550d8690f193e11723b2/research/adaptive_growth/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.045}
+\raggedbottom
+\begin{document}
+{\small\color{sea}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 176}}
+\begin{flushleft}
+{\LARGE\bfseries\color{ink}When two changes hide a sign}\\[6pt]
+{\large A strict comparison for the two-bit deadline}
+\end{flushleft}
+
+A relay receives a bit that changes whenever either input changes
+alone. How well can it predict the second input? If the bit is the
+parity of the inputs and the first input is an independent fair sign,
+the bit tells it nothing about the second. The question here is
+whether another path could supply the missing information in time.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node at (-2.45,.2) {$P$};
+\node at (-2.45,-.45) {$-$};
+\node at (-2.45,-1.15) {$+$};
+\node at (-.98,.2) {$W$ repeats};
+\node at (1,.2) {$W$ flips};
+\foreach \x/\y/\z/\c in {-1/-.45/a/sea,1/-.45/b/rust,-1/-1.15/b/rust,1/-1.15/a/sea}{
+\fill[\c!11,rounded corners] (\x-.91,\y-.29) rectangle (\x+.91,\y+.29);
+\node[\c] at (\x,\y) {$\z$};}
+\node[anchor=west,text width=8.6cm,ink] at (2.55,-.62)
+{The same two words occur in reverse order. Each word leaves the odds of a repeat at $7:1$.};
+\end{tikzpicture}
+\end{center}
+
+\sub{Theorem}
+On log 111, keep cycle 012345 with six paid registers. Let $H_6$
+be the infimum bill under the rules on page 2. Requiring plain
+forwarding and retention of all three observed signs on request zero
+leaves $H_6$ unchanged. With arbitrary legal continuations,
+\[
+ \boxed{\frac{5199}{784}+\frac{6193569}{78400000000}
+ =\frac{10610330481}{1600000000}
+ \ \le H_6\le\
+ \frac{96766603098373725800901}{14560500850523058995200}.}
+\]
+Thus even a tie with switching is impossible. The upper endpoint is
+the improved Early program of \cite{ending}. The proof gives no
+optimal program.
+
+\sub{What decides the comparison}
+The previous bound \cite{relay} falls short by
+$458957649/78400000000$. We charge the last messages that can
+carry a sum, keep certain histories together across older signs,
+and account for the parity example above. Pricing the example only
+by the general common-book test gives $6.629588732625$, still below
+switching. The extra test raises this to $6.631456550625$.
+Both are lower bounds from the same prices.
+
+Page 10 derives a consequence for optional editing using two
+additional results about layouts and allocations. This is a finite
+offline calculation for the stated law and charges.
+\newpage
+
+\head{1. Information and the opening}
+A hidden order is 012345 or 014523 with probabilities $1/28,27/28$
+on the given log. Each site predicts the mean of its two predecessors'
+current signs in that order. The signs $S_{j,t}$ start independent
+and fair, independently of order and calibration. Each independently
+flips with probability $1/8$ per step. Indices are modulo six.
+
+At $t=0,1,2,3$ observe the local sign and make two synchronous
+sends to the successor on 012345. Only the second send can use the
+first reception. Each is a nonempty binary prefix word of at most
+two bits. The endpoints must already share the choice of book.
+Predict and write locally, then clear everything except the paid
+state. There is no feedback, pooling or timing channel. Pay all 24
+squared errors, $1/40$ per actual second bit, and $1/8$ once per
+initially empty six-bit register. Omit common calibration.
+The comparison pays 6 for changing three inputs to get 014523 and
+$495/784$ for plain service without storage \cite{start}.
+
+\sub{Plain start}
+Fix all source-independent random tapes jointly across histories.
+Each site's entire view at zero is a function of the signs at that
+site and its two predecessors. Indeed the first send sees only the
+own sign and the second can also depend on the nearest upstream
+sign. Plain sends own and then forwards the first reception. It
+delivers the triple with zero extra bits. Use its conditional mean
+and store the triple, padding with constants. Before the next send
+compute the original register from this triple in temporary memory.
+Use it for every old lookup including book selection. Each endpoint
+then simulates its old inputs and hence all later actions by induction.
+This cannot raise the bill. The reverse inequality is inclusion.
+Averaging deterministic bills covers private and shared coins.
+
+\sub{Reference prediction}
+For even $i$ write $X,Y,Z$ for the current signs at $i,i+1,i-1$
+and $U,W,V$ for the preceding signs at $i-2,i-1,i-3$. Lower case
+denotes the preceding samples of those variables. Given all signs
+reachable over two current and two previous hops, the means satisfy
+\[
+ 224M_{i+2}=4(X+Y)+81(U+W),\qquad
+ 224M_{i+1}=112X+4Z+81V .
+\]
+Omit delayed terms at zero. These are the latest reachable samples
+of the relevant sources. Each delay multiplies a sign by $3/4$.
+Earlier samples add nothing by the Markov law. Subtract the sum of
+squared coefficients in unscaled units from $24/2$ to get $5589/1024$.
+Orthogonality leaves the squared discrepancies from $M$. Including
+storage, start at $6357/1024$.
+\newpage
+
+\head{2. Local costs and compatible words}
+\begin{center}
+\begin{tikzpicture}[x=3.1cm,y=1cm,font=\small]
+\foreach \i/\s in {0/{i-1},1/i,2/{i+1},3/{i+2}}
+ \node[ink] at (\i,.88) {$\s$};
+\foreach \i/\s in {0/h,1/f,2/H}
+ \draw[->,sea,thick] (\i+.1,.36)--(\i+.9,.36) node[midway,above] {$\s$};
+\foreach \i/\s in {1/g,2/J}
+ \draw[->,rust,thick] (\i+.1,-.18)--(\i+.9,-.18) node[midway,below] {$\s$};
+\node[sea,left] at (0,.36) {first};
+\node[rust,left] at (0,-.18) {second};
+\end{tikzpicture}
+\end{center}
+
+The even account pays for $f,J$ and the output at $i+2$. The odd
+account pays for $h,g$ and the output at $i+1$. Thus $H$ is the
+$h$ of the next pair. Each fee and discrepancy occurs once.
+
+\sub{What can vary}
+Fix strict prefixes and unrelated source inputs. Never fix later
+samples of a varied older input at its origin. Such samples cannot
+reach the actions under test. At $t\ge1$ vary $X,U,Y,W$ for the
+even account. The allowed dependence is bounded by
+\[
+ f=f(X,U,W),\qquad H=H(Y,W),\qquad J=J(f,Y,W).
+\]
+Only $H,J$ can reveal these signs to the receiver. In particular
+$U$ cannot travel three previous hops to $i+1$, nor $W$ to $i+2$.
+There is one first book for $f$ per $W$, one book for $H$, and
+one book for $J$ per $H$ cell. Even if a book is selected using
+history, equality of the receiver's pre-send view forces equality
+of the book. A disclosure to the analyst can only relax these rules.
+
+For the odd account vary $X,U,Z,V$ fixing $W$. The corresponding
+maps are $f(X,U)$, $h_U(Z,V)$, $g(X,U,h_U)$.
+The receiver observes $(f,g)$ of these signs. The $h$ sender may
+know $U$ but cannot know $X$. The $f$ sender lacks $Z,V$ at its
+first send. One $g$ book applies throughout each $f$ cell.
+
+\sub{Finite operation}
+Represent a word by its partition into at most four cells. Minimum
+extra length is zero through two cells, one minus the largest cell
+mass for three and one for four, by the depth-two prefix tree.
+Within each decoder cell use the weighted variance of the displayed
+target divided by $224^2$. For four or eight rows there are
+15 or 2,795 partitions. List binary inputs minus first. Number cells
+from zero by first occurrence.
+
+For each $H$ on $(Y,W)$ take all within-cell pairs differing only
+in $Y$ if any. Otherwise take all pairs differing only in $W$, then
+diagonal pairs if neither existed. Disclose all remaining rows singly.
+Within each group enumerate $J$ on $(Y,W,X,U)$, requiring its
+restriction at each $(Y,W)$ to be a function of the same $f_W$.
+Optimize $f_W$ once across applicable groups.
+\newpage
+
+\head{3. From the last request back to two}
+All prices below are in bill units. A transfer adds a cost in one
+account and deducts it, or a larger amount, elsewhere. A prime
+shifts to the next request and origin $i+2$, so $U'=X,W'=Y$.
+Let $L$ mean $H$ agrees across both $Y$ at the actual $W$.
+Off $L$, let $d_X$ indicate $J$ agrees upon flipping $X$ alone.
+Let $d_Z$ indicate $g$ agrees upon flipping $Z$ alone.
+
+\sub{Last ordinary accounts}
+At three transfer $.006696429$ from odd to even whenever $f$
+merges $X$ at fixed $U,W$. At fixed $U$ the odd calculation
+minimizes over this merge flag. Without a merge grant $X$, otherwise
+price $g$ over both $X$ with one book. Include $h$ and its fee.
+Deduct $.050510951$ when $h$ ignores $V$ for both $Z$.
+This covers charging that amount for $d_Z$ at two, since $g$ is
+the only route for $Z$ to the next $h'$ sender by the boundary.
+
+Off $L$ at two charge $.050371443$ for $d_X$. Only $J$ could
+have carried $X$ to $i+2$. Thus $f'$ ignores $U'$ at both fresh
+signs. Deduct this price whenever it does so. Disclose $Y',W'$
+and optimize $f',J'$ with $J'$ a function of $f'$ over $(X',U')$.
+The last even floor is $.006835937$ for either relative predecessor
+sign. The last odd floors in billionths are $139508,84925,84925,139508$
+over $(zv,zx)$ at three \cite{views}. Use the unconditional average
+of the odd floors. These two tests at three use only fixed older
+signs for the fresh merge flag.
+
+\sub{A stronger last even account on $L$}
+Now fix $U,W$ at two. At $i+2$ only $J$ can distinguish $(Y,X)$.
+Neither $i+3$ nor $i+4$ has either sample by the boundary. In
+particular the second send from $i+2$ saw the same $H$. More recent
+samples at the origins cannot arrive. Vary also the new fresh $X'$
+and disclose the other relevant inputs. Then
+\[
+             f'=f'(J,X'),\qquad J'=J'(f').
+\]
+Each uses a single book on these eight rows. Minimize both fees,
+the fresh merge transfer on $X'$ and discrepancy for
+$81(X+Y)+4X'$. Charge the excess over $.006835937$ to $J$ at
+two, minimizing over the predecessor of $X'$. All entries are
+nonnegative. This replaces the whole last even calculation on $L$.
+No $d_X$ charge or deduction is made there.
+\newpage
+
+\head{4. A first word can mix two histories}
+At two move $.011$ from odd to even when $f$ merges $X$ at fixed
+$U,W$. Start with an odd bound $O(h)$ conditional on the $h$
+partition, as at three. Grant $U$, minimize over the fresh merge
+flag, subtract $.011$ for a merge, and include the outgoing
+$.050510951\,d_Z$ and both fees. There is no incoming deduction
+yet. The strict prefixes determine the sign priors. Reflect signs
+jointly to put $z=+1$ when evaluating $O$.
+
+\sub{A diagonal pair}
+Suppose $f$ has no such merge at either $U$, yet maps $(X,U)$
+and $(-X,-U)$ to one word. The odd receiver lacks $U$ before
+the first word. There is a single $g$ book and a single decoder
+for this pair. The $h$ tables can differ across $U$. With $X$
+change first, the two masses out of 64 are $(7,7)$ or $(1,49)$.
+We can transfer an additional $.0021875$ or $.0013$ respectively
+from odd to even for the entire $f$ table. If both pairs qualify
+take the larger price only.
+
+Here is the check. Write $O_0(h)$ for $O(h)$ less its minimum
+$h$ fee. For pair masses $a,d$ let $G$ be the minimum on the
+eight rows (pair member, $Z,V$), conditional on the pair. Include
+$g$ fee, variance of $112X+4Z+81V$ and the outgoing $d_Z$ charge.
+At each member require $g$ to be a function of its $h$.
+Enumerate both sign orientations and all compatible $h_-,h_+$.
+The following lower entries are in billionths.
+\[
+\begin{array}{c|rr}
+(a,d)&\min\big((a+d)G-aO_0(h_-)-dO_0(h_+)\big)/64
+ &\text{used}\\ \hline
+(7,7)&2199740&2187500\\
+(1,49)&1311892&1300000
+\end{array}
+\]
+Here $O$ uses the certified rounded entries. The rational audit
+also checks the rates without intermediate rounding. Charge the $h$
+fee over the original law once. For all unpaired rows grant $X,U$.
+This proves the transfer after averaging over $X,U$. It does not
+assert a conditional saving on each member separately.
+
+\sub{Rearranging the sum}
+Use this bonus as a function of the entire actual $f$ table at
+fixed context, constant across $X,U$. The odd lower entries $O(h_U)$
+can now be associated with their individual $U$ values in the sum.
+Combine each even account with the next odd one by using the very
+same $H$ as its $h$. Page 8 gives a replacement for the diagonal
+argument where a different grouping is needed.
+\newpage
+
+\head{5. Connecting requests one and two}
+\sub{Charge from the preceding pair}
+On $L$ at one, $81(X+Y)$ is needed by the next even receiver.
+The same path argument as on page 4 gives a lower bound $F$ on
+its discrepancy. Use the expected variance of $81(X+Y)$ given
+$J$, disclosing $U,W$ and unrelated inputs, divided by $224^2$.
+Charge $.30F-.0027$ now. Reserve that share of the next
+discrepancy by using only weight $.70$ on it and adding $.0027$
+there. The test $L$ is constant over the next four even unknowns.
+It compares both $Y$, precedes $X',Y'$ and cannot use simultaneous
+$X$. Fees and outgoing charges at two keep full weight.
+
+Off $L$ at one charge $\tfrac78 A(Y)d_X$, where $A$ is $.036$
+on a repeat of $Y$ and $.0297$ on a change. Ordinarily deduct
+$A(W')$ if $f'$ ignores $U'$ at both $X'$.
+For the special events below omit this deduction. Each requires
+a change of the sign at $i+2$ at one. This change is independent
+of $A(Y)d_X$, since neither send into $i+2$ can see that
+simultaneous draw. Thus the deduction on the repeat alone covers
+the discounted charge. There is no such deduction on $L$.
+
+\sub{Special events at a fixed origin $i$}
+Return to $i$ at one. Let $P=S_{i-2,0}$ and $w=S_{i-1,0}$.
+The even unknowns at two have $u=P$, $W=Z_1$ with predecessor
+$w$, where subscripts denote request. Require $X_1$ to change and
+$f_1$ to determine $X_1$ while merging $P$ on that change. At
+fixed $V_1$ require both $h_{1,P}$ tables to separate $Z_1$.
+This excludes the incoming reservation since this $h_1$ is the
+preceding pair's $H_1$. Compare $g_1$ across $P$.
+\begin{itemize}
+\item Agreement on $Z_1=w$ gives the \emph{full} case if it also
+agrees on $Z_1=-w$, the \emph{partial} case otherwise.
+\item With disagreement on the repeat, require additionally that
+$g_1$ distinguishes $Z_1$ for each $P$. This is the \emph{other}
+case, including \emph{parity} if the two words swap across $P$.
+\end{itemize}
+These are tests of whole tables, constant over $P,W,U$ at two.
+In particular $U=S_{i-2,1}$ cannot reach $i$ before its second
+send at one. The complement is ordinary, including possible
+reservation. Page 8 treats $d_Z$ from one separately.
+\newpage
+
+\head{6. Floors at two}
+Reflect together so the reference $x$ for $X$ at two is positive.
+Let $\xi=S_{i+2,1}$ after reflection. Each of $u,y,w,\xi$ is then
+independently fair before selection of an event. Use the following
+ordinary floors $N_u$ for either $\xi$, in billionths. Each block
+includes even cost and the adjacent $O(H)$, as on page 5.
+\begin{center}
+\begin{tabular}{@{}ccrrrr@{}}
+\toprule
+$y$&$w$&$N_-$&$N_+$&Full&Partial mean\\\midrule
+$-$&$-$&39646821&40050223&65300632&57965497\\
+$-$&$+$&40050223&38951339&65261688&57965497\\
+$+$&$-$&38927689&38955224&64167057&57965497\\
+$+$&$+$&38955224&38955224&64167057&57965497\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $N_u$ fix $u$ and use the cheaper of the ordinary deduction
+and reservation of page 6. Price the even account by page 3 including
+the outgoing terms of page 4, $.011$ and the diagonal bonus of
+page 5. Then minimize over $H$ with $O(H)$ included. No $d_Z$
+deduction from one is in $N_u$.
+
+\sub{Full and partial}
+On these events a $d_Z$ at one forces $H$ to ignore $W$ for
+both $Y$. Subtract $.044$ from $O(H)$ whenever it does, calling
+the result $\widetilde O(H)$. For full disclose the flip from $P$
+to $U$ instead of $P$. Now $U$ is fair and identifies $P$ given
+the disclosure. At fixed $W$ neither $i+1$ nor $i+2$ can tell the
+two histories apart, by equality of $f_1,g_1$ and the two-hop
+deadline. Thus $H$ stays fixed across $P$ and the same even
+calculation applies, with fair $U$ and no diagonal bonus. The
+terminal calculation discloses $U$, hence also $P$.
+
+For partial split the repeat and flip weights of $W$ as
+$(7,1)=(6,0)+(1,1)$ as in \cite{views}. In the repeat-only part
+the fair $U$ argument applies and both $H$ tables have identical
+restrictions there. In the balanced part disclose $P$, keeping
+the true conditional law of $U$ and using fair $W$. Hence for
+each $u$ minimize
+\[
+ \widetilde O(H)+\tfrac34 E_{\rm repeat}(H)+\tfrac14 E_{u,\rm balanced}(H)
+\]
+over $H$, with the two even minima computed separately. Keep the
+original odd law. Average over $P$. Both events are constant over
+$P$, so compare to $(N_-+N_+)/2$. The full and partial excesses
+cover $.0252$ and $.0178$, respectively, in addition to $.044d_Z$.
+\newpage
+
+\head{7. A missing sign or a hidden parity}
+\sub{Ordinary histories with $d_Z$ at one}
+Only $g_1$ can carry $Z_1$ to $i+1$ in time. Its absence forces
+$H$ to be constant or to separate only $Y$. For constant $H$ use
+the ordinary calculation restricted to it. For $H$ separating $Y$
+fix $Y$ and keep one $f$ book across $(W,X,U)$ since the receiver
+lacks all three. Also $J$ is a single function of $f$ on those
+eight rows \cite{relay}. Enumerate both words and use both incoming
+treatments with the appropriate $W$ credits. Including $O(H)$
+gives floors at least $.090382190$ when $u=w$ and $.093652208$
+otherwise. Comparing within each context to $N_u$ pays
+$.0507d_Z$ for $u=w$ and $.0535d_Z$ otherwise.
+In particular $.0511$ for equal signs failed this check at
+$u=y=w=-1$, where the computed surplus is only $.050735369$.
+
+\sub{Other histories of page 6}
+Here $d_Z=0$. First consider parity. Fix all other relevant sources
+and vary $P,W$. At the boundary $i+1$ can see at most their parity
+via $g_1$, and $i+2$ cannot distinguish either. Indeed $f_1$ merged
+$P$ and $J_1$ cannot use $W$. Site $i+3$ is five hops from $P$
+and four from $W$, beyond their respective deadlines at one.
+Later samples at their origins cannot reach the output at $i+3$
+on request two. Thus even after both sends at two this output has
+at most the parity. Given the other scaled terms $112S_{i+2,2}+4Y$,
+the $81W$ term alone costs at least $81^2(7/16)/224^2$ since $P$
+is fair and independent of $W$. Do not condition on a descendant
+of $P$ or $W$ in making this argument.
+
+\sub{Replacing the odd bound safely}
+For the odd account at $i+3$, the older input in its first $f$
+is $X_1$. Decide whether the parity test would hold on its change,
+before varying that input. This test fixes neither $P,W$ nor
+$Y,S_{i+2,2}$. Where it would hold, on the repeat use the ordinary
+$O(H)$ argument at fixed older input, paying the $.011$ transfer
+for a fresh merge. On the change replace $O(H)$ entirely by the
+parity bound. Drop nonnegative fees and the outgoing $d_Z$ term
+there. Pay at most $\max(.011,8\cdot.0021875)=.0175$ there for
+the first-word transfers. Indeed the diagonal price is constant
+over both older inputs, so the change of mass $1/8$ funds both
+rows. It excludes any fresh merge. Elsewhere page 5 applies
+unchanged. The bare even minimum on parity is $.018869672$.
+Together this gives $.058577052$ rounded down, enough for $.014$
+above the ordinary mean.
+\newpage
+
+\head{8. Common books and the first request}
+\sub{All other cases in the second bullet on page 6}
+Use $O(H)$ without deduction. At fixed $P$ price the even account
+without incoming deduction or reservation. Call the majority row
+$(Y,W)=(y,w)$, of mass $49/64$. The receiver of $H$ cannot
+distinguish $P$ or $W$ before that word, so one book applies.
+\begin{enumerate}
+\item If either $H$ table has other than three cells, or fails to
+separate $Y$ at $W=w$, minimize that side with this restriction
+and the other freely. The mean is at least $.047062765$.
+\item Otherwise both tables have three cells. If their words differ
+on the majority row, at least one largest cell loses the short word.
+The additional fee above separate minima is at least
+$(49-15)/(2\cdot64\cdot40)$. The resulting mean is at least $.045582827$.
+\item If their majority words agree, $J$ needs one common book
+and decoder there across $P$. Condition on that row. Enumerate $J$
+over $(P,X,U)$, granting separate compatible $f$ partitions per
+$P$. Include the two fees, discrepancy for $4X+81U$, fresh merge
+transfer and $.050371443d_X$. This gives $.036266840$.
+Drop the diagonal bonus and all remaining even contributions,
+which are nonnegative here. Retain $O(H)$ under its original law.
+The total is at least $.018050057+(49/64)\,.036266840$.
+\end{enumerate}
+Each covers $.004$ above the ordinary mean. Use only the larger
+single charge on parity. If the parity test is disabled, apply
+these cases to parity as well, keeping page 5 everywhere.
+
+\sub{Minimizing request one}
+Apply page 3 with $U=P$, $W$ fair, $x=+1$. For each $f_W$ include
+the odd minimum at fixed $W$, with the charges on pages 6--9.
+Normally grant $P$ and use the fresh merge flag at fixed $P$.
+If $f$ determines $X$ but merges $P$ on a change, keep both
+$h_P$ tables fixed across change and repeat. On a repeat grant $P$.
+On a change require a single $g$ book and decoder across $P$,
+enumerating $g$ on $(P,Z,V)$ as a function of $h_P$ per $P$.
+Apply the event tests per $V$. This accounts for the actual
+$h$ fee and $g$ fee exactly once in the lower calculation.
+
+Also add to the odd cost a price for $h$ after reflecting both
+inputs to make $z$ positive. Pay $.0028$ for \w{0012}. Only when
+$P=W$ pay $.00117$ for \w{0101} or $.000105$ for \w{0121}.
+Subtract the same price at the preceding even account for $H$
+using $x=y$ there for equality. The same two signs vary in each
+test. The sender cannot use simultaneous $X$ or an initial sign
+three hops behind it, so the table prices cancel.
+\newpage
+
+\head{9. Assembly and scope}
+After price cancellation the minimum at one is $.094889930$ for
+either $y$. The minimizing outer partitions are $H=\w{0123}$ and
+$f_{-}=f_{+}=\w{0012}$. These are relaxed choices. Neither their
+joint attainability nor uniqueness of an underlying program follows.
+Averaging the entries on pages 4 and 7 gives
+\[
+ H_6\ \ge\ \frac{6357}{1024}
+ +3\left(.094889930+.039311495875+.006835937+.0001122165\right).
+\]
+All local minima in \w{floor.py} round down in billionths. The
+rational audit uses labeled maps and the pairwise variance identity.
+It checks all prices, including the alternative parity treatment,
+and the outer ties. Replaying the two released improvements gives
+$6.645829295$ and $6.651833565$ rounded, both above this floor.
+The remaining width for $H_6$ is about $.014372744$.
+
+\sub{Corollary under the original calibration and layout rules}
+Let $\Delta$ be optimized fixed cost less optimized editable cost
+in \cite{start}. The separate floor for every proper allocation
+is at least $6.632333971$ \cite{masks}. Therefore the new conditional
+lower bound applies to all allocations. For the two named starting
+orders symmetry exchanges the readings. From 012345 the probability
+of 111 is $7/32$. On every other log even plain retention beats
+every actual edit. On 111 the best edit costs $5199/784$.
+Thus for a named start multiply the conditional gap by $7/32$.
+
+For clarity, \w{scope.py} rechecks the layout argument of
+\cite{start}. For $k$ ones the posterior of 014523 is
+$(1,7,21,27)_k/28$ and the mass is $(7,9,9,7)_k/32$.
+For each permutation and storage mask work backward from each
+output by up to two hops per request, crossing boundaries only
+at equipped sites. If $d_{ij}$ is the first reachable age from
+source $j$ and $\alpha_{ij}$ its posterior inclusion probability,
+granting all reachable inputs gives service floor
+\[
+ 12-\tfrac14\sum_{d_{ij}<4}(4-d_{ij})\alpha_{ij}^2(3/4)^{2d_{ij}}.
+\]
+Add storage, minimize by log including 2 per changed input, and
+add $3/16$ calibration after averaging. The other 718 starts cost
+at least $607077/114688$, exceeding editable plain $2355/448$
+by more than the entire named gap. Hence
+\[
+ \frac{6193569}{358400000000}\le\Delta\le
+ \frac{30060660943078956243}{9508898514627303833600}.
+\]
+\newpage
+
+\head{10. Checks and related work}
+\sub{Verification order}
+The accompanying README pins all inputs. In \w{floor.json},
+\w{terminal} indexes the previous $J$ by $(Y,X)$ at fixed $U,W$
+with $x$ reflected positive. Its supplement columns are $y=-,+$.
+The diagonal rows list $zv,zx,a,d$, the verified margin and the
+charge. The middle rows use $y,w,\xi$ after reflecting $x$
+positive. Two-entry lists are in $u=-,+$ order. For each such
+context, \w{floor.py} checks the individual missing-sign margins
+before averaging, and the full, partial, shared-book and parity
+margins against the ordinary mean. Only then does it minimize
+the opening. The exact fractions in \w{results} use bill units.
+
+\sub{Why local restrictions}
+\href{https://arxiv.org/pdf/1108.2881\#page=5}{Kaspi and Merhav,
+Theorem I} obtain deterministic real-time encoders for specified
+memory updates and reproductions. At one we must allow the updates
+themselves to carry new information.
+\href{https://arxiv.org/pdf/1209.1695\#page=19}{Nayyar, Mahajan
+and Teneketzis, Theorem 3} optimize local prescriptions using
+common information. An exact implementation here would have to
+track which views could select each book. We keep necessary
+equalities of views and allow separate optima after disclosures.
+\href{https://arxiv.org/pdf/1609.07685\#page=11}{Y\"uksel and
+Saldi, Theorem 2.3} give a strategic-measure treatment of
+deterministic policies and randomization. Our finite simulation
+needs only the tape argument on page 2.
+
+\sub{Limit}
+The proof uses the topology, time horizon, log, price, sign law
+and strict clearing rules. It neither identifies the optimal codes
+nor tests a field prediction. The upper witnesses use the
+released local service programs. All new work here is mathematical.
+
+\begin{thebibliography}{5}
+\small
+\bibitem{start}\repo{100-discovery/deadline.tex}{Discovery 100,
+the two-bit deadline}, Sections 1--2. Layouts, masks and comparison.
+\bibitem{masks}\repo{112-discovery/memory.tex}{Discovery 112,
+the missing-register certificate}. See also the
+\repo{112-discovery/certify.py}{allocation verifier}.
+\bibitem{views}\repo{136-discovery/views.tex}{Discovery 136,
+local disclosures}, Sections 3--7. Transfers and partial events.
+\bibitem{relay}\repo{148-discovery/relay.tex}{Discovery 148,
+one relay rule for the same view}. Shared books after a lost sign.
+\bibitem{ending}\repo{164-discovery/memory.tex}{Discovery 164,
+one more bit for the receiver}. See the
+\repo{164-discovery/replay.json}{released replay}.
+\end{thebibliography}
+
+\newpage
+\head{Appendix. Cancellation across different disclosures}
+Here is one way to order the inequalities without assuming the
+conditioning sets in the odd and even calculations coincide.
+Write $K_t$ for the sum of all discrepancies and extra fees on
+request $t$. Every quantity below is evaluated on actual maps
+before minimization. Take expectations also over the contexts
+left implicit in each local calculation.
+
+\sub{Three}
+The last fresh merge transfer uses the same indicator on both
+sides. The odd bound after that transfer pays for every $d_Z$
+at two. On $L$ at two, subtract the ordinary even floor from the
+single-book minimum of page 4 to define the supplement $s$.
+Off $L$ the blind deduction at three covers $d_X$. Thus
+\[
+ \E K_3\ge 3(.006835937+.0001122165)+\E G_2,
+ \qquad
+ G_2=\sum_i\left(.050510951d_Z+
+ \begin{cases}s&L\\ .050371443d_X& L^c.\end{cases}\right)
+\]
+Here and below $i$ runs over the three even origins and indicators
+inside a sum belong to that origin. The last odd calculation is
+unconditional. In particular we never need its four floors to
+average the same way within $L$.
+
+\sub{Two}
+Let $G_1^e$ sum the page 6 charges on $L$ or $L^c$ at one.
+Let $G_1^o$ sum the page 7--9 charges at one. At each origin use
+one line of the following table.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Case & Odd charge\\\midrule
+Ordinary & $(.0507\text{ if }P=w\text{ else }.0535)d_Z$\\
+Full or partial & $(.0252\text{ or }.0178)+.044d_Z$\\
+Other, including parity & $.004$ or, on parity, $.014$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Then
+\[
+ \E(K_2+G_2-G_1^e-G_1^o)\ \ge\ 3(.039311495875).
+\]
+First reserve the incoming discrepancy and apply the ordinary
+blind deductions. These affect only even accounts. Next transfer
+the fresh and diagonal prices, integrating odd accounts over their
+own unknowns. For a possible parity use page 8 before splitting
+the two older inputs. This leaves $O(H)$ on all ordinary, full,
+partial and non-parity rows. It leaves the parity constant after
+averaging over $P,W$ on parity rows. The corresponding even bound
+there also averages over $P,W$. Page 7 uses the original $O(H)$
+law even when the even calculation is split. Now subtract the odd
+charges and apply $N_u$ or the mean of both $N_u$ where $P$ is
+fair. Average only at the end.
+
+\sub{One}
+The canceling $h$ tariffs give $\E(K_1+G_1^e+G_1^o)\ge
+3(.094889930)$. Summing proves page 10 since $K_0\ge0$.
+\end{document}
