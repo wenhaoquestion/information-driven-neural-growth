@@ -160,7 +160,26 @@ def thresholds(panel, means):
         print("chosen one-slot rule keeps the first settings on every continuation")
 
 
+def bound():
+    """Verify the feasible refit certificate above the conditional-mean floor."""
+    first = F(25, 32)
+    confirm = F(43, 50)
+    unsure = F(1, 2)
+    cases = [(first, first, 68), (confirm, confirm, 68),
+             (confirm, unsure, 92), (unsure, unsure, 137)]
+    for p, q, i in cases:
+        a, b, u, v = UNITS[i]
+        actual = [F(a*u, 16), F(b*u, 16), F(a*v, 16), F(b*v, 16)]
+        excess = F(5, 32)*sum((x-y)**2 for x, y in zip(actual, (p, 1-p, q, 1-q)))
+        print("refit", p, q, UNITS[i], "excess", excess)
+        assert excess < F(1, 48)
+    ceiling = F(1, 48) + 3*G
+    assert ceiling < F(3, 64) and 2*ceiling < F(5, 64)
+    print("strict upper bound per remaining round", ceiling)
+
+
 if __name__ == "__main__":
+    bound()
     panel = read()
     means, _ = evaluate(panel)
     for menu in ("++", "paid", "free"):
