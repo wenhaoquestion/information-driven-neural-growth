@@ -36,6 +36,7 @@ def table(pr, name):
 def lines(pr, name):
     return blob(pr, name).decode().splitlines()
 
+
 S = 3 * 2**160
 FEE = Q(1, 125)
 PRICE = (Q(9, 32), Q(1, 3))
@@ -123,7 +124,7 @@ def solve():
         eligible = layers(live[s], SINGLE)
         rows = {k: state(s, k) for k in all_keys[-1]}
         nxt = defaultdict(lambda: (0,)*6)
-        for keys, rights in zip(reversed(all_keys), reversed(eligible), strict=True):
+        for t, keys, rights in zip(range(64, 1, -1), reversed(all_keys), reversed(eligible), strict=True):
             now = {}
             for k in keys:
                 rx, rz, rb, a, b, c, d, f, g, den = rows[k]
@@ -142,6 +143,18 @@ def solve():
                     current.extend([min(one[4], use[0]), min(one[5], use[1]),
                                     min(one[0], use[0]), min(one[0], use[1])])
                     current.extend(one[6:])
+                # A saw an X match and B reported zero. The next X misses.
+                # Reading both on request 3 can leave the belief unchanged.
+                if s == Q(5, 3) and (t, k) in ((2, 255), (3, 254), (4, 254)):
+                    for idx, use in [(3, two[3]+rents[2]), (5, two[0]+rents[2])]:
+                        if t == 4 and idx == 5:
+                            continue  # A second exercise needs a reusable right.
+                        if t == 2:
+                            assert one[idx] == rx+(a*m[idx]+b*n[idx])//den
+                            assert one[idx]+S//100 < min(use, rz+(c*u[idx]+d*v[idx])//den)
+                        else:
+                            margin = Q(one[idx]-use, S)
+                            print("Request", t, "column", idx, "wait minus use", float(margin))
                 now[k] = current
             nxt = now
         for k in seeds[s]:
@@ -186,6 +199,7 @@ def search():
     fixed = rank(None, None)
     base = fixed[0][0]
     print("Binding", float(base), [(a, b) for v, a, b in fixed if v == base])
+    selected = []
     for price in range(2):
         choice = rank(price, "choose")
         multi = rank(price, "unlimited")
@@ -199,8 +213,62 @@ def search():
         print("Best dates", [(d, float(base-v-FEE)) for (v, _, _), d in dates[:5]])
         print("Timing gain", float(dates[0][0][0]-choice[0][0]))
 
+        eps = Q(256, S)
+        assert choice[0][1:] == ("NXM", "RBZ")
+        assert dates[0][1] == (1, 3)[price]
+        assert dates[0][0][1:] == (("NBZ", "NXM"), ("NXM", "RBZ"))[price]
+        assert multi[0][1:] == dates[0][0][1:]
+        for pairs in (choice, multi, [v for v, _ in dates]):
+            assert pairs[1][0]-pairs[0][0] > eps
+        gains = tuple(base-v-FEE for v in (dates[0][0][0], choice[0][0], multi[0][0]))
+        assert all(abs(v-Q(z))+eps < Q(1, 2*10**9) for v, z in zip(gains, [
+            (".006973324", ".014779889", ".054500000"),
+            ("-.004666244", "-.002374692", ".004441576")][price], strict=True))
+        selected.append(gains[1])
+        if price == 0:
+            assert gains[0]+FEE+eps < Q(".020") < gains[1]+FEE-eps
+            assert gains[2] == Q(1, 16)-FEE
+            assert dates[1][1] == 3 and dates[1][0][1:] == ("NXM", "RBZ")
+    low, high = selected
+    # A fixed policy's saving has slope in [-1, 0]. Bound the envelope
+    # from below by continuing a policy and from above by the secant.
+    assert PRICE[0]+low-eps > Q(".296")
+    upper = PRICE[0]+(low+eps)*(PRICE[1]-PRICE[0])/(low-high)
+    assert upper < Q(".327")
+    print("One-use crossing inside", float(PRICE[0]+low-eps), float(upper))
+    return base
+
+
+def spot(base):
+    for name, digest in table(166, "seal.json")["files"].items():
+        assert hashlib.sha256(blob(166, name)).hexdigest() == digest
+    new, old = lines(166, "results.txt"), lines(166, "results-e13bb38c.txt")
+    assert [i for i, (x, y) in enumerate(zip(old, new, strict=True), 1) if x != y] == [25, 28]
+
+    def interval(line):
+        return tuple(map(Q, re.search(r"\[([^\]]+)\]", line).group(1).split(",")))
+
+    for i, val in [(24, FEE-Q(1, 16)), (27, FEE)]:
+        left, right = interval(new[i])
+        assert left < val < right and interval(old[i]) == (left, right-Q(1, 10**22))
+    for index in range(1, 22, 3):
+        row = new[index].split()
+        error, orders, rent, inst, uses, entry, bits, oc, rc, ic, sc, fee, charges, paid = map(Q, row[4:])
+        lo, hi = interval(new[index+2])
+        assert max(abs(oc-orders/2), abs(rc-9*rent/32), abs(ic-5*inst/32),
+                   abs(charges-entry-bits-oc-rc-ic-sc-fee), abs(paid-error-charges),
+                   abs(paid-lo), abs(paid-hi)) < Q(4, 10**12)
+    assert interval(new[3])[0] < base-Q(256, S) < base+Q(256, S) < interval(new[3])[1]
+    assert interval(new[6])[0] > base+Q(".00249876")
+    assert interval(new[24])[1] < 0 < interval(new[27])[0]
+    crossing = interval(new[29])
+    assert Q(".34143602867693") < crossing[0] < crossing[1] < Q(".34143602867694")
+    use = Q(new[28].split()[-1])
+    assert sum(Q(s.split("=")[1]) for s in new[30].split()[4:]) == use
+    print("#166 verified seven bills, repair and local spot use", float(use))
+
 
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Enable assertions")
-    search()
+    spot(search())
