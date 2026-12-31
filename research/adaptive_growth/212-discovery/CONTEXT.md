@@ -26,3 +26,8 @@ four disclosed signs. Add the three chains, storage and reference
 risk. Compare with the other whole bounds separately for each
 schedule and allocation. Test whether two or more moves on 111 can
 still be competitive if each move also costs 1/40.
+
+The joint test improves some allocation rows. It leaves the best
+three-positive floors at the reported precision unchanged. For two
+positives the joint calculation still loses to the earlier all-six
+lower bound. All displayed minima take the stronger complete bound.
