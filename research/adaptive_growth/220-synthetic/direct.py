@@ -22,7 +22,7 @@ def move(dst, cells, edges, s, i, read, mass, count, t):
     return mass*((options[read][0]*S+d-1)//d)
 
 
-def run(word, start, cells, edges, actions, rule, laws):
+def run(word, start, cells, edges, actions, rule, laws, trace=None):
     potential = [start.copy() for _ in G]
     live = [Counter({k: v*M**2 for k, v in start.items()}) for _ in G]
     closed = [Counter() for _ in G]
@@ -63,6 +63,8 @@ def run(word, start, cells, edges, actions, rule, laws):
         for (_, _, g), mass in next_all.items():
             inventory[i][g] += mass
         assert all(inventory[i][g]*UNIT == M*laws[t][g] for g in range(4))
+        if trace is not None:
+            trace.append((F(loss, S*M**3), F(sum(paid), M**3)))
     assert times == [64]*3
     end = Counter()
     for (i, p), (j, q), (k, r) in product(*(row.items() for row in inventory)):
@@ -90,6 +92,22 @@ def main():
     start = Counter()
     for p, q in seen[0].values():
         start[(*lookup[F(p, q)], 0)] += (p+q)*(M//16384)
+    # Same times, same last letter and same number of changes. These
+    # prefixes need not have the same direct cost after the cut.
+    suffix = "1"*58+"2"*59+"3"*61
+    prefixes = ["1"*6+"2"*5+"3"*3, "2"*5+"1"*6+"3"*3]
+    future = []
+    for prefix in prefixes:
+        trace = []
+        run(prefix+suffix, start, cells, edges, actions, data[-2][0], laws, trace)
+        # The trace omits the three openings, all before this cut.
+        assert len(trace) == 189
+        future.append(tuple(end-cut for end, cut in zip(trace[-1], trace[len(prefix)-4])))
+    assert future[0][1] == future[1][1]
+    delta = future[0][0]-future[1][0]
+    assert abs(delta) > F(384, S)
+    print("common suffix grants", dec(future[0][1]))
+    print("direct suffix loss difference", dec(delta, 18))
     report = (HERE/"results.txt").read_text().splitlines()
     print("ordinary, fees", dec(ordinary), dec(F(3, 125)))
     for rate in TARIFFS:
