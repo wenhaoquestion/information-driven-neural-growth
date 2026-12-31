@@ -33,7 +33,7 @@ def screen(d):
     target = -min(inside)-FEE
     result = {}
     for name,a,t in [('common',common,0),('outside',[p-q for p,q in vals],target)]:
-        options = [x for x in candidates(a,t) if x < complement(x)]
+        options = [x for x in candidates(a,t) if x <= complement(x)]
         keep = []
         for x in options:
             both,band = compare(d,x)

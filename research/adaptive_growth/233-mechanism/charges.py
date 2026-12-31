@@ -29,7 +29,7 @@ def complement(x):
 
 def count_distance(x,y):
     direct = sum(abs(a-b) for a,b in zip(x,y))
-    return min(direct,36-direct)
+    return min(direct,sum(abs(a-b) for a,b in zip(x,complement(y))))
 
 
 def band_lines(root):
