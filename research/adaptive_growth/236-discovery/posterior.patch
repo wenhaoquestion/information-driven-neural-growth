@@ -1,0 +1,155 @@
+--- scaled_paths.py
++++ scaled_paths.py
+@@ -59 +59 @@
+-        loss.append((a*c-b*b)*S//(a*224**2))
++        loss.append((a*c-b*b)*S//(a*80**2))
+--- scaled_audit.py
++++ scaled_audit.py
+@@ -52 +52 @@
+-        return S*pairs//(224**2*sum(w[i] for i in cell))
++        return S*pairs//(80**2*sum(w[i] for i in cell))
+--- grouped.py
++++ grouped.py
+@@ -14 +14 @@
+-import paths as p
++import scaled_paths as p
+@@ -18,2 +18,2 @@
+-DEN = 224**2
+-VAR = S*7*81**2//(16*DEN)
++DEN = 80**2
++VAR = S*7*27**2//(16*DEN)
+@@ -72 +72 @@
+-        values = [112*t+4*z+81*r for t in xs for z, r in R]
++        values = [40*t+4*z+27*r for t in xs for z, r in R]
+@@ -111 +111 @@
+-    values = [4*(x+R[i][0])+81*(r+R[i][1]) for i in group for x, r in R]
++    values = [4*(x+R[i][0])+27*(r+R[i][1]) for i in group for x, r in R]
+@@ -115 +115 @@
+-        val = [81*(x+R[i][0]) for i in group for x, _ in R]
++        val = [27*(x+R[i][0]) for i in group for x, _ in R]
+@@ -174 +174 @@
+-        for group in grouping(h, mode == 'lost'):
++        for group in grouping(h, mode in ('lost', 'reveal')):
+@@ -214,13 +213,0 @@
+-
+-
+-def bound(m, seq, rows, shift=(0, 0)):
+-    fees = [sum(local(m, t, i, *seq[2*t-2:2*t], rows, shift) for i in EVEN) for t in (1, 2, 3)]
+-    return Q(5589, 1024)+Q(m.bit_count(), 8)+sum(fees), fees
+-
+-
+-if __name__ == '__main__':
+-    for m in (63, 47, 31, 27):
+-        row = prices(m)
+-        for site in range(-1, 6):
+-            value, fees = bound(m, (site,)*6, row)
+-            print(m, site, float(value), [float(r) for r in fees], flush=True)
+--- cross.py
++++ cross.py
+@@ -12 +12 @@
+-import audit as v
++import scaled_audit as v
+@@ -71,29 +70,0 @@
+-def terminal(y):
+-    best = {v.key(h, 4): BIG for h in WORDS}
+-    for xi in B:
+-        states = list(product(B, repeat=3))
+-        w = [v.law(r, y)*v.law(x, 1)*v.law(t, xi) for r, x, t in states]
+-        loss = v.loss_fn(w, [81*(r+x)+4*t for r, x, t in states])
+-        for f, labels in shapes(8):
+-            first = fee(f, w, 3)+M3*lost(f, w, 1)
+-            tail = min(fee(j, w, 2)+var(j, loss) for j in continuations(f) if len(j) <= 4)
+-            # Varying a lag pair within a J slice must not change either
+-            # first word when the final fresh bit is fixed.
+-            for h in WORDS:
+-                if all(len({labels[2*i+r] for i in cell}) == 1 for cell in h for r in (0, 1)):
+-                    v.record(best, v.key(h, 4), (first+tail)//sum(w)-6835937)
+-    return best
+-
+-
+-def final():
+-    for u in B:
+-        w = mass((1, u))
+-        loss = v.loss_fn(w, [4*x+81*r for x, r in FOUR])
+-        result = min((fee(f, w, 3)+fee(j, w, 3)+M3*lost(f, w)+var(j, loss))//64
+-                     -A3*BLIND[i] for i, f in enumerate(WORDS) for j in continuations(f))
+-        assert result == 6835937
+-    terms = [min(odd(y, w, xi, 3, 3, M3, B3, 0)) for y, w, xi in product(B, repeat=3)]
+-    return Q(3, S)*(6835937+Q(sum(terms), 8))
+-
+-
+-@cache
+@@ -108 +79 @@
+-            loss = v.loss_fn(weights, [112*t+4*z+81*r for t in fresh for z, r in FOUR])
++            loss = v.loss_fn(weights, [40*t+4*z+27*r for t in fresh for z, r in FOUR])
+@@ -126 +97 @@
+-    loss = v.loss_fn(weights, [4*(a+x)+81*(b+t) for a, b, x, t in rows])
++    loss = v.loss_fn(weights, [4*(a+x)+27*(b+t) for a, b, x, t in rows])
+@@ -128 +99 @@
+-    sums = [81*(a+x) for a, b, x, t in rows]
++    sums = [27*(a+x) for a, b, x, t in rows]
+@@ -140,2 +110,0 @@
+-                if u:
+-                    exact += sum(weights[i::2])*terminal(y)[v.key(cells, 4)]
+@@ -182 +151 @@
+-def even(t, refs, cf, cj, here, nxt, empty, down, replace):
++def even(t, refs, cf, cj, here, nxt, empty, down, replace, advance=0, past=0, disclose=False):
+@@ -198,2 +167,2 @@
+-            for group in batches(h, reveal):
+-                terms = replies(refs, group, cj, c, nxt, down, 20000000*(t < 3), replace)
++            for group in batches(h, reveal or disclose):
++                terms = replies(refs, group, cj, c, nxt, down, advance, replace)
+@@ -201 +170 @@
+-            add = 81**2*7*S//(16*224**2)-20000000 if reveal else special*d
++            add = 27**2*7*S//(16*80**2)-past if reveal else special*d
+@@ -204,50 +172,0 @@
+-
+-
+-@cache
+-def evaluate(t, cf, cj, ch, cg, here, adj, nxt, other, empty, down, gap, replace):
+-    old = (0,) if t == 1 else B
+-    totals = []
+-    for u, y, w, xi in product(old, B, old, B):
+-        first = even(t, (u, y, w), cf, cj, here, nxt, empty, down, replace)
+-        second = odd(y, w, xi, ch, cg, adj[0], adj[2], other[2])
+-        totals.append(min(int(first[k])+second[k] for k in ID if not gap or BLIND[k]))
+-    return Q(sum(totals), S*len(totals))
+-
+-
+-def phase(mask, t, loc, dest, new_m=None, replace=False):
+-    price = {}
+-    for line in Path('prior/112-discovery/prices.txt').read_text().splitlines()[1:]:
+-        m, tt, i, *args = map(int, line.split())
+-        if m == mask:
+-            price[tt, i] = tuple(args[:5])
+-    if new_m:
+-        price[1, 2] = (new_m, 0, 0, 0, 0)
+-    empty = [not (mask & (1 << j)) for j in range(6)]*2
+-    result = Q(0)
+-    for i in (0, 2, 4):
+-        result += evaluate(t, 2+(loc == i+1), 2+(dest == (i+2) % 6), 2+(loc == (i+2) % 6),
+-                           2+(dest == (i+3) % 6), price[t, i], price[t, (i+2) % 6],
+-                           price.get((t+1, (i+2) % 6), ZERO), price.get((t+1, (i+4) % 6), ZERO),
+-                           empty[i], empty[i+2], empty[i+1], replace)
+-    return result
+-
+-
+-def main():
+-    base, end = read('proof'), read('routes')
+-    for y in B:
+-        assert {''.join(map(str, h)): v for h, v in terminal(y).items()} == end['extra'][str(y)]
+-    for seq, spec in end['tests'].items():
+-        for j in range(3):
+-            val = (final() if j == 2 and spec['terminal'] else
+-                   phase(63, j+1, *map(int, seq[2*j:2*j+2]), spec['M'], j == 1 and spec['terminal']))
+-            assert val == Q(spec['phases'][j]), (seq, j, val, spec)
+-    print('Verified special routes and both terminal tables.', flush=True)
+-    for mask, table in base['phases'].items():
+-        for t, x, y in product(range(3), range(6), range(6)):
+-            val = phase(int(mask), t+1, x, y)
+-            assert val == Q(table[t][x][y], base['scale']), (mask, t, x, y, val)
+-    print('Verified all 2592 phase entries from partitions by subsets.')
+-
+-
+-if __name__ == '__main__':
+-    main()
