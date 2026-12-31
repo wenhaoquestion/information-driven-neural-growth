@@ -78,6 +78,24 @@ def blend(lo, hi, r):
     return {k: raw.avg(r, hi.get(k, 0), lo.get(k, 0)) for k in lo.keys() | hi.keys()}
 
 
+def check_price_formulas(net, groups):
+    for bit, prob in enumerate((1-A, A)):
+        masses = {i: groups[bit, i][0] for i in (-1, 0, 1)}
+        total = sum(masses.values())
+        flagged = A+(B-A)*Q(35, 1024)
+        assert total == (flagged if bit else 1-flagged)
+        v = L*(1-L)*prob*K/36
+        for i, p in masses.items():
+            mean = groups[bit, i][1]
+            assert mean == L+i*v/p and Q(485, 1000) < mean < Q(496, 1000)
+        pos, neg = masses[1], masses[-1]
+        n, m = Q(3, 4), Q(24, 25)
+        one = 18*n*n*v*v*(1/pos+1/neg)
+        two = 18*m*(1-m*L)*v+9*m*m*v*v*(1/pos+2/neg)
+        assert net[bit] == [-fee, one/total-fee, two/total-fee]
+    print("All six conditional price formulas match the sign losses.")
+
+
 def laws():
     examples = defaultdict(dict)
     with (HERE/"laws.csv").open() as f:
@@ -107,9 +125,15 @@ def laws():
             assert all(t == L for p, t in posterior.values())
         else:
             assert all(-Q(1, 100) < max(line) < -Q(1, 200) for line in net.values())
+            check_price_formulas(net, posterior)
             print("At 35/1024, best net prices by bit", *(max(net[b]).bounds(12) for b in flags))
         outputs[name] = obs
     assert outputs["changed"] == outputs["unchanged"] == outputs["shared"]
+    for (bit, cell), mass in outputs["unchanged"][0].items():
+        i, j = cell
+        by_group = ((247, 121, 448, 896), (81, 63, 64, 128))
+        col = {1: 0, -1: 1, 0: 2 if i or j else 3}[i*j]
+        assert 4096*mass == by_group[bit][col]
     print("Five simultaneous erasures. All 18 outcomes matched. All six examples feasible.")
     return outputs
 
