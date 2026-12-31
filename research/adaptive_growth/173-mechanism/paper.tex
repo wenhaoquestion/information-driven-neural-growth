@@ -1,0 +1,517 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,95,97}
+\definecolor{grid}{RGB}{192,219,219}
+\definecolor{ink}{RGB}{23,46,59}
+\definecolor{rust}{RGB}{165,60,21}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={What the frozen pair still tells the decoder}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 013 \hfill #1}\par\smallskip\hrule\medskip}
+\newcommand{\next}[2]{\newpage\stamp{#1}\head{#2}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\gain}{\mathcal G}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 173}
+{\LARGE\bfseries What the frozen pair still tells the decoder\par}
+\medskip
+{\large A test for transfer with the public score held fixed\par}
+
+The learner fits two weights, serves a new task and then has to
+use both old weights again. A third scalar and two bits select one
+of 24 output pairs for the new task. Both candidate decoders know
+the same public score. Can a decoder do better by also reading the
+old predictions?
+
+\head{Yes, if the tasks share a hidden sign}
+Under the numerical assumptions in Section 9, access saves
+\textbf{between 1.48 and 82 millionths per episode} against the
+best score-dependent tables. The result holds both with and without
+the option to buy a fourth slot at 0.201. When the signs are
+independent given the score, the two optima tie exactly.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(436,145)(0,0)
+\sffamily\small
+\put(0,136){\makebox(410,0)[l]{\bfseries\color{teal}Guaranteed savings, millionths per episode at each score}}
+\multiput(32,26)(0,42){3}{\color{grid}\line(1,0){380}}
+\put(24,26){\makebox(0,0)[r]{0}}
+\put(24,68){\makebox(0,0)[r]{6}}
+\put(24,110){\makebox(0,0)[r]{12}}
+\put(79,26){\color{teal}\rule{8pt}{1.008pt}}
+\put(91,26){\color{teal}\rule{8pt}{7.681pt}}
+\put(103,26){\color{teal}\rule{8pt}{14.499pt}}
+\put(115,26){\color{teal}\rule{8pt}{21.435pt}}
+\put(127,26){\color{teal}\rule{8pt}{28.502pt}}
+\put(139,26){\color{teal}\rule{8pt}{35.683pt}}
+\put(151,26){\color{teal}\rule{8pt}{42.923pt}}
+\put(163,26){\color{teal}\rule{8pt}{50.111pt}}
+\put(175,26){\color{teal}\rule{8pt}{57.162pt}}
+\put(187,26){\color{teal}\rule{8pt}{64.202pt}}
+\put(199,26){\color{teal}\rule{8pt}{71.248pt}}
+\put(211,26){\color{teal}\rule{8pt}{78.313pt}}
+\put(223,26){\color{rust}\rule{8pt}{85.387pt}}
+\put(235,26){\color{teal}\rule{8pt}{78.313pt}}
+\put(247,26){\color{teal}\rule{8pt}{71.248pt}}
+\put(259,26){\color{teal}\rule{8pt}{64.202pt}}
+\put(271,26){\color{teal}\rule{8pt}{57.162pt}}
+\put(283,26){\color{teal}\rule{8pt}{50.111pt}}
+\put(295,26){\color{teal}\rule{8pt}{42.923pt}}
+\put(307,26){\color{teal}\rule{8pt}{35.683pt}}
+\put(319,26){\color{teal}\rule{8pt}{28.502pt}}
+\put(331,26){\color{teal}\rule{8pt}{21.435pt}}
+\put(343,26){\color{teal}\rule{8pt}{14.499pt}}
+\put(355,26){\color{teal}\rule{8pt}{7.681pt}}
+\put(367,26){\color{teal}\rule{8pt}{1.008pt}}
+\put(47,11){\makebox(0,0){.35}}
+\put(107,11){\makebox(0,0){.40}}
+\put(167,11){\makebox(0,0){.45}}
+\put(227,11){\makebox(0,0){.50}}
+\put(287,11){\makebox(0,0){.55}}
+\put(347,11){\makebox(0,0){.60}}
+\put(407,11){\makebox(0,0){.65}}
+\end{picture}
+\end{center}
+{\small\textbf{Figure 1.} Lower bounds for shared signs without
+purchase. They are positive at 25 scores, from .38 through .62.
+The bound is zero elsewhere. This does not establish equality at
+those scores. The two purchase regimes agree on the 25 scores.\par}
+
+\head{Why a shared table loses}
+Every table gives up some coverage of one relative sign.
+If the old code sometimes favors that sign, reading the code can
+repair the table. A learner might try to avoid this disadvantage
+by encoding the first task differently. The proof prices that
+escape. Erasing too much sign information raises the bill of
+the second task. Both old visits still charge the actual fit.
+
+\next{INTERFACES}{1 \quad Removing a second use of the old code}
+In the
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/169}{preceding study},
+neither decoder received the score. The old code could help even
+with independent signs by conveying information about that score.
+Here both decoders receive it directly. All other timing and prices
+follow the registered law.
+
+\sub{Episode.}
+Draw $p$ uniformly on the 99 interior hundredths. A sign $H$ is
+positive with probability $p$. Each task has gains $(G,HG)$ with
+independent standard normal amplitudes. Use a shared sign in the
+main comparison and independent signs conditional on the same $p$
+in the control. Before each calibration an optional clue reports
+the task's sign correctly with probability $.72$. Calibration gives
+both gains plus independent standard normal errors at input $+1$.
+Serve tasks $1,2,1$ with the original gains, 16 fresh common fair
+input signs per visit, and unit normal label errors. Loss averages
+squared error over signs and outputs. All clue errors, label errors
+and input signs are independent. Service supplies no feedback.
+
+\sub{Encoding.}
+Let $L=\{\pm .2,\pm .6,\pm1\}$. Commit programs and tables before
+the episode. After the first labels freeze the actual ordered
+$c\in L^2$ in two occupied slots, including at equality. Only $c$
+and $p$ carry forward. Both new encoders see these, any new clue
+reply and both new labels. A level in slot three and two stored bits
+select one of 24 entries of a table with values in $L^2$.
+\textbf{Score} has a table per $p$. \textbf{Pair} may choose a
+different table at each $(p,c)$. No other selector is available.
+Each has a matched buyer who can instead fit a fresh pair after
+new calibration by paying for the fourth slot.
+
+\sub{Prices and storage.}
+The two installations cost $.002$ each including fitting and
+selection. Reserve $.600$, pay $.020$ per clue and $.001$ to
+decode or $.201$ to buy. Thus purchase adds $.200$. Skip tied
+clues and purchases. Use the protocol's magnitude, sign, pair
+and message tie rules. At three bits per level, direct tables
+cost $144$ bits each, up to $99$ or $3,564$ tables respectively.
+A decoded episode uses three level indices and two bits. A
+purchased pair uses two fresh slots alongside the two old ones.
+The decoder tables and offline encoder computations are unpriced.
+
+\next{BAYES DECISIONS}{2 \quad The information the first task retains}
+Let $r$ denote the positive-sign probability immediately before
+a calibration. For its two labels take their half-sum $X$ and
+half-difference $Y$. Under a positive sign they are independent
+centered normals with variances $3/2,1/2$. The negative sign swaps
+the variances. At $x=|X|, y=|Y|$ Bayes' rule gives
+\[
+ a=\frac{r e^{2x^2/3}}{r e^{2x^2/3}+(1-r)e^{2y^2/3}},
+ \qquad u=\tfrac23 ax,\qquad v=\tfrac23(1-a)y .
+\]
+Gaussian regression gives posterior means $(b,f)=(u+v,u-v)$
+up to exchange and joint negation. All four orientations are
+equiprobable, counting multiplicities.
+
+For actual ordered means $m$ and prediction $z$, let
+$h(z,m)=\|z\|^2/2-z\cdot m$. Before calibration the expected
+visit loss equals $2+\E h$, including label noise.
+Let $F_T(r)$ be the expected minimum of $h$ over table $T$.
+In the buyer regime also allow minimizing over all 36 pairs with
+$.200$ added. Write $F_{36}$ for unrestricted access without
+the increment. Define
+\[
+ \begin{split}
+ w&=.28+.44r,\\
+ A F(r)&=.020+w F(.72r/w)+(1-w)F(.28r/(1-w)),\\
+ C_T(r)&=\min\{F_T(r),A F_T(r)\}.
+ \end{split}
+\]
+These costs and their minima over table classes are concave in
+$r$. Each complete policy has affine conditional cost before
+observations. Taking its infimum yields concavity.
+
+\sub{What changes when the code is read.}
+Fix $p$. Write $a$ for the posterior given all first evidence.
+Under shared signs the second prior before its clue is
+$s=\E[a\mid p,c]$. This pools any first replies. With either
+decoder the bill, optimized from the second clue onward, is
+\[
+ 6.605+\E\big[.020\,1_{\rm first\ clue}
+        +2h(c,m_1)+C_{T}(s)\big].                              \tag{1}
+\]
+Score must use one $T$ across the resulting distribution of $s$.
+Pair can minimize separately at each $c$. In the control $s=p$
+for every $c$, so choosing the best table at $p$ already attains
+the lower bound for every old code. Both choose nearest old fits
+and optimize their first clue on those two visits. This proves
+the control tie without numerical assumptions.
+
+\next{TABLES}{3 \quad A weakness every table must have}
+The core consists of the inner $4\times4$ points and four corners.
+For each of four sides, record the interior levels available
+relative to the sign of its unit coordinate. Use bits $1,2,4,8$
+for $-.6,-.2,.2,.6$ in that order. The reference $T_+$ has the
+core and mask 8 on each side. Its reflection $T_-$ has mask 1.
+
+\sub{Directional alternatives.}
+Call a table weak toward positive signs if it omits a core point
+whose coordinate product is positive, or has the whole core and at
+most two $+.6$ side entries. Reflect for the opposite direction.
+Pad any short menu to 24 distinct points. If the core is incomplete
+there is a missing product sign. Otherwise only four extra points
+fit, so at least one direction has at most two entries of its
+preferred type. Thus every menu has a weak direction after padding.
+A lower bound on the padded cost applies to the original menu.
+
+\sub{Charging holes.}
+Use the disjoint deletion bound from the preceding study. Remove
+each missing core point alone and each group of missing side points
+alone, restoring everything else. The penalties can be added because
+they concern disjoint nearest cells up to null ties. Each is a
+lower bound on the actual penalty within its cells. A singleton
+costs $.4$ times the distance to its nearest rounding boundary.
+Cap it at $.2$ for either lower bound.
+
+For $b>.8$ and $|f|<.8$ the one-side excess with subset $D$ is
+\[
+ \min\{.4(b-.8),\ h_{D\cup\{\pm1\}}(f)-h_L(f)\},                 \tag{2}
+\]
+where $h_D(t)=\min_{z\in D}(z^2/2-zt)$. One can lower the large
+prediction to $.6$ or keep it at $1$ and refit on that side.
+Charge one orientation, zero outside, and cap at $.2$ for a
+buyer. With all core points present this gives the exact side cost.
+
+\sub{Counting.}
+Side counts totaling $k$ require $k-4$ missing core points.
+For positive weakness with missing core, charge the cheapest
+positive deletion and then the cheapest $k-5$ deletions, even
+allowing the same point again. For intact core minimize over 126
+sorted allocations with at most two $+.6$ entries. Exchange and
+joint negation justify sorting. Add $F_{36}$. For asking allow
+even unrestricted table changes between replies.
+
+\next{SEPARATION}{4 \quad What if the first encoder hides the sign?}
+Fix the purchase regime and score. Denote the infima by $S_p,I_p$
+for Score and Pair respectively. Work first in the positive weak
+direction. Let $R$ be the new conditional cost for a Score policy,
+omitting common constants. Define $R'$ for a feasible Pair replacement.
+Where $.52\le s\le.99$ skip the new clue and fit on $T_+$. Else
+keep the original decisions. This is implementable because $s$ is
+a function of $(p,c)$ under the committed old policy. It needs no
+retained label or reply.
+
+\sub{Key inequality.}
+For the concave polygon $J$ specified below, Section 5 checks
+\[
+                 R+450(R-R')\ \ge\ J(s).                       \tag{3}
+\]
+Outside the replacement interval this is just a lower bound on
+the new cost. Inside, an inefficient table must yield a gain to
+the replacement. The multiplier converts that small gain into
+enough slack to raise the polygon over the ordinary lower bound.
+For negative weakness reflect $s$ and use $T_-$. The direction
+depends on the table, never on unseen outcomes.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+$100s$ & 0 & 1 & 2 & 4 & 8 & 12 & 16\\
+$10^5 J$ & $-59620$ & $-58937$ & $-58342$ & $-57289$ & $-55521$ & $-54061$ & $-52830$\\
+\midrule
+$100s$ & 20 & 24 & 52 & 80 & 99 & 100 & \\
+$10^5 J$ & $-51786$ & $-50907$ & $-48408$ & $-46000$ & $-58937$ & $-59620$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The slopes decrease. Hence $\E J(s)\ge\E J(a)$ by conditional
+Jensen. Price the old visits at their nearest fit as a lower bound.
+Put $D(r)=2F_{36}(r)+\E_r J(a)$ and let
+\[
+ L_p=6.605+\min\{D(p),A D(p),D(1-p),A D(1-p)\}.
+\]
+This includes either weakness and either first clue choice. For
+any Score policy with bill $V$, the corresponding Pair bill $V'$
+obeys $451V-450V'\ge L_p$. Both bills charge the same actual old
+fit. Since $V'\ge I_p$, taking infima gives, for any feasible
+Pair upper bound $U_p$,
+\[
+           S_p-I_p\ \ge\ \pos{L_p-U_p}/451 .                    \tag{4}
+\]
+The argument allows stochastic old encodings. Condition on any
+precommitted shared randomness and average. No optimum need exist.
+
+\next{FINITE VERIFICATION}{5 \quad Checking the polygon against every menu}
+Let $B$ bound the optimal cost below over all tables and $W$
+over tables weak toward positive signs. Use Section 3's counting
+rules, omitting the sign constraint for $B$. For asking, use
+the two reply-weighted bounds plus the clue cost. The inputs
+are the released folded Gaussian integrals on 233 priors from
+$.5$ to $1$ and their reflections. Each gives a full-grid lower
+cost, eight singleton charges, sixteen side charges per purchase
+regime and feasible reference lines conditional on each hidden sign.
+
+\sub{Outside.}
+At vertices up to $.52$ and from $.99$ onward check $B\ge J$.
+Concavity of the true unrestricted cost then suffices between
+vertices. Endpoints shared with the active interval are also
+checked with the replacement.
+
+\sub{Inside.}
+Use the chord of the weak lower costs on each of 211 intervals.
+On each half take the feasible $T_+$ policy line from the closer
+endpoint as an upper bound $U$ for skipping. The polygon bends
+only at grid points. Therefore it suffices to check
+$W+450(W-U)-J$ at both ends of each half. Requiring $W-U>0$
+also verifies that changing tables is profitable throughout.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Regime & Outside slack & Inside slack & Gain inside\\
+\midrule
+No purchase & $.0000205$ & $.00202$ & $.00000448$\\
+Buyer & $.0000198$ & $.00205$ & $.00000455$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These lower bounds on the margins come from a second check. It reads
+the released decimals as fractions, processes four labeled sides
+and twenty distinct core points by dynamic programming, and
+forbids counting an omitted core point twice. It grants full
+36-point access after asking. The table gives slacks after an
+allowance of $3\,10^{-7}$ per cost bound, before multiplying.
+
+\sub{One score already suffices.}
+At $.50$, $L_p>5.1129$. A program asking the first clue,
+rounding its old fits on a 256-bin grid and selecting between the
+two reference tables for each old code costs below $5.10837$
+with or without purchase. Thus (4) is positive even without the
+larger search. $L_p$ bounds the transformed bill in (3). The multiplier must be
+removed via (4) before comparing ordinary bills.
+
+\next{INTEGRATION}{6 \quad Two uses of posterior averaging}
+\sub{Integrating the polygon.}
+Write $J$ as its first line minus a sum of calls $(a-k)_+$ weighted
+by the positive drops in slope. With prior $r$ let $g,h$ be the
+calibration densities conditional on the two signs. The expected
+call is the integral of $\pos{r(1-k)g-(1-r)kh}$. Let
+$P=r(1-k),Q=(1-r)k$, $l=\min(P,Q),u=\max(P,Q)$ and
+$d=\tfrac32\log(u/l)$. Reflect the axes for $P>Q$ and add the
+mean difference. This gives
+\[
+ \E_r(a-k)_+=\pos{P-Q}+l\,\Psi_+(d)-u\,\Psi_-(d),
+\]
+where here the tails are probabilities of $X^2-Y^2>d$ under
+each sign. Under the positive sign, in standardized polar
+coordinates this difference is an independent unit exponential
+times $4\cos^2\theta-1$, with folded angle uniform on $[0,\pi/2]$.
+The negative sign replaces 1 by 3. Thus
+\[
+ \Psi_\pm(d)=\frac2\pi\int_0^{\theta_\pm}
+        e^{-d/(4\cos^2\theta-c_\pm)}\,d\theta,\quad
+ (c_+,\theta_+)=(1,\pi/3),\quad(c_-,\theta_-)=(3,\pi/6).
+\]
+Use 8,192 monotone rectangles per tail, taking an upper sum for
+the positive term and a lower sum for the subtracted term.
+A separate calculation integrates in the original observation plane.
+
+\sub{A ceiling by reversing the comparison.}
+Take any Pair buyer. Score can keep its first policy and skip the
+new clue, using the nonbuyer $T_+$ table for $p\ge .5$ and $T_-$
+otherwise. For the former, subtract the unrestricted buyer lower
+cost from the reference upper line. The same half-interval test
+bounds this excess by
+\[
+                 .000016+.0015\pos{.5-s}.                       \tag{5}
+\]
+The hinge is convex. Revealing all old evidence, including the
+clue even if skipped, can only raise its expectation. The tail
+calculation above bounds the average reflected hinge by $.043381$.
+Thus even the combined gain of indexing and purchase is below
+$.000082$ for shared signs. Each component is nonnegative.
+The bound holds when either or both are optimized.
+
+\next{OPTION VALUE}{7 \quad The fourth slot still sells}
+For $T_+$ the strict purchase region is $b>1.3$ and
+$-.35<f<-.05$. On $-.4<f<0$ the full fit uses $(1,-.2)$
+when $b>.8$. The best table alternative either lowers 1 to
+$.6$ or replaces $-.2$ by $.6$ or $-1$. Their excesses are
+$.4(b-.8),.16-.8f,.48+.8f$. All three must exceed $.2$.
+Elsewhere some alternative is within $.2$. Reflect $f$ for
+$T_-$. Buyer ties stay decoded.
+
+\sub{All four optimized comparisons.}
+The
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/b56d8452b8ac32de984b550d8690f193e11723b2/research/adaptive_growth/161-mechanism/paper.pdf\#page=6}{earlier table replacement argument}
+also applies separately at each allowed index here. For prior $r$
+after any new reply it gives an improvement in expectation over
+a precommitted mixture of at least
+$1.2\,10^{-6}\{r(1-r)-.0875\}$.
+If a corner or side is left uncovered, retain the original
+table and buy selectively. For covered menus compare to the
+average of the two signed tables with probability $.001$.
+The better precommitted realization suffices after averaging.
+The same full-information variance floor $\E r(1-r)>.0903$
+applies. Thus allowing purchase saves over $3.3\,10^{-9}$ even
+in the optimized shared cases. The effect can be zero for a
+particular table.
+
+\sub{Tighter control with independent signs.}
+At each score from $.07$ through $.93$ a reference table is
+optimal. To see this, reflect to $p\ge .5$. Bound missing core
+and asking separately. With the core present replace side masks
+$(0,9)$ by $(1,8)$ without increasing cost. The gain from adding
+both levels to one side is at most the sum of individual gains,
+including under the cap. Check 112 remaining sorted allocations
+outside masks 1 and 8 alone. Among mixtures of 1 and 8, a pure
+table suffices by linearity. $T_+$ wins or ties in the reflected
+range, with symmetry at $.5$. The exclusion margins exceed
+$.0000018$ in both regimes.
+
+Integrate the purchase surplus there. For the other twelve
+scores retain zero as a lower bound and subtract the unrestricted
+buyer lower cost from a feasible nonbuyer cost for the upper.
+Both control classes save \textbf{2.20 to 2.69 millionths}.
+The twelve optimal menus remain unresolved.
+
+\next{ACCOUNTING}{8 \quad What the fitted policies cost}
+The table encloses optimized expected bills, rounded outward. A
+plus sign enables selective purchase. In the shared cases the
+lower comparison reveals all old evidence for free to the new
+encoder and relaxes table choice. For Score also add the proven
+indexing advantage to the Pair lower bound.
+
+\begin{center}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Signs & Class & Lower & Upper & Buys per million\\
+\midrule
+Shared & Score & 5.0259145 & 5.0301616 & 0\\
+       & Pair  & 5.0259130 & 5.0301298 & 0\\
+       & Score+ & 5.0259130 & 5.0301599 & 60.84\\
+       & Pair+  & 5.0259115 & 5.0301280 & 62.23\\
+\midrule
+Independent & Either & 5.0476118 & 5.0476173 & 0\\
+            & Either+ & 5.0476096 & 5.0476150 & 82.12\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Feasible shared encoders.}
+Start with the four released shared-sign policies and their
+reflections, including both price regimes. At each score reprice
+each actual old encoder on its induced priors, comparing both
+signed tables and skip versus ask for the new clue. Score selects
+one table for the entire score. Pair selects one per code.
+Choose the best upper bill. Try one further old assignment on
+1,024 bins per folded axis. For each old bin minimize twice
+its old prediction cost plus the conditional continuation line
+for each of 12 code orbits under exchange and joint negation.
+Pool replies again, refit the new rules and keep the smaller cost
+bound. Bounds on rivals allow arbitrary assignments.
+
+All selected shared policies ask the old clue at 15--85 percent
+and skip the new one. The old visit costs about 1.472696 for
+Score and 1.472697 for Pair, paid twice. Pair uses $T_+$ exactly
+when the induced positive prior exceeds one half. Both signed
+tables occur at all 99 scores. Score uses only one per score.
+The two-table implementation needs 288 bits plus a selector,
+for example 99 bits or $99\times12$ bits for these programs.
+
+Purchase rates are estimates for the displayed competitors.
+Quadrature in posterior means agrees with box bounds on rates and
+fixed-policy savings. At fixed shared buyer decisions before
+purchase, the savings are about 1.687 and 1.727 millionths for
+Score and Pair. Reoptimized savings need not equal those estimates.
+
+\next{AUDIT}{9 \quad Evidence and limitations}
+\sub{Numerical contract.}
+These are deterministic known-law calculations. They inherit
+the released Gaussian enclosures, including Arb-checked axes,
+binary64 operations without fast math, extended sums and an
+aggregate cost allowance of $3\,10^{-8}$. This study adds
+$2\,10^{-7}$ per evaluated cost boundary in the main comparison.
+The polygon integral uses an additional $10^{-9}$ allowance
+after the monotone rectangle bounds. Purchase checks use
+$2\,10^{-9}$ absolute allowances. These assume aggregate
+floating errors fit inside those budgets. Exact arithmetic on
+the published decimal inputs checks the decisive inequality
+independently of floating interpolation. It cannot certify the
+original integrals by itself.
+
+\sub{Checks.}
+The independent-sign tie is analytic. The shared-sign inequalities
+use the stated numerical assumptions. At $p=.5$ the three possible
+first calibration priors are $.28,.50,.72$. On each, chord and
+Jensen bounds on $512^2$ observation boxes agree with the polar
+interval at 32,768 angles. Integer enumeration checks 25,921
+folded fits including 91 ties. The earlier decoder interfaces
+reproduce the published knots, eight bills, four purchase
+checks, 9,504 policy rows and extracted paper text. The new
+readback checks all 4,752 rows of shared policies.
+
+\sub{What fails.}
+Subtracting separate bill bounds in Section 8 gives no positive
+shared advantage. Those intervals overlap by much more than the
+difference between fitted programs. The polygon in Section 4
+was constructed after exploring slopes and intervals. Its validity
+depends on uniform verification over the allowed choices. It is
+not a fitted effect estimate. The result concerns information
+delivered to a decoder under a fixed message budget. It does not
+establish a benefit for physical rewiring or a device price.
+
+\sub{Related work.}
+\href{https://arxiv.org/pdf/2106.02797\#page=1}{Whang et al.} use a
+conditional vector-quantized autoencoder with correlated information
+available at the decoder.
+\href{https://arxiv.org/pdf/2310.16961\#page=1}{Özyılkan, Ballé and Erkip}
+demonstrate learned binning on example sources in a Wyner--Ziv
+setting. In this experiment both encoders already see the candidate
+side information. It consists of predictions the learner chose earlier
+and must serve again. The control removes a second explanation for
+an apparent gain, transmission of the public score.
+\end{document}
