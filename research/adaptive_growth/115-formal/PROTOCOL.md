@@ -1,0 +1,19 @@
+# Sequential width-one decisions
+
+[Issue #115](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/115) · [Three-batch comparison](../103-formal/README.md) · [Released matrix](../67-formal/PROTOCOL.md)
+
+## Model and falsifiers
+
+Use d ≥ 3, n = 2^d, margin M = 2n. Keep every original outer bit, inner bit gated to one block, global complement and tagged probe. Width one permits singleton masks, duplicating fields. The original score uses threshold T = d + nd + n²M. Edit is correct when b = 1. Nature selects the complete row (i,j,b) before private coins. Charge one for each read, including repetitions, and M for a wrong final decision. Every reply flips independently with probability 1/8. Stop freely or choose again after every answer. Infinite reading costs infinity. Minimize the maximum over rows of the expected total, allowing any joint private randomization.
+
+Seek order d log d and test the leading constant using two address levels. A cheaper legal strategy defeats a proposed lower bound. Any row exceeding the proposed guarantee or any unpriced path defeats the construction. Account for paths that never use a matching probe. Do not require address reconstruction for a lower bound. Compare a history up to the first relevant purchase with a process in which the corresponding target-dependent replies are suppressed. Kernel-check a decisive likelihood or first-contact statement in Lean 4.34.1. Delineate all paper arguments. Inputs are released project results, public primary literature and new offline mathematical and exact synthetic checks only. No prediction panel or held inputs.
+
+## Policies and checks
+
+* Estimate each outer bit by the first lead of h in either direction, starting at zero. Do the same on the inner bits in the estimated block. Buy r independent copies of each orientation of the tag-zero probe at the estimated pair, for positive odd r. Take separate majorities. Accept their common decision on agreement, restart from scratch on disagreement. Use fresh replies throughout. Test h = ceil(log base 7 of (2d times (1 + ceil(log base 7 of d)))) and r = 2d+1 asymptotically.
+* At d = 4 and 8 compare the displayed rule, h = 2 and r = 3, a single attempt with a fair guess on disagreement, and the best positive integer h and positive odd r within the fresh-restart family. Exclude higher settings only by certified cost floors. Prefer smaller h then smaller r on equal bills. In other deterministic ties prefer stopping then keeping. Declared fair guesses and the earlier uniformly randomized decoding ties retain their rules.
+* Use the released three-batch width-one and wider controls at their exact fees and immediate guessing. Recheck active and inactive gates, validation probabilities, errors on wrong pairs, false rejections, retries and total charges. Use full depth-four rows and exact symmetric calculations at depth eight. Independently evaluate stopped bit tests and the posterior contact bound in small cases. Keep negative comparisons and ties. No finite optimality claim outside a stated family.
+
+## Public calculation for independent checking
+
+Public arithmetic check. A row has two four-bit addresses i,j and a bit b. Every read costs one and independently flips with probability 1/8. In a fresh attempt estimate each bit of i by repeated reads until ones minus zeros first reaches +2 or -2. Choose the leading bit. Then estimate all four bits of j the same way in the estimated block (zero before noise on an incorrect block). At the estimated pair buy three copies of each of two probes. Their noiseless values are (b,b) on the correct pair and (0,1) otherwise. Take separate majorities. If they agree, output the common bit. Otherwise restart independently, paying all earlier costs. A wrong final bit costs 32. Find the expected total including restarts and mistakes, exactly or by a formula with a decimal check. Compare with a fair immediate guess.
