@@ -1,0 +1,473 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,95,97}
+\definecolor{grid}{RGB}{192,219,219}
+\definecolor{ink}{RGB}{23,46,59}
+\definecolor{rust}{RGB}{165,60,21}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={How many entries must change?}]{hyperref}
+\linespread{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 018 \hfill #1}\par\smallskip\hrule\medskip}
+\newcommand{\next}[2]{\newpage\stamp{#1}\head{#2}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\prior}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/a9ea488ac691dfdd5d68ac652055cb60bb198803/research/adaptive_growth/#1-mechanism/paper.pdf\#page=#2}{study #1, p.~#2}}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 233}
+{\LARGE\bfseries How many entries must change?\par}
+\medskip
+{\large Paying for a sparse exception to a decoding rule\par}
+
+A learner must reuse two old weights to predict again. It can
+also summarize the pair in a single bit to select a decoder for a
+second task. A public signal can change how the circuit computes
+that bit. How many of the 36 possible old pairs must the signal
+affect to justify a flat fee?
+
+\sub{Result.}
+At one millionth of loss per three visits, the minimum lies
+between \textbf{two and six entries inclusive}. One exception
+has strictly positive value before the fee. Even after optimizing
+both rules and all fits jointly, it covers at most 85\% of the fee.
+Six suffice to cover more than 104\%. These statements assume the
+numerical allowances on page 9.
+
+\begin{center}
+{\small\bfseries Gross saving in millionths per episode}\\[3pt]
+\input{chart.tex}
+
+{\small Maximum number of changed entries $k$. The line is the fee.}
+\end{center}
+Each bar encloses a difference between optimized worst expected
+bills. Rust falls short, gray leaves the decision open and teal
+clears the fee. Repeated endpoints from ten changes onward only
+indicate the resolution of the bounds.
+
+\sub{Why this comparison is possible.}
+Every common rule has a reflected partner. Starting from the
+better orientation of an unknown optimum, change a few entries
+while preserving its entire fit outside the band. In the reverse
+direction, a free rival can extend the paid rule's outside behavior
+to every score. Both arguments cancel the cost of 89 scores.
+
+\next{EXPERIMENT}{1 \quad One signal, two committed rules}
+Draw a public score $p=i/100$ uniformly over $i=1,\ldots,99$.
+A first sign $H_1$ is positive with probability $p$. With probability
+$r$ copy it to $H_2$, otherwise redraw independently at $p$.
+Nature fixes one hidden $r\in[1/2,1]$. Commit a program for the
+whole interval before seeing the score.
+
+Task $j$ has gains $(G_j,H_j G_j)$ with independent standard
+normal amplitudes. Before each calibration one may buy a sign
+report of accuracy $.72$. Observe both gains with standard normal
+errors at input $+1$. Serve tasks $1,2,1$ at their original gains
+without feedback. Each visit averages squared errors over both
+outputs and 16 fresh common fair input signs, with standard
+normal label noise. Errors, report noise, inputs and amplitudes
+are independent.
+
+\sub{Storage.}
+Levels are $D=\{\pm.2,\pm.6,\pm1\}$. Two old slots hold the actual
+ordered predictions $c\in D^2$, even if equal. Both old visits cost
+loss. Only $p,c$ persist. The new encoder sees both and the new
+evidence. A third weight and two stored bits address 24 ordered
+predictions in $D^2$ per table, allowing repeats. The decoder sees
+$p$ and one address bit in addition to this message.
+Pay $.600$ reserved, $.002$ per installation including selection
+and fitting, $.020$ per clue and $.001$ for decoding.
+
+\sub{Choice.}
+Bit uses one Boolean map of $c$. The paid design sees $c$ and
+only the indicator of $I=\{60,\ldots,69\}$ at the selector. Choose
+$b_0,b_1$ together for outside and inside. With $h$ the number
+of ordered pairs on which they disagree, require
+\[
+                   \min(h,36-h)\le k .
+\]
+Flipping one map and exchanging its decoder tables is free. Count
+even unused entries. Charge $10^{-6}$ every episode, including
+outside $I$. At $k=0$ the fee buys nothing. At $k=18$ every
+pair of maps qualifies. The
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/a9ea488ac691dfdd5d68ac652055cb60bb198803/research/adaptive_growth/230-scheduler/README.md}{previous comparison}
+bounded this unrestricted gross value between $1.16279$ and
+$2.27022$ millionths.
+
+\sub{Why count entries?}
+The earlier construction inside $I$ ignored the product sign
+whenever either magnitude was $.2$ and returned positive there.
+Relative to a product-sign rule this changes ten ordered pairs.
+But a different common fit could use another partition. Testing
+subsets of those ten changes alone would restrict both sides
+of the comparison.
+
+\next{OPTIMIZATION}{2 \quad The worst law and the unit of an edit}
+For each fixed program, condition on copying. The bill averaged
+over all scores and histories is affine in $r$. Even a decoder
+reading all of $c$ costs at least $5.047612$ at $r=0$
+(\prior{197}{3}). A score-only program costs less than
+$5.043584$ at $r=1/2$ (\prior{209}{3}). Every fixed map pair
+can duplicate that program's tables. Thus a minimizing sequence
+at half copying eventually has negative slope. Its worst point
+is $1/2$, which nature can always choose. The flat fee cancels
+in this argument. Independent coins, even shared, only average
+deterministic bills at that endpoint.
+
+Let $V_i(b)$ be the half-copy infimum given $i,b$. Write $V_J$
+for the sum over $i\in J$, and $O$ for the 89 outside scores.
+After fixing maps, combine near minimizers separately by score.
+Before the fee, the robust optima satisfy
+\[
+ 99 W_B=\min_b V_{O\cup I}(b),\qquad
+ 99 W_k=\min_{b_0,b_1\ {\rm allowed}}(V_O(b_0)+V_I(b_1)).
+\]
+We seek the first $k$ with $D_k=W_B-W_k>10^{-6}$. Equality ties.
+
+\sub{Counting on the same inputs.}
+Under swapping and joint negation, representatives in fifths are
+$(a,b)$ with $a=1,3,5$ and $b=-a,-a+2,\ldots,a$. Orbit sizes
+$n_j$ are two at $a=|b|$ and four otherwise. For given counts
+$x,y$ of ones in each orbit, the least possible distance is
+\[
+ \delta(x,y)=\min\{\|x-y\|_1,\|x-(n-y)\|_1\}. \tag{1}
+\]
+Fix any outside support. For the first term add or remove exactly
+$|x_j-y_j|$ entries in each orbit, nesting the smaller support
+inside the larger. No fewer can work. Repeat for the globally
+complemented target. A separate complement per orbit is illegal.
+
+Actual masks can be farther apart. Two maps selecting opposite
+members of one two-element orbit and zero elsewhere have equal
+counts but distance two. We use (1) only when free to align the
+new support or when relaxing a constraint. In particular
+$36-\|x-y\|_1$ is the complement distance for nested supports,
+which can exceed the minimum achievable after realigning. The
+upper and lower calculations on page 7 instead flip individual
+entries of one fixed outside map.
+
+\next{LOWER BILLS}{3 \quad What an arbitrary old fit can save}
+Use the assignment bound of \prior{221}{5}. Gain squares and
+noise cost 2 per visit in expectation. With posterior gain mean
+$m$ the remaining old cost is $2H(c,m)$, where
+$H(c,m)=\|c\|^2/2-c\cdot m$.
+
+Fix score and first clue decision $q$. Let $a$ be the posterior
+probability of positive $H_1$ given the old evidence. For code
+$c$, pool both possible clue replies in $s_c=\E[a\mid p,c]$.
+The new prior is $(p+s_c)/2$. Optimal continuation cost including
+the optional new clue is concave in that prior, an infimum of
+affine functions. Compose chords between lower knots with the
+prior map. Write $\ell_{ctj}$ for the resulting affine extensions
+for type $t$ and segments $j$. With the released reference rule $z$
+on old observations, set
+\[
+ Z_q=6.605+.020q+\E z-10^{-6},\qquad
+ P_{ct}=\max_j\E\pos{z-2H(c,m)-\ell_{ctj}(a)} .
+\]
+Select a segment containing $s_c$. On the observations assigned
+to $c$, its average extended line equals its value at $s_c$.
+Taking the positive part and including all observations bounds
+savings above. Thus $Z_q-\sum_c P_{c,t(c)}$ is a bill floor.
+Unused codes are harmless.
+
+\sub{Table types.}
+Use the relaxed menus of \prior{209}{6}. A full core has the
+16 interior pairs and four corners. The saving from adding several
+points on a side is bounded by the sum of their separate savings.
+The four additions give quarter shares of types $+,-$ (product
+$\pm.6$) or a relaxation for the smaller level. Any missing core
+takes the entire fourth column, based on disjoint deletion cells
+and restored core on side regions (\prior{185}{4}).
+The component bounds allow table choice after a purchased
+new clue. Apply the charge separately and average by the shares.
+
+Swap and joint negation preserve these charges. Divide orbit
+totals by $n_j$ to get per-entry $P_{jt}$. This symmetry applies
+to the bound. Old fits and partitions may be asymmetric.
+
+The first clue enters before the noisy labels. We sum over
+both replies inside each expectation before maximizing over
+segments, since the new task has no separate access to that
+reply. Bounds minimize over buying or skipping the clue. The
+reference price is an accounting device and never reaches the
+new encoder.
+\next{SCREENING}{4 \quad Use the free product-sign competitor}
+Gate sends the sign of $c_1c_2$. Let $U_{Gi}$ upper bound its
+optimum using the released fit (\prior{221}{9}). To compare
+against Gate, form the four-vector $A(x)_t=\sum_j x_jP_{jt}$
+at fixed $i,q$. Let $M$ contain the 15 quarter mixtures of the
+first three types plus the fourth pure type. In $M^2$ exclude
+only pairs that both use pure $+$ or both use pure $-$, leaving
+254 choices $E$. A floor given different table contents is
+\[
+ F_i(x)=\min_{q,(\alpha,\beta)\in E}
+ \{Z_q-\alpha\cdot A(x)-\beta\cdot A(n-x)\}.
+\]
+Either pure signed type forces its four distinct side points
+and the full core. Sets with repeats can be filled to size 24,
+preserving a difference by keeping a point of one out of the other.
+Message permutations are free (\prior{221}{6}).
+
+For one common table take the floor $S_i$ using a single type.
+Identical contents can always be copied by Gate. Hence
+\begin{align*}
+ V_i(b)&\ge L_i(x)=\min\{S_i,F_i(x)\},\\
+ V_i(b)-V_i({\rm Gate})&\ge C_i(x)
+ =\min\{\max(0,S_i-U_{Gi}), F_i(x)-U_{Gi}\}.
+\end{align*}
+Keep negative terms. Below $.50$ reflect the second coordinate
+and use $100-i$ with permuted counts $Rx$ sending $(a,b)$ to
+$(a,-b)$. This uses the same physical map.
+
+\sub{Two necessary conditions.}
+Let $C_J=\sum_{i\in J}C_i$. An optimal common map must satisfy
+$C_O(x)+C_I(x)\le0$. Any pair saving more than $\tau=.85\,10^{-6}$
+against Bit must beat Gate by at least as much, hence
+\[
+ C_O(x)\le -99\tau-\min_{y\ {\rm corner}} C_I(y).
+\]
+Both functions are concave minima of affine sums. Draw each
+corner coordinate independently from $\{0,n_j\}$ with mean
+$x_j$. Jensen gives a lower bound by interpolation. Of
+$11{,}390{,}625$ vectors, retaining one per complementary pair,
+$1{,}126$ and $5{,}414$ pass interpolation respectively. Direct
+evaluation leaves 749 and $3{,}966$. The outside cutoff divided
+by 99 is approximately $.773029$ millionths. The recursive
+search discards a partial count vector only if even its cheapest
+remaining interpolated corner exceeds the cutoff.
+
+\next{BAND COSTS}{5 \quad A feasible line for each signed table}
+For each score in $I$, keep the old Flag fit of \prior{221}{9}
+with the first clue purchased. Use the core plus the four side
+points of product $.6s$ for table $T_s$, $s=\pm1$. At either
+address one may choose either sign. Skip the new clue.
+
+In an orbit represented in actual units by $(u,v)$ let $P,Q$
+be the assigned positive and negative old sign masses, $w=P+Q$.
+Let $A,B$ be the integrated folded posterior mean components for
+the sum and difference axes. The two old visits contribute the
+variable term
+\[
+ w(u^2+v^2)-2[(u+v)A+(u-v)B].
+\]
+For each sign fit a new encoder at $(p+P/w)/2$ when $w>0$.
+With conditional variable costs $X_s,Y_s$ given the new sign,
+its half-copy contribution is
+\[
+ \tfrac12\{PX_s+QY_s+w[pX_s+(1-p)Y_s]\}.
+\]
+The encoder sees $c$ even when several entries share a table.
+Restore signs of the folded axes by swapping and jointly
+negating predictions. These transformations preserve each $T_s$.
+The old fit treats all orbit members equally, so divide by $n_j$
+to price any split. Calibration axes are $|Y_1\pm Y_2|/2$ for
+labels $Y_1,Y_2$. Use the released box rules through widths
+$8/16384$ old and $8/8192$ new. One fixed action per new leaf
+is priced on both copying branches. The old fit includes overflow
+in its final bins. Use the first legal message outside the new
+square. Old choices use the published Pair reference lines
+throughout the band, with the same integrated two-visit costs
+for either choice of new table.
+
+\sub{Common form.}
+Let $B_i$ include $6.625+2\,10^{-7}$ and all terms with $T_+$.
+Let $v_{ij}$ be the extra cost of $T_-$ per ordered entry.
+Choosing signs independently gives a feasible upper
+\[
+ U_i(x)=B_i+\min(0,v_i\cdot x)+\min(0,v_i\cdot(n-x)). \tag{2}
+\]
+On these ten scores $L_i$ has the same form. With $q=1$, $+$
+dominates both nonsigned columns entrywise in savings. The
+$q=0$ floor even choosing types per entry exceeds the all-plus
+$q=1$ floor. Use $B_i=Z_1-n\cdot P_+$ and $v_i=P_+-P_-$.
+These inequalities are checked before the search.
+
+\next{JOINT BOUNDS}{6 \quad Change the same entries on all ten scores}
+For either set of lines in (2), the receipts give
+$v_{i+1,j}>v_{ij}$ for each coordinate in the band and
+$v_i\cdot n>0$. A group's negative sum can occur only on a
+prefix beginning at $.60$. At most one group has a negative sum
+there. Thus only one address ever needs $T_-$ or its lower-bound
+counterpart. Zero sums can use plus.
+
+Fix the outside function with counts $x$. Try each of 11 prefix
+lengths and both choices of that address. Sum $v_i$ over the
+prefix. Each old entry can be flipped once for a known additive
+saving. Take up to $k$ largest positive savings. This constructs
+one mask, held across all ten scores. Exchanging labels covers
+the complementary orientation. Write $U^k_I(x)$ and $L^k_I(x)$
+for the minimum sums so obtained, with $U_I,L_I$ for no edits.
+
+\sub{Guarantee.}
+For any optimal common map, reflecting the second coordinate
+on both tasks and reversing sign reports exchanges $i$ with
+$100-i$ and preserves the full law. Its reflected map is also
+optimal. Choose the better orientation in advance, keeping
+its outside program arbitrarily close to optimal and substituting
+the constructed fit inside. For the 749 survivors $\mathcal B$,
+\[
+ 99D_k\ge \max\left(0,\min_{x\in\mathcal B}\max_{z\in\{x,Rx\}}
+                    \{L_I(z)-U^k_I(z)\}\right). \tag{3}
+\]
+This uses reflection of the common optimum alone. The paid band
+stays fixed.
+
+\sub{Converse.}
+For a paid pair, Bit can extend its outside map with a fresh
+feasible fit in the band. It can also choose Gate everywhere,
+losing at most $-C_O(x)$ outside relative to the pair. Hence
+with $\mathcal A$ the $3{,}966$ outside survivors,
+\[
+ 99D_k\le \max\left(99\tau,\ \max_{x\in\mathcal A}
+ \left[\min\left(U_I(x),\sum_{i\in I}U_{Gi}-C_O(x)\right)
+                    -L^k_I(x)\right]\right). \tag{4}
+\]
+The threshold protects discarded cases. The largest retained
+one-entry bound is $0.842262$ millionths rounded up, so the
+threshold sets the reported upper limit.
+
+No step assumes the $749$ common candidates must include an
+optimal paid outside map. Imposing that condition would bias
+the converse against jointly changing both maps.
+
+\next{RESULTS}{7 \quad When do the exceptions pay?}
+Here are gross bounds rounded outward in millionths. Subtract
+one at both ends for the net gain. The last column counts
+common survivors for which the construction in (3) fails to
+certify a strict net gain.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Budget & Lower & Upper & Unresolved by (3)\\
+\midrule
+0 & 0 & 0 & 749\\
+1 & .01687 & .85000 & 749\\
+2 & .44738 & 1.36918 & 749\\
+3 & .64598 & 1.65033 & 655\\
+4 & .79690 & 1.74713 & 403\\
+5 & .90214 & 1.84394 & 113\\
+6 & 1.04033 & 1.94074 & 0\\
+18 & 1.20837 & 2.06574 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+At zero the free relabeling gives equality before fees. Unrestricted
+switching beats a single change by at least $.35837$ millionths.
+Budgets two through five still admit a tie at the fee. The
+limiting six-edit counts in (3) go from \texttt{202400202300}
+to \texttt{002000202300}. They illustrate a bound, and need
+not come from an optimal common map.
+
+\sub{An executable family.}
+Start with address one for opposite signs. In $I$ turn off the
+first $k$ opposite pairs with minimum magnitude $.2$, ordered
+by maximum magnitude then lexicographically. For $k=6$ these
+are exactly the six with maximum at most $.6$. Give address
+one $T_-$ for a prefix of length $4,7,10$ for $k=0,1,\ge2$
+respectively, otherwise use $T_+$. Address zero uses $T_+$
+throughout $I$. Outside, use the Gate fit and follow product
+sign through $|i-50|\le13$, then the favored sign.
+
+Against this family's zero-edit program, nominal gross savings
+for one, two, three and six edits are $.34629,.98013,1.07719$
+and $1.36839$ millionths. The weakest opposite pairs cease to
+call for a negative table, allowing the stronger ones to use it
+longer. The apparent crossover at three is sensitive to numerical
+allowances and the choice of comparator.
+\next{AUDIT}{8 \quad Cost, sensitivity and scope}
+\sub{Implementation.}
+A direct decoder stores $99\cdot2\cdot24\cdot6=28{,}512$
+bits for either class. In the example the third weight's ascending
+rank $a$ and stored bits $j$ select lexicographic row $4a+j$
+from zero. The two shared tables take 288 bits plus sign logic.
+The decoder already sees $i$ to implement a prefix.
+
+An arbitrary common selector uses 36 truth bits. Two seven-bit
+comparisons to constants and an AND detect $I$ from $i$.
+Store a further $6k$ bits for a fixed list of $k$ distinct pairs.
+Compare the two three-bit weights to each list entry, OR the
+matches, AND with the indicator and XOR with the common bit.
+At six, a 36-bit mask costs as much storage as the list. A variable
+length through six can use three count bits to enable entries. The
+example at six can use the magnitude tests on page 8 directly.
+Logic, encoder constants and offline computation are outside
+the tariff. No physical growth or timing advantage follows.
+
+\sub{Refinements.}
+The initial bracket was two to seven. Eighteen of 908 cases
+failed at six. Refining the nonsigned charges for $i=90$ to 99
+with the first clue skipped left six failures. Refining signed
+charges on $I$ with that clue purchased left two. The last,
+exploratory pass replaced all four charges and their reference
+together there. It used 1,024 reference bins per axis, with
+16,384 signed and 8,192 other boundary bins. We retained both
+clue decisions and ran both screens afresh.
+
+\sub{Limits.}
+Inherit \prior{209}{9}, including 144-bit axis checks, binary64,
+extended sums and $10^{-7}$ on signed knots. Assume aggregate
+errors including tails fit $10^{-6}$ per lower and $2\,10^{-7}$
+per feasible bill. Integer scale $10^{44}$ makes comparisons
+exact on the saved decimals. A separate dense interpolation and
+36-step dynamic program reproduce all budgets. Four midpoint
+checks of alternative tables differ by less than $6.9\,10^{-8}$
+at design and $4.5\,10^{-5}$ conditionally. These checks cannot
+certify the arithmetic assumptions.
+
+The independent program checks all $3{,}966\cdot36$ one-entry
+moves on the retained outside vectors directly. The executable
+family passes $11\cdot99\cdot36\cdot24$ ordered decoder tests.
+Its fixed bills decrease with the copy probability in every
+case, including asymmetric masks.
+
+\next{CONTEXT}{9 \quad What the edit budget measures}
+\sub{Prior work.}
+D.~Chakraborty, H.~Fichtenberger, B.~Haeupler, S.~Lattanzi,
+A.~Norouzi-Fard and O.~Svensson,
+\href{https://arxiv.org/pdf/2512.19654\#page=2}{\emph{Clustering with
+Label Consistency}, Definition 1} (2025), constrain changes to
+existing assignments when solving a second clustering problem.
+Here both assignments are decision variables. The budget counts
+even zero-probability inputs and the two address names are
+interchangeable if the decoder changes with them.
+
+J.~Z.~Sun and V.~K.~Goyal,
+\href{https://arxiv.org/pdf/1210.8400\#page=5}{\emph{Distributed
+Quantization Networks}, p.~5} (2012), allow information from
+other sensors to affect a quantizer's codebook. Here one bit
+selects a table of unchanged size. The source of that bit is
+itself a fitted prediction pair with two charged visits. These
+differences preclude simply optimizing a partition under a
+prescribed distribution of inputs.
+
+\sub{Cross-check on size.}
+There are six axes with three possible counts and six with five.
+With labels fixed, counting self-pairs and one-step neighbors gives
+\[
+ 3^6 5^6\left(1+6\cdot4/3+6\cdot8/5\right)=211{,}865{,}625.
+\]
+Include the complemented test too. For overlap, $x$ must be
+within one step of $n/2$ by the triangle inequality. At the
+midpoint there are 25 choices of $y$. At each of its 24
+neighbors only the midpoint works. Hence $423{,}731{,}201$
+ordered pairs of labeled count vectors admit one or fewer edits.
+Enumerating within-orbit masks and combining the two distances
+by convolution gives the same count.
+
+\sub{Remaining uncertainty.}
+The free comparator can refit its old predictions to change how
+often any exception matters. At five edits 113 count vectors
+survive for which the available construction is inconclusive.
+Proving that none can be optimal, or improving the fits there,
+could lower the sufficient budget. Ruling out two would require
+a tighter converse. Neither conclusion follows from the example
+or from counting alone.
+\end{document}
