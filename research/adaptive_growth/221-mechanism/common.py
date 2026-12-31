@@ -70,8 +70,13 @@ def read():
     return prices, l, u, gaps
 
 
-def scan():
+def scan(improved=None):
     prices, l, u, gaps = read()
+    if improved is not None:
+        for name, entries in improved.items():
+            for i, price in entries.items():
+                assert l[i][name] <= price <= u[i][name]
+                u[i][name] = price
     all_x = list(vertices())
     summary = {x: [0, 0, 0] for x in all_x}
     details = []
