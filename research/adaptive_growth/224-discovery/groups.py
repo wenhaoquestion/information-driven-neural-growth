@@ -21,7 +21,6 @@ B = (-1, 1)
 R = tuple(product(B, repeat=2))
 P = a.parts(4)
 N = len(P)
-F = tuple(product(P, repeat=2))
 MAX = 10*S
 BLIND = tuple(a.blind(h) for h in P)
 EVEN = (0, 2, 4)
@@ -126,7 +125,7 @@ def data(u, y, w, group, depth):
 
 
 @cache
-def reply(u, y, w, group, depth, c, A, k, d, equipped):
+def reply(u, y, w, group, depth, c, A, k, d, equipped, advance):
     total, fresh, rows = data(u, y, w, group, depth)
     best = [MAX]*(N*N)
     for bits, loss, dx, residual, ids in rows:
@@ -134,6 +133,8 @@ def reply(u, y, w, group, depth, c, A, k, d, equipped):
         if fresh:
             if equipped:
                 value += residual*k//S-d*total
+            else:
+                value += advance*total
         else:
             value += dx*A
         value //= total
@@ -145,9 +146,9 @@ def reply(u, y, w, group, depth, c, A, k, d, equipped):
 
 
 @cache
-def costs(u, y, w, cf, cj, equipped, downstream, m, incoming, future, mode):
+def costs(u, y, w, cf, cj, equipped, downstream, m, incoming, future, mode, past, advance):
     # One minimum per H. A collision into an empty site is handled
-    # at this site by adding the innovation and disclosing W.
+    # here by charging the residual innovation and disclosing W.
     A, c, d = incoming
     if mode != 'reserve':
         c = d = 0
@@ -166,8 +167,8 @@ def costs(u, y, w, cf, cj, equipped, downstream, m, incoming, future, mode):
         value = first.copy()
         for group in grouping(h, mode == 'lost'):
             mass = sum(q[k] for k in group)
-            value += mass*reply(u, y, w, group, cj, c, *future, downstream)
-        ans.append(int(value.min())//sum(q)+d+VAR*(mode == 'lost'))
+            value += mass*reply(u, y, w, group, cj, c, *future, downstream, advance)
+        ans.append(int(value.min())//sum(q)+d+(VAR-past)*(mode == 'lost'))
     return tuple(ans)
 
 
@@ -176,7 +177,7 @@ def getflags(row):
 
 
 @cache
-def block(t, cf, cj, ch, cg, equipped, next_even, next_odd, here, adj, future, odd_future):
+def block(t, cf, cj, ch, cg, equipped, next_even, next_odd, here, adj, future, odd_future, past, advance):
     # adj = i+2, attached H is sent by i+1. Its other reference
     # is the previous sign at i+2, denoted xi.
     refs = (0,) if t == 1 else B
@@ -185,7 +186,7 @@ def block(t, cf, cj, ch, cg, equipped, next_even, next_odd, here, adj, future, o
     for u, y, w, xi in product(refs, B, refs, B):
         h0, h1 = odd(y*w, y*xi, ch, cg, odd_future.B)
         e = [costs(u, y, w, cf, cj, equipped, next_even, here.M, getflags(here),
-                   getflags(future), mode) for mode in modes]
+                   getflags(future), mode, past, advance) for mode in modes]
         row = []
         for l, h in enumerate(P):
             if not next_odd and not BLIND[l]:
@@ -197,15 +198,17 @@ def block(t, cf, cj, ch, cg, equipped, next_even, next_odd, here, adj, future, o
     return Q(sum(results), len(results)*S)
 
 
-def local(m, t, i, loc, dest, rows):
+def local(m, t, i, loc, dest, rows, shift=(0, 0)):
     j, k = (i+2) % 6, (i+4) % 6
     args = (cap(loc, i+1), cap(dest, j), cap(loc, j), cap(dest, i+3))
     return block(t, *args, (m >> i) & 1, (m >> j) & 1, (m >> (i+1)) & 1,
-                 rows[t, i], rows[t, j], rows.get((t+1, j), ZERO), rows.get((t+1, k), ZERO))
+                 rows[t, i], rows[t, j], rows.get((t+1, j), ZERO), rows.get((t+1, k), ZERO),
+                 shift[t-2] if t > 1 and not (m >> i) & 1 else 0,
+                 shift[t-1] if t < 3 and not (m >> j) & 1 else 0)
 
 
-def bound(m, seq, rows):
-    fees = [sum(local(m, t, i, *seq[2*t-2:2*t], rows) for i in EVEN) for t in (1, 2, 3)]
+def bound(m, seq, rows, shift=(0, 0)):
+    fees = [sum(local(m, t, i, *seq[2*t-2:2*t], rows, shift) for i in EVEN) for t in (1, 2, 3)]
     return Q(5589, 1024)+Q(m.bit_count(), 8)+sum(fees), fees
 
 
