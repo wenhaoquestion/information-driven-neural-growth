@@ -102,6 +102,11 @@ def receipts():
     bills = {}
     cases = read('search.json')['cases']
     plans = read('plans.json')
+    prior = read('prior/164-discovery/replay.json')
+    for key, name in [('EEE', 'Early'), ('LLL', 'Late')]:
+        old = prior[name]['variants']['3']
+        assert tuple(map(Q, cases['none']['rows'][key])) == (
+            Q(old['bill']), sum(map(Q, old['seconds'])))
     for key, report in read('replay.json').items():
         plan = plans[key]
         cases_here = cases[key]
@@ -127,7 +132,7 @@ def receipts():
         assert bill == Q(report['bill']) == C+Q(report['minus_edit'])
         bills[key] = bill, bits
     assert bills['2'][0] < C < bills['1'][0] and bills['13'][0] < C
-    assert bills['none'][0] < Q(read('prior/164-discovery/replay.json')['Early']['interval'][1])
+    assert bills['none'][0] < Q(prior['Early']['variants']['3']['bill'])
     return bills
 
 
