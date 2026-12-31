@@ -1,0 +1,26 @@
+# Exactly one exception in seven lists
+
+[Issue #259](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/259) · [Menu](../67-formal/PROTOCOL.md) · [Timing](../247-formal/PROTOCOL.md) · [Inner bound](../235-formal/README.md#inner-uncertainty-alone)
+
+## Decision before testing
+
+For $d\ge3$, $n=2^d$, $m=\lceil d/\ln d\rceil$, fix a common outer word, exactly one row and one coordinate. Flip just that cell. Allow all inner words and action bits on every row. Hide everything, then separately give the exceptional row alone or the coordinate alone. Exclude all-equal inputs from **both** constraints. Nature moves before private coins.
+
+One read of an outer bit, gated inner bit, field complement or oriented tagged probe on one row costs one and flips independently with probability $1/8$, also on repeats. Commit each of at most seven global lists before seeing its replies. Allow reuse, joint randomization, empty lists and stopping. Require a keep or edit decision on every row. Seek the least order of a pathwise read cap $K$ with maximum expected reads plus $2n$ per mistake of order at most $md\ln d$.
+
+Test whether checking one proposed cell and reserving a separate recovery branch attains $O(d^2\sqrt m)$ even with both indices hidden. Compare charging the full $md^2$ from [the larger input class](../247-formal/README.md), revealing either index, and giving all outer addresses for free for a lower bound. Price simultaneous failures, exhaustion, wrong gates and false acceptance. One legal overrun or unbounded expected ratio defeats the upper guarantee. Any smaller-order policy defeats the corresponding floor. Require a legal justification for any reference-law expectation. Allow successful decisions that never locate the exception. Verify decisive deterministic steps in Lean. Use released project results, public primary literature and fresh mathematics and finite synthetic checks only. No prediction panel.
+
+## Finite comparison
+
+Use $d=8$, $m=4$, caps 504, 636, 764 and 1660. Fix the following small menus independently of the large-$d$ tuning. Every repeat count uses majority. Use independent uniform ties, subsets, final single orientations and fallback guesses. Validate a pair with tag zero and both orientations separately, accepting agreement only.
+
+1. Buy $h$ copies per outer cell with $h\in\{1,3,5,7,9\}$. Take the common bit in each column by majority of the four cell estimates. Eligible cells disagree with that common bit and meet any revealed row or coordinate restriction. **Unique** proposes the sole eligible cell if there is exactly one. **Uniform** proposes one uniformly if there are any.
+2. On a proposal, assign the common word to all rows and flip the proposed cell. Buy three reads per inner bit at those assigned gates and $r$ fresh outer reads at the proposal. For $r\in\{1,3,5,7,9\}$ confirm on disagreement of this majority with the estimated common bit. Compare **Trust** with $r=0$ and automatic confirmation. Without a proposal leave list two empty.
+3. If confirmed, validate all pairs with three copies per orientation in list three. Retry every rejection with three fresh copies per inner bit at the assigned gate, then validate again at three. For up to $b$ new rejections use five copies per inner bit at the same gate, then five copies of one probe orientation.
+4. Otherwise discard speculative inner estimates. Use lists three and four on every row with $p\in\{3,5\}$ copies per inner bit at the estimated common gate then $p$ per validation orientation. For up to $a$ rejections use five copies per outer bit, then five per inner bit at that fresh gate, then five of one probe orientation.
+
+Vary $a,b$ independently from zero through four. Charge all reads, including discarded estimates. For $r>0$ reserve $32h+96+r+\max(144+45b,40p+85a)$. Trust reserves $32h+\max(96+144+45b,40p+85a)$. Compare exact worst expected bills at each cap for each information set, proposal rule and check versus Trust. Include immediate fair guessing. Reoptimize [Frequency and Contrast](../247-formal/README.md) on the single legal distance and split. Include the released independent seven-list control and the unrestricted walk as timing context. Preserve all minimizing ties. Check outer probabilities by a second count and winning bills by ordered outcomes. Make no global finite optimality claim.
+
+## Standalone arithmetic check
+
+Four rows of eight bits share a common word except that one unknown row differs in one unknown coordinate. Take five independent copies per cell, each flipped independently with probability 1/8. Take cell majorities, then estimate each common bit by majority of the four cell estimates with independent fair ties. Propose the sole cell disagreeing with its estimated common bit if there is exactly one such cell among all 32. Otherwise stop without confirming. If proposed, check that cell by seven fresh copies at the same noise rate and confirm if their majority disagrees with its estimated common bit. On confirmation assign the estimated common word to all rows and flip the proposed cell only. For a fixed legal input compute the probabilities of proposal, confirmation, and confirmation together with any incorrect assigned bit, and the expected number of copies purchased (160 plus seven if proposed). Give formulas and nine decimal places.
