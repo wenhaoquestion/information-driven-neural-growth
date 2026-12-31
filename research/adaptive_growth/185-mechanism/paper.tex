@@ -1,0 +1,461 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,95,97}
+\definecolor{grid}{RGB}{192,219,219}
+\definecolor{ink}{RGB}{23,46,59}
+\definecolor{rust}{RGB}{165,60,21}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={Two tables and one sign test}]{hyperref}
+\linespread{1.13}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 014 \hfill #1}\par\smallskip\hrule\medskip}
+\newcommand{\next}[2]{\newpage\stamp{#1}\head{#2}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\gain}{\mathcal G}
+\newcommand{\starpt}{{\color{rust}$\blacklozenge$}}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 185}
+{\LARGE\bfseries Two tables and one sign test\par}
+\medskip
+{\large How much transfer survives a fixed decoder?\par}
+
+When a task will return, its two fitted weights must still predict.
+Their signs can do a second job in the meantime. Use one table
+when the signs agree and another when they differ. Keep both
+tables fixed for every public score.
+
+\sub{Result.}
+If the tasks share a hidden sign, this circuit strictly improves on
+the best table chosen by public score alone. It retains between
+43\% and 97\% of the saving available to a decoder that reads the
+entire old pair and score. With independent signs at the same score,
+the circuit \emph{loses}. Both results concern optimized expected
+bills, subject to the numerical assumptions on page 9.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Optimal bill difference & Shared & Independent\\
+\midrule
+Score minus Sign & $[14.11,30.79]$ & $[-49.96,-40.30]$\\
+Sign minus Pair & $[1.05,18.54]$ & $[40.30,49.96]$\\
+Score minus Pair & $[23.03,41.47]$ & exactly zero\\
+\bottomrule
+\end{tabular}
+
+{\small Millionths per three visits. Positive means the second class costs less.}
+\end{center}
+
+\sub{Why it works.}
+With an uncertain score, two old weights with like signs can give
+strong evidence for a new pair with like signs. Opposite signs can
+reverse the choice. Near a very confident score, the same disagreement
+can be weak counterevidence. The fixed sign test cannot distinguish
+these cases. When signs are independent given the score, every
+assignment of the old weights leaves the new sign probability unchanged.
+
+\sub{What needs proving.}
+A competitor can sacrifice some old accuracy to send a better signal.
+We charge each of 36 codes for the most it could save against a
+reference cost, allowing arbitrary old assignments. A separate
+argument reduces the two common tables to 16 lower comparisons.
+It also identifies their optimal contents in both laws.
+The effects are small and the laws are specified. These are
+offline bounds, with no measured hardware or field advantage.
+
+\sub{Starting point.}
+The \href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/179}{previous comparison}
+let Pair use its full address space. Its per-score inequalities
+could choose different tables at different scores. Here a single
+pair of tables has to work across the entire distribution.
+
+\next{INTERFACE}{1 \quad What the decoder can read}
+Draw $p$ uniformly from $.01,.02,\ldots,.99$. Task $i$ has gains
+$(G_i,H_i G_i)$ with independent standard normal amplitudes.
+Signs have probability $p$ of being positive. Either $H_1=H_2$
+or they are independent given $p$. Before each calibration the
+learner may pay $.020$ to see a sign report with accuracy $.72$.
+Then it sees both gains with independent standard normal noise at
+input $+1$. Clue errors and noises are independent of each other
+and of the gains.
+
+Serve tasks $1,2,1$. Each visit averages squared error over two
+outputs and 16 fresh common fair input signs, with independent unit
+normal label noise. The gains stay fixed. No feedback arrives.
+Install the actual old weights $c$ in two frozen slots even at
+equality. Only $p$ and $c$ survive. A new scalar and two bits
+address 24 ordered output pairs. All scalar levels lie in
+$D=\{\pm .2,\pm .6,\pm 1\}$. There is no fourth slot.
+
+\begin{center}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Class & Table index & Tables & Direct bits\\
+\midrule
+Sign & $\operatorname{sign}(c_1 c_2)$ & 2 & 288\\
+Score & $p$ & 99 & 14,256\\
+Pair & $(p,c)$ & 3,564 & 513,216\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each decoder precommits arbitrary tables, including repeated entries.
+Direct storage uses three bits per level and 144 bits per table.
+Sign compares two sign flags and stores no selector bits. The other
+two use public score and, for Pair, both old levels as addresses, respectively.
+Our fitted examples can also store two tables plus 99 or $99\cdot12$
+selector bits for Score or Pair, before symmetry compression. All
+new \emph{encoders} see $p,c$ and their legal new evidence. The
+objective excludes table bits, program storage and offline calculation.
+
+\sub{Prices.}
+For a prediction $z$ and posterior mean $m$ write
+$h(z,m)=\|z\|^2/2-z\cdot m$. The expectation of noise plus mean
+squared gain is 2 per visit before observing anything. Thus the
+constant is $6+.600+2(.002)+.001=6.605$ for three visits,
+reservation, both installations and decoding. Add both clue fees
+as used, twice the old $h$ and once the new $h$. Conditional
+gain squares may vary but cancel before optimizing.
+
+\next{CONSTRUCTION}{2 \quad One table for each product sign}
+
+\begin{center}
+\begin{tabular}{@{}c|rrrrrr@{\qquad\qquad}c|rrrrrr@{}}
+\multicolumn{7}{c}{$T_+$ \quad like signs}&
+\multicolumn{7}{c}{$T_-$ \quad opposite signs}\\[3pt]
+&$-5$&$-3$&$-1$&1&3&5&&$-5$&$-3$&$-1$&1&3&5\\
+\cmidrule(lr){1-7}\cmidrule(lr){8-14}
+5 &$\bullet$&&&&\starpt&$\bullet$ &5 &$\bullet$&\starpt&&&&$\bullet$\\
+3 &&$\bullet$&$\bullet$&$\bullet$&$\bullet$&\starpt &3 &\starpt&$\bullet$&$\bullet$&$\bullet$&$\bullet$&\\
+1 &&$\bullet$&$\bullet$&$\bullet$&$\bullet$&&1 &&$\bullet$&$\bullet$&$\bullet$&$\bullet$&\\
+$-1$ &&$\bullet$&$\bullet$&$\bullet$&$\bullet$&&$-1$ &&$\bullet$&$\bullet$&$\bullet$&$\bullet$&\\
+$-3$ &\starpt&$\bullet$&$\bullet$&$\bullet$&$\bullet$&&$-3$ &&$\bullet$&$\bullet$&$\bullet$&$\bullet$&\starpt\\
+$-5$ &$\bullet$&\starpt&&&&$\bullet$&$-5$ &$\bullet$&&&&\starpt&$\bullet$\\
+\end{tabular}
+
+{\small Axes in fifths. Dots give the core. \starpt\ marks a side addition.}
+\end{center}
+
+Sort each set lexicographically. Entry $4i+j$, starting at zero,
+uses level $i$ in ascending order in slot three and bits $j$.
+The encoder minimizes $h$ over all entries. Prefer ordinary nearest
+rounding on a tie (smaller magnitude, then larger signed value),
+then lexicographic order and earliest message. Skip tied clues.
+Keep the first equally priced candidate program.
+
+\sub{Posterior calculation.}
+After any clue, let $r$ be the current sign probability. With labels
+$Y_1,Y_2$, set $x=|Y_1+Y_2|/2$, $y=|Y_1-Y_2|/2$. For a positive
+sign these are independent folded normals of variances $3/2,1/2$
+before folding. A negative sign exchanges them. The sign probability
+and folded posterior means are
+\[
+ a=\frac{r e^{2x^2/3}}{r e^{2x^2/3}+(1-r)e^{2y^2/3}},\qquad
+ u=\tfrac23 ax,\quad v=\tfrac23(1-a)y,\quad
+ (b,f)=(u+v,u-v).
+\]
+Indeed the active axis observes the amplitude plus noise of variance
+$1/2$, giving shrinkage $2/3$. Restore the independent axis signs
+in $u,v$ before forming the actual means. This produces joint
+negations and swaps, preserving the product sign.
+
+For shared signs the new prior is $s_c=\E[a\mid p,c]$, pooling both
+old replies. For independent signs it is $p$. These are sufficient
+because the new amplitude and errors are fresh. A positive report
+at prior $r$ has mass $w=.28+.44r$. The two updated priors are
+$.72r/w$ and $.28r/(1-w)$.
+
+\next{TABLE BOUNDS}{3 \quad How to compare all common tables}
+For any fixed menu, expected new cost after optimal encoding is
+concave in the prior. Every fixed policy, including its clue
+decision, has an affine expected cost. Taking an infimum proves the
+claim, also for a family of menus. We reuse the
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/ef42da8a78ba18c261ada223a4d69506d3b6943f/research/adaptive_growth/161-mechanism/paper.pdf\#page=6}{released Gaussian bounds}
+at 465 reflected prior knots. Chords through lower endpoint costs
+remain lower bounds between knots.
+
+\sub{Delete from the full grid.}
+Pad repeats to 24 distinct points for a relaxation. Keep the 16
+interior points and four corners for now. Measure the smaller
+coordinate relative to the sign of the larger. A given side
+contributes excess only for $b>.8$ and $|f|<.8$. For a set $A$
+of its interior levels the excess there is
+\[
+ \min\big\{.4(b-.8),\ h_{A\cup\{-1,1\}}(f)-h_D(f)\big\},
+ \quad h_J(t)=\min_{z\in J}(z^2/2-zt).
+\]
+One may move in to $.6$ or stay on the side. Other sides cannot
+improve these choices. Each of the four orientations has probability
+$1/4$, with identical relative coordinates. The released side
+charges already include this factor.
+
+\sub{Redistribute the four additions.}
+Relative to an empty side, the gain from several points is the
+maximum of their individual gains, bounded above by the sum.
+Redistributing to one point per side can only decrease expected cost.
+The new cost without asking then equals a fixed mixture of pure
+tables that use the same relative level on every side. Each of the
+four points contributes weight $1/4$. Group the levels $-.2,+.2$
+into one relaxed family taking the cheaper at each knot.
+
+\sub{Missing core.}
+With $k>4$ side points at least $k-4$ core points are missing.
+On their disjoint nearest-point regions add the cheapest such
+deletions. Each charge is $.4$ times distance to the nearest cell
+boundary, capped at $.2$. On side regions restore the entire core
+for free. Minimize by counts per side and then over counts.
+This fourth family covers every missing core. Allowing $k=4$ as
+well gives the unrestricted lower curve used for Pair.
+
+\sub{Example.}
+Two $.6$ additions of opposite relative signs on the same
+side cannot save more than splitting them across two sides.
+Both encounter the same distribution there. The split also
+prevents them from competing for the same observation.
+
+\next{OLD ASSIGNMENTS}{4 \quad A price for the evidence in each code}
+Write $G$ for the unrestricted new lower curve without a clue.
+For each family on page 4 cap its knot prices by
+\[
+ .020+wG(.72r/w)+(1-w)G(.28r/(1-w)).
+\]
+This grants fresh tables after a reply. Capping a mixture yields
+at least the mixture of capped costs. Interpolate the resulting
+bounds using concavity of the underlying optimized costs.
+Mixture weights depend only on precommitted contents. Thus
+Score can take the cheapest family per $p$. For Sign, take products
+of the two sets of weights and retain all $4\times4$ family pairs
+\emph{until after averaging over scores}. Pair uses capped $G$.
+
+\sub{Shared signs.}
+Fix the score, first clue decision and one family per applicable
+table. Let $o$ be the whole old observation, including the reply,
+and $d_c(o)=2h(c,m(o))$. For code $c$ take chord lines $L_{cj}$
+covering the prior interval $[0,1]$. For any integrable price $z(o)$
+the expected variable bill excluding the first clue fee is bounded below by
+\[
+ \boxed{\displaystyle
+ \E z-\sum_{c\in D^2}\max_j\E\,[z-d_c-L_{cj}(a)]_+.}
+ \tag{1}
+\]
+
+\sub{Proof.}
+Given an old policy, choose one chord containing $s_c$ for each
+used code. By affinity, its value at $s_c$ times usage probability
+equals the assigned integral of its line at $a$. The line need
+only bound the cost at $s_c$. It may be wrong at individual $a$.
+Subtract each assigned cost from the assigned reference price.
+Discard negative savings, grant each code the entire observation
+space and maximize over its chords. This bounds total savings from
+above, proving (1). Unused codes only weaken the bound. Conditioning
+on precommitted independent random choices, or using assignment
+probabilities, includes randomized competitors.
+
+Each maximum follows integration over \emph{both} replies. In
+particular the old encoder cannot send the reply for free. Formula
+(1) makes no nearest-weight, symmetry or bin restriction on old fits.
+It gives a reason to set the reference price between the best two
+tentative bills. Ideally only the winner can extract any saving
+there, making the relaxation nearly tight.
+
+\next{CALCULATION}{5 \quad Integrating a saving without fitting its winner}
+We use an invariant price. Its tentative continuation lines depend
+on the orbit of the old code under swap and joint negation.
+The integrated surplus at a fixed chord is then identical for
+every member of an orbit. Hence summing before maximizing within
+each orbit is exact. In folded coordinates sum over all 36 codes,
+grouping by 12 orbits. Chord sets agree within each orbit.
+This exploits symmetry in (1) even if every code is assigned
+asymmetrically.
+
+\sub{Price and chords.}
+Make an old fit on $256^2$ bins with provisional new table $T_+$
+for $p\ge .5$. On each price rectangle rank the 36 old
+fits by integrated $d_c$ plus their tentative continuation lines.
+Use the mean of the first two affine functions throughout the box.
+Any ranking gives a legal price. Choose shorter chords near the
+provisional $s_c$, always covering both endpoints. Removing a knot
+simply joins two valid endpoints. The refinement uses the Sign
+fit for the provisional lines.
+
+\sub{Box integration.}
+On any such box the quantity inside a positive part has form
+\[
+ (A+Bx)a+(C+Dy)(1-a).
+\]
+The posterior increases in $x$ and decreases in $y$. Obtain a
+range $[l,h]$ by varying $a$ between its corner bounds and both
+coordinates independently between endpoints. The integral $I$
+before clipping uses the exact positive and negative component
+masses and first moments. The broad folded axis has cumulative
+mass $\operatorname{erf}(x/\sqrt3)$ and first moment
+$\sqrt{3/\pi}(1-e^{-x^2/3})$. The narrow mass is
+$\operatorname{erf}(x)$. Weight by the prior and clue likelihoods.
+
+For $l\ge0$ keep $I$. For $h\le0$ keep zero. Subdivide crossing
+boxes into four. At the final width use the upper chord for the
+positive part, giving $h(I-lM)/(h-l)$ on mass $M$. The receipt
+records the largest penalty over chords for each orbit and family.
+
+\sub{Resolution.}
+Integrate on $[0,8]^2$. For $p\ge .5$ use price and final widths
+$8/512,8/4096$ for asking through $.85$ and skipping above, both
+within $.83$--$.87$. Elsewhere price the other branch at
+$8/128,8/1024$. Repeat the likely branch and overlap for
+$(T_+,T_-)$ at $8/512,8/8192$. Keep the larger valid lower bound
+per branch before minimizing over the first clue. Reflect $p<.5$
+by reversing both the product sign and the relative side levels.
+
+\next{CONTROL}{6 \quad What if old signs carry no extra evidence?}
+With independent signs, the second prior is always $p$. Score
+can use the best table for $p$ regardless of the old code.
+Pair can do exactly the same and cannot improve. The old fit
+can separately minimize its own loss. This tie requires no
+numerics. For a bill interval use full-grid bounds twice for the
+old choice, with and without a clue. Use capped unrestricted
+lower prices for the new choice and the cheaper feasible signed
+table without a clue as an upper bound.
+
+\sub{Can the old encoder force a useful table for Sign?}
+It may deliberately flip a weight to choose the better table for
+the given $p$. Compare one fixed pair of family prices $g_+,g_-$
+including the new clue relaxation. Their difference in absolute
+value $\Delta$ stays below $.000450$ at every score. Take
+$\delta=.001$. For $|f|>\delta$ changing the product sign from
+ordinary rounding costs at least $.8|f|$ across the two visits.
+Indeed at least one weight must have the wrong sign, and simply
+reversing that weight improves the two-visit fit by at least
+$4(.2)|f|$. Even this minimum exceeds $\Delta$.
+
+Thus in an old clue branch with posterior $r$, charge twice
+the full-grid lower cost plus
+\[
+ \min(g_+,g_-)+\Delta
+ \begin{cases}
+  \Pr_r(f>\delta),&g_+>g_-,\\
+  \Pr_r(f<-\delta),&g_+\le g_- .
+ \end{cases}
+ \tag{2}
+\]
+Elsewhere allow the cheap sign at no cost. For a feasible upper
+bound use true ordinary rounding and upper costs of $T_+,T_-$.
+Start at the larger new cost and subtract the difference times
+a lower probability of landing on the cheaper side. The new
+prior stays at $p$ even after the first clue.
+
+\sub{Check.}
+For the first probability split the $x$ axis into 2,048 strips
+through 8. At each left endpoint binary search the highest
+$y$ grid endpoint satisfying $f>\delta$ with a margin of
+$10^{-11}$. Since $f$ rises in $x$ and falls in $y$, integrate
+the whole rectangle below that endpoint. Reflect for the
+other probability. Pool both replies, charge $.020$ if asking
+and minimize per score before averaging each family pair.
+
+\next{RESULTS}{7 \quad The price of a fixed selector}
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Class & Shared signs & Independent signs\\
+\midrule
+Score & $[5.03014954,5.03015836]$ & $[5.04761234,5.04761674]$\\
+Sign & $[5.03012756,5.03013543]$ & $[5.04765703,5.04766231]$\\
+Pair & $[5.03011688,5.03012652]$ & $[5.04761234,5.04761674]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Subtract unrounded endpoints for page 1. With shared signs, if
+$A$ is Score minus Sign and $B$ is Sign minus Pair, the retained
+fraction is $A/(A+B)$. Use their opposite endpoints. We cannot
+tell if the circuit retains a majority.
+
+\sub{Table identification.}
+The lowest of the 16 family bounds in each law uses $T_+$ for
+positive products and $T_-$ for negative products. Every other
+pair of distinct-entry contents puts at least $1/4$ of its
+mixture weight outside this cell. Four identical additions on
+four sides are the only way for each table to put unit weight on
+its required type. A missing core has no such weight. Repeats
+can always be padded to something different from the winner.
+Weight the smallest two lower bounds by $3/4,1/4$. This gives
+at least $5.03014016$ shared and $5.04766943$ independent, both
+above the corresponding Sign upper bound. Hence the contents
+are forced up to entry permutations. This leaves the old policy
+and exact optimum unresolved.
+
+\sub{Feasible programs.}
+For shared signs, alternate old bin assignments and conditional
+new lines for up to 12 iterations on a $256^2$ grid for each
+clue option. Keep the cheaper option. Apply its assignment rule
+once on $2048^2$ bins, width $8/2048$ with last bin extending to
+infinity. Each bin minimizes integrated $d_c$ plus the stored
+line at $a$. Undo folding on output. Pool the resulting masses
+for $s_c$. New lines use feasible label partitions at the released
+knots, reflecting the entire positive policy for $T_-$. Score
+uses $T_+$ above half and at half. Pair chooses between the two
+tables per orbit. Sign follows the product. All three ask first
+for $.15\le p\le .85$ and skip the second clue. A pointwise
+best legal new message costs no more than its line.
+
+At $p=.50$, opposite weights of magnitude $.2$ give $s_c\simeq
+.361$ under this Sign policy. At $.95$ the same code gives
+$.879$. Pair can change its mind. The fitted Sign upper bill
+beats the fitted Score upper bill by 101 millionths at $.50$
+but loses by 23 at $.86$, approximately. These examples alone
+would leave the optimized comparison open.
+
+\next{EVIDENCE}{8 \quad Error budget and independent checks}
+\sub{Numerical assumptions.}
+We inherit the \href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/ef42da8a78ba18c261ada223a4d69506d3b6943f/research/adaptive_growth/161-mechanism/paper.pdf\#page=10}{released knot allowances}
+of $3\,10^{-8}$ for a cost bound. Axis values use 144-bit Arb
+checks within $2\,10^{-16}$ relative plus $10^{-33}$ absolute.
+Use binary64 without fast math and extended sums for prices,
+surpluses and old bin moments. Expand posterior and active
+ranges by $3\,10^{-12}$. With 8,192 intervals the cumulative
+absolute error from rounding mass endpoints is under $4\,10^{-12}$
+per axis. The largest branch has fewer than 12.1 million final
+crossing terms across codes and chords.
+
+Outside the square, every chord is above $-.61$ and
+$d_c\ge-(8/3)(x+y)$. Integrating this envelope with the folded
+tails on page 6 costs under $10^{-8}$ per bill. Equivalently
+extend the price there by this lower envelope, with zero surplus.
+After knot allowances we subtract $10^{-6}$ per whole (1) bill
+and allow $10^{-7}$ per feasible or control bill. We assume
+aggregate tail and arithmetic errors fit these budgets. This is
+not a machine proof of each floating operation.
+
+\sub{Checks and near failures.}
+Before refinement the separation from Pair was only $0.0055$
+millionths approximately. We preserve that calculation. A failed
+fit check at $.67$ compared the reflected partition to a separately
+integrated one at the central knot. They differ by rounding and
+partition choices. The replay reflects the actual policy throughout.
+
+Integer tests price 8,450 fits with 866 ties. An independent
+implementation reproduces all 12 penalties at $.68$ on a
+$64^2$ mesh within $10^{-10}$. Direct enumeration of the 36 old
+codes at $.50,.95$ matches the fitted moments within $10^{-11}$.
+Midpoint integration of all 24 outputs at six induced priors lies
+inside the risk bounds. These checks sample only part of the calculation.
+Separate public and local counts recover 126 weak and 112 residual
+mask sets from the preceding study.
+
+\sub{Scope.}
+\href{https://arxiv.org/pdf/2501.03078\#page=4}{Vallaeys et al., Eq.\ (4)}
+describe conditioning a codebook on earlier reconstruction.
+\href{https://arxiv.org/pdf/2504.11709\#page=7}{Shin et al., Eq.\ (30)}
+price channel-dependent codebook assignment. Here the selector
+uses weights that must predict again. A fixed circuit realizes
+part of a transfer gain without rewiring. Nothing here measures
+a speedup or establishes demand for physical growth.
+\end{document}
