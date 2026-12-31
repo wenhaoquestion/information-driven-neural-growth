@@ -27,6 +27,7 @@ cmp verify.txt "$out/verify.txt"
 python3 -B risk.py > "$out/risk.txt"
 cmp risk.txt "$out/risk.txt"
 echo 'Controls, initial pass, refined charges, panel, bills and both audits match.'
+python3 -B chart.py | cmp chart.tex -
 tectonic --outdir "$out" paper.tex
 pdftotext -layout paper.pdf "$out/released.txt"
 pdftotext -layout "$out/paper.pdf" "$out/rebuilt.txt"

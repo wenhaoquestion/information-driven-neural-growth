@@ -1,0 +1,441 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,95,97}
+\definecolor{grid}{RGB}{192,219,219}
+\definecolor{ink}{RGB}{23,46,59}
+\definecolor{rust}{RGB}{165,60,21}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={Which two bits should a decoder read?}]{hyperref}
+\linespread{1.10}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 016 \hfill #1}\par\smallskip\hrule\medskip}
+\newcommand{\next}[2]{\newpage\stamp{#1}\head{#2}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\gain}{\mathcal G}
+\newcommand{\starpt}{{\color{rust}$\blacklozenge$}}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 209}
+{\LARGE\bfseries Which two bits should a decoder read?\par}
+\medskip
+{\large A case for keeping one bit of magnitude\par}
+
+Two weights must predict again on a return visit. Can a second
+task use them in the meantime? The public score gives a prior for
+a hidden sign. With probability at least one half the second task
+copies the first sign. Otherwise it draws afresh at that score.
+The copying probability is unknown.
+
+\sub{Decision.}
+Give the decoder the score and the sign of the product. This gate
+beats every decoder that selects its table by the score alone.
+Reading the full weights is still strictly better, even if the
+gate gets both individual signs. The remaining value therefore
+requires magnitude information in this experiment.
+
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+From & To & Saving in millionths\\
+\midrule
+Score & Gate (score and product) & $[9.00,12.69]$\\
+Gate & Signs (both signs) & $[0,2.02]$\\
+Gate & Pair (full weights) & $[2.39,9.12]$\\
+Signs & Pair & $[2.39,9.12]$\\
+\midrule
+Signs & Flag (product and strength) & $[0.55,8.52]$\\
+Flag & Pair & $[0,6.29]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each row compares optimized worst expected bills for three
+visits. All decoders here see the score. The bounds use the
+arithmetic assumptions on page 9.
+
+\sub{Two bits either way.}
+In an exploratory comparison replace the individual signs with
+the product sign and a bit for whether both magnitudes reach $.6$.
+The latter two bits work strictly better. This comparison keeps
+the number of possible tables and the message capacity equal.
+It does not equate the circuits' physical cost. We cannot resolve
+whether the individual signs improve on Gate, or whether Flag
+retains the entire benefit of Pair.
+
+The gains are small. This is an offline result about the information
+supplied to a fixed decoder. It provides no field evidence or
+demonstration that adding physical connections pays.
+
+\next{LAW}{1 \quad Retain a prediction, then reuse its evidence}
+Draw $p$ uniformly on $.01,\ldots,.99$ in hundredths. The first
+sign $H_1$ is positive with probability $p$. With probability $r$
+copy $H_1$ to $H_2$, otherwise redraw at $p$. Nature fixes
+one hidden $r\in[1/2,1]$ before play. The copying coin remains
+hidden. The two signs can agree by chance on a redraw.
+
+Task $i$ has gains $(G_i,H_iG_i)$ with independent standard
+normal amplitudes. Before each task's calibration the learner
+may buy one sign report with accuracy $.72$. It then sees the
+two gains plus independent standard normal errors at input $+1$.
+Serve tasks $1,2,1$ with the original gains and no feedback,
+averaging squared errors over the two outputs and 16 fresh common
+fair input signs per visit. The amplitudes, errors, clue noise and
+input signs are independent.
+
+\sub{State.}
+The actual first pair $c$ remains in two frozen slots even at
+equality. Only $p,c$ survive. Every second encoder sees both,
+then any new reply and the new labels. A third scalar and two
+stored bits select a message from a table of 24 ordered pairs.
+Repeats are allowed. All scalar levels are in $D=\{\pm.2,\pm.6,
+\pm1\}$. No fourth slot. One program per class must work across
+the interval. Only the table index changes.
+
+\begin{center}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Class & Index in addition to $p$ & Tables & Direct bits\\
+\midrule
+Score & None & 99 & 14,256\\
+Gate & Product sign & 198 & 28,512\\
+Signs & Ordered signs & 396 & 57,024\\
+Flag & Product sign, both $|c_i|\ge .6$ & 396 & 57,024\\
+Pair & Ordered $c$ & 3,564 & 513,216\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Prices.}
+Pay $.600$ reserved, $.002$ per installation including fitting
+and selection, $.020$ per clue and $.001$ to decode. Direct
+storage uses three bits per level. Storage, offline computation
+and logic have no price in the bill. Both old visit losses count.
+
+\next{MINIMAX}{2 \quad One worst law for all five classes}
+For a fixed program $\pi$, including random decisions, write $B_\pi(r)$
+for the whole expected bill. Average over the scores and histories
+before maximizing. By conditioning on the hidden coin,
+\[
+ B_\pi(r)=(1-r)B_\pi(0)+r B_\pi(1).
+\]
+Both terms on the right evaluate the same rule under the two
+conditional laws. A learner fitted afresh at each endpoint
+would generally give different bills.
+
+\sub{Reduction.}
+At independence the new sign probability given $p,c$ is $p$.
+Score can optimize the tasks separately. Pair, and hence every
+intermediate class, ties it there. The
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/ed4cd64b0f8bd55830fea51d60e86022c06dfa9e/research/adaptive_growth/197-mechanism/paper.pdf\#page=3}{released endpoint lemma}
+applies because a fixed Score program costs less than $5.043584$
+at half copying, below the independent lower bound $5.047612$.
+Every class can run it.
+
+Indeed, for every sufficiently good member of a minimizing
+sequence at half copying, $B_\pi(1/2)<B_\pi(0)$. The line
+decreases, so its supremum is $B_\pi(1/2)$. The reverse bound
+holds because nature can choose $1/2$. Thus the robust infimum
+equals the half-copy infimum. This proof also covers randomized
+programs. At this common law, even granting a shared independent
+random seed for free cannot lower an infimum over deterministic
+programs. Condition on the whole seed first.
+
+\sub{Use all 99 scores.}
+Programs in every class can be specified separately at each $p$.
+At the single law just established, optimize per score and average.
+This is valid even for approximate minimizers. For nested classes
+$A\subseteq B$, write $L_A(p)$ for a lower bill and $U_B(p)$
+for a feasible upper bill. A lower bound on the robust saving is
+\[
+ \frac1{99}\sum_p [L_A(p)-U_B(p)]_+ . \tag{1}
+\]
+The positive part uses nesting. It cannot be applied directly to
+Signs versus Flag. The earlier Sign gate that omitted $p$ also
+cannot be optimized separately by score.
+
+\next{PROGRAMS}{3 \quad Two short rules that already work}
+Let $d=|100p-50|$. The two example decoders use a cutoff on
+$d$. At or below it read the product sign, above it use the sign
+favored by the public score.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Cutoff & Either magnitude $.2$ & Both at least $.6$\\
+\midrule
+Gate & 13 & 13\\
+Flag & 9 & 19\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each selects one of two signed tables. Keep the 16 interior
+points and four corners in $D^2$. On each side add one point
+with smaller magnitude $.6$ and product equal in sign to the
+selected sign. Sort the 24 points lexicographically. Index
+$4i+j$ uses the $i$th level in ascending order and bits $j$,
+starting at zero. With six-bit cutoffs the table and cutoff data
+take 294 bits for Gate and 300 for Flag, plus logic. The earlier
+fitted Pair uses 324 bits. The legal encoder's program is separate.
+
+\sub{How to run the corresponding encoders.}
+Use complete released programs at the chosen scores, including
+their old fits. For Gate take the old score-blind Sign program
+through distance 13 and Score farther out. Flag takes the old
+Pair program on distances 10 through 19 and Gate elsewhere.
+On that band the earlier six cutoffs for pairs containing $.2$
+are $5,9,7$, all below 10. The remaining three are $19,22,34$.
+Thus Flag reproduces Pair's example there for every old weight,
+with no hidden magnitude input. These rules were extracted from
+feasible bills and cutoffs. They do not restrict the competitors.
+All examples ask first on $.18$ through $.82$ and skip the
+second clue. The original rule prefers skipping a tied clue and
+ordinary rounding on a tied fit, then lexicographic order and
+earliest message. A rounding tie favors smaller magnitude then
+larger signed value.
+
+\sub{At a score of .64.}
+Opposite signs with magnitudes $.2,.2$ give nominal positive
+probability $.575569$ for the second task under the fitted Pair
+policy. With $.6,.6$ this becomes $.454689$ and with $1,1$ it
+falls to $.361525$. Opposite weights need not overturn the
+score. A magnitude test lets the decoder change its answer even
+when both individual signs stay the same. Competitors could
+change the first fit to alter this evidence. The lower comparison
+allows them to do so.
+
+\next{ASSIGNMENTS}{4 \quad A lower bill without guessing the old fit}
+We use the
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/ed4cd64b0f8bd55830fea51d60e86022c06dfa9e/research/adaptive_growth/197-mechanism/paper.pdf\#page=6}{published assignment bound}
+at half copying. For a prediction $z$ and conditional gain mean
+$m$, let $h(z,m)=\|z\|^2/2-z\cdot m$. Noise and gain squares
+average 2 per visit before observations. The total constant is
+$6.605$ including both installations, decoding and reservation.
+Add the clue fees and expected costs $2h$ for the old predictions
+and $h$ for the new ones.
+
+\sub{Continuation.}
+Fix $p$ and the first clue decision. Let $a$ be the probability
+of a positive first sign after the entire old observation $o$.
+For code $c$, put $s_c=\E[a\mid p,c]$. Both old replies must
+be pooled. By independence of the fresh amplitude and noise,
+$t_c=(p+s_c)/2$ is the only prior needed by the new fit.
+For a fixed menu, optimized continuation cost including the new
+clue choice is concave in $t_c$, an infimum of affine costs.
+The same is true for a family of menus. Join lower knot costs by
+chords and compose with $s\mapsto(p+s)/2$ to get lines
+$L_{ckj}$ for table type $k$ and segment $j$.
+
+\sub{Savings against a reference price.}
+For any integrable $z(o)$ integrate the positive part before maximizing,
+\[
+ P_{ck}=\max_j\E[\,z(o)-2h(c,m_1(o))-L_{ckj}(a)\,]_+ .
+\]
+For given types $k(c)$ a bill lower bound is
+\[
+ Z-\sum_{c\in D^2} P_{c,k(c)},\quad
+ Z=6.605+.020\,{\bf1}_{\rm ask\ first}+\E z. \tag{2}
+\]
+Indeed, choose a segment containing $s_c$ for each used code.
+By affinity its line evaluated at $a$ integrates on assigned
+histories to its value at $s_c$ times usage. Drop negative
+savings and allow each code the whole observation space. Then
+maximize over segments. The selected line only needs to be a
+lower bound on its own segment. No individual old observation
+has to round to its nearest pair. A fixed mixture of types gives
+the same mixture of lower bounds.
+
+For the feasible calculation, the released old assignment
+uses folded label bins and aggregates sign masses for each
+code. The new bins are fitted once at $t_c$. Let $A,B$ be their
+conditional costs under the positive and negative new sign.
+The code's conditional continuation at any $r$ is
+$B+[p+r(s_c-p)](A-B)$. We weight this by usage and add both old
+visits, keeping even the first clue rule fixed.
+
+\next{SYMMETRY}{5 \quad Two sign bits in the lower comparison}
+\sub{The four types in (2).}
+Pad repeated entries to 24 distinct points. For a table containing
+the 20 core points on page 4, consider each side relative to
+the sign of its unit coordinate. Relative to an empty side, the
+gain from several points there is a maximum, at most the sum
+of their individual gains. The four orientations have identical
+distributions. Redistributing to one point per side can therefore
+only improve expected cost. The resulting skip cost equals a
+mixture with weight $1/4$ per addition of tables using that same
+relative level on all sides. Group the two $.2$ levels by taking
+the cheaper lower cost. This gives types $+,-,s$ for the two
+signed $.6$ tables and the smaller magnitudes.
+
+Type $m$ covers missing core points. The
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/ed4cd64b0f8bd55830fea51d60e86022c06dfa9e/research/adaptive_growth/185-mechanism/paper.pdf\#page=4}{released relaxation}
+adds the cheapest required deletions on disjoint core cells and
+restores all core points on side regions. For every type, grant
+fresh tables after either new clue reply for a lower ask price.
+Capping each component by that price before mixing is conservative.
+A missing core is a whole type, never one quarter of a side mixture.
+
+\sub{Why the extra sign is hard to exploit.}
+The reference price and segment lists are invariant under swapping
+the two old coordinates and jointly negating them. The old law
+is invariant as well. Thus each $P_{ck}$ is identical within its
+orbit for fixed $k$. Joint negation pairs each old code in one
+sign quadrant with one in the opposite quadrant. Define
+\[
+ A_{gk}=\sum_{c:\,\operatorname{sign}(c_1c_2)=g}P_{ck},
+ \qquad L=Z-\sum_{g\in\{+,-\}}\max_k A_{gk}.
+\]
+Gate has lower bound $L$. Each quadrant has exactly half its
+product group's charges, so maximizing independently in all four
+quadrants gives the same $L$ for Signs. Only the bound is
+symmetric. An asymmetric old rule can use signs strategically.
+Equal lower bounds alone establish no tie.
+
+Score maximizes after adding the two groups. Flag splits each
+group by strength. Pair may maximize separately per code or use
+the published unrestricted prior curve. We keep the stronger
+valid bound.
+
+\next{EQUAL WIDTH}{6 \quad Charge for using the extra orientation}
+Signs can imitate Gate by using the same contents in opposite
+quadrants. Message order does not matter because the encoder
+knows $p,c$ and can permute addresses. A strict improvement
+requires different contents within a product group.
+
+For group $g$ with a unique signed winner $w\in\{+,-\}$ in
+$A_{gk}$, put
+\[
+ d_g=\min\left\{
+ \frac{A_{gw}-\max(A_{g,-w},A_{gs})}{4},
+ \ A_{gw}-A_{gm}\right\}.
+\]
+Otherwise put $d_g=0$. Any different contents lose at least
+$d_g$ of the group charge. Four additions with the winning
+relative level must occupy the four distinct sides. Any other
+complete core table puts at least one quarter on another type.
+An incomplete core pays the entire difference to $m$. A repeated
+entry can be padded to contents different from the winner.
+
+\sub{Conditional floors.}
+If the contents differ between opposite quadrants, at least one
+quadrant pays the displacement. Its charges have half the group
+weight. A lower bill for this case is therefore
+\[
+ L_{\rm asym}=L+\tfrac12\min(d_+,d_-).
+\]
+If both groups have the same pure winner, a Gate using distinct
+contents across products pays at least $\min(d_+,d_-)$ above
+$L$. Use $L$ otherwise. Evaluate these bounds separately for
+each first clue decision, then take the smaller in each case.
+
+\sub{Compare two ways to spend two bits.}
+Use $V_X$ for the optimum at the current score and half copying,
+and $U_X$ for an attainable upper bound. If Signs uses equivalent
+contents it can be matched by Gate. Otherwise it costs at least
+$L_{\rm asym}$. Taking infima gives
+\[
+ 0\le V_{\rm Gate}-V_{\rm Signs}
+ \le e=[U_{\rm Gate}-L_{\rm asym}]_+ .
+\]
+Since Flag can copy Gate, even where it cannot copy Signs,
+\[
+ V_{\rm Signs}-V_{\rm Flag}
+ \ge \max\{L-U_{\rm Flag},-e\}. \tag{3}
+\]
+This charges possible losses outside the favorable scores instead
+of truncating them to zero. The same distinct-contents argument
+caps the benefit of Gate over Score.
+
+\next{RESULTS}{7 \quad Where the decoder needs magnitudes}
+The lower bound in (3) is shown in millionths. The lower half
+of the score grid reflects the upper half by flipping the second
+coordinate on both tasks. The midpoint counts once.
+
+\begin{center}
+\input{chart.tex}
+
+{\small Public score $p$. Teal guarantees a saving. Rust allows a loss.}
+\end{center}
+
+On distances 10 through 19 the certified contribution to the
+average exceeds $2.0081$ millionths. Elsewhere the potential
+loss contributes at most $1.4527$. This proves strict value for
+one magnitude bit even at equal selector width. The bound uses
+the best Gate as a fallback available to Flag. It does not
+certify that the particular two-cutoff program beats every
+ordered-sign policy.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Class & Robust lower & Robust upper & Fixed bill at $r=1$\\
+\midrule
+Score & 5.04357913 & 5.04358361 & 5.03541797\\
+Gate & 5.04356882 & 5.04357351 & 5.03538905\\
+Signs & 5.04356882 & 5.04357351 & 5.03538905\\
+Flag & 5.04356499 & 5.04357068 & 5.03538361\\
+Pair & 5.04356438 & 5.04356919 & 5.03537778\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last column evaluates the unchanged examples, with Signs
+copying Gate. The aggregate intervals for Pair and Signs overlap.
+At $p=.64$, however, Signs costs at least $5.11148174$ and
+Pair costs at most $5.11146700$. Formula (1) certifies positive
+contributions from $.58$ through $.76$ and their reflections.
+Gate beats Score at least from $.38$ through $.62$.
+A zero contribution need not indicate equality.
+
+\next{EVIDENCE}{8 \quad Arithmetic, checks and scope}
+\sub{Numerical contract.}
+We use the released old moments and penalties, including 465
+prior knots and 999 signed evaluations. The reference price
+averages the best two tentative affine costs on each old rectangle.
+Integrate positive parts in (2) on folded calibration axes
+$|Y_1\pm Y_2|/2$ through 8. Conditional masses and first moments
+use Gaussian integrals. On a crossing box bound the positive part
+by its upper chord, subdividing first. With the same price grid
+of width $8/512$ we refine the final width from $8/4096$ to
+$8/16384$ for the signed types on 54 branches. The remaining
+charges and both first clue choices are retained.
+
+Use 144-bit Arb axis checks, binary64 without fast math,
+extended sums and $3\,10^{-12}$ expansions of ranges. The
+largest refined branch has fewer than 24.81 million crossing
+terms. Inherit the
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/ed4cd64b0f8bd55830fea51d60e86022c06dfa9e/research/adaptive_growth/197-mechanism/paper.pdf\#page=9}{prior tail and arithmetic assumptions},
+with $10^{-7}$ on signed knots, $10^{-6}$ deducted per lower
+bill and $2\,10^{-7}$ added per feasible bill. These allowances
+assume aggregate errors fit. Rational arithmetic on the receipts
+does not certify floating-point integration.
+
+\sub{Checks and limitations.}
+Before refinement the released charges alone gave $2.0166$
+millionths for Signs minus Pair but allowed a tie for Signs
+minus Flag. A first penalty rule charged a missing core at
+quarter weight. Independent enumeration showed the stronger
+whole-table charge and caught swapped panel column ordering.
+All $16^4$ relaxed quadrant allocations for each of 100 branches
+agree after correction. We checked 171,072 message inputs, four
+fixed-program rates and old moments at four policy branches.
+At twelve new fits, midpoint quadrature agreed within
+$5.8\,10^{-7}$ at design and $3.1\,10^{-5}$ conditionally.
+These are diagnostics. A separate public calculation and local
+enumeration agree on 102 negative Pair representatives.
+
+\sub{Context.}
+\href{https://arxiv.org/pdf/2405.14222\#page=3}{Seo and Kang, Section 3.1}
+adapt a codebook to a rate.
+\href{https://arxiv.org/pdf/2404.00309\#page=3}{Guo et al., Lemma 2}
+study identical local quantizers for Chernoff information under
+conditionally independent and identically distributed observations.
+Here the message count stays fixed, and any sign or magnitude
+read by the decoder must still support a returning prediction.
+\end{document}
