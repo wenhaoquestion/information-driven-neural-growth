@@ -176,9 +176,44 @@ def thresholds(panel, means):
     assert shared.total()-fused.total() == F(5, 256)-F(399, 2048*256)
 
 
+def conflict_certificate(panel, means):
+    # A legal first action leaves both effective directions aligned. The
+    # final write suffices even if either or both second votes reverse.
+    confirm = F(43, 50)
+    costs = []
+    for p, q, i in ((confirm, confirm, 68), (confirm, F(1, 2), 92),
+                    (F(1, 2), F(1, 2), 137)):
+        a, b, u, v = TUPLES[i]
+        z = [F(a*u, 16), F(b*u, 16), F(a*v, 16), F(b*v, 16)]
+        costs.append(F(5, 32)*sum((x-y)**2 for x, y in zip(z, (p, 1-p, q, 1-q))))
+    conflict = (F(5, 32)*2*((F(25, 32)-F(1, 2))**2 + F(7, 32)**2) + F(1, 256))
+    worst = conflict + max(costs) + F(1, 256)
+    assert worst < F(5, 64) and max(costs)+F(1, 256) < F(3, 64)
+    print("reserved one-slot worst excess bound", worst, "early floor", F(5, 64))
+
+    # Check the exact high-price gap by first pair, using the selected
+    # contracts throughout. No change of reservation after seeing pilots.
+    from replay import old
+    totals = dict.fromkeys(PAIRS, 0)
+    for d, word, mass in old["draws"]():
+        bills = []
+        for rule, model, price in (("shared", "One", HIGH), ("decline", "Adaptive", 0)):
+            p = panel["policies"][panel["menus"][rule][model]]
+            bills.append(old["path"](p, rule, model, d, word).total(price))
+        totals[word[:2]] += mass*(bills[0]-bills[1])
+    gaps = {h: totals[h]/(SIZE//4) for h in PAIRS}
+    one = means[panel["menus"]["shared"]["One"]]
+    adaptive = means[panel["menus"]["decline"]["Adaptive"]]
+    assert sum(gaps.values())/4 == one.total(HIGH)-adaptive.total()
+    assert gaps["++"] == gaps["--"] == 3*HIGH
+    assert gaps["+-"] == gaps["-+"] < 0
+    print("high price, shared One minus Adaptive by first pair", gaps)
+
+
 if __name__ == "__main__":
     panel = read()
     means, _ = evaluate(panel)
     for rule in ("decline", *RULES):
         check(panel, means, rule)
     thresholds(panel, means["all"])
+    conflict_certificate(panel, means["all"])
