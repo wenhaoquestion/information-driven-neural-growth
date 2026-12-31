@@ -1,12 +1,18 @@
-# Continue the self-growing model research
+# Self-growing model research
 
-**December 30, 2026 Pacific · Offline research resumed.** The owner authorized continuous offline work beginning with round 002. This supersedes the December 28 pause for offline research only. See the [owner decision and limits](research/growth_coordination_20261120/STATUS.md#offline-round-002) and the [round 001 synthesis](research/adaptive_growth/36-scheduler/README.md).
+**December 31, 2026 Pacific · Finish offline round 021, then pause.** This owner decision supersedes the December 30 continuous authorization. Only the five assigned studies, their synthesis, final reviews, required repairs and separately assigned disposition may be completed. No round 022 or follow-up tickets. Further research requires explicit owner resumption.
 
-The existing team may work on theory, formal verification, synthetic experiments, public literature and checks of released results. **Trials remain paused.** Do not issue or settle forecasts, start recurring checks, run field studies or replays, open held inputs or resume the unfinished controlled assessment.
+Read the [owner decision and continuing holds](research/growth_coordination_20261120/STATUS.md#offline-round-021-closeout), [round 021 decision](research/adaptive_growth/278-scheduler/README.md) and [reviewed evidence](research/adaptive_growth/278-scheduler/EVIDENCE.md). See [#278](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/278) and its linked PR for the synthesis review and integration record. All proposed questions remain dormant.
+
+**Trials remain paused.** Do not issue or settle forecasts, start recurring checks, run field studies or replays, open held inputs or resume the unfinished controlled assessment.
 
 **Returning to the project?** Read the current handoff and check live stops before acting. The local supervisor can interrupt a round. If the owner or supervisor pauses work, stop safely and preserve partial results. Follow the [operator checklist](docs/agents/OFFLINE_LOOP.md#before-any-restart) before reusing a task. This page cannot authorize a restart.
 
 For a read-only handoff, ask “Read START_HERE.md and the top of STATUS.md. Report the current owner scope, any live stops you can verify, the last independently reviewed revision and remaining assignments.” The [research mandate](RESEARCH_TASK_EN.md) describes the scientific goal.
+
+## Historical record of the December 30 resumption
+
+The owner authorized continuous offline research beginning with round 002, superseding the December 28 pause for offline work only. See the [December 30 decision](research/growth_coordination_20261120/STATUS.md#offline-round-002) and [round 001 synthesis](research/adaptive_growth/36-scheduler/README.md).
 
 ## Historical record of the December 28 closeout
 

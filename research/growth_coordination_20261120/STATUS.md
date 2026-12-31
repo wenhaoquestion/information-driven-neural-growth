@@ -1,5 +1,13 @@
 # Post-deployment growth research
 
+## Offline round 021 closeout
+
+**December 31, 2026 Pacific · Owner decision.** Finish through offline round 021 and then pause until the owner explicitly resumes research. This supersedes the December 30 continuous authorization below. Limit remaining work to the five assigned studies, synthesis, final independent checks, necessary repairs and separately assigned disposition of reviewed PRs. Each changed revision requires a fresh independent check. No approvals, new rounds, follow-up tickets, new workers or recurring tasks.
+
+[Round 021 decision](../adaptive_growth/278-scheduler/README.md) · [Evidence and checks](../adaptive_growth/278-scheduler/EVIDENCE.md) · [Synthesis issue and linked PR](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/278). The five questions are dormant notes only. Consult the linked PRs for actual review and integration status. A merged contribution cannot restart research.
+
+Keep the Jersey City fixed bank, sealed ledgers and all historical evidence intact. Trial operations, forecasts, settlement, field work and replays, held inputs and the unfinished controlled assessment remain off limits. An immediate stop takes precedence. Check the [restart instructions](../../docs/agents/OFFLINE_LOOP.md#before-any-restart) before any authorized resumption.
+
 ## Offline round 002
 
 **December 30, 2026 Pacific · Owner decision.** The owner resumed continuous offline research with the existing team. This supersedes the [December 28 stop](#offline-round-001-closeout) for offline work only. [Round 001](https://github.com/wenhaoquestion/information-driven-neural-growth/commit/336f8df40f92d8c2ca16779669dc7c3f05b2e1f9) is integrated. Keep an adaptive fixed design as the benchmark, as recommended in the [decision record](../adaptive_growth/36-scheduler/README.md).
