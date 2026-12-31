@@ -171,6 +171,16 @@ def mixed_rows():
     return table
 
 
+@cache
+def uncoupled(mixed, price):
+    # After reflecting Z the preceding X may have either sign. For mixed
+    # X check the lower envelope after minimizing h, including its transfer.
+    rows = [min(c+v.transfer.get(h, 0) for h, c in v.odd(0, x, mixed, price).items())
+            for x in (1, -1)]
+    assert min(rows) == rows[0]
+    return rows[0]
+
+
 def row_costs(rates, w):
     same, diff, subset, upgrade = rates
     add = [same-subset if w == p else diff for p in v.signs]
@@ -189,8 +199,7 @@ def row_costs(rates, w):
             val += best
         else:
             for k, n in enumerate(add):
-                val += min(x+v.transfer.get(h, 0) for h, x in
-                           v.odd(0, 1, f[k] == f[k+2], v.B+n).items())/2
+                val += uncoupled(f[k] == f[k+2], v.B+n)/2
         out[f] = val
     return out
 
@@ -227,6 +236,7 @@ def main():
     d = json.loads(Path('certificate.json').read_text())
     check_local(d)
     baseline = Q(10599410079, 1600000000)
+    exact = {}
     for name, item in d['tests'].items():
         rates = tuple(item['prices'])
         same, diff, subset, partial = rates
@@ -237,13 +247,17 @@ def main():
             assert price <= r['gain']
             if name == 'increment_only':
                 assert price <= r['increment']
-        val = opening(rates, item)
+        val = exact[name] = opening(rates, item)
         increase = Q(3, S)*(Q(sum(item['opening']), 2)-93951824)
         assert Q(item['increase']) == increase
         assert baseline+increase == Q(item['lower']) == Q(5199, 784)-Q(item['shortfall'])
         print(name, 'exact opening per pair in billionths', val, 'increase', increase)
+    assert (exact['joint']-exact['released'])*3/S == Q(2148822997, 2408448000000) > Q(4461, 5000000)
     controls = json.loads(Path('controls.json').read_text())
     for start in ('Early', 'Late'):
+        # Both released starts preserve Z. Only Early triggers the full test.
+        assert Q(controls[start]['spend'])+Q(controls[start]['full_charge']) >= 3*exact['joint']/S
+        assert set(controls[start]['bills']) == {'joint', 'repeat', 'original'}
         assert all(Q(v) >= Q(d['tests']['joint']['lower'])
                    for v in controls[start]['bills'].values())
 
