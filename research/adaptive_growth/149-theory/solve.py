@@ -123,6 +123,11 @@ def finish(mode, early, d, row):
         gap = gain(x, y)+b*(x-L)-target
         assert gap.lo <= 0 <= gap.hi
     row.update(tilt=b, budget=M, gain=E, low_fit=down, high_fit=up)
+    if mode != "same":
+        # Alternative implementation. Correct only the neutral paid coin.
+        z = zp+4*b/(3*(P*T if early else T))
+        if z.lo > 0 and (1-z).lo > 0:
+            row.update(paid_coin=z, linear_cap=M if early else P*M)
     return row
 
 

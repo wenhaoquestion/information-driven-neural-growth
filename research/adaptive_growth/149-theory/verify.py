@@ -233,6 +233,16 @@ def deploy(mode, early, d, kind, row, grid):
     weight, mass = weights(mode, early)
     vals = corners(weight, mode == "same", ts, H)
     b, E, M, worst, adverse = shape(vals, d, kind, row)
+    if mode != "same":
+        steps = [corners(weight, False, ts, H, z) for z in (0, 1)]
+        response = [step[1, 1]-step[0, 0] for step in steps]
+        coin = zp+b/(response[1]-response[0])
+        assert 0 < coin < 1
+        close(coin, row["paid_coin"])
+        close(mass*M, row["linear_cap"])
+        combined = corners(weight, False, ts, H, coin)
+        for (r, h), cost in combined.items():
+            assert cost == vals[r, h]+b*(r-L)
     take = Q(1, 1000)
     tests = [True, False] if mode == "full" else [mode == "same"]
     corrections = {refit: unpaid(weight, b, take, refit) for refit in tests}
@@ -256,6 +266,10 @@ def deploy(mode, early, d, kind, row, grid):
             for h in {max(0, r-d), r, min(1, r+d)}:
                 paid = interp(actual, r, h)+b*(x-L)
                 assert paid >= -M and old-mass*take*paid-V <= regret-mass*take*E
+                if mode != "same":
+                    # All eligible cases buy with the revised neutral coin.
+                    assert old-mass*paid <= fair+mass*M
+                    assert old-mass*paid-V <= regret-mass*E
                 for t, z, penalty in corrections.values():
                     bill = old-mass*(take*paid-penalty)
                     assert bill <= fair+mass*(take*M+penalty)
@@ -299,6 +313,7 @@ def verify():
     print("36 cases", sorted(count.items()), "shared-rate benchmarks matched.")
     print("Paid gains, prior values and slopes reconstructed within 1e-12.")
     print("Exact rounded witnesses at take-up 1/1000, eight populations, both drift endpoints.")
+    print("Every active case with unrestricted installation also passed at full group take-up.")
     print("Zero purchase passes. Extra corrected take-up 1e-8 violates the exact budget.")
 
 
