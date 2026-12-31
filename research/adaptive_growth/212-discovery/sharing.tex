@@ -1,0 +1,500 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.85in,bottom=.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{rust}{HTML}{994320}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={One receiver across eight rounds},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{sea}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\w}[1]{\texttt{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/ed4cd64b0f8bd55830fea51d60e86022c06dfa9e/research/adaptive_growth/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.045}
+\raggedbottom
+\begin{document}
+{\small\color{sea}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 212}}
+\begin{flushleft}
+{\LARGE\bfseries\color{ink}One receiver across eight rounds}\\[6pt]
+{\large When can changing a channel replace changing the wires?}
+\end{flushleft}
+
+A designer can buy one receiver that accepts a third bit. Its first
+location is free. It can stay put, or move for a fee between rounds.
+The whole route must be published before the traffic appears.
+A competing designer can also change the wiring once. Which
+capability is worth paying for?
+
+\sub{A distinction that decides the comparison}
+Conditional on purchase, the optimal fixed and editable designs
+\textbf{tie at every movement price} if placement can depend on
+the calibration log. A constant placement chosen after the log
+already suffices for this equality. For an optional purchase,
+the answer turns on whether fixed wiring with the device can
+match editable wiring \emph{without} it. A good result on the
+most skewed log alone cannot decide this.
+
+\sub{A limit on movement}
+On log 111 at a charge of $1/40$ per change, an optimal purchased
+schedule changes location \textbf{at most once}. The proof charges
+the loss of a fresh sign across two neighboring predictions.
+Ignoring that dependence misses the two-move exclusion by about
+$.000021$. The corrected lower bound clears it by over $.000397$.
+This result covers all allowed local programs.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Full bill at purchase price $1/40$ & Fixed & Editable\\\midrule
+Decline & $[4.932134,4.999163]$ & $[4.932117,4.996074]$\\
+Buy before log, site fixed in advance & $[4.947752,5.018415]$ & $[4.947752,5.018415]$\\
+Buy, choose constant site after log & $[4.947752,5.018415]$ & $[4.947752,5.018415]$\\
+Buy, move freely & $[4.945922,5.015281]$ & $[4.945922,5.015281]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Intervals round outwards. Coincident bounds alone establish no tie.
+With purchase optional, the decline intervals bound the optima at
+every movement price. Editing saves between zero and $.003089$.
+Its strict value at $1/40$ up front remains open.
+
+\sub{What the search establishes}
+Among the specified programs movement saves $.003135$ to six
+decimals if purchased and free to move. The advantage disappears
+at a charge of about $.006970$ per change. Both classes decline
+even at zero movement cost in this search. The results are finite
+calculations under an explicit synthetic law.
+
+\sub{Why time sharing is different from rewiring}
+A receiver can spend one round helping a relay and the next
+round helping a predictor. Its visits affect which signs survive
+into later registers. But its public route has no information
+about future signs. It can reallocate capacity without creating
+a new path. The proof uses this distinction to charge a missed
+observation even when both ends can redesign their codes.
+\newpage
+
+\head{1. What the designer knows}
+A fair bit chooses cycle $A=012345$ or $B=014523$. Both classes
+choose a permutation of six wires and decide whether to pay
+$x=1/40$ once, including for an idle device. Calibration costs
+$3/16$. Three readings independently report the wrong cycle with
+probability $1/4$ given the bit. Both classes see the log for free.
+Editable wiring can then change once at 2 per changed input.
+Either class can now choose which initially empty six-bit registers
+to equip at $1/8$ each. The mobile design commits publicly to eight
+locations at this point. Charge $y\ge0$ per consecutive change,
+including across request boundaries. No return fee.
+
+At each request $t=0,1,2,3$ each site observes its current sign.
+Signs start independent and fair, flipping independently with
+probability $1/8$ per transition, independently of calibration and
+order. In each of two synchronous rounds each site sends a nonempty
+binary prefix word to its successor. Cap incoming length at two,
+or three at the selected site. Charge $1/40$ per actual bit beyond
+the first. A first reception may inform the second send. Books
+must be common to endpoints before sending. Each site predicts
+the mean of the two current upstream signs in the hidden cycle.
+Sum 24 squared errors. Clear everything except local paid writes.
+There is no feedback, timing channel or route update. Fix all
+independent tapes including shared randomness, then average.
+Deterministic minima suffice.
+
+\sub{Reducing all starts and all logs}
+At $n$ ones, mass is $(7,9,9,7)_n/32$ and posterior probability
+of $B$ is $(1,7,21,27)_n/28$. With free unlimited messages, the
+released enumeration \cite{ports} puts all 718 other starts at
+or above $607077/114688$ even for editable wiring. The fixed
+decline witness on page 1 beats this, as does the stationary
+purchase witness. Exchange blocks $(2,3)$ and $(4,5)$ and
+complement readings to exchange $A,B$. Normalize to $A$.
+Rotation by two leaves two stationary cases, even and odd.
+
+Plain service sends each sign then relays the first reception.
+It uses no registers, imputing absent signs by zero. On counts
+zero and one this attains the floors $495/784,63/16$. On two
+it costs $135/16$. All three beat the respective change floors
+$943/112,169/16,159/16$. On 111 an actual change costs at least
+$C=5199/784$, attained by plain service after switching to $B$.
+Write $T,H$ for optimal retention at counts two and three.
+For the two lower counts include plain service in
+\[
+ K=\frac3{16}+\frac{7(495/784)+9(63/16)}{32},\qquad
+ L(t,h)=K+\frac{9t+7h}{32}.
+\]
+\newpage
+
+\head{2. The decision to decline}
+Subscripts $\varnothing,e,o$ denote no port and a preselected
+even or odd site. Write $F,E$ for fixed and editable bills.
+The no-port result \cite{zero,ports} gives
+\[
+ F_\varnothing=L(T_\varnothing,H_\varnothing),\qquad
+ E_\varnothing=L(T_\varnothing,C),\qquad
+ d=F_\varnothing-E_\varnothing\in
+ [6193569/358400000000,.003089).
+\]
+For a site selected before calibration, minimize over decline and
+$p\in\{e,o\}$ using the respective purchase bills
+\[
+ x+L(T_p,H_p),\qquad x+L(T_p,\min(H_p,C)).
+\]
+In particular, the two counts must use the same parity.
+
+\sub{Theorem}
+For movement price $y$, let $T(y),H(y)$ include movement costs
+but exclude hardware. Define $B(y)=x+L(T(y),H(y))$. The optional
+bills are
+\[
+ F(y)=\min(F_\varnothing,B(y)),\qquad
+ E(y)=\min(E_\varnothing,B(y)).
+\]
+Indeed a constant even placement gives $H(y)\le H_e\le
+6.630357562<C$ by the replayed witness. No other count favors
+an edit. A fixed design can choose the same schedule separately on
+each log. The proof holds also for constant post-log placement.
+In particular, any strict improvement of the editable optimum
+over its preselected control forces equality with fixed wiring.
+
+Define the purchase threshold
+\[
+ A(y)=\frac{9(T_\varnothing-T(y))+7(C-H(y))}{32}.
+\]
+Subtracting the bills proves
+\[
+ \boxed{F(y)-E(y)=\min\{d,\max(0,x-A(y))\}.}
+\]
+Thus the saving is nondecreasing in the movement price. It never
+exceeds the preselected editing saving. The latter fixed bill is
+at least $F(y)$, and the latter editable bill is at most
+$E_\varnothing$. Use these inequalities when $F(y)>E_\varnothing$,
+and nonnegativity otherwise.
+
+\sub{What is needed on count two}
+At $x=y=1/40$ equality requires
+$T_\varnothing-T(y)\ge .05559261$, and $.08809557$ would suffice.
+These are the two bounds from substituting the lower and upper
+$H(y)$ on page 7 into $(32x-7(C-H(y)))/9$. A smaller reduction
+in one restricted search cannot exclude a larger optimal one.
+
+For the full intervals on page 1, substitute the bounds on pages
+7--8 into $L$. Use $H_\varnothing=C+32d/7$ on decline. For
+preselection keep each parity together before minimizing. For
+free movement minimize the two columns separately over move
+counts. Taking the minimum with decline gives the optional bounds.
+Monotonicity and the constant alternative cover intermediate
+prices.
+\newpage
+
+\head{3. The price of a change}
+At request zero, plain forwarding lets each receiver recover both
+upstream signs. With tapes fixed, original first words were functions
+of one sign and second words of two. Each receiver can reconstruct
+its entire original view and simulate its paid write. This costs
+no extra bits. Repeat the third location for the opening two rounds,
+preserving later behavior at weakly lower cost. At $y>0$ either
+removed change would strictly waste money.
+
+Only six locations matter. Write $T_r,H_s$ for the best retention
+bills at exactly $r,s\in\{0,\ldots,5\}$ changes in those six slots,
+excluding purchase and movement charges. In particular $T_0=\min
+(T_e,T_o)$ and similarly for $H_0$. The ordered logs at equal count
+admit identical conditional minima. The common purchase optimum is
+\[
+ B(y)=\min_{r,s}\left\{x+L(T_r,H_s)+y(9r+7s)/32\right\}.
+\]
+The constant line permits distinct sites on different logs. The
+other 35 lines cover all movement choices after optimizing local
+programs. An edit on 111 is dominated by the constant even choice
+when optimizing over $s$, even if it beats some individual $H_s$.
+
+\sub{Two cutoffs}
+In either class let $P$ be its best constant post-log bill and
+$Q$ its best preselected bill, both including decline. Thus
+$P\le Q$. If $P<Q$, the advantage over preselection survives
+every price. It requires differing placement preferences. Using
+a parity minimizing $T$ on both counts would sacrifice at most
+$7|H_o-H_e|/32<.009400$ by page 7. Otherwise $P=Q$.
+
+Against $P$ itself the exact cutoff is always finite,
+\[
+ y_*=\max\left(0,\max_{r+s>0}
+ \frac{32[P-x-L(T_r,H_s)]}{9r+7s}\right).
+\]
+Strict improvement occurs precisely for $0\le y<y_*$. This follows
+by intersecting each increasing line with the constant alternative.
+At the cutoff a stationary choice is optimal. A zero cutoff allows
+no strict improvement. This also settles the case $P=Q$.
+
+\sub{Numerical ceilings}
+Substitute a feasible decline price for $P$ and conditional floors
+in the numerator. A winning pair minimizing changes must also beat
+each applicable zero-move component, so for $r>0$ use
+$y<(T_0-T_r)/r$, and likewise for $s>0$. Maximize the resulting
+upper limits. Pair $(1,0)$ gives the largest in each class.
+Movement alone cannot help at or above $.182790$ for fixed or
+$.171808$ for editable. Both lower limits remain zero.
+\newpage
+
+\head{4. Pricing a missing observation}
+Here is a certificate for all schedules on 111. It uses the paired
+disclosures of \cite{paid}. Give each site unlimited communication
+within its causal past. The Markov conditional mean of a sign
+one step late is $3/4$ of its last sample. For odd $j$, $i=j+1$,
+define
+\[
+ (Z,X,Y)=(S_{j,t},S_{i,t},S_{i+1,t}),\qquad
+ (V,U,W)=(S_{j-2,t-1},S_{j-1,t-1},S_{j,t-1}).
+\]
+Mixing the two target orders at $t=1,2,3$ gives the reference means
+\[
+ 224M_{j+2}=112X+4Z+81V,\qquad
+ 224M_{i+2}=4(X+Y)+81(U+W).
+\]
+At zero omit the lags. Subtract the sum of the squared coefficients
+in sign units from total target second moment 12 to get reference
+risk $5589/1024$. By conditional expectation every program pays
+this plus its squared discrepancies, rates and register charges.
+
+\begin{center}
+\begin{tikzpicture}[x=3.1cm,y=1cm]
+\foreach \d/\s in {0/j,1/i,2/{j+2},3/{i+2}}
+\node[ink] at (\d,0) {$\s$};
+\foreach \d/\s in {0/h,1/f,2/h'}
+\draw[->,sea] (\d+.1,.32)--(\d+.9,.32) node[midway,above] {$\s$};
+\foreach \d/\s in {1/g,2/J}
+\draw[->,rust] (\d+.1,-.38)--(\d+.9,-.38) node[midway,below] {$\s$};
+\end{tikzpicture}
+\end{center}
+
+\sub{Two outputs and four fees}
+Charge $h,f$ in round one and $g,J$ in round two, at their
+respective incoming caps. The adjacent pair pays for $h'$.
+The three odd $j$ cover all outputs and words once. Vary $Z,X,V,U$
+with strict prefixes and unrelated signs fixed. Do not condition
+on descendants of $V,U$, which cannot reach these decisions.
+The four signs are independent with repeat weights $7,1$, or
+$1,1$ for initial lags.
+
+Allow $f(X,U)$ and $J(f)$, giving $Y,W$ to the even decoder.
+The relay sees $X,U$ only through $f$. Neither affects the
+decoder before $J$. Charge the within-cell variance of $4X+81U$.
+Allow $h_U(Z,V)$ and $g_U(X,h_U)$, granting $U$ to the odd
+decoder. If $f$ separates $X$ at this $U$, also grant $X$ and
+allow separate $g$ books. Otherwise one book covers all $X,Z,V$.
+Use variance of $112X+4Z+81V$ and divide both variances by $224^2$.
+Every partition pays its cheapest feasible nonempty prefix lengths
+at the appropriate cap. Relax other agreement across disclosures.
+
+For example, at fixed $U$, when $f$ merges both $X$, $g$ is a
+partition of eight rows $(X,Z,V)$. Its two slices at fixed $X$
+must each be coarser than $h$. Before the last request the cheapest
+admissible $h$ is given by pairing the two slice labels. A finer
+partition cannot reduce its minimum length charge. Page 6 explains
+why the last request needs all refinements.
+\newpage
+
+\head{5. A charge that cancels between neighbors}
+Giving away $Y$ at the even output can be too generous. At the
+last request consider the actual first word $h'$ from $i+1$.
+Let $I$ indicate that, at the realized history including $W$, this
+word agrees for both signs $Y$. Use
+\[
+ \lambda=139508000/10^{12}<7/224^2 .
+\]
+Subtract $\lambda I$ in the even account. Add it in the next
+odd account where $h'$ plays the role of $h$. They cancel for
+every realization. The value is chosen just below the conditional
+variance contribution of a fresh weak sign. Cancellation, which
+holds for any common price, justifies the bound.
+
+\sub{When $I=1$}
+The sender of $h'$ has no access to $X,Z$ yet and needed three
+and four previous hops to see $U,V$. Thus $I$ is constant across
+the four variations. Also $f$ cannot see $Y$. The receiver of
+$J$ has identical pre-reception views as $Y$ varies, since only
+$h'$ could have revealed it. So one book for $J$ must cover
+$Y,X,U$ and its partition can use only $Y$ and $f$ on these rows.
+Keep $W$ disclosed. Charge the variance of
+$4(Y+X)+81U$ inside the partition, its length price and the first
+price for $f$, then subtract $\lambda$. Average over both $Y$ with
+their conditional probabilities. Minimize over its preceding sign
+and the two possible branches, using page 5 when $I=0$.
+The odd part of this pair needs no $Y$.
+
+\sub{Where the credit is repaid}
+For every $U$ enumerate all first partitions $h$ on $Z,V$. For
+each $V$ where $h$ merges $Z$, add $\lambda$ weighted by the
+probability of that $V$. This uses the actual first partition.
+A coarser partition inferred just from the second word could
+overcharge. Optimize $g$ using the allowed inputs on page 5.
+The resulting minima are lower bounds even if their chosen
+branches disagree across pairs.
+
+\sub{Local verification}
+There are at most eight rows. The primary enumeration labels cells
+by first occurrence and uses lengths satisfying the Kraft inequality.
+The check builds cells as subsets, prices prefix trees recursively,
+computes variances from pairwise squared distances and finds the
+admissible first refinements in reverse. Setting the charge to zero
+recovers the earlier terminal table within three downward rounding
+units of $10^{-12}$.
+\newpage
+
+\head{6. Carrying collisions to the next request}
+Advance $j$ by two at each request. The next delayed signs are
+$(Z,X)$. At fixed $U$, let $e$ indicate that $J$ agrees across
+the two $X$. At fixed $U,V$ let $d_k$ indicate that $g$ merges
+the two $Z$ at $X=k$ in bit notation. Only the respective second
+word can deliver that sign two hops to the register. Therefore
+$e$ forces the next $f$ to ignore its lag, and $d_k$ forces the
+next $h$ to ignore its lag when the next $U=k$. These tests are
+independent of the realized $X,Z$ given the fixed history and
+$U,V$. A missing register forces its corresponding flags as well.
+
+Let $s=4e+d_0+2d_1$ index incoming restrictions. Write $z,x,v,u$
+for the samples preceding $Z,X,V,U$ when present. At each step
+minimize the local account plus the conditional expected next
+credit $D'(s';z,x)$ over allowed partitions, including all missing
+register restrictions. Use zero continuation at three. Denote the
+lower table by $A_{zxvu}(s)$. At requests two and three set
+\[
+ D(s;v,u)=\min_{z,x}\{A_{zxvu}(s)-A_{zxvu}(0)\}.
+\]
+Global sign reversal swaps the two $d$ flags. Orient the table by
+$x$ and the credit by $u$. Pointwise the priced cost is at least
+$A_{zxvu}(0)+D(s;v,u)$. Average the baseline over marginally
+independent fair references and telescope along each chain. No
+independence of flags and references is needed. Start at one
+with no incoming credit. Sum over $j=1,3,5$ and add reference
+risk and storage once.
+
+\begin{center}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+Moves & $H$ floor & feasible $H$ & feasible $T$ & $H$ route\\\midrule
+0 even&6.588634589374&6.630357562&7.502180320&\w{000000}\\
+0 odd &6.588568050155&6.631601754&7.503023117&\w{111111}\\
+1&6.580822089374&6.627969294&7.495210617&\w{000111}\\
+2&6.580755550155&6.626152043&7.494367820&\w{011222}\\
+3&6.580268478709&6.626079532&7.494363135&\w{011211}\\
+4&6.580201939490&6.626078428&7.494363135&\w{011231}\\
+5&6.580201939490&6.626078428&7.494363135&\w{013413}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Upper costs round up and exclude hardware and movement. The
+$T$ routes are chosen separately. All $T$ floors are at least
+$7.283440646072$ by granting all six caps \cite{paid}. The
+two-move $H$ floor plus $2/40$ exceeds the even witness by
+over $.000397$. Higher counts lose by more. All movement on
+111 loses for $y\ge .049536$.
+\newpage
+
+\head{7. What the feasible family can send}
+Use all six registers on counts two and three. The reference
+coefficients $(4,81)$ become $(28,63)$ on count two. Fit the
+following rules separately for each count and schedule. The exact
+keys and tie order are in \w{DESIGN.md} and \w{TABLES.md}.
+Represent minus and plus by bits zero and one.
+
+\sub{Opening}
+At zero keep the three fresh signs from plain forwarding.
+At one, odd origins fully report their fresh sign and the
+initial sign two sites behind. Even origins choose independently
+among full, omit the older bit on a fresh flip with zero-bit
+fallback, or omit with the complement of the initial bit one
+step behind. Relay each report at the second receiver's cap.
+Full reports use two raw bits or, on a wide link, encode the
+change flag and lag with $0,10,110,111$ in binary order.
+Partial reports use $0,10$ for repeats and $11$ on a flip.
+Use zero in sign units in the current prediction on omission.
+Store three fresh signs and three older bits including fallbacks.
+
+\sub{Middle request}
+Each origin now chooses a complete or priority report on fresh
+and lag changes from stored references. Complete reports use both
+flags raw or the four-word wide book. Priority uses $0,10$ on a
+fresh repeat and $11$ on a flip, omitting the lag. Forward odd
+reports, imputing an absent lag at $3/4$ of its reference sign.
+For even $i$, its successor relays a partition of the first report
+and $W$, preserving $X$. Both ends know the two prior fresh bits,
+two lag references and the successor's first report. Fit partitions
+in that context, pricing the actual private decoder bit as well.
+
+\sub{Last boundary}
+At $i,i+1$ keep the preceding $X,Z$ and a three-bit common book
+label chosen from both lag summaries and references. The last
+bit at $i$ stores the sign from two sites behind, at $i+1$ a
+decoder variant. At three, $i$ sends on its new $X$ and stored
+$U$, preserving $U$, then on $X$ and received $V$. Odd sites send
+the stored lag raw, then relay the recovered bit. Impute missing
+weak terms by their conditional means given preceding signs.
+Fit the two even-sender books at separate caps and pack labels by
+first fit with at most two decoder variants. Allow smaller caps
+when fitting. This restriction may leave a gap.
+
+\sub{Search size}
+The 27 opening triples and 64 middle masks give 1,728 choices per
+schedule. The 46,656 schedules at each count give 161,243,136
+combinations in total. A separate narrow control gives
+$T_\varnothing\le7.510840302$ and $H_\varnothing\le6.645497297$.
+\newpage
+
+\head{8. Movement pays only after a sunk purchase in this family}
+The same even site wins both counts among stationary choices in
+the search. It costs $5.018414646$ rounded up including purchase.
+At zero movement price the purchased bill falls to $5.015280002$
+rounded up. The winning changes $(r,s)$ as $y$ increases are below.
+At each positive breakpoint either adjacent pair ties. At zero
+all combinations in $\{3,4,5\}\times\{4,5\}$ tie.
+
+\begin{center}
+\begin{tabular}{@{}rr|rr@{}}
+\toprule
+Price from (approx.) & $(r,s)$ & Price from (approx.) & $(r,s)$\\\midrule
+0 & $(3,4)$ & .000842797628 & $(1,2)$\\
+.000001103729 & $(3,3)$ & .001817251810 & $(1,1)$\\
+.000004684631 & $(2,3)$ & .002388268013 & $(1,0)$\\
+.000072510500 & $(2,2)$ & .006969702372 & $(0,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last intersection is $5037708272981394737/722801061574108774400$.
+Both decline witnesses beat even the free-movement purchase here.
+For unrestricted programs, substituting page 7 and using
+$T(y)\le T_\varnothing$ brackets $A(0)$ in $[.001159,.075151]$
+and $A(1/40)$ in $[.000223,.073321]$.
+
+\sub{Checks and unsuccessful alternatives}
+The schedule search prunes only strict domination summed over three
+phases. An unpruned calculation verifies every winner and tie count.
+Direct execution of 16 sealed programs reconstructs registers and
+prices each transmission, scoring both orders over all $2^{18}$
+prefixes and integrating final flips exactly. Conditioning on six
+reference signs improved some mask bounds but left the best 111
+floors unchanged. Before the neighboring charge the two-move
+floor was only $6.580337026158$. The simpler proof on page 7
+independently clears each reported floor by $3\cdot10^{-12}$.
+
+\sub{Scope}
+\href{https://arxiv.org/pdf/1512.01271\#page=3}{Venkatakrishnan,
+Alizadeh and Viswanath, Section 2.3} schedule circuit configurations
+and durations under reconfiguration delay.
+\href{https://arxiv.org/pdf/1802.06581\#page=4}{Wang, Llorca,
+Tulino and Javidi, Theorem 1} study long-run capacity with finite
+reconfiguration penalties. Here there are eight fixed slots, local
+coding and prediction loss. Neither result prices this option.
+No inference about growth in a larger network follows.
+
+\begin{thebibliography}{3}
+\small
+\bibitem{zero}\repo{176-discovery/README.md}{Discovery 176. Strict zero-port gap and dependencies.}
+\bibitem{ports}\repo{188-discovery/README.md}{Discovery 188. Layouts, receiver placements and one-port witnesses.}
+\bibitem{paid}\repo{200-discovery/choice.tex}{Discovery 200. Paired disclosures and the six-port lower bound.}
+\end{thebibliography}
+\end{document}
