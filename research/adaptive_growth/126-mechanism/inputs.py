@@ -20,7 +20,7 @@ def check():
 
 
 check()
-sys.path[:0] = [str(LAST), str(GRID)]
+sys.path[1:1] = [str(LAST), str(GRID)]
 from menu import certify, FIRST, risks, ranges, menus, E, S, T
 
 LINES, PLANS, CUTS, BASE = certify()
