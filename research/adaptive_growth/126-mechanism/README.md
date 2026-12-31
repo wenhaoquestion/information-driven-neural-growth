@@ -18,7 +18,7 @@ Each row applies to both Reuse and Late. The [released controls](../114-mechanis
 
 ## Three predictions from one rounding cell
 
-Write **b** and **f** for the larger and smaller posterior magnitudes. Keep nearest rounding if it yields equal magnitudes. Otherwise preserve signs and order, compute the increases in loss from lowering the large entry or raising the small one, and choose the row with the smallest cost. Here d = (2/3)(b − 2/3) and a = (2/3)(2/3 − f).
+Write **b** and **f** for the larger and smaller posterior magnitudes. Keep nearest rounding if it yields equal magnitudes. Otherwise preserve nonzero signs and coordinate order, compute the increases in loss from lowering the large entry or raising the small one, and choose the row with the smallest cost. Here d = (2/3)(b − 2/3) and a = (2/3)(2/3 − f).
 
 | Magnitudes served | Implemented comparison | Example (b, f) | Action at second score 0.20 |
 |---|---:|---:|---|
@@ -29,6 +29,19 @@ Write **b** and **f** for the larger and smaller posterior magnitudes. Keep near
 [Figure 1](paper.pdf#page=1) shows the regions. The first and last choices can release a slot without changing either output. At the middle choice the remaining mixed code now has conditional conversion damage around 0.09545. Its larger weight is worth keeping for some second tasks. The slope 15421/41250 is the conditional probability of conversion across all new scores. Rounding the intercept for implementation adds at most 0.0000000187 in expected cost.
 
 After a mixed code take a single at 1–15 and 85–99 percent, a pair at 43–57, and ask elsewhere. At 16–42 take a pair for a positive reply and at 58–84 take one for a negative reply. Otherwise choose a single with sign favored by the updated prior. Convert the old pair only for a new pair. See [costs and losses by visit](accounts.json) and [Section 9](paper.pdf#page=10).
+
+## Encoding ties · 2026-12-31 UTC amendment
+
+Keep the nearest code whenever it minimizes total cost. Otherwise choose the lexicographically smallest minimizing pair. At a zero posterior mean, nearest rounding prefers a positive value. [The earlier implementation](https://github.com/wenhaoquestion/information-driven-neural-growth/blob/61bf00775272ee1d9ccb5c170e3f56293a53e1ad/research/adaptive_growth/126-mechanism/policy.py#L21-L27) carried that preference into both equal-magnitude alternatives after nearest lost. [Review 6569566013](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/133#pullrequestreview-6569566013) identified the discrepancy.
+
+For (−17/25, 0), lowering costs 4/225 in excess versus about 0.029478 for nearest. The two low pairs tie on the second coordinate, so the answer is (−1/3, −1/3). For (−9/10, 0), nearest wins and stays (−1, +1/3).
+
+The [policy check](policy.py) ranks all 16 codes by exact squared losses and continuation costs on 625 rational inputs. These include both axis orders, both signs, offsets of ±10⁻³⁰, and exact cost ties. Twelve choices changed on this grid. Each change preserves both visit losses and the new task plan. The affected boundary has probability zero under the specified law. All bills, bounds and capacity conclusions stand.
+
+| policy.py | SHA-256 |
+|---|---|
+| Before | `238a3118809b83e25e02f07455b9f25ba8e2381b6426ffb42129b327964ae272` |
+| Corrected | `2021a6f920babf89436b07fd6a59db5500ba4090291e8b5a462c66320dbdd46f` |
 
 ## Which checks matter
 

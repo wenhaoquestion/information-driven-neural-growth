@@ -7,7 +7,7 @@ ALPHA = F('.026155016925')
 
 
 def install(x, y):
-    """x,y are the signed output posterior means. Ties go to nearest."""
+    """Prefer the nearest rounding of the posterior means, then lexicographic order."""
     def quant(t):
         size = F(1) if abs(t) > F(2, 3) else F(1, 3)
         return size if t >= 0 else -size
@@ -20,7 +20,9 @@ def install(x, y):
     a = (F(2, 3)-f)*2/3
     if 2*min(d, a) >= ALPHA+SLOPE*d:
         return before
-    signs = [(1 if z > 0 else -1) for z in before]
+    # Nearest lost. At zero both signs cost the same for each remaining
+    # magnitude, so use the smaller signed value before comparing pairs.
+    signs = [1 if z > 0 else -1 for z in (x, y)]
     low, high = [tuple(s*t for s in signs) for t in (F(1, 3), F(1))]
     if d == a:
         return min(low, high)
@@ -37,11 +39,41 @@ def respond(code, score):
     return plan, tuple(F(1 if x > 0 else -1, 3) for x in code)
 
 
+def check_ties():
+    """Rank all 16 actions by exact cost, then nearest preference, then code."""
+    z, k, eps = F(1, 3), F(2, 3), F(1, 10**30)
+    levels = (-F(1), -z, z, F(1))
+    # Include the two mixed/equal crossings at f=0 and the three-way tie.
+    delta = ALPHA / (2-SLOPE) / k
+    far = k + (2*k*k-ALPHA) / SLOPE / k
+    sizes = (eps, z, k-delta, k-eps, k, k+eps, k+delta, F(17, 25),
+             2*k-F(17, 25), F(9, 10), far, F(5))
+    grid = [F(0)] + [s*t for s, t in product((-1, 1), sizes)]
+    for x, y in product(grid, repeat=2):
+        nearest = tuple(min(levels, key=lambda t: ((t-u)**2, abs(t), -t))
+                        for u in (x, y))
+
+        def rank(code):
+            a, b = code
+            first = ((a-x)**2 + (b-y)**2) / 2
+            cost = 2*first
+            if abs(a) != abs(b):
+                converted = ((z*a/abs(a)-x)**2 + (z*b/abs(b)-y)**2) / 2
+                cost += ALPHA + SLOPE*(converted-first)
+            return cost, code != nearest, code
+
+        expected = min(product(levels, repeat=2), key=rank)
+        actual = install(x, y)
+        assert actual == expected, (x, y, actual, expected)
+    print(f'Exact 16-code ranking matched on {len(grid)**2} boundary cases.')
+
+
 if __name__ == '__main__':
     from inputs import LINES, PLANS
     from menu import LABEL
     low, high, beta = LINES[48]
     assert low <= ALPHA <= high and beta == SLOPE
+    check_ties()
     z = F(1, 3)
     for raw, expected in [((68, 30), (z, z)), ((90, 62), (1, 1)), ((90, 30), (1, z))]:
         for m, n, swap in product((-1, 1), (-1, 1), (True, False)):
