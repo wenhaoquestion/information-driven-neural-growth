@@ -214,6 +214,7 @@ def verify():
     assert net == 0 and test == fixed
     zf, bf, rf = equalize(test)
     assert rf/bf == slope
+    assert dual(maximum, True)[1] == rf
     for key, val in zip(("fixed_slope", "neutral_zero", "fixed_budget", "fixed_plateau"),
                         (slope, zf, bf, rf)):
         within(key, val)
