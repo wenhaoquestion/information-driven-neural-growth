@@ -1,0 +1,446 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,95,97}
+\definecolor{grid}{RGB}{192,219,219}
+\definecolor{ink}{RGB}{23,46,59}
+\definecolor{rust}{RGB}{165,60,21}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={When should a bit change its meaning?}]{hyperref}
+\linespread{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 017 \hfill #1}\par\smallskip\hrule\medskip}
+\newcommand{\next}[2]{\newpage\stamp{#1}\head{#2}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\prior}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/3ed1fd231d4ec75392cd4d97bf3aa6dd30370ff7/research/adaptive_growth/#1-mechanism/paper.pdf\#page=#2}{study #1, p.~#2}}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 221}
+{\LARGE\bfseries When should a bit change its meaning?\par}
+\medskip
+{\large Reading frozen weights under uncertain task dependence\par}
+
+Two old weights must predict again. A second task can read a
+summary of them to select a decoder table. The decoder already
+knows the public score. Does the circuit that computes the summary
+also need to see it?
+
+\sub{Result.}
+Yes, if one bit is to compete with a particular two-bit design.
+Even the best Boolean function of the old pair, fixed across
+scores, loses to the product sign plus a strength flag. A single
+bit that can consult the score also beats every fixed partition.
+It suffices to change the question on 20 of 99 scores.
+
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+From & To & Saving in millionths\\
+\midrule
+Gate (product sign) & Bit (best common bit) & $[0,1.7570]$\\
+Gate & Flag (product and strength) & $[2.3255,7.0144]$\\
+Bit & Flag & $[0.8445,7.0144]$\\
+Bit & Hybrid (score-aware bit) & $[0.8445,3.3376]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The intervals enclose differences of optimized worst expected
+bills per three visits, under the numerical assumptions on page 9.
+The first row permits a tie. We do not establish that Hybrid
+retains all the value of Flag.
+
+\sub{Method.}
+We keep the same partition while summing over scores. A concave
+lower comparison reduces over 34 billion unlabeled choices to
+2,048 cases. A sharper comparison isolates Gate and keeps
+one-code deviations. Removing these asymmetric cases would
+overstate the bound. The registered calculation was inconclusive.
+A finer calibration of both competing examples resolves the sign.
+
+\sub{Scale.}
+The best common bit costs between $5.04356882$ and $5.04357201$.
+Flag costs between $5.04356499$ and $5.04356918$. These intervals
+overlap. The proof uses a shared fallback. Whenever the two bit
+values select the same contents, a competing decoder can copy
+them. Where they must differ, the calculation charges the cost
+of that difference.
+
+The result concerns where a fixed circuit gets information.
+It establishes neither a hardware saving nor a benefit from growing
+a network in service.
+
+\next{EXPERIMENT}{1 \quad A frozen prediction as a source of evidence}
+Draw a public $p$ uniformly from $.01,\ldots,.99$ in hundredths.
+Let $\Pr(H_1=+1\mid p)=p$. With probability $r$, set $H_2=H_1$,
+otherwise redraw independently at $p$. Nature fixes one hidden
+$r\in[1/2,1]$. Neither $r$ nor the copying coin is revealed.
+Each class commits one program for the interval before seeing $p$.
+
+Task $j$ has gains $(G_j,H_jG_j)$ with independent standard normal
+amplitudes. Before each calibration the learner may buy one sign
+report of accuracy $.72$. It then observes both gains with independent
+standard normal errors at input $+1$. Serve tasks $1,2,1$ at the
+original gains, with no feedback. Each loss averages squared error
+over both outputs and 16 fresh common fair input signs with independent
+standard normal label noise. Errors, report noise, inputs and amplitudes are independent.
+
+\sub{Storage and timing.}
+All weights belong to $D=\{\pm.2,\pm.6,\pm1\}$. Two slots store
+the actual ordered prediction pair $c$ even at equality. Only
+$p,c$ persist. Both old prediction losses count. Every new encoder
+sees $p,c$ and legal new evidence. A third weight and two stored bits
+address 24 ordered predictions in $D^2$, repeats allowed. No
+fourth slot. Pay $.600$ reserved, $.002$ per installation including
+selection and fitting, $.020$ per clue and $.001$ to decode.
+
+\sub{Table selection.}
+Every decoder sees $p$. Write $g=\operatorname{sgn}(c_1 c_2)$
+and $h={\bf1}\{\min |c_j|\ge .6\}$. Only the additional index
+varies. At every permitted address the program may set arbitrary
+table contents in advance.
+
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Class & Additional index & Direct table bits\\
+\midrule
+Score & None & 14,256\\
+Gate & $g$ & 28,512\\
+Bit & One common $b:D^2\to\{0,1\}$ & 28,512\\
+Hybrid & One specified $b_p$ (page 3) & 28,512\\
+Flag & $(g,h)$ & 57,024\\
+Pair & $c$ & 513,216\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each table uses $24\cdot2\cdot3=144$ bits. A direct Bit selector
+adds 36 truth values. Logic and offline search have no price in
+the bill. All classes may change how the old pair is fitted.
+
+\next{MECHANISM}{2 \quad Which side of the selector sees the score?}
+Let $d=|100p-50|$. For the exploratory Hybrid control define
+\[
+ b_p(c)=
+ \begin{cases}
+ \operatorname{sgn}(p-.5)&10\le d\le19,\quad h=0,\\
+ g&\text{otherwise}.
+ \end{cases} \tag{1}
+\]
+Flag can always compute this sign. Hybrid has the same table
+capacity as Bit, but the selector has access to $p$. It belongs
+outside the common-bit competition. Even the region where the
+selector reads strength is fixed in advance.
+
+\sub{Two example tables.}
+Keep all 16 interior pairs and the four corners of $D^2$.
+For $T_s$ add the four side points with product $.6s$.
+Sort lexicographically. The third weight of rank $k$ in ascending
+order and bits $j$ address entry $4k+j$, starting at zero.
+The Gate example selects $T_g$ through $d=13$, then follows the
+score's favored sign. The Flag example uses cutoff 9 when weak
+and 19 when strong. Hybrid reproduces it exactly by using
+$T_{b_p(c)}$ through $d=19$, then following the score.
+
+\sub{Why the obvious proof fails.}
+Look at just three scores. The sign of the Flag example's table
+takes four different profiles.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Old pair & $.50$ & $.64$ & $.36$\\
+\midrule
+Positive product, weak & $+$ & $+$ & $-$\\
+Positive product, strong & $+$ & $+$ & $+$\\
+Negative product, weak & $-$ & $+$ & $-$\\
+Negative product, strong & $-$ & $-$ & $-$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A common bit offers at most two such profiles. This rules out
+exact reproduction of these table contents on every input.
+It says little about loss. A different first fit might avoid a costly
+input, a different table might perform better, or the two addresses
+might use identical contents. The result on page 1 allows all
+three responses.
+
+The example stores two shared tables plus one six-bit cutoff for
+Gate or two for Flag, 294 or 300 bits before logic. Hybrid needs
+the same two boundaries as Flag. These counts exclude the fitting
+program and its numerical constants.
+
+\next{REDUCTION}{3 \quad One worst law before choosing a partition}
+For any fixed program $\pi$ its expected bill satisfies
+\[
+ B_\pi(r)=(1-r)B_\pi(0)+rB_\pi(1).
+\]
+Condition on the copying coin. The actions may depend on the
+observations, and the entire program remains fixed on each branch.
+
+\sub{Endpoint lemma.}
+Write $W_X=\inf_{\pi\in X}\sup_r B_\pi(r)$, with the supremum
+after averaging all histories and scores. At independence even
+Pair costs at least $5.047612$ (\prior{197}{3}). A feasible Score
+program costs less than $5.043584$ at half copying
+(\prior{209}{3}). This program is available for \emph{every}
+fixed partition by duplicating its table.
+
+Thus any minimizing sequence at half copying eventually has
+$B_\pi(1/2)<B_\pi(0)$, hence negative slope. Its maximum on
+the interval occurs at $1/2$. The reverse bound follows by
+letting nature choose $1/2$. Therefore $W_X=\inf_{\pi\in X}
+B_\pi(1/2)$, including for each fixed $b$. Independent random
+coins can be conditioned on at this law. Even shared randomness
+only averages deterministic bills and cannot improve the infimum.
+
+\sub{Order of optimization.}
+Let $V_b(p)$ be the infimum at half copying and score $p$ given
+the partition. At a fixed $b$ every other decision can be made
+separately by score. Combining near minimizers on this finite grid
+gives, with brackets denoting the uniform average,
+\[
+ W_{\rm Bit}=\min_b\avg{V_b(p)}
+ \ \ge\ \avg{\min_b V_b(p)}. \tag{2}
+\]
+The right side can implement (1). A strict saving for Hybrid
+therefore proves that the order in (2) matters.
+
+\sub{Related results.}
+\href{https://arxiv.org/pdf/1107.5637\#page=4}{Kurkoski and Yagi,
+Lemma 3}, give an ordered optimum for mutual information on a
+binary-input channel. \href{https://arxiv.org/pdf/1901.01659\#page=4}{He et al.,
+Theorem 2}, give sequential optimality with collinear, ordered
+posterior vectors under their quantization criterion.
+\href{https://www.mdpi.com/1099-4300/26/4/338}{Charpenay, Le Treust
+and Roumy, Theorem 4}, use profiles of function values for
+full-support zero-error coding. Here the distribution of $c$
+depends on the old fit. We impose no likelihood ordering and
+optimize a loss with a return visit.
+
+\next{ASSIGNMENT}{4 \quad Bound the cost of every old fit}
+We use the released assignment inequality (\prior{197}{6},
+\prior{209}{5}). Here is the reduction needed to apply it to
+arbitrary partitions. For prediction $c$ and posterior gain mean
+$m$, define $H(c,m)=\|c\|^2/2-c\cdot m$. Gain squares and noise
+contribute 2 per visit on average. The constant with fees is
+$6.605$ before clues. The old variable cost is $2H$.
+
+Fix $p$ and the first clue choice $q$. Write $a$ for the posterior
+probability of a positive first sign given the old observation $o$.
+For an assigned code $c$, pool both possible old replies to obtain
+$s_c=\E[a\mid p,c]$. The new prior is $(p+s_c)/2$. For any menu
+or family, the best expected continuation cost including the
+optional new clue is concave in this prior, an infimum of affine
+costs. Chords between lower knot costs give valid lower lines
+$\ell_{ckj}(s)$ on their respective segments after composition.
+
+For type $k$, use the released integrable reference price $z(o)$.
+Set $Z_q=6.605+.020q+\E z$ with the lower allowance deducted.
+For each ordered code take the charge
+\[
+ P_{ck}=\max_j \E\pos{z(o)-2H(c,m(o))-\ell_{ckj}(a)} .
+ \tag{3}
+\]
+The positive part is inside the expectation. Select a segment
+containing $s_c$. On the assigned observations the average of its
+affine extension at $a$ equals the value at $s_c$. Dropping
+negative savings and allowing all observations can only increase
+the saving. Summing therefore gives a bill floor
+$Z_q-\sum_c P_{c,k(c)}$. Zero-mass codes cause no problem.
+
+\sub{Menu relaxation.}
+Use the four columns $+,-,s,m$ of \prior{209}{6}. For a full
+20-point core the saving of several points on one side is at most
+the sum of their individual savings. Equal side laws give a mixture
+of four quarter shares for signed $.6$ additions or the relaxed
+smaller level $s$. A missing core uses column $m$ in full,
+with deletion costs on disjoint cells and restored core on side
+regions (\prior{185}{4}). Each component grants the cheaper
+new clue alternative with free table choice after the reply,
+retaining the clue fee. Apply (3) separately to each component
+and weight by the mixture. This relaxation favors the learner.
+
+The coefficients used below are the upper estimates of (3) from
+the corrected study. They pool the old observations across clue
+replies before maximizing over segments. A proposed first fit
+cannot take its clue reply to the new task as a separate input.
+
+\next{CERTIFICATE}{5 \quad Account for identical table contents}
+Under swapping the coordinates and jointly negating them, the old
+law, folded reference price and line lists are invariant. Hence
+within each orbit $j$ the charge per ordered code is constant,
+say $P_{jk}$. Divide the published orbit totals by the orbit size
+$n_j$. The symmetry belongs to (3). The fitted old policy is free
+to break it.
+
+Let $x_j$ count members sent to address 1. Write $A(x)$ for the
+four-vector with entries $\sum_j x_jP_{jk}$, and $M$ for the 15
+quarter mixtures of the first three columns plus the pure missing
+column. The floor conditional on \emph{different contents} is
+\[
+ D_p(x)=\min_{q,\ (\alpha,\beta)\in E}
+ \{Z_q-\alpha\cdot A(x)-\beta\cdot A(n-x)\}, \tag{4}
+\]
+where $A$ depends on $p,q$. Start with $M^2$. Exclude only the
+two cases where both addresses have the same pure signed type.
+
+\sub{Justification.}
+Four side additions of one signed $.6$ type force precisely the
+four corresponding points, one on each side. A repeated entry
+can be padded to 24 distinct entries while including a point
+outside a proposed common winner. Distinct sets can always be
+padded to distinct sets by preserving a difference. The encoder
+knows the address and can relabel messages freely. Thus only two
+of the 256 relaxed pairs need exclusion. If both groups prefer
+the same signed type, one group must give up at least a quarter
+of its advantage over the other full-core types or its whole
+advantage over $m$. Taking the cheapest of these losses evaluates
+(4). Otherwise the separate maxima already suffice.
+
+\sub{Fallback.}
+Let $S_p$ lower bound Score by using one type for both addresses.
+For $X$ equal to Gate, Flag or Hybrid, take a feasible upper
+$U_X(p)$. Identical contents can be copied by Score, hence by
+$X$. Distinct contents cost at least (4). It follows that
+\[
+ V_b(p)-V_X(p)\ \ge\
+ C_{Xp}(x)=\min\big\{\pos{S_p-U_X(p)}, D_p(x)-U_X(p)\big\}.
+ \tag{5}
+\]
+The second term may be negative. In particular, Bit has no
+nesting guarantee against Flag. The unconditional bill floor is
+$L_p(x)=\min\{S_p,D_p(x)\}$.
+
+\next{COMMON PARTITION}{6 \quad A box with two corners removed}
+In fifths, index the orbits by $(a,b)$ for $a=1,3,5$ and
+$b=-a,-a+2,\ldots,a$. Six have size two and six have size four.
+For $p<.50$, flip the second coordinate on both tasks and use
+the prices at $1-p$. This permutes $(a,b)$ to $(a,-b)$.
+Permute the \emph{same} count vector with the codes. The midpoint
+appears once.
+
+\sub{Vertex lemma.}
+The functions $L_p(x)$ and $C_{Xp}(x)$ are minima of affine
+functions of $x$, by (4) and (5). Their averages are concave and
+invariant under complementation $x\mapsto n-x$. A convex
+combination cannot have a lower value than all its constituents.
+Thus the smallest unconditional floor occurs at a corner of
+$\prod_j[0,n_j]$. All corners are attainable counts, giving
+$2^{11}$ representatives. This proves a statement about the
+bound alone. We have not assumed that a best policy respects
+the orbits.
+
+\sub{Isolating Gate.}
+For the product partition and its complement we know more.
+Gate minus Gate is zero. Flag can copy Gate, so use
+$\pos{L_p(g)-U_{\rm Flag}(p)}$ for Gate minus Flag, where
+$g$ now denotes the product partition's counts. Hybrid coincides
+with Gate off the band in (1). On the band
+$L_p(g)>U_{\rm Hybrid}(p)=U_{\rm Flag}(p)$ at all 20 scores.
+The same expression therefore bounds Gate minus Hybrid.
+
+For the other selectors change coordinates to counts $y_j$ of
+disagreement with Gate, replacing $x_j$ by $n_j-x_j$ on its
+negative orbits. Intersect the box with $1\le\sum y_j\le35$.
+At a new vertex only one coordinate can be interior, since two
+could move in opposite directions. The lower cut gives the 12
+unit vectors because every size is at least two. The upper cut
+gives their complements. All are realizable by changing one
+ordered pair. There are $4096-2+24=4118$ vertices or 2,059
+complementary pairs outside Gate. Minimize the average of (5)
+over these, then take the smaller of this result and the separate
+Gate bound. This covers all $2^{36}$ maps.
+
+\next{COMPUTATION}{7 \quad The one-code deviation that limits the proof}
+The aggregate floor is smallest at Gate, uniquely among the
+box corners up to complement. Choosing a partition per score
+instead gives $5.04356438$ to eight decimal places, the released
+Pair floor at this precision. This relaxation would lose the
+comparison. The first conditional test with the published fits
+also fell short, allowing $-0.008593$ millionths against Flag.
+
+\sub{After finer calibration.}
+With the examples on page 9, the smallest conditional bound
+outside Gate occurs at counts \texttt{202400244100}, one extra
+member of orbit $(5,1)$ sent to the negative address. Gate has
+counts \texttt{202400244000}. The following plot gives (5) for
+that deviation against Flag in millionths per score.
+\begin{center}
+\input{chart.tex}
+
+{\small Public score $p$. Teal gives a saving, rust allows a loss.}
+\end{center}
+Positive terms at $.31$--$.40$ and $.60$--$.69$ contribute
+$2.335191$ millionths to the average. The other 79 scores give
+44 zeros and 35 possible losses totaling $1.490680$ millionths
+in the average. The difference exceeds $0.8445$. The Gate case
+gives at least $2.3255$. For Gate as comparator, (5) allows a
+Bit advantage of at most $1.7570$.
+
+At $.70$ in this case, direct subtraction allows a loss of $2.281$
+millionths. Distinct contents cost at least $5.09283595$, above
+the feasible $5.09283267$. For identical contents the fallback
+applies. Thus the plot charges zero there.
+
+The same lower comparison holds for Hybrid. For the upper
+comparison Bit can always use Gate. Against Hybrid the off-band
+Gate costs cancel, leaving at most $3.3376$ from summing the
+Gate upper minus the Hybrid floor on the band and dividing by
+99. Against Flag, subtract its aggregate lower bill from the
+Gate upper for $7.0144$. Nothing here identifies an optimal
+asymmetric partition.
+
+\next{ENCODERS}{8 \quad Feasible bills and numerical limits}
+The exploratory refinement keeps the example tables and the old
+reference lines of \prior{197}{5}. Ask first on $.18$ through
+$.82$ and skip the second clue. Use the old Sign fit through
+$d=13$, then Score. For Flag and Hybrid substitute the Pair fit
+on $10\le d\le19$. Only the encoding resolution changes.
+
+On axes $x=|Y_1+Y_2|/2$, $y=|Y_1-Y_2|/2$ for calibration labels,
+at sign prior $t$ the posterior odds are
+$t e^{2(x^2-y^2)/3}/(1-t)$. At posterior $a$ the folded means
+are $u+v,u-v$ with $u=2ax/3$, $v=2(1-a)y/3$. Restore the signs
+of the axes in $u,v$. Fit one old action per box by its integrated
+two-visit cost plus the reference line. Pool uniform winners,
+otherwise subdivide through $8/16384$ with overflow in the last
+bins. Recompute each induced new prior. Use the released new
+box rule through $8/8192$, one legal prediction per leaf, first
+legal entry outside the square. Ties use the released conventions.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Fixed program & Redraw & Half copy & Full copy\\
+\midrule
+Gate & 5.05175605 & 5.04357181 & 5.03538756\\
+Flag or Hybrid & 5.05175583 & 5.04356897 & 5.03538211\\
+\bottomrule
+\end{tabular}
+\end{center}
+The improved Flag upper still exceeds the common Bit lower
+by $0.3468$ millionths. We establish separation of optima using
+(5). We cannot make that claim for this one fixed Flag program.
+
+\sub{Assumptions and checks.}
+Inherit the knots, tail and numerical assumptions of
+\prior{209}{9}. Allow $10^{-6}$ per lower and $2\,10^{-7}$
+per feasible bill, including omitted tails. Use 144-bit axis
+checks, binary64 and extended sums. The subsequent comparisons
+are exact on decimal receipts. Integration errors remain assumptions.
+
+Enumeration of 254 relaxed allocations for distinct contents per branch and
+vertex agrees. Unpruned old grids at $.64,.96$ reproduce moments
+within $1.7\,10^{-14}$. All 720 new fits agree with signed upper
+estimates. Independent midpoint checks at twelve priors differ
+by less than $6.4\,10^{-8}$ at design and $3.8\,10^{-5}$
+conditionally. These diagnostics do not certify the allowances.
+\end{document}
