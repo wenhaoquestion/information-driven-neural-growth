@@ -1,0 +1,721 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=0.88in,bottom=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{teal}{HTML}{00665A}
+\definecolor{rust}{HTML}{AF4216}
+\definecolor{ink}{HTML}{253949}
+\definecolor{grid}{HTML}{D4DFE5}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={Buying evidence when retention can drift}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{teal} ADAPTIVE GROWTH \quad / \quad THEORY \quad / \quad 30 DECEMBER 2026}
+
+{\sffamily\LARGE\bfseries Buying evidence when retention can drift}
+
+\textbf{Abstract.} A learner sees two probes before deciding
+whether to pay for a record from another device. The probability
+that its calibration source persists into service may differ from
+that on the other device by up to $\delta$. At a fee of $0.01$ and
+$\delta=1/4$, selective purchase reduces maximum regret by
+$3.40285261$ per unit of small risk allowance. Committing to
+purchase before the probes gives $0.82185209$ after reoptimization.
+The respective gains disappear at radii $0.46960376$ and
+$0.37889898$. We characterize the leading coefficients for every
+radius. A joint distribution of the two rates bounds arbitrary
+policies. Its support can require two distinct interior rates at
+which protection binds.
+
+\section{A decision about transfer}
+
+Two observations on the current device may both favor input $X$.
+Whether to install $Z$ too depends on how well calibration predicts
+service. A paid record from an older device can inform this
+decision if persistence transfers between devices.
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/144}{Study 144}
+priced selective purchase under exact transfer. Here the learner
+knows only a bound on the difference between the two retention
+rates. How far can they drift before paying stops helping?
+
+Let $W_{\pi,\delta}(r)$ be the worst expected bill above the
+realized-source oracle for policy $\pi$ at current retention $r$.
+Maximize over the population and historical rate \emph{after}
+averaging over probes, selection, fees, records, private coins and
+service. Use the separately maximized unaided bill $W_0$ of
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/107}{study 107}
+and known-rate late value $V$ of
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/81}{study 81}.
+For either timing class set
+\[
+ c_0=\max_r(W_0-V),\qquad
+ \Delta_\delta(\varepsilon)=c_0-
+ \inf_{\pi:\ W_{\pi,\delta}\le W_0+\varepsilon}\max_r(W_{\pi,\delta}-V).
+\]
+Protection holds at every $r\in[0,1]$. The table shows the right
+slopes at zero with $\delta$ held fixed. All displayed decimals in
+the paper are rounded unless specified as bounds.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Drift $\delta$ & 0 & $1/8$ & $1/4$ & $2/5$ & 1\\ \midrule
+Selective & 15.39331 & 8.67819 & 3.40285 & 0.61019 & 0\\
+Advance   & 3.12422 & 1.92913 & 0.82185 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Selection wins strictly whenever its slope is positive. At
+$\delta=2/5$ even removing the allowance constraint cannot make
+advance purchase improve maximum regret. At $\delta=1/4$ selection
+still beats advance purchase under \emph{perfect} transfer.
+
+\newpage
+\section{What can be observed and changed?}
+
+Nature fixes $p\in\{5/8,7/8\}$, $q\in[0,1]$ with $|q-p|\le1/4$,
+current retention $r$ and historical retention $h$ in $[0,1]$ with
+$|r-h|\le\delta$ before any policy coins. All four are hidden.
+Devices are independent given these parameters. Each draws
+calibration source $C=+1$ with probability $q$, else $-1$.
+Its service source $S$ keeps $C$ at the device's retention rate,
+otherwise redrawing once independently from $q$. A triple uses
+fresh independent fair signs $X,Z$. Source $+1$ copies $X$ and
+$-1$ copies $Z$. Flip the copy independently with probability
+$1/8$ to produce $Y$. Only triples and roles are observed.
+
+Two ordered current probes share $C$ and use all eight recruitment
+units. Once, pay $f=1/100$ for a calibration and a service triple
+from the historical device, or decline without observing it.
+Decide before the probes (advance) or after them (selective).
+After seeing all purchased evidence, freely fit and randomize.
+Before service signs, choose one input or install both for $1/2$.
+Second reads cost $1/32$ each. Charge actual squared loss on 64
+requests sharing the current $S$, with no outcome feedback.
+First reads, fitting, storage and computation are free. The oracle
+knows $S$, uses one input and pays $64(1-9/16)=28$.
+
+\textbf{Service.} At conditional source mean $y$, the least-squares
+single fits are $3(1+y)X/8$ and $3(1-y)Z/8$. Use their sum for
+both. Relative to predicting zero, the best single and both save
+\[
+ K(y)=9(1+|y|)^2,\quad F(y)=18(1+y^2)-5/2,\quad
+ K(y)-F(y)=d(|y|)=5/2-9(1-|y|)^2 .
+\]
+Signs convey no source information. By symmetry the value of the
+second read is independent of the first sign. Installing and
+skipping costs $1/2$ more than using a single directly. Thus
+optional reads cannot improve the best late action. This reasoning
+also holds with the specified frozen predictors. Break single ties
+fairly and decline other ties except for explicit mixtures.
+
+\textbf{Probes.} Vote zero if $X=Z$, otherwise $+1$ or $-1$
+according as $Y$ matches $X$ or $Z$. Conditional on $C=+1$, the
+probabilities of $+1,-1,0$ are $(7,1,8)/16$. Swap the first two for
+$C=-1$. The raw likelihood ratio for vote sum $b$ is $7^b$.
+At the feasible fair mix $(p,q)=(5/8,1/2)$ the conditional means
+of $C,S$ are $M=(7^b-1)/(7^b+1)$ and $rM$. Multiplication gives
+the same magnitude masses for either $C$.
+\[
+\begin{array}{lccc}
+\toprule
+ & \text{Zero sum}&\text{One nonzero vote}&\text{Two like nonzero votes}\\
+\midrule
+ j=|M|&0&n=3/4&m=24/25\\
+ P_j&39/128&1/2&P=25/128\\
+\bottomrule
+\end{array}
+\]
+The current probes carry no retention information. They determine
+where learning about retention can affect the service decision.
+
+\newpage
+\section{Reducing the two-device bill}
+
+Put $a=2q-1$, $x=r+(1-r)a^2$ and $y=h+(1-h)a^2$. In particular
+$x\ge r$ and $|y-x|\le\delta$. Let $\mu(o)$ be the fair probability
+of ordered current pair $o$. Summing over the two sources gives
+\[
+ \Pr(o)=\mu(o)(1+aM),\qquad \E[S1_o]=\mu(o)(a+xM).
+\]
+For example, $\E[S\mid C]=rC+(1-r)a$. With working retention
+$u>0$, fit at source mean $uM$. On branch $K$ or $F$, expansion
+of squared loss gives the branch's tangent at $uM$ evaluated at
+$S$, averaging single ties. The intercept is even and slope odd.
+Adding orientations within magnitude $j$ cancels the terms in $a$.
+Thus savings above $F(0)=31/2$ when using the favored single
+with probability $w$ are
+\[
+ J_j(u,w;x)=18j^2u^2+w d(ju)
+ +(x-u)\{36j^2u+18wj(1-ju)\}.
+\]
+
+\textbf{Comparators.} Fitting at $u=r$ and choosing the better
+branch at the fair mix attains the fair lower bound since savings
+increase weakly in $x$. At zero use both with zero source mean.
+Consequently
+\begin{align*}
+ V(r)&=41/2-g(r),\quad g(r)=Ar^2+P\pos{d(mr)}+\tfrac12\pos{d(nr)},\\
+ A&=18(Pm^2+n^2/2)=3321/400,\qquad D=g(1)=62443/6400 .
+\end{align*}
+Also $g$ is increasing and $g(r)-Ar^2/2$ is convex. Indeed
+subtracting $9j^2 r^2$ from both branches at magnitude $j$ leaves
+convex quadratics before maximization.
+
+The unaided rule uses working retention $\lambda$ and installs
+both except for declining with probability $w_0$ at $m$, where
+\[
+ \lambda=(1-\sqrt{10}/6)/m,\quad T=18m(1-m\lambda),\quad
+ w_0=(D-2A\lambda)/(PT).
+\]
+Here $\lambda\simeq0.49266013$, $w_0\simeq0.88605464$ and
+$d(m\lambda)=0$. Summing the three lines $J_j$ yields $Dx-c_0$
+with $c_0=D\lambda-g(\lambda)$. Thus $W_0(r)=41/2+c_0-Dr$,
+maximum regret occurs at both endpoints, and $W_0(\lambda)=V(\lambda)$.
+
+\textbf{Zero allowance.} At fair contact $r=\lambda$ the unpaid
+rule is optimal after every probe pair, even given the parameters.
+Another device cannot help at a fixed known law. Hence the fair
+purchase probability times $f$ cannot exceed $\varepsilon$.
+Full support forbids any purchase at zero. With no purchase,
+an endpoint prior of mean $\lambda$ makes the baseline optimal
+since each fixed action has affine risk in $r$. Improving both
+endpoints is impossible, so $\Delta_\delta(0)=0$ for every radius.
+
+\newpage
+\section{Pricing the link under a joint test law}
+
+Use a distribution on admissible $(r,h)$ at the fair mix with
+$\E r=\lambda$, $\E h=\alpha$ and $\operatorname{Cov}(r,h)=v>0$.
+The probes never update this law. Let $i$ be the product of
+historical votes and $\kappa=9/16$. At any population,
+\[
+ L_0(y)=3/4,\qquad L_i(y)=(1+i\kappa y)/8\quad (i=\pm1).
+\]
+Indeed both are nonzero with probability $1/4$, then their expected
+product is $\kappa y$. At the fair mix the other raw details add
+no information about retention. A zero vote has source-independent
+likelihood and each specified nonzero vote pair has probability
+$(1+i\kappa h)/16$. The remaining sign orientations have constant
+conditional probabilities. On purchase the posterior retention mean is
+\[
+ u_i=\frac{\E[rL_i(h)]}{L_i(\alpha)}
+     =\lambda+\frac{i\kappa v}{1+i\kappa\alpha}.
+\]
+The current service mean becomes $u_iM$. Without purchase the
+unaided action is conditionally Bayes optimal for every raw pair.
+
+Use $v\le0.15$ below. Then $0.29<u_-<\lambda=u_0<u_+<0.58<m\lambda/n$.
+Only magnitude $m$ switches. Install both on negative product,
+use the favored single on positive product and choose either at
+zero. Elsewhere install both. With unrestricted fitting, the net
+value conditional on a raw pair of magnitude $j$ is
+\[
+ I_j=G_jv+N_j(\alpha)v^2-f,\qquad
+ N_j(\alpha)=\frac{\kappa^2}{8}
+ \left(\frac{a_j^-}{1-\kappa\alpha}+\frac{a_j^+}{1+\kappa\alpha}\right).
+\]
+The coefficients $(G_j,a_j^-,a_j^+)$ are
+\[
+ (0,0,0),\qquad (0,18n^2,18n^2),\qquad
+ (\kappa T/8,18m^2,9m^2)
+\]
+in increasing order of $j$. The both-input quadratic contributes
+its average increment since $\E u_i=\lambda$. Only at $m$ does
+the positive shift add $T(u_+-\lambda)-9m^2(u_+-\lambda)^2$.
+
+\textbf{A bound for all histories.} Give the current endpoints
+combined mass $s$ under the test law. Let $\tau_j$ be the joint
+fair probability of purchase and magnitude $j$. For a feasible
+policy with maximum regret reduction $R$,
+\begin{equation}
+ s R-(1-s)\varepsilon\ \le\ \sum_j\tau_j I_j .
+ \label{eq:dual}
+\end{equation}
+The left side bounds average gain from below since both unaided
+endpoints attain maximum regret at the fair mix and protection
+holds elsewhere. The right side follows by conditioning on each
+raw pair before selection. A decision coin carries no additional
+information given that pair. Advance purchase imposes
+$\tau_j=P_j\sum_k\tau_k$.
+
+\newpage
+\section{When even unlimited allowance cannot help}
+
+For selection use the coefficients of the most valuable magnitude.
+For advance purchase average coefficients with weights $P_j$.
+Write $(G,a^-,a^+)$ for the resulting triple and $N$ for its
+quadratic coefficient. The unrestricted selective winner is always
+$m$ for positive $v$ in the range used, since $G_m>0$ and
+$N_m>N_n$. The comparison follows by pairing the larger inverse
+denominator with the larger coefficient.
+
+\textbf{Matched controls.} Use the following modifications for
+both timings, keeping the same offer, prices and probe information.
+\begin{itemize}
+\item \emph{Frozen fits.} Use working retention $\lambda$ for each
+choice, optimizing installation. The preferred single stays preferred
+since the difference between the two single savings at true mean
+$u_i M$ is $36u_i M$. Its advantage over both is
+$d(j\lambda)+18j(1-j\lambda)(u_i-\lambda)$, negative for $0,n$
+throughout the stated range. At $m$ it changes sign at $\lambda$.
+Thus retain $G_j$ and set both quadratic coefficients to zero.
+\item \emph{Two published installation rules.} Use the baseline
+installation unpaid. When paid use the switches in Section 4
+and on neutral records at $m$ decline installation with probability
+$z_p=(w_0-L_+(\lambda))/(3/4)$ from
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/117}{study 117}.
+This achieves the unrestricted conditional prices at the Bayes fits.
+\item \emph{Same installation.} Keep baseline installation even after
+payment. Set $\omega_m=w_0$, $\omega_n=\omega_0=0$.
+The quadratic $18j^2u^2+\omega_jd(ju)$ gives
+$G_j=0$ and $a_j^-=a_j^+=C_j=9j^2(2-\omega_j)$.
+Now $C_n=10.125>C_m\simeq9.24$. Selection favors $n$.
+\end{itemize}
+Both installation controls fix the favored single and use both
+inputs whenever installed. They allow refitting on both branches.
+
+\textbf{Endpoint test.} The covariance required to cover the fee is
+\[
+ v(\alpha)=\frac{2f}{G+\sqrt{G^2+4fN(\alpha)}}.
+\]
+In every class $0<v(\alpha)<0.15$ for $0\le\alpha\le1$.
+Indeed positive $G$ is at least $P\kappa T/8>0.125$, and when
+$G=0$ we have $N(\alpha)\ge N(0)>0.53$. Consider the endpoint
+law with masses $1-\lambda,\lambda$ at $(0,\delta),(1,1-\delta)$.
+For $0\le\delta\le1/2$ it has moments
+\[
+ \alpha_e=\lambda+\delta(1-2\lambda),\qquad
+ v_e=\lambda(1-\lambda)(1-2\delta).
+\]
+Define the critical radius $\delta_0$ by $v_e=v(\alpha_e)$.
+
+\newpage
+\section{Finding a joint law that prices protection}
+
+The endpoint equation has one root in $(0,1/2)$. Its left side
+falls from above $0.24$ to zero. For $N>0$,
+$0\le N'/N\le\kappa/(1-\kappa)=9/7$, so differentiating the
+fee equation gives $|v'|\le9v/14$. For $N=0$, $v'=0$.
+Since $1-2\lambda<0.015$, the right side falls more slowly.
+At the root, \eqref{eq:dual} with $s=1$ implies $R\le0$ regardless
+of allowance. This law stays admissible at every larger radius.
+Declining throughout attains zero reduction, including for unrelated
+retention at $\delta=1$.
+
+Now fix $0\le\delta<\delta_0$. We seek an interior protection
+constraint to accompany the regret endpoints. For a trial
+$\alpha\in[0,1]$, put $v=v(\alpha)$ and define
+\[
+ B=G+2N(\alpha)v,\quad c=\lambda-\frac{N'(\alpha)v^2}{B},\quad
+ t_0=v+(\lambda-c)\alpha .
+\]
+The desired moment is $\E[(r-c)h]=t_0$. Here
+$0.39<c\le\lambda<1/2$ by the derivative bound.
+
+\textbf{Why this moment?} Consider buying on the winning magnitude
+only, or on the entire population in advance. Work conditional on
+that group, using the published paid coin $z_p$ when applicable.
+Use the Bayes fits $u_i$ or $\lambda$ for frozen fits.
+Let $Q(x,y)$ be the resulting paid gain over the baseline, including
+the fee. Compute it by averaging
+\[
+ \sum_i L_i(y)J_j(u_i,\gamma_{ji};x)-J_j(\lambda,\omega_j;x)-f
+\]
+over the group, with $\gamma_{ji}$ the corresponding single
+probability and the indicated substitution for frozen fits.
+Then
+\begin{equation}
+ Q(x,y)=B(x-c)y+Jx+K_0
+ \label{eq:bill}
+\end{equation}
+for constants $J,K_0$. To see this, let $D_\pm=u_\pm-\lambda$.
+The $y$ derivative is $\kappa/8$ times the difference of the two
+extreme fitted savings. Expanding their tangents at $\lambda$ gives
+\[
+ G(x-\lambda)+\frac{\kappa}{8}
+ \left[2(a^+D_+-a^-D_-)(x-\lambda)+a^-D_-^2-a^+D_+^2\right].
+\]
+This equals $B(x-\lambda)+N'v^2=B(x-c)$, also for frozen fits.
+Thus the most adverse history changes sides at $c$. For any
+matching law the prior mean of $Q$ is zero by the fee equation.
+We can adjust its slope in $x$ by adding $b(x-\lambda)$ without
+changing that mean. Section 8 implements this adjustment.
+
+\newpage
+\section{One or two interior contacts}
+
+Here $Y,Z$ label rates. For $0\le x\le1$ define
+\[
+ \phi(x)=(x-c)x-\delta|x-c|,\quad
+ Y=c+\delta/2,\quad Z=1/2+\delta c .
+\]
+For $|y-x|\le\delta$, $(x-c)y\ge\phi(x)$. The convex envelope
+$F_c$ of $\phi$ replaces the segment from $c-\delta/2$ to $Y$
+by $c(x-c)-\delta^2/4$. Indeed the two quadratics have a common
+tangent there. We have $Y<Z$ and $\lambda<Z$.
+
+Allocate total mass $s$ to current endpoints while preserving mean
+$\lambda$. For $s<1$ let
+\[
+ u=\min\{\lambda/(1-s),Z\},\qquad p_1=\lambda-(1-s)u,\quad p_0=s-p_1 .
+\]
+These endpoint masses are nonnegative. Use the following pairs $(r,h)$.
+\begin{itemize}
+\item At endpoints use $(0,\delta)$ and $(1,1-\delta)$.
+\item Give mass $1-s$ mean $u$. For $u\ge Y$ use $(u,u-\delta)$. Otherwise mix
+$(c-\delta/2,Y)$ and $(Y,c-\delta/2)$ to attain $u$.
+\end{itemize}
+All coordinates are feasible. In the first interior case
+$u\ge Y>\delta$ since $c>\delta/2$. At $s=1$ use just the endpoints.
+
+This minimizes the moment at that endpoint mass. For any interior
+mean $u'$ the lower bound is
+\[
+ (\lambda-(1-s)u')\{\phi(1)-\phi(0)\}
+       +s\phi(0)+(1-s)F_c(u').
+\]
+The endpoint difference is $F_c'(Z)$. Convexity therefore favors
+$Z$, limited above by $\lambda/(1-s)$. The construction attains
+the bound. Call its value $m_c(s)$. It is continuous and strictly
+increasing. Before $u$ reaches $Z$ its derivative is
+$\phi(0)-F_c(u)+uF_c'(u)>0$ by strict separation of the tangent
+from $F_c(0)$, and after that the derivative stays at its value at $Z$.
+
+At zero mass $m_c(0)\le\phi(\lambda)\le(\lambda-c)\lambda<t_0$
+since $\lambda-c\le9v/14$. Solve $m_c(s)=t_0$, taking $s=1$
+if $t_0\ge m_c(1)$. The resulting mean historical rate is a
+continuous map of the trial $\alpha$ into $[0,1]$. At the joins,
+the weights of vanishing atoms go to zero. Strict increase ensures
+continuity of the capped inverse. A fixed point exists by the
+intermediate value theorem. There $s=1$ would require
+$\alpha=\alpha_e$ and $v(\alpha_e)\ge v_e$, impossible below
+$\delta_0$. Hence $0<s<1$ and the constructed law has exactly
+the required covariance and means.
+
+\newpage
+\section{The sharp slope and the purchase rule}
+
+\begin{theorem}
+For each class of Section 5 the leading reduction is
+\[
+ \lim_{\varepsilon\downarrow0}\frac{\Delta_\delta(\varepsilon)}{\varepsilon}
+ =\begin{cases}
+ (1-s)/s & \delta<\delta_0,\\
+ 0 & \delta\ge\delta_0 ,
+ \end{cases}
+\]
+using any fixed point from Section 7. With unrestricted installation the
+initial line is exact for sufficiently small positive allowances.
+At or above the cutoff the reduction is zero at every allowance.
+\end{theorem}
+
+\begin{proof}
+The cutoff proof is in Section 6. Below it the law from Section 7
+makes the best paid value zero, conditional on the winning magnitude
+for selection or in aggregate for advance purchase. Thus
+\eqref{eq:dual} proves the upper bound.
+
+Set $X_*=\max(u,Y)$ and $b=B(c+\delta-2X_*)-J$. For the adjusted
+gain $Q^*=Q+b(x-\lambda)$ a lower envelope is
+\[
+ q_*(x)=B\{\phi(x)+(c+\delta-2X_*)x\}+K_0-b\lambda.
+\]
+Its minimum is at $X_*$. Indeed the right quadratic has vertex
+$X_*$ and the left one $X_*-\delta$. The left vertex value minus
+the right one is $2B\delta(X_*-Y)\ge0$. The endpoint difference
+$q_*(1)-q_*(0)=2B(Z-X_*)$ is nonnegative and vanishes whenever
+$p_1>0$. Our test law attains the envelope at every atom, with
+minimum gain on its interior atoms. The prior mean remains zero.
+Writing $E=q_*(0)$, $-M_*=q_*(X_*)$, we obtain
+\[
+ W=B(X_*^2-2\delta c)>0,\qquad E=(1-s)W,\qquad M_*=sW .
+\]
+Here $W$ denotes just the spread between the two values. Positivity
+uses $Y^2-2\delta c=(c-\delta/2)^2$.
+
+Buy with probability $t$ within the winning group of mass $P_g$
+($P$, $1/2$, or $1$ for advance), never outside. Use the paid
+actions of Section 6. With unrestricted installation, on unpaid episodes
+at $m$ change the single probability from $w_0$ to
+\[
+ w_0+\frac{tb}{(1-t)T_g},\qquad T_g=T\ \text{for selection},\quad
+ T_g=PT\ \text{in advance}.
+\]
+This stays interior for small $t$. By $J_m$ the overall gain is
+exactly $P_gtQ^*$. Choose $t=\varepsilon/(P_g M_*)$.
+
+\newpage
+At any population the baseline costs $D(x-r)$ less than $W_0(r)$,
+so the surcharge is bounded by $P_gtM_*$. Actual regret is at most
+\[
+ c_0+g(x)-Dx-P_gt q_*(x),
+\]
+using $g(r)\le g(x)$. This is convex for small $t$ since
+$2P_gt B<A$, the absolute-value term enters with positive sign,
+and $g(x)-Ax^2/2$ is convex. The maximum is at zero or one.
+Fair $(r,h)=(0,\delta)$ attains regret $c_0-P_gtE$. Fair
+$(X_*,X_*-\delta)$ attains the surcharge bound. This proves exact
+linearity for unrestricted installation, including frozen fits.
+
+For either fixed installation control, keep all actions and adjust
+only the unpaid working retention inside the group from $\lambda$
+to $\lambda+\eta$. Let $C_g$ be the group average of $C_j$ of
+Section 5. The unpaid gain conditional on this group is
+$2C_g\eta(x-\lambda)-C_g\eta^2$. Put
+\[
+ \eta=\frac{tb}{2C_g(1-t)},\qquad
+ k_t=\frac{b^2t^2}{4C_g(1-t)} .
+\]
+The group gain now equals $tQ^*-k_t$ and the fit stays in $(0,1)$
+for small $t$. The same extrema give
+$\varepsilon=P_g(tM_*+k_t)$ and $R=P_g(tE-k_t)$.
+The first increases continuously from zero. Inverting proves
+the claimed slope with a loss of order at most $\varepsilon^2$
+from the upper line. This also shows that fixed point choices
+cannot change the answer.
+\end{proof}
+
+\textbf{Strict timing advantage.} Use the selective law below
+its cutoff. The conditional prices are zero on the winning
+magnitude and strictly negative elsewhere. Thus exact attainment
+requires buying only on that magnitude. Even attaining the slope
+forces the fair mass of off-pattern purchases to be
+$o(\varepsilon)$ by \eqref{eq:dual}. An advance buyer has strictly
+negative average price. Mix in a sufficiently small positive
+weight on the endpoint law of Section 5. The mean stays $\lambda$
+and the advance price remains negative by continuity. This raises
+$s$, strictly reducing the advance upper slope. The argument
+works separately for each matched control. Above or at the selective
+cutoff both timings attain zero by declining.
+
+\textbf{Why the two published rules only tie to first order at
+$\delta=1/4$.} For both timings $p_0,p_1>0$ and $b\ne0$ (Section 11).
+Equality in the bound would require equal endpoint gains and
+Bayes predictions on all used histories by strict squared loss.
+Unpaid gains then vanish. Paid gains have endpoint difference
+$-b$ at the adverse endpoints, common across like-vote orientations
+for selection, or averaged over probes in advance. Positive
+take-up cannot equalize them. The optimum exists since one can
+clip predictions to $[-1,1]$ and mix over the compact set of pure
+plans on a finite observation tree. The constraints are closed
+and risk is continuous uniformly in the parameters.
+
+\newpage
+\section{How often must a learner buy?}
+
+The test law also bounds the length of the initial line. Fix a
+class and radius below its cutoff, with the solution $s$ above.
+Write $\tau$ for fair purchase mass on the winning group, counting
+the full population for advance purchase.
+
+\begin{lemma}
+Exact equality on the upper line requires
+$\tau=\varepsilon/M_*$. Along any sequence attaining the slope,
+$\tau/\varepsilon\to1/M_*$.
+\end{lemma}
+\begin{proof}
+Vary endpoint mass to $s+z$ in Section 7 with $c$ held fixed.
+Keep $\E r=\lambda$ and let the resulting historical mean and
+covariance be $\alpha_z,v_z$. The weights and coordinates are
+locally Lipschitz in $z$, including at the joins. At $\delta=0$
+the split case is absent. The winning group's net conditional
+price $I(z)=Gv_z+N(\alpha_z)v_z^2-f$ satisfies
+\begin{align*}
+ I(z)&=B\{v_z-v+(\lambda-c)(\alpha_z-\alpha)\}+o(|z|)\\
+     &=B\{m_c(s+z)-m_c(s)\}+o(|z|)=Wz+o(|z|).
+\end{align*}
+The first equality uses $N'v^2=B(\lambda-c)$. For the last,
+the tangent formula in Section 7 gives
+$m_c'(s)=X_*^2-2\delta c$, also on the common tangent since
+$(c-\delta/2)^2=Y^2-2\delta c$. The inactive selective prices
+stay negative. With $\xi=(1-s)\varepsilon/s-R\ge0$, the bound
+at this perturbed law implies
+\[
+ z(R+\varepsilon)-s\xi\le\tau I(z).
+\]
+For exact equality put $\xi=0$ and divide from both sides of zero
+to get $R+\varepsilon=\tau W$. For leading equality divide by
+$z\varepsilon$ for fixed $z$ of either sign. As $\varepsilon\to0$,
+$\xi/\varepsilon\to0$. Letting $z\to0$ squeezes the ratio to
+$1/(sW)$.
+\end{proof}
+
+\textbf{An exact finite interval.} Under unrestricted installation
+a simpler implementation can use the entire baseline on unpaid
+episodes. On paid episodes replace only the neutral coin $z_p$ at
+$m$ by $z_p+4b/(3T_g)$. The probability of a neutral record
+is $3/4$, so the change in the group's paid gain is exactly
+$b(x-\lambda)$. Whenever this coin lies in $[0,1]$ and $2P_gB<A$,
+the proof works through $t=1$. The line must end there since
+$\tau\le P_g$. At $\delta=1/4$ with unrestricted fits the coins
+are $0.96936810$ (selective) and $0.97219932$ (advance).
+The respective last allowances on the line are $P_g M_*$ equal
+to $0.00424403$ and $0.01592561$ to eight places.
+
+\newpage
+\section{How much drift is affordable?}
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Slope at $\delta=1/4$} &
+   \multicolumn{2}{c}{Critical radius}\\
+ & Selective & Advance & Selective & Advance\\ \midrule
+Unrestricted & 3.402853 & 0.821852 & 0.469604 & 0.378899\\
+Frozen fits & 3.349603 & 0.464170 & 0.468761 & 0.340056\\
+Two published rules & 3.402853 & 0.821852 & 0.469604 & 0.378899\\
+Same unaided rule & 0.138412 & 0 & 0.285378 & 0.239364\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $\delta=1/4$ the unrestricted selective rule can afford a
+purchase on about $2.3563\%$ of like-vote histories for
+$\varepsilon=0.0001$. On purchase its working retentions for
+negative, neutral and positive historical products are about
+$0.48199410,\lambda,0.49981143$. Use Section 8's adjusted unpaid
+installation coin. Advance purchase instead uses about $0.6279\%$
+of all episodes, with working retentions $0.44808880,\lambda,0.52048888$
+on purchase. The allowance buys larger changes on that paid branch,
+but many of the episodes have little use for them.
+
+\begin{center}
+\input{plot.tex}
+\end{center}
+{\small\textbf{Figure 1.} Left, unrestricted slopes sampled every
+$0.005$ up to the marked cutoffs, with linear interpolation. Both
+stay zero thereafter. Right, selective protection slack per unit
+of overall purchase probability at the fair mix, in thousandths.
+Dots mark binding rates. The horizontal axes differ.}
+
+At $\delta=1/8$ the rates near $0.42999$ and $0.55499$ bind
+together. They exchange current and historical roles in the test
+law. Only the zero endpoint carries regret weight. At $\delta=1/4$
+both endpoints carry weight and the single binding interior rate
+is about $0.62313$. Enforcing only the no-drift contact at one
+half misses this change. The probes reveal which branch can switch,
+even when they say nothing about how far the two laws have drifted.
+
+\newpage
+\section{Numerical certificates and challenges}
+
+\textbf{Enclosures.} The solver uses integer intervals scaled by
+$10^{48}$ with outward rounding, including integer square roots and
+91 bisections per sign bracket. For fixed $c$ and interior mean
+$u=\lambda/(1-s)\le Z$, the equations in Section 7 reduce to
+\[
+ m_c(s)=\begin{cases}
+ (\lambda-\delta)c-(1-s)(c-\delta/2)^2 & u\le Y,\\
+ -\delta c+\lambda(u-c-\delta+2\delta c/u)& u\ge Y.
+ \end{cases}
+\]
+The second branch uses the larger quadratic root since
+$Y^2>2\delta c$. Once $u$ is capped at $Z$,
+$m_c(s)=m_c(1)-(1-s)(1-Z)^2$. These expressions give the
+weight and induced historical mean for each trial $\alpha$.
+The latter is $\lambda-\delta+2\delta(p_0+p_L)$, where $p_L$
+is the mass at the left interior contact in the split case,
+zero otherwise. Sign brackets require only continuity. The
+program stops if a required sign is unresolved.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Unrestricted at $\delta=1/4$ & Selective & Advance\\ \midrule
+Historical mean $\alpha$ & 0.35069224 & 0.41111265\\
+Covariance $v$ & 0.01522133 & 0.06091408\\
+Endpoint mass $s$ & 0.22712548 & 0.54889198\\
+Mass $p_1$ & 0.01106126 & 0.21198695\\
+Right contact $X_*$ & 0.62312685 & 0.62218619\\
+Adjustment $b$ & 0.00557010 & 0.00486500\\
+Budget per purchase $M_*$ & 0.02172942 & 0.01592561\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Raw reconstruction.} Separate code loads the released
+ordered-sign likelihood and conditional loss routines. It checks
+the two sides of each of six cutoff brackets by pricing the
+endpoint law on all 64 historical pairs and 64 current pairs.
+It recovers the shared-rate comparisons of
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/129}{study 129}
+and study 144. Across 36 cases the 25 positive cases include
+21 using both endpoints, one with only endpoint zero and one
+interior contact, and three with split contacts. Reconstructed
+values agree within $10^{-12}$. The solver's reported slope
+enclosures have width at most $2\cdot10^{-17}$.
+
+The bill check uses rounded fits and recalculates the correction
+and budget in exact arithmetic. At conditional take-up $1/1000$
+it checks eight populations, drift endpoints and shared rates,
+both informed switches and active rates with neighbors. Adding
+$10^{-8}$ to corrected take-up breaks the tight budget. At
+$(r,h)=(1/2,1/4)$ the rounded no-drift selective policy also
+overspends its old allowance. The alternative neutral coin passes
+at full group take-up for every active case with unrestricted
+installation in the table of computations. The continuum claim
+rests on the envelope proof.
+
+\newpage
+\section{Related results and limits}
+
+\textbf{External validity.}
+\href{https://stoye.economics.cornell.edu/docs/CeMMAP-Stoye.pdf#page=19}{Stoye,
+\emph{Minimax Regret Treatment Choice with Covariates or with
+Limited Validity of Experiments}, Proposition 7 and Corollary 8
+(April 2011 version)}, gives finite-sample minimax rules under
+bounds relating experimental and target treatment effects. In
+the binomial experiment, changing those bounds can call for
+mixing rules using different sample sizes. The result already
+shows that transferring less evidence can be optimal under
+limited validity. Here the experiment itself is optional and
+costly, current probes precede the offer, and an entire baseline
+risk curve must be protected. This produces distinct cutoffs
+for the two purchase times even at a common fee.
+
+\textbf{Combining evidence across populations.}
+\href{https://arxiv.org/pdf/2108.06473#page=15}{Ishihara and
+Kitagawa, \emph{Evidence Aggregation for Treatment Choice},
+Theorem 1, equation (11)}, reduce maximum regret in a linear
+class to a function of the worst bias and standard deviation of
+a weighted estimator. They optimize the weights over that class.
+Our observation is a discrete record with a hidden source and
+an uncertain within-device link. The coefficients in Section 4
+arise from the conditional value of changing the service action.
+The bound covers nonlinear randomized decisions on all raw pairs.
+
+\textbf{Biased historical data.}
+\href{https://arxiv.org/pdf/2405.02594#page=14}{Cheung and Lyu,
+\emph{Online Bandits with (Biased) Offline Data}, Theorem 2,
+equations (10)--(12) and Section 4.2}, quantify savings in an
+instance-dependent regret bound for MIN-UCB using a valid bound
+on offline bias. Their comparison separates arms by whether the
+discrepancy falls below a reward gap. A vanishing saving term in
+an upper bound by itself would leave open whether a different
+policy could help. In our game the adverse endpoint law proves
+a zero gain against all policies in the specified class. No
+online reward feedback is available.
+
+\textbf{Interpretation.} The installation tie explains the robust
+return from two like votes. If the record can only improve fits
+under the same unaided installation rule, one nonzero vote wins
+instead, and even that advantage disappears at a much smaller
+radius. A bound on distribution change acquires decision value
+through the actions that remain feasible. The test law and latent
+rates never enter the learner as observations.
+
+These conclusions use the shared population, known sign noise,
+specified service tariff and uniform expected protection after
+selection. The local slopes do not determine the full curve at
+larger allowances below the cutoffs. The model provides no estimate
+of drift, performance in trained networks or field reliability.
+\end{document}
