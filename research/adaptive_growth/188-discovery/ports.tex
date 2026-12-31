@@ -1,0 +1,485 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.85in,bottom=.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{rust}{HTML}{994320}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={Two longer ports suffice},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{sea}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\w}[1]{\texttt{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/ef42da8a78ba18c261ada223a4d69506d3b6943f/research/adaptive_growth/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.045}
+\raggedbottom
+\begin{document}
+{\small\color{sea}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 188}}
+\begin{flushleft}
+{\LARGE\bfseries\color{ink}Two longer ports suffice}\\[6pt]
+{\large How a fixed cycle can match an optimized rewiring policy}
+\end{flushleft}
+
+Suppose two receivers can occasionally accept a third bit. We can
+use each privilege on just one scheduled transmission. It will cost
+less to send exactly the same information, because the longer words
+let us shorten a more frequent one. This small change eliminates
+a strict advantage of changing connections in a six-site model.
+
+\sub{Result}
+Let $\Delta_k$ be the minimum fixed bill less the minimum editable
+bill in Section 1. Each class chooses $k$ receivers before learning
+which connections are likely to matter. Let $k_*$ be the least
+$k$ for which the two optima agree. Then
+\[
+ \boxed{1\le k_*\le2,\qquad
+ 0\le\Delta_1\le
+ \frac{13765165712996133}{280667878482300108800}<0.00005,
+ \qquad \Delta_k=0\quad (k\ge2).}
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=1.65cm,y=1cm,font=\small]
+\foreach \x in {0,...,5}{
+\node[draw=ink,circle,minimum size=.61cm,inner sep=0pt] at (\x,0) {\x};}
+\foreach \x in {0,...,4}{
+\draw[->,ink] (\x+.21,0)--(\x+.79,0);}
+\draw[->,ink,rounded corners] (5.22,0)--(5.6,0)--(5.6,-.8)--(-.6,-.8)--(-.6,0)--(-.22,0);
+\foreach \x in {0,2,4}
+ \node[sea] at (\x,.65) {first};
+\foreach \x in {1,3,5}
+ \node[rust] at (\x,.65) {second};
+\end{tikzpicture}
+
+{\small At request one each site receives a complete odd-origin
+report in the indicated round. Any two receivers can recode their copies.}
+\end{center}
+
+\sub{Why one remains open}
+With a single upgraded even receiver, retention beats every actual
+edit on every log for a competitive start. An odd receiver is a
+different design. Its best tested retention bill misses the decisive
+switch by $.000224203$ rounded. Strict edit value would also require
+an odd placement to outperform an even one on the logs with two
+positive readings. Section 5 quantifies that requirement.
+
+The proof uses the earlier two-bit exclusion \cite{zero} only for
+$k=0$. The exact common bills for $k\ge2$ remain unknown. All results
+concern the stated finite experiment.
+\newpage
+
+\head{1. The experiment and the reduction}
+A fair bit selects target order $A=012345$ or $B=014523$.
+Each class independently chooses a permutation of the six outgoing
+wires and a set $D$ of $k$ receivers. Pay $3/16$ for three shared
+readings of the bit, each wrong with probability $1/4$ independently
+given the bit. Only the editable class may now change the permutation,
+once at 2 per changed input. Receivers keep their privileges. Both
+classes may then equip any sites at $1/8$ per initially empty
+six-bit register.
+
+At each of four requests $t=0,1,2,3$, observe the local sign, then
+make two synchronous sends to the successor. The first reception
+can affect the second send. Each binary word is nonempty and prefix
+coded in a book already common to both endpoints. The incoming cap
+is three bits on $D$ and two elsewhere. Pay $1/40$ per actual bit
+after the first. Predict the mean of the two predecessors' current
+signs in the target order. Pay all 24 squared errors. Write locally
+and clear all service state except paid registers. No pooling, timing
+channel or feedback. Signs start independent and fair, independently
+of order and readings. Each flips independently with probability
+$1/8$ between requests.
+
+\sub{Eliminating layouts}
+For $n$ ones the posterior of $B$ is $(1,7,21,27)_n/28$ and the
+mass is $(7,9,9,7)_n/32$. Here and below conditional bills exclude
+calibration. Start on $A$. Plain sends own sign then forwards its
+first reception, without storage. Predict by the posterior mixture
+with missing sources set to zero.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$n$&0&1&2&3\\\midrule
+Plain retention&$495/784$&$63/16$&$135/16$&$7047/784$\\
+Retention floor&$495/784$&$63/16$&$7221/1024$&$6357/1024$\\
+Actual change floor&$943/112$&$169/16$&$159/16$&$5199/784$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The floors grant unlimited messages for free \cite{full}. For each
+final permutation and mask, let $d_{ij}$ be the minimum age reachable
+from $j$ at $i$ with up to two hops per request and boundary waits
+only at paid sites. If $\alpha_{ij}$ is the posterior probability
+of inclusion of $j$ in $i$'s target, service risk is at least
+\[
+ 12-\frac14\sum_{d_{ij}<4}\alpha_{ij}^2(4-d_{ij})(3/4)^{2d_{ij}} .
+\]
+Indeed give away every reachable sample. Only the newest per source
+matters by the Markov law. The expression subtracts squared conditional
+means from total second moment using source independence.
+\newpage
+
+\head{2. Why every placement matters}
+Enumerate 720 permutations and 64 masks, add storage and minimize
+by log, adding the wire fee for a change. The forward calculation
+of \cite{full} and the backward one in \w{verify.py} agree on the
+table and the minimum over the other 718 starts. Even allowing edits,
+these other starts cost at least $607077/114688$, including calibration.
+A feasible editable bill from $A$ is $2355/448$, using plain and
+switching to $B$ only on 111. The switch costs
+$C=6+495/784=5199/784$, attaining the change floor. A fixed bill
+below the other starts is also available for every $k$ by using
+the released Early rule on 111 and plain elsewhere \cite{memory}.
+Thus both optima use named starts.
+
+Swapping the blocks $(2,3)$ and $(4,5)$, carrying receiver labels
+along and complementing readings, interchanges the named starts.
+A rotation by two preserves both target orders. It suffices to
+start on $A$ and distinguish one-site placements by parity. These
+reductions preserve the location of every cap relative to its
+receiver even after a change.
+
+\sub{Exact comparison}
+Let $T_D,H_D$ denote optimal retention given two ones and three
+ones respectively. The two easier counts attain their floors with
+plain for every $D$. By the table, retention is optimal through
+count two. Up to the common constant
+$K=3/16+(7\cdot495/784+9\cdot63/16)/32$, the fixed and editable
+bills at placement $D$ are
+\[
+ F_D=\frac{9T_D+7H_D}{32},\qquad
+ E_D=\frac{9T_D+7\min(H_D,C)}{32}.
+\]
+Each log can use its own service maps. Equal counts give the same
+decision problem. Take the two minima over $D$ separately, then
+subtract. Independent random tapes including shared coins can be
+fixed before the experiment. A randomized bill averages deterministic
+ones. Finite deterministic actions and posterior means suffice.
+
+\sub{A useful sufficient condition}
+For any upper witnesses $U_D\ge H_D$,
+\[
+ 0\le \min_D F_D-\min_D E_D\le
+ \frac7{32}\max_D (U_D-C)_+ .
+\]
+Use an editable minimizing placement on the fixed side. In particular,
+a successful witness at every placement proves a tie, even if their
+$T_D$ differ. Each witness remains legal for supersets. This uses
+inclusion of specific programs. A difference of minima need have
+no such monotonicity from inclusion alone.
+\newpage
+
+\head{3. One site first}
+\sub{The local design}
+Work on 111, keep $A$, and equip all six sites. Number indices
+modulo six and use bits $0,1$ for signs $-,+$. At even $i$ let
+$X,Y,Z$ be the current signs at $i,i+1,i-1$ and $U,W,V$ the
+preceding signs at $i-2,i-1,i-3$. The reference predictions for
+the unrestricted reachable histories in units of $1/224$ are
+\[
+ 224M_{i+2}=4(X+Y)+81(U+W),\qquad
+ 224M_{i+1}=112X+4Z+81V.
+\]
+Omit delayed terms at zero. These follow from the target weights
+and $3/4$ age discount. The resulting baseline including storage is
+$6357/1024$. Projection leaves expected squared discrepancies from
+these means and the fees. Use this decomposition only for design.
+The separate replay evaluates both original orders.
+
+Start plain at zero and store the three observed bits. At one,
+origin $j$ reports its sign and the initial sign two steps behind.
+Relay each report. Odd origins always give both. At each even origin
+choose a rule in the following table.
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Rule & Older report & Stored reference if omitted\\\midrule
+L&Always&Unused fallback\\
+E&On a fresh repeat&Bit zero\\
+R&On a fresh repeat&Complement of initial bit at $j-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For E and R send 0 or 10 on repeats for older bit 0 or 1, and 11
+on a flip. For L and odd reports use two raw bits, except at a
+longer port where page 7 gives the book. Substitutions apply only
+to writes. Impute sign mean zero on a missing older report at one.
+
+Store the three fresh bits from self and two predecessors and their
+three older reports after replacement. The initial bit for R is
+local to the origin and the first receiver after zero. The second
+receiver learns it from the intervening odd site's complete report.
+Thus even an erased reference is identical at all three sites.
+The complement makes the two references in the next sum disagree
+on an omission. This shifts probability between relay contexts
+that have different costs.
+
+\sub{At two}
+Each origin uses 0 or 10 for a fresh repeat according as its older
+sample matches its stored reference or differs. Use 11 for a fresh
+change, omitting the older sample. Even sites relay their first
+reception verbatim. Odd outputs use the indicated fresh signs and
+$3/4$ times the reference for an omitted older sign.
+\newpage
+
+\head{4. How a third bit helps the relay}
+At two the odd relay at $i+1$ received the first word from $i$.
+Write $a=0,1,2$ for the index of that word in $(0,10,11)$.
+The relay knows $W$ in its register. Its input is $(a,W)$. Its
+second word must recover $X$ within our family. Enumerate every
+partition of the input preserving $X$ that admits a tree at the
+receiver's cap. For each partition use shortest lengths on largest
+masses, enumerating all complete binary length profiles. A unary
+node contracts without increasing any length. A single cell still
+needs one bit.
+
+\sub{Who knows the context}
+Write $x,y$ for the previous $X,Y$ and $r,w$ for the references
+of $U,W$. Both endpoints at $i+1,i+2$ hold $(x,r,y,w)$ and share
+the first word from $i+1$. The receiver also has its private bit
+$\ell$ representing the initial bit at $i$. Price each partition
+by its expected extra length divided by 40 and the mean conditional
+variance of $81(U+W)/224$ given the word and $\ell$ in this context.
+The mean includes the true law of replacements on both sides.
+In particular if $i+2$ uses R, its substituted $\ell$ depends on
+the initial sign at $i+1$ and hence is correlated with $y$.
+The encoder cannot use $\ell$. Add the two fresh terms to predict.
+
+\sub{A concrete change}
+Take $i=0$ with L,R,R on even sites, $x=r=y=w=0$ in bits, and
+first word 11 from site 1. The two selected programs give the
+following replies. The row lists all possible inputs.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$a,W$&00&01&10&11&20&21\\\midrule
+Narrow into 2&0&10&10&10&11&11\\
+Wide into 2&0&100&100&101&110&111\\
+\bottomrule
+\end{tabular}
+\end{center}
+The wider book separates five cells while keeping the leading
+one-bit word. For example, with $a=2$ the lag $U$ is missing.
+The last two cells use scaled older means $-567/4,81/4$ according
+to $W$. The narrow book uses $-243/2$ for both.
+
+\sub{Boundary}
+Each pair $i,i+1$ shares $X,Z$ and the reports on $U,V$ with their
+references. The latter report reaches the second site by verbatim
+forwarding. From this information store $X,Z$ and a three-bit book
+label at both sites. The last bit at $i$ holds the fresh sign two
+steps behind decoded from an incoming relay. At $i+1$ it selects
+one of two prediction tables, never a book.
+\newpage
+
+\head{5. The remaining one-site gap}
+At request three, odd sites send the stored odd sign in bit 1, then relay
+the older even sign decoded from the first reception. Both are
+raw bits. At $i$ partition the fresh bit and bit 5 while preserving
+bit 5. Given that first word, partition the fresh bit and first
+reception. Minimize the fees and the discrepancy of the next odd
+estimate over both partitions as on page 5. The receiver uses a
+fitted mean for the two strong terms and 3 times its bit 1 sign.
+Even outputs use 81 times the sum of both received signs plus 3
+times the sum of the signs in bits 1 and 5. This is the interface
+of \cite{memory} with a receiver-specific cap.
+
+For fitting, a reported lag predicts its next bit with repeat
+probability $7/8$. On omission use the stored reference and average
+over its true initialization law. For instance under R the reference
+copies the initial bit with probability $7/8$. On the other branch
+it is independent of that bit. The two-step match probability is
+$(7/8)(25/32)+(1/8)(1/2)=191/256$. The two lag estimates use
+disjoint sources after marginalizing to these summaries. Fit each
+summary, then give identical encoders a common label with at most
+two decoder variants per label. For L the wide tables use 6 and 8
+labels by $X$. For E and R a proposed packing needs 9 for one $X$.
+Use the narrow tables there for both $X$ (6 each). This tests a
+particular packing, leaving other ways to encode the state open.
+
+\begin{center}
+\begin{tabular}{@{}lcrrr@{}}
+\toprule
+Receivers & Rules & Extras & Bill & Bill less $C$\\\midrule
+1 & LRR &13.511321&6.631601754&$+.000224203$\\
+2 & LRR &13.495116&6.630357562&$-.001019989$\\
+1 and 3 & LLR &13.692742&6.617964049&$-.013413502$\\
+None & RRR &13.329901&6.645497297&$+.014119746$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are unique winning triples among 27 per row with the stated
+design procedure. All are upper witnesses. Section 2 gives the
+one-site bound on page 1 from the first two rows.
+
+\sub{A necessary second test}
+Let $e,o$ denote even and odd one-site placements. Since $H_e<C$,
+strict value requires both $H_o>C$ and $9T_o+7C<9T_e+7H_e$.
+These two inequalities are also sufficient by page 3. Thus
+\[
+ \Delta_1>0 \quad\Longrightarrow\quad
+ T_e-T_o>\frac79(C-H_e)\ge
+ \frac{62623350543316127}{78937840823146905600}.
+\]
+An odd receiver must save more than $.00079332$ on count two.
+The true $T_e,T_o,H_o$ are unresolved.
+\newpage
+
+\head{6. A two-site proof with unchanged predictions}
+One even site suffices for the conditional test on 111. Two odd
+sites are rotations of the third table row. Thus every pair passes.
+There is also a proof independent of this new design search.
+
+\sub{Substitution lemma}
+Use improved Early of \cite{memory}. At request one each odd
+origin $j$ sends its fresh bit and the initial bit two steps behind.
+Both are relayed to $j+2$. At a selected receiver change the incoming
+code for this report alone. Use the fresh flip flag instead of the
+fresh bit and the following four words.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Flag and older bit&00&01&10&11\\\midrule
+Probability&$7/16$&$7/16$&$1/16$&$1/16$\\
+Word&0&10&110&111\\
+\bottomrule
+\end{tabular}
+\end{center}
+All three sites have the initial bit at $j$ from request zero.
+Both books are fixed in advance. Decode before relaying and use
+the next receiver's own cap. Even if both hops are recoded, every
+decoded report agrees pathwise with the original. Simulate the
+original raw words for every subsequent lookup. All register writes, predictions
+and transmissions after this request stay unchanged.
+
+Each even receiver sees exactly one such first word. Each odd one
+sees exactly one such second word. Expected extras fall from 1 to
+$11/16$ per substitution, saving $1/128$ including the third-bit
+charge. Linearity needs no independence between the two sends.
+Consequently for every pair
+\[
+ H_D\le\frac{96766603098373725800901}{14560500850523058995200}
+      -\frac{2}{128}=6.6302042947\ldots<C .
+\]
+The same substitution on RRR yields $6.6298722968\ldots$.
+This proves $\Delta_k=0$ for every $k\ge2$. At $k=0$ the
+proper-mask exclusion and free-opening bound in \cite{zero} imply
+$\Delta_0\ge6193569/358400000000>0$.
+
+\sub{Why this particular shortcut stops at two}
+Keep the semantic reports and the other requests of Early or RRR
+fixed. Condition on the other sources and strict prefixes of the
+fresh and lag signs. Neither receiving endpoint can see either
+input before its marked word. At an odd origin the four reports
+are distinct. Among trees of depth three the best lengths are
+$1,2,3,3$. At an even origin three reports have masses
+$7,7,2$ over 16 and the old lengths $1,2,2$ are optimal.
+So recoding request one alone in this class cannot save more than
+$1/128$ per receiver. Both programs still lose at one.
+\newpage
+
+\head{7. What if accuracy must stay maximal?}
+Fix 111 on $A$ and require the same total squared error as the
+all-register unlimited-message predictor. Under this additional
+constraint the exact minimum bill at any placement of size $k$ is
+\[
+             \frac{6357}{1024}+\frac{36-51k/16}{40}.
+\]
+It first reaches $C$ at six. This illustrates the role of deliberate
+omission in the two-site result.
+
+\sub{Necessity}
+Adapt \cite{full}, Section 4. Fix the tapes. Equality of expected
+squared loss requires equality of predictions with the reachable
+conditional means almost surely by orthogonality. At every $t\ge1$
+and every origin $j$, the prediction at $j+2$ includes
+\[
+           (4 S_{j,t}+81 S_{j-2,t-1})/224 .
+\]
+All remaining terms use other sources. The older sample needs all
+four hops and must wait at $j$. Hence every register is necessary.
+Fix the other sources and strict prefixes of these two samples.
+A later sample of the older source cannot reach the relevant
+sends or output. The four possible pairs have positive mass and
+give distinct target means.
+
+The receiver of the first word out of $j$ is three hops from the
+older source at the preceding request. The receiver of the relayed
+word is four hops away and its current first reception was sent
+simultaneously with the first word. Neither endpoint can vary its
+book as a function of the pair before its reception. Only the first
+word and then the relay can convey either sample to $j+2$. Both
+words must distinguish all four rows under this conditioning.
+
+A narrow receiver pays one extra bit in either round. For a wide
+receiver the weights are $(7,7,1,1)$ at one and $(49,7,7,1)$ at
+two and three. Compare balanced lengths with $1,2,3,3$ ordered by
+mass. The minima are $11/16,23/64,23/64$ expected extras per
+round, or $45/16$ per receiver against 6. Dropping the nonnegative
+charges at zero gives the formula.
+
+\sub{Attainment}
+Use plain at zero. Thereafter every site originates both samples
+above and each relay passes on the full decoded pair. The register
+contains the three most recent bits at distances 0 through 2
+and the three one-step older bits at distances 2 through 4, padded
+at zero. Thus all endpoints know the two previous references where
+available. Use the ordered changes for the wide book on page 7
+(with reference zero for the missing lag reference) and two bits
+for the same pair of changes otherwise. This achieves the floor.
+\newpage
+
+\head{8. Checks and limits}
+\sub{Exact execution}
+The selected maps were sealed before direct target replay. Index
+all $2^{18}$ histories through two by their sign bits. Each has
+mass $7^r/(64\cdot8^{12})$ for $r$ repeats. The replay executes
+the local rules on packed registers. At three the odd site can
+observe the last fresh even bit through the exchange. Split on
+its flip. All remaining target flips integrate independently given
+the prefix. Even outputs use no final fresh bits. Thus the two
+order risks and expected lengths require no sampling. The replay
+checks the sender and receiver book indices separately and recovers
+the preserved signs. All 24 losses and fees agree in aggregate with
+the projected design bills. Local ties use paid bits then canonical
+order. Only the outer rule triples are claimed unique.
+
+\sub{Bounds on the bills}
+The unlimited calculation gives $68445/14336$ as a lower bound on
+either expected bill. Feasible fixed upper bounds for one and two
+ports are $5.097447$ and $5.072324$ rounded upward. These use full
+delivery on count two with $7221/1024$ plus the same bit fee as on
+page 8. The best fixed program may use other placements. The ledger
+also lists sufficient prices if the tariff alone changes. Each
+witness with bill $v$ and expected extras $b$ at $1/40$ works through
+$1/40+(C-v)/b$ on 111. Maximize this guarantee over witnesses
+within a placement and minimize over placements. For example,
+one port suffices through $.0249834$ and two suffice through
+$.0251184$. Their optimality is unknown.
+
+\sub{Relation to earlier results}
+\href{https://arxiv.org/pdf/1501.01084\#page=6}{Huang, Tan, Yang
+and Guang, Sections II--III} explain how varying side inputs can
+invalidate a counting bound for network computation. Page 8 fixes
+those inputs and checks both pre-reception views.
+\href{https://arxiv.org/pdf/1301.0079\#page=9}{Kaspi and Merhav,
+Theorem 1} characterize zero-delay coding with decoder side information
+via scalar partitions and time sharing. Here sources have memory,
+prefix books require common selection and the priced wire depends
+on the receiver. A scalar partition alone cannot decide the outer
+choice. Pricing reserved bandwidth as in \cite{reserved} would
+also change the comparison.
+
+\begin{thebibliography}{5}
+\small
+\bibitem{reserved}\repo{76-discovery/README.md}{Discovery 76, reserved bandwidth.}
+\bibitem{full}\repo{88-discovery/prefix.tex}{Discovery 88, actual-length pricing and the full-accuracy proof.}
+\bibitem{memory}\repo{164-discovery/README.md}{Discovery 164, improved Early and Late local programs.}
+\bibitem{zero}\repo{176-discovery/README.md}{Discovery 176, two-bit bound and its allocation dependencies.}
+\repo{182-scheduler/README.md}{Round 013 synthesis.}
+\end{thebibliography}
+\end{document}
