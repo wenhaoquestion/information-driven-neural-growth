@@ -143,6 +143,7 @@ def main():
     assert stay[2] == Q(7221, 1024) and stay[3] == Q(6357, 1024)
     # A witnesses represented by ports 1, 2 and 13. Rotate by two.
     results = []
+    control = read('prior/88-discovery/bills.json')['tail']
     for n in range(7):
         gaps, upper, ceilings = [], [], []
         for subset in combinations(I, n):
@@ -150,10 +151,17 @@ def main():
             for key in ('1', '2', '13'):
                 if any({(int(z)+d) % 6 for z in key} <= set(subset) for d in (0, 2, 4)):
                     candidates.append(key)
-            cost = min(bills[k][0] for k in candidates)
+            pool = [bills[k] for k in candidates]
+            v, e = bills['none']
+            pool.append((v-Q(n, 128), e-Q(5*n, 16)))
+            second = stay[2]+PRICE*full_extras(n)
+            if n == 6:
+                second = min(second, Q(control['k2']['bill']))
+                pool.append((Q(control['k3']['bill']), Q(control['k3']['extras'])))
+            cost = min(pool)[0]
             gaps.append(max(0, cost-C))
-            ceilings.append(max(PRICE+(C-bills[k][0])/bills[k][1] for k in candidates))
-            upper.append(total(plain[:2]+[stay[2]+PRICE*full_extras(n), cost]))
+            ceilings.append(max(PRICE+(C-v)/e for v, e in pool))
+            upper.append(total(plain[:2]+[second, cost]))
         lo = Q(7, 32)*(base-C) if n == 0 else Q(0)
         hi = Q(7, 32)*max(gaps)
         assert lo <= hi and min(upper) < benchmark < other
@@ -167,11 +175,9 @@ def main():
     assert results[1]['saving'][1] < Q(1, 20000)
     assert results[0]['saving'][1] == (bills['none'][0]-C)*7/32
     need = 7*(C-bills['2'][0])/9
-    # At six sites also include the cheaper Tail witness.
-    both = read('prior/88-discovery/bills.json')['tail']
-    assert Q(both['margin']) == Q(10173, 125440) and Q(both['ceiling']) == Q(1765, 57036)
-    results[6]['fixed_upper'] = min(results[6]['fixed_upper'], Q(both['mean_bill']))
-    results[6]['adequate_price'] = max(results[6]['adequate_price'], Q(both['ceiling']))
+    assert Q(control['margin']) == Q(10173, 125440)
+    assert results[6]['fixed_upper'] == Q(control['mean_bill'])
+    assert results[6]['adequate_price'] == Q(1765, 57036)
     obj = dict(unlimited=total(stay), other=other, plain_edit=benchmark,
                count_two_needed=need, rows=results)
     Path('bounds.json').write_text(json.dumps(obj, default=str, indent=2)+'\n')
