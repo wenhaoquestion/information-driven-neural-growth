@@ -1,0 +1,23 @@
+# Feedback limits for a paid edit
+
+[Issue #127](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/127) · [Original columns](../67-formal/PROTOCOL.md) · [Width-one game](../115-formal/PROTOCOL.md)
+
+## Question and falsifiers
+
+Keep depth d ≥ 3, n = 2^d and every original bit, gated field, complement and tagged probe. Width one only. For the threshold T = d + nd + 2n³, nature fixes the row (i,j,b) before private coins. Keep if deciding zero, enable the specified unit if deciding one. Wrong decisions cost 2n. Charge one per read including repeats. Each answer flips independently with probability 1/8. Choose a whole list before any of its answers. Count batches on every path. Allow private randomization and free stopping between lists. Minimize the maximum over rows of the expected sum of fees and regret.
+
+Test whether six batches are necessary for the fully sequential order d log d. Seek quadratic cost for four and order d times the square root of d log d for five. Try a reference history using a sparse inner address for the first two purchases of lists, then inactive gates and missed probes in batch three. Transfer that history to nearby alternative blocks to price long fourth lists, and to a larger set of blocks to price short ones. A cheaper legal schedule falsifies a proposed floor. Include guesses and strategies that never decode both addresses. Falsifiers for a construction include an unpriced branch, a row exceeding the guarantee and any dependence on replies inside a committed list.
+
+Sources are released project results, public primary literature and fresh offline proofs and synthetic checks. No field inputs or prediction panel. Kernel-check a decisive finite bound with Lean 4.34.1, replay it, report axioms and distinguish the remaining mathematical steps.
+
+## Schedules and comparisons
+
+1. Estimate each outer bit by h copies and majority in one list. In the next list estimate the gated inner bits at the estimated block the same way. Buy r copies of each tag-zero orientation at the estimated pair in batch three. On agreement of their majorities use the common bit. On disagreement pay for a fallback. All repetition counts are positive and odd.
+2. Six batches use a fresh three-list fallback. Use R = 2d+1 copies per bit in each address, then R copies of the first tag-zero orientation at the new pair. Take majorities. For the order bound take the least odd h ≥ 4 log₂ d and r = R.
+3. Five batches use a ball of outer words within k bit changes of the first outer estimate. On rejection commit R fresh copies per outer bit together with R per gated bit in **every** block of that ball. Use the fresh outer estimate if in the ball and otherwise its original center. Use the inner estimate there. In batch five buy R copies of the same final probe as above. For the order bound take k = ceil(sqrt(d/log₂ d)), the least odd h ≥ 8 sqrt(d log₂ d) and r = R.
+4. At d = 4 and 8 check both schedules at their stated parameters and at h = r = 3 (same k). Also minimize each over odd h,r ≤ R and for five over 1 ≤ k ≤ d. Report all minimizing ties, prefer smaller h then r then k. Compare with fair guessing, the fresh three-list fallback alone and released three-batch and sequential policies. Preserve their tie rules. These finite menus do not exhaust all policies.
+5. Use exact fractions for bills, failed validation, false agreement, fallback fees and mistakes. At depth four independently check the schedules on the full released rows. At eight use symmetry. Check finite instances of the lower-bound mechanism separately.
+
+## Public calculation for independent checking
+
+Public arithmetic question. A row has two four-bit addresses i,j and a bit b. Each read costs one, flips independently with probability 1/8 and a wrong final decision costs 32. Estimate each bit of i with three copies by majority in batch one. In batch two do the same for j in the estimated block, where the noiseless bits are all zero on a wrong block. In batch three buy three copies each of two probes at the estimated pair. Their noiseless values are (b,b) there if the pair is right and (0,1) otherwise. Take two separate majorities. On agreement output their common bit. On disagreement start over with fresh noise, paying all earlier fees. Now estimate i and then gated j as before but with nine copies per bit. Finally buy nine copies of just the first probe at the new pair and output its majority. Compute the probability of entering the fallback, expected total fees and worst expected bill including errors over both b values. Give a formula with decimals. Compare with guessing fairly right away.
