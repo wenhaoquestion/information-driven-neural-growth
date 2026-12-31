@@ -1,0 +1,526 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,95,97}
+\definecolor{grid}{RGB}{192,219,219}
+\definecolor{ink}{RGB}{23,46,59}
+\definecolor{rust}{RGB}{165,60,21}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={When should a gate buy the answer?}]{hyperref}
+\linespread{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 021 \hfill #1}\par\smallskip\hrule\medskip}
+\newcommand{\next}[2]{\newpage\stamp{#1}\head{#2}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\prior}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/5890461db6c913833a77faac57ba379d10296fca/research/adaptive_growth/#1-mechanism/paper.pdf\#page=#2}{study #1, p.~#2}}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\stamp{MECHANISM \quad 272}
+{\huge\color{ink}\bfseries When should a gate buy the answer?\par}
+\medskip
+An old prediction must serve twice. Between visits it also
+determines whether a fixed gate pays to learn one bit. The gate
+cannot see the score that defines the bit. The decoder already
+knows that score, but the address it gets can change with the
+answer.
+
+\sub{Selective purchase strictly beats both controls at four.}
+Measure price $x$ in millionths per query. With one more
+millionth per realized override, the gain over the best common
+map is at least $0.06941$ millionths per episode at $x=4$.
+Buying every time loses more than two. There is a first price
+$x_*$ where the best selective and common bills tie, with
+\[
+ \boxed{\quad 4.28 < x_* \le 58 . \quad}
+\]
+They remain tied above it. Selective and compulsory access tie
+at zero. Selective access costs strictly less at every positive
+price. At and beyond $x_*$, declining all queries suffices.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$x$ & Selective saving & Compulsory saving\\
+\midrule
+0 & $[1.01916,1.91063]$ & $[1.01916,1.91063]$\\
+1 & $[0.78203,1.62157]$ & $[0.01916,0.91063]$\\
+2 & $[0.54256,1.33570]$ & $[-0.98084,-0.08937]$\\
+4 & $[0.06941,0.89188]$ & $[-2.98084,-2.08937]$\\
+8 & $[0,0.36343]$ & $[-6.98084,-6.08937]$\\
+58 & Exactly zero & $[-56.98084,-56.08937]$\\
+\bottomrule
+\end{tabular}
+
+Both columns compare with the optimized common map.\\
+Units are millionths per three visits, rounded outwards.
+\end{center}
+
+These are conditional numerical bounds, with assumptions on
+page 12. The two intervals in a row need not resolve the paired
+comparison. The strict result against compulsory access uses a
+bound on how often a free optimizer needs to ask.
+
+\next{MODEL}{1 \quad Make the decision with the stored pair}
+Keep the experiment of \prior{260}{2}. Draw the public score
+$p=i/100$ uniformly over $i=1,\ldots,99$. The first sign $H_1$
+is positive with probability $p$. With one hidden probability
+$r\in[1/2,1]$, copy it to $H_2$, otherwise redraw independently
+at $p$. For task $j$ the gains are $(G_j,H_jG_j)$ with
+independent standard normal amplitudes. Before each calibration
+at input $+1$ one may buy a $.72$-accurate sign report. Observe
+both noisy labels. Use independent standard normal label errors,
+independent report noise and 16 fresh common fair input signs at
+each visit. Charge mean squared error over signs and outputs on
+tasks $1,2,1$ at their original gains. No feedback.
+
+Store the actual ordered old predictions $c$ on levels
+$\{\pm.2,\pm.6,\pm1\}$. Only $p,c$ persist. Before play commit
+a subset $A$ of the 36 pairs and two Boolean maps $b_0,b_1$
+with at most six disagreements in one physical alignment. After
+fitting, query exactly when $c\in A$. Only a purchase tells
+the selector whether $i\in I=\{60,\ldots,69\}$. Use $b_1(c)$
+on a yes and $b_0(c)$ otherwise. The new encoder has $p,c$, the
+address and legal new evidence. A third level and two bits
+select one of 24 ordered predictions per table. The decoder
+sees $p$ and address, with no separate query flag.
+
+\sub{Bill.}
+Add $.600$ reserved, $.002$ per installation including fitting,
+$.001$ to decode and $.020$ per report. For $\eps=10^{-6}$
+also pay
+\[
+ \eps\big(x{\bf1}\{c\in A\}
+ +{\bf1}\{c\in A,\,i\in I,\,b_0(c)\ne b_1(c)\}\big).
+\]
+The compulsory control sets $A$ to all pairs and pays for every
+reply. The common control uses any single map and pays neither
+extra fee. Optimize each class at each price after averaging
+over all scores and histories and then taking the worst $r$.
+
+\next{DECISIONS}{2 \quad Match the controls before fitting}
+\sub{Reduce the mask.}
+Erase disagreements outside $A$. No address changes. Then
+drop queries on equal entries. These reveal nothing to the
+decoder and cannot affect the encoder, which knows $p,c$.
+We can therefore set
+$A=E=\{c:b_0(c)\ne b_1(c)\}$ for selective purchase. Write
+$Q=\Pr(c\in E)$ and $R=\Pr(c\in E,i\in I)$. The fee is
+$\eps(xQ+R)$. Compulsory purchase with the same maps costs
+$\eps(x+R)$. Never asking realizes the entire common class.
+
+\sub{Worst law.}
+A fixed bill is affine in $r$ by conditioning on the copy coin.
+Neither rate depends on that coin. At zero copying even
+revealing $c$ to the decoder costs at least $5.047612$
+(\prior{197}{3}). A duplicated score-only table with no edits
+costs less than $5.043584$ at half copying before any constant
+purchase charge (\prior{209}{3}). Drop the constant $x\eps$
+when optimizing compulsory access. In each class a minimizing
+sequence at half eventually has negative slope, proving that
+the robust infimum equals the half-copy infimum with constants
+restored. Independent seeds just average deterministic bills
+there. With maps fixed one may optimize by score.
+
+\sub{Price curve.}
+Let $g_\pi$ be saving against the common optimum before the
+two extra charges at half, in millionths per episode. Then
+\[
+ S(x)=\sup_\pi(g_\pi-R_\pi-xQ_\pi),\qquad
+ C(x)=S(0)-x
+\]
+are selective and compulsory savings. At zero price either class
+can implement the other by the mask reduction. The function $S$
+is convex, nonincreasing, 1-Lipschitz and nonnegative. If it
+reaches zero it stays there. Free access gives
+$1.01916<S(0)<1.91063$ by restoring the flat fee of
+\prior{245}{1}. Hence compulsory access first ties common
+at $S(0)$ and then loses strictly.
+
+\next{ASSIGNMENT}{3 \quad Price the choices that produce a code}
+Use the old assignment inequalities of \prior{221}{5} and
+\prior{245}{5}. For old observation $o$ with sign probability
+$a$ and posterior mean gain $m$, write
+$h_c=\|c\|^2-2c\cdot m$ for the two old residual losses.
+At half copying the new prior given $c$ is
+$(p+\E[a\mid p,c])/2$. The continuation cost including the
+optional new report has lower chords. Compose a segment with
+$(p+a)/2$ and denote its affine extension by $\ell_l(a)$.
+
+For each first clue choice $q$ and score, fix the released
+reference price $z(o)$. For type $s$ and an extra price $b$ on
+one code, a saving bound is
+\[
+ P_{cs}(b)=\max_l \E\pos{z-h_c-\ell_l(a)-b\eps}.
+\]
+Take the segment containing the pooled prior of this code. The
+average over its assigned observations equals the chord value.
+Allow all observations and discard negative savings. This
+covers arbitrary old assignments and pools both possible clue
+replies before maximizing. Subtract the summed savings from
+$Z=6.605+.020q+\E z-10^{-6}$, including the lower allowance.
+
+\sub{From ordered pairs to counts.}
+The prices are invariant to swapping coordinates and jointly
+negating them. In fifths take representatives $(a,b)$ with
+$a=1,3,5$ and $b=-a,-a+2,\ldots,a$. Orbit sizes $n_j$ are
+two at $|b|=a$ and four otherwise. Use per-member prices.
+Write $X,Y$ for counts sent to address one by the off and on
+maps and $m_j$ for the number of physical changes in orbit $j$.
+Changed entries need not consist of whole orbits. Below score
+50 reflect the second coordinate and both signs and reports,
+using $100-i$ with the same permutation applied to all counts.
+
+\sub{Contents.}
+The four columns represent positive and negative signed sides,
+smaller side levels and a missing core. A full core gives four
+quarter shares among the first three types. A missing core
+takes the whole fourth column (\prior{209}{6}).
+
+
+\next{SCREEN}{4 \quad Keep every possible strict winner}
+Let $V_i(X)$ denote the untolled optimum at one score for a
+specified map with counts $X$. The notation for bounds uses
+only its counts. Let $U_i(X)$ be an attainable upper. Use the
+published Gate old fit outside $I$ and Flag inside. Select the
+better signed table for each group with that fit's continuation
+lines. This prescription gives a feasible bound for any grouping
+(\prior{260}{5}). For product sign $G$ also keep its original
+upper $U_{Gi}$.
+
+At zero code cost let $L_{iq}(X)$ be the floor from page 4
+with both tables unrestricted. For each address maximize summed
+prices over its four columns. For different contents use the
+15 full-core mixtures and one missing type per address, excluding
+only the two identical pure signed pairs. Each such sign forces
+one specific full table. Padding repeats can preserve a difference.
+Write $D_i(X)$ for this floor minimized over $q$, and $H_i$
+for the floor with one common content set (\prior{221}{6}).
+Identical tables can be copied by Gate. Hence
+\[
+ V_i(X)-V_i(G)\ge
+ c_i(X)=\min\{\max(0,H_i-U_{Gi}),D_i(X)-U_{Gi}\}.
+\]
+Let $c_J$ sum over a set of scores $J$ and $O$ denote scores
+outside the band. A common optimum requires
+$c_O(X)+c_I(X)\le0$. For strict selective gain the off map
+must satisfy
+\[
+ c_O(X)\le-\min_{Y\ \mathrm{corner}} c_I(Y).
+\]
+Indeed the paid program must beat Gate even before its new
+charges. Both sums are concave minima of affine forms. The
+minimum over a box occurs at a corner.
+
+Interpolate the $2^{12}$ endpoint values with independent corner
+coordinates of mean $X_j$. Jensen gives a lower bound. Among
+$11{,}390{,}625$ vectors, keeping one per global complement,
+the two filters leave 1,126 and 17,396. Direct testing leaves
+749 common candidates and 12,321 possible outside vectors.
+A cutoff requiring positive gain of a stipulated size would
+miss arbitrarily small wins.
+
+\next{PURCHASE}{5 \quad Bound outside purchases without guessing a fit}
+Here $i\in O$. Use original bill units on this page. Let
+$A=6144$ and $B=512$, in millionths. Integrate the four
+saving columns at $A$ and $-B$ with the same reference as at
+zero. For each old clue choice $q$, define per-entry amounts
+\begin{align*}
+ d_{qj}&=\max(0,\min_s[P_{js}(0)-P_{js}(A)]),\\
+ b_{qj}&=\max(0,\max_s[P_{js}(-B)-P_{js}(0)]) .
+\end{align*}
+At $A$ the floor can be raised by at least $d_q m$. One can keep
+the unpriced bound on any changed entry if a new integral is
+looser. At $-B$ the floor decreases by at most $b_q m$. These
+statements hold for every mixture and each old assignment.
+The credit is only a calculation at half copying.
+
+\sub{Competitor using the off map.}
+Let $L_i=\min_q L_{iq}(X)$ and $U=U_i(X)$. Any sequence
+approaching $V_i(X)$ has limiting upper query probability at most
+\[
+ \frac{[U-L_i]_++\sum_j m_j\max_q b_{qj}}{B\eps}. \tag{1}
+\]
+Subtract the credit from the bill of that same sequence.
+The credited floor gives (1). The additive slack occurs once
+per score, even if several entries change.
+
+\sub{Conversely.}
+Put $s_q=L_{iq}(X)-\max(U,U_{Gi}+c_i(X))$. At price zero
+we have excess at least zero against $X$ and $c_i(X)$ against
+$G$. At $A$ improve both by at least
+\[
+ \sum_j m_j\min_q [d_{qj}+\min(s_q,0)]_+ . \tag{2}
+\]
+Indeed the improvement is at least $[d_q m+s_q]_+$, since
+the unpriced bound remains available. Subtracting a deficit
+on each positive term only weakens this. For $s_q>0$ one may
+add $s_q/6$ per change instead, since there are at most six.
+Interpolate to $x\in[0,A]$ on the same assignment.
+
+\next{DIRECT TEST}{6 \quad Jointly choose the six entries}
+Use millionths per episode after summing score contributions
+and dividing by $99\eps$. Write $f_j$ for the summed rate
+coefficients from (2), dividing by $A$ as well. Use $b_j,b_0$
+for the coefficients and constant in (1) averaged over the 99 scores,
+taking zero on the band.
+Apply reflection before adding each low score. The latter
+rates are probability bounds, with no additional charge for
+choosing a subset.
+
+\sub{Band.}
+The signed feasible upper and the unpriced lower each have
+the form of \prior{233}{6}
+\[
+ B_i+\min(0,v_iY)+\min(0,v_i(n-Y)).
+\]
+For the lower, the first clue wins the relaxation and plus
+dominates both other nonsigned types. Each component of $v_i$
+increases with $i$ and $v_i n>0$ (\prior{233}{7}). Thus one
+group at most uses minus, on a prefix starting at 60.
+To the upper add $(1+x)m_j$ times the actual per-entry band
+probability under the fixed old Flag fit, summed over $j$.
+To the lower add $\min(128,1+x)m_j$ times the band coefficients
+of \prior{245}{6}, likewise summed. These use the smaller of
+the two signed decrements at 128 and both gaps from plus to
+free nonsigned choices, divided by 128. The skipped clue
+clears even the full increment. Each fixed bill is affine in price,
+so interpolate the two floors. Write the resulting band bounds as
+$U_I^x(Y,m)$ and $L_I^x(Y,m)$.
+
+\sub{Construction.}
+Take a common optimizer's map, keep its outside fit arbitrarily
+close to optimal and replace only its band fit. This saves at least
+\[
+ L_I(X)-U_I^x(Y,m)-x(b_0+bm).
+\]
+Maximize over offers and the whole-law reflected map, also
+optimal by symmetry. Then minimize over the 749 candidates.
+The reflection is chosen before play. For each prefix and both
+orientations, each of 36 individual flips contributes a known
+increment. Choose up to six positive increments or test one
+best move if a nonempty mask is required. Never asking supplies
+zero separately.
+
+\next{CONTROLS}{7 \quad Why every positive price favors selective use}
+\sub{Direct upper.}
+Compare to extending the off map over all scores, and also to
+Gate. For each physical program the saving is bounded above by
+\[
+ \min\{U_I(X),\,U_{GI}-c_O(X)\}-L_I^x(Y,m)-x f m . \tag{3}
+\]
+Here all terms use the units on page 7. Only the outside
+scores use (2). The band pays for the query and override
+together. Maximize (3) over every retained outside vector,
+prefix, orientation and aligned mask as on page 7. Each
+fixed mask must work on every score. Two opposite changes in
+one orbit pay for two purchases when their respective entries
+occur. Equal counts alone do not determine their price.
+
+The active lower result is $.0012270$ at $4.28$ and becomes
+negative at $4.29$. A negative construction leaves the free
+fallback. In the first upper calculation, at $272.02$ a single
+rare entry still gives a positive residual. It can consume the
+numerical slack of all ten band scores. Pages 9--10 reduce
+this slack by holding the assignment fixed in one comparison.
+
+\sub{A paired guarantee.}
+At zero price take a near optimizer using just its disagreement
+set for queries. It must be in the outside screen. Optimize its
+outside fits separately without query charge. Take the six
+largest per-entry probability bounds in (1), add the single
+overhead and allow a purchase on every band episode. Maximizing
+over outside candidates gives the limiting bound
+\[
+ Q\le\beta=5498272841/9900000000<.55539.
+\]
+Testing the very same programs after adding a query price gives
+\[
+ S(x)-C(x)\ge(1-\beta)x>.44461x\qquad(x>0).
+\]
+A separate comparison of rounded optima would miss the strict
+sign near zero. For $0<x\le4.28$ this result and the lower
+construction show that purchase itself helps and that selective
+purchase beats buying every time.
+
+
+\next{RESTORING AN ADDRESS}{8 \quad Which tables suffice on the band?}
+A tighter upper bound compares to undoing a switch on exactly
+the same old assignment. This requires a cost for the table
+that would receive that code after undoing it. The next
+reduction concerns only $i\in I$, at the half-copy optimum.
+The query toll depends on $c$ and does not affect the best
+continuation conditional on a fixed old assignment.
+
+\sub{Signed replacement.}
+The range of new priors is contained in $[.30,.845]$.
+The deletion comparison of \prior{260}{7} forces the 16
+interior predictions and four corners in each used optimal
+table throughout these scores. Any unused table can take
+these points. Each of the four additions is a point on an
+outer side. For one side the saving from multiple additions
+is at most the sum of their individual savings. By symmetry,
+the skip cost is at least the quarter mixture of the four
+costs obtained by repeating each addition on all sides
+(\prior{197}{6}).
+
+Write $F_+,F_-$ for the optimal residual costs with sides of
+product $+.6,-.6$ respectively. Throughout the prior interval,
+the lower cost with the smaller side levels exceeds the mean
+of feasible signed costs by over $10^{-4}$. Buying the new
+clue, even with unrestricted tables after the reply, exceeds
+both feasible costs by over $.002$. These comparisons use lower
+chords and a fixed feasible policy per half interval of the
+prior grid. Test both endpoints of each half interval.
+Hence a mixture of the two signed rules suffices even after
+the clue choice. At least one sign does as well on the whole
+address group. Both tables can therefore be taken signed.
+
+The skipped first clue also cannot win here at the prices
+used by the tighter test. Its unpriced floor even with free
+type choice per code exceeds the attainable all-plus bill with
+the first clue by more than $.001$ at each score. The largest
+combined charge tested is $65\eps$. No such signed restriction
+is placed on outside scores.
+
+\next{JOINT EXCLUSION}{9 \quad Restore the same codes on the same fit}
+At one band score let $P$ be the optimized paid bill with maps
+fixed and $U=U_i(X)$ in original units. Compare with the same
+old assignment returning changed codes to their off tables,
+reoptimizing the new messages. Call this common bill $J$.
+For multiplier $a$,
+\[
+ V_i(X)-P\le\frac{U-[(1+a)P-aJ]}{1+a}.
+\]
+On unchanged codes the bracket has ordinary costs. On a changed
+code with on sign $s$ and different off sign, its continuation
+at prior $t$ is
+\[
+ F_s(t)-a(F_{-s}(t)-F_s(t))+(1+a)(1+x)\eps .
+\]
+Identical tables allow zero excess directly. Old losses and the
+first clue count once in the bracket with their original weights.
+
+Bound the difference above by a linear spline on $.30$ through
+$.85$ in steps of $.025$. Use differences of the signed lower
+curves in millionths, rounded to integers plus nine. Verify
+against feasible off lines minus signed lower chords at all
+intersections of knot sets and half intervals. Subtract the
+scaled spline from signed lower chords on the common refinement
+and recompute the assignment charges of page 4.
+
+For a fixed orientation let $D$ be $U$ minus the ordinary
+off floor with those signs. Let $d_j$ be the new saving bound
+for a changed entry minus its off saving bound, retaining its
+direction. For $k$ edits charge each an upper
+$\max(0,D/k+d_j)/(1+a)$, maximizing over both orientations
+per entry. Sum by score and subtract the outside penalty.
+
+\sub{Final test.}
+Use $a=15$, band price 48, outside price 58 and the strengthened
+(2). Lowering the band price only favors purchase. Among the
+12,321 outside vectors, positive residuals for $k=1,\ldots,6$
+survive on $276,205,134,89,20,0$ vectors respectively. At
+price 58, (3) with that same outside penalty eliminates every
+survivor at its corresponding $k$. The tests may choose
+different masks. At 57 four edits still leave a positive cap.
+
+
+\next{EVENTS}{10 \quad How often does a purchase change anything?}
+\sub{An implementable example.}
+The off map checks whether old signs disagree. On a yes, keep
+that check but require magnitudes summing to more than $.8$.
+Ask on the six disagreements. Use both signed tables inside
+$I$ and at $|i-50|\le13$. Elsewhere duplicate the sign favored
+by the score. With ascending third-level rank $j$ and stored
+bits $b$, take lexicographic entry $4j+b$ from zero.
+
+Keep the Gate old fit outside and Flag inside. Alternatively
+refit the old choice under the two first-clue options, adding
+$x\eps$ on the six entries and another $\eps$ on those entries
+in the band. Keep the new conditional lines fixed. For the
+refitted example the following are probabilities per episode.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$x$ & Query & Negative & Override & Paid bill\\
+\midrule
+0 & .2487064 & .2275389 & .0211676 & 5.0435704370\\
+1 & .2487046 & .2275372 & .0211674 & 5.0435706857\\
+4 & .2486990 & .2275321 & .0211669 & 5.0435714318\\
+64 & .2485870 & .2274307 & .0211563 & 5.0435863504\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At four the frozen example pays $5.0435714545$. The nominal
+effect of reacting is below a feasible numerical allowance.
+At 64 the example continues to ask when the optimized gate can
+already match the common bill by declining.
+
+\sub{Optimized policies at one.}
+Write $D=Q-R$. The charges are $D+2R$ in millionths.
+A near optimizer saves above $.78203$. On the 12,321 outside
+candidates, change only these two coefficients and repeat (3)
+with the old assignment held fixed for the price comparison.
+At a negative override coefficient use the four-column credit
+of \prior{245}{9}. For coefficient pairs $(8,2),(1,96),(1,-128)$ the
+upper savings are $.38564,.23055,6.46581$ rounded up.
+Hence $7D\ge.78203-.38564$, $94R\ge.78203-.23055$ and
+$130R\le6.46581-.78203$. Thus $D>.05662$ and
+$.00586<R<.04373$. Over $56\%$ of purchases give a negative
+reply even near optimality, since $D/(D+R)>.05662/(.05662+.04373)$.
+These are limiting bounds, including for randomized policies
+since the mass of seeds saving at most $.78203$ must vanish.
+
+\next{AUDIT}{11 \quad Evidence and limits}
+\sub{Numerical contract.}
+Inherit \prior{245}{11} and \prior{260}{10}. Allow
+$10^{-6}$ deducted per lower bill, $2\,10^{-7}$ added per
+feasible bill, $10^{-7}$ on signed knots and $3\,10^{-8}$ per
+earlier deletion bound. Assume these cover arithmetic and tails
+including the weighted continuation comparisons. The new
+assignment integrals keep the original reference for each
+score and clue choice. Use binary64 with extended sums, 144-bit
+axis checks and positive-part upper chords through 4,096
+bins on each folded calibration axis through 8. The responding
+old examples use 16,384 bins. These calculations have no
+sampling uncertainty.
+
+Convert decimal inputs at scale $10^{44}$, center column prices
+about plus, and round outwards at $10^{-14}$ before vectorized
+comparisons. Screen and optimize with integers. A second
+calculation interpolates all count vectors and uses dynamic
+programming on individual ordered entries. It checks (3) and
+the price-58 exclusion separately by edit count. Two unpruned
+old fits at $.42$ and $.64$ check a paid negative reply and a
+possible override. These checks reuse the numerical inputs.
+
+\sub{Uniform null.}
+Independent uniform codes give $Q=1/6$ and $R=5/297$ for
+the example. Compulsory purchase changes only $Q$, to one.
+Charging all ten positive scores under compulsory access
+would bill 300 extra overrides in the 3,564 ordered cases.
+
+\sub{Related work.}
+\href{https://arxiv.org/pdf/1010.1309\#page=1}{Asnani, Permuter
+and Weissman} study capacity under cost-constrained probing
+of channel states.
+\href{https://arxiv.org/pdf/2610.21919\#page=2}{Bingham}
+distinguishes cost-penalized feature acquisition from hard
+budgets. Here a hard limit of six entries coexists with a price
+on their fitted probability. Both direct decoders store 28,512
+bits. Selective use adds one 36-bit mask to a 36-bit common
+map, with no extra weight. Search and logic are outside the
+bill. The result shows a reason to gate information at fixed
+capacity. It does not establish a need for physical growth.
+\end{document}
