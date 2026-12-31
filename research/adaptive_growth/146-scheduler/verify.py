@@ -80,6 +80,10 @@ def routing():
         for x, y in product(grid, repeat=2):
             assert serve(old, x, y) == (nearest(x), nearest(y))
     assert counts == {4: 8, 6: 8}
+    # On a six-level grid, unequal target magnitudes can both miss the old pair.
+    old = (Q(1), Q(1))
+    target = Q(1, 5), Q(3, 5)
+    assert abs(target[0]) != abs(target[1]) and set(map(abs, old)).isdisjoint(map(abs, target))
     print("#141 routing: all 256 code pairs within", len(grid)**2*16,
           "fits, minimum route counts by old code", counts)
 
@@ -143,9 +147,133 @@ def pricing():
         print(order, "nodes, second-task clue scores", selected[0],
               "estimated total", float(sum(costs)+fixed))
 
+def cap():
+    def fields(row):
+        return {k: Q(v) for k, v in re.findall(r"(\w+)=([0-9/]+)", row)}
+
+    rows = lines(142, "results.txt")
+    for line in lines(142, "SHA256SUMS"):
+        digest, name = line.split()
+        assert hashlib.sha256(blob(142, name)).hexdigest() == digest
+    count = 0
+    for j, row in enumerate(rows):
+        if row.startswith("d="):
+            d = int(fields(row)["d"])
+        if not row.startswith("  six "):
+            continue
+        a, b = fields(row), fields(rows[j+1])
+        paid = 2*d*a["h"]+2*a["r"]
+        limit = a["K"]
+        assert limit == paid+(2*d*a["t"]+{4: 9, 8: 17}[d] if a["t"] else 0)
+        assert b["fees"] == paid+a["reject"]*(limit-paid)
+        penalty = 2**(d+1)
+        assert b["bill"] == b["fees"]+penalty*max(b["error0"], b["error1"])
+        totals = {"guess": Q(2**d), "six": b["bill"]}
+        for k in (j+2, j+4):
+            label = rows[k].split()[0]
+            path, walk = fields(rows[k]), fields(rows[k+1])
+            assert 0 <= path["forced"]+path["agreement_at_cap"] <= 1
+            assert walk["error"] >= path["forced"]/2 and walk["fees"] <= limit
+            assert walk["bill"] == walk["fees"]+penalty*walk["error"]
+            totals[label] = walk["bill"]
+        winner = min(totals, key=totals.get)
+        assert winner == ("guess" if d == 4 else "walk(2,5)")
+        assert list(totals.values()).count(totals[winner]) == 1
+        assert rows[j+6].strip() == "winners "+str([winner])
+        count += 1
+    assert count == 12
+    print("#142 manifest, 36 capped bills and twelve rankings")
+
+
+def calendar():
+    seal = table(143, "seal.json")
+    for name, digest in seal["files"].items():
+        assert hashlib.sha256(blob(143, name)).hexdigest() == digest
+    assert seal["candidate_dates"] == list(range(3, 40))
+    audit = "\n".join(lines(143, "check.txt"))
+    for k, dates in [("1", [3]), ("2", [3, 7])]:
+        choice = seal["date_decisions"][k]
+        assert choice["dates"] == dates and choice["actions"] in audit
+    tol = Q(4, 10**12)
+    data, bounds = {}, {}
+    for row in lines(143, "results.txt"):
+        if " [" in row:
+            name, interval = row.split(" [")
+            bounds[name] = tuple(map(Q, interval[:-1].split(", ")))
+        cells = row.split()
+        if len(cells) != 14 or cells[0] not in ("fixed", "3", "3+7", "full"):
+            continue
+        loss, orders, rentals, uses, entry, bits, rent, buy, use, fees, gross, price, total = map(Q, cells[1:])
+        assert entry == Q(1, 16) and bits == Q(1, 8)
+        assert max(abs(rent-9*rentals/32), abs(buy-orders/2), abs(use-5*uses/32)) < tol
+        assert abs(fees-entry-bits-rent-buy-use) < tol and abs(loss+fees-gross) < tol
+        assert price == (0 if cells[0] == "fixed" else Q(1, 125))
+        assert abs(gross+price-total) < tol
+        data[cells[0]] = gross, total, orders
+    assert set(data) == {"fixed", "3", "3+7", "full"}
+    mass = Q(1953, 16384)+Q(7, 256)
+    assert abs(data["3"][2]-mass) < tol
+    assert abs(data["3+7"][2]-mass-Q(2812001, 67108864)) < tol
+    fixed = data["fixed"][0]
+    for name, item in [("one", "3"), ("two", "3+7"), ("full", "full")]:
+        low, high = bounds[name+" gross saving"]
+        assert low-tol < fixed-data[item][0] < high+tol
+        if name == "full":
+            assert low > Q(".008") and data[item][1] < fixed
+        else:
+            assert high < Q(".008") and data[item][1] > fixed
+    print("#143 seal, actions, purchase masses and four priced calendars")
+
+
+def record():
+    for line in lines(144, "SHA256SUMS"):
+        digest, name = line.split()
+        assert hashlib.sha256(blob(144, name)).hexdigest() == digest
+    c = {r["quantity"]: (Q(r["lower"]), Q(r["upper"]))
+         for r in csv.DictReader(lines(144, "certificate.csv"))}
+    assert len(c) == 26 and all(0 < hi-lo <= Q(1, 10**14) for lo, hi in c.values())
+    for i, j, k, h in product((0, 1), repeat=4):
+        g, n = c["linear"][i], c["quadratic"][j]
+        v, shift = c["full_root"][k], (Q(1, 2)-c["contact"][h])**2
+        budget = Q(".01")+g*shift+n*v*(v+2*shift)
+        gain = (g+2*n*v)/4-budget
+        assert abs(g*v+n*v*v-Q(".01")) < Q(1, 10**13)
+        for name, x in [("full_budget", budget), ("full_gain", gain),
+                        ("full_cap", 25*budget/128), ("full_slope", gain/budget)]:
+            assert abs(c[name][0]-x) < Q(1, 10**10)
+        assert Q(".4968") < Q(".001")*128/(25*budget) < Q(".4969")
+        assert Q(".09703") < Q(".001")/budget < Q(".09704")
+    assert c["blind_slope"][1] < c["fixed_slope"][0] < c["full_slope"][0]
+    assert c["neutral_at_max"][0] > 1 > c["full_neutral"][1]
+    print("#144 manifest, 26 widths, root, protection threshold and take-up")
+
+
+def wiring():
+    d, controls = table(145, "bound.json"), table(145, "controls.json")
+    avg = lambda a: Q(sum(a), len(a))
+    scale = d["scale"]
+    cells = d["middle"]
+    assert len(cells) == 8
+    for row in cells:
+        assert row["both"]-avg(row["ordinary"]) >= Q(".025")*scale
+        assert avg(row["partial"])-avg(row["ordinary"]) >= Q(".016")*scale
+    per = sum(avg(d[k]) for k in ("opening", "even3", "odd3"))
+    per += avg([avg(x["ordinary"]) for x in cells])
+    lo, hi = map(Q, controls["interval"])
+    assert lo == Q(d["lower"]) == Q(6357, 1024)+3*per/scale
+    assert lo-Q(controls["previous"]) == Q(controls["gain"]) > 0
+    assert Q(d["shortfall"]) == Q(5199, 784)-lo > 0
+    bills = [Q(bill) for key in ("Early", "Late") for bill in controls[key]["bills"].values()]
+    assert len(bills) == 6 and min(bills) == hi > Q(5199, 784)
+    print("#145 local margins, global floor, six controls and unresolved interval")
+
 
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Enable assertions")
     routing()
     pricing()
+    cap()
+    calendar()
+    record()
+    wiring()
