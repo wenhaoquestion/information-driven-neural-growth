@@ -1,0 +1,390 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.85in,bottom=.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{rust}{HTML}{994320}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={A message before the last reading},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{sea}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\w}[1]{\texttt{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/5890461db6c913833a77faac57ba379d10296fca/research/adaptive_growth/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.115}
+\raggedbottom
+\begin{document}
+{\small\color{sea}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 269}}
+\begin{flushleft}
+{\LARGE\bfseries\color{ink}A message before the last reading}\\[5pt]
+{\large What does a second answer buy when the network can wait?}
+\end{flushleft}
+
+A sender sees two noisy readings and sends one bit. A network
+can buy a second bit that uses a third reading. For a further
+fee it can wait for that answer before choosing its wires.
+How much of the value of the answer comes from the right to edit?
+
+\sub{Decision}
+At reply price $c=0$ or $1/40$, every optimal policy buys the
+reply on both branches. Binding immediately, every optimum keeps
+the original wiring. The saving from adding the reply alone is
+over 0.62538 or 0.60038 respectively. The additional saving
+from holding the wires open at branch price $d\ge0$ has the form
+\[
+               \boxed{\quad [J-5d/16]_+\quad}
+\]
+with \emph{the same} $J$ at both prices. Page 4 gives the exact
+service comparison for $J$. It cannot exceed 0.003089. No gain
+is possible at $d\ge0.009884$. Even with free holding the sign
+of $J$ remains open. In particular we have no unconditional
+positive lower bound on the benefit of editing here.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+ plate/.style={draw,rounded corners=2pt,minimum width=3.8cm,minimum height=.65cm}]
+\node[plate,ink] (a) at (0,0) {First two readings};
+\node[plate,sea] (b) at (-3.35,-1.2) {00, 01, 10 \quad bind};
+\node[plate,rust] (c) at (3.35,-1.2) {11 \quad buy and hold};
+\draw[ink,thick] (a.south)--(0,-.62)-|(b.north) (0,-.62)-|(c.north);
+\foreach \parent/\x/\y/\txt/\colorname in {b/-5.05/-2.55/{0 or 1}/sea,b/-1.7/-2.55/{2}/sea,c/1.7/-2.55/{110 \enspace stay}/rust,c/5.05/-2.55/{111 \enspace edit}/rust}{
+\node[draw,rounded corners=2pt,\colorname,minimum width=2.5cm,minimum height=.6cm] (leaf) at (\x,\y) {\txt};
+\draw[\colorname,thick] (\parent.south)--++(0,-.35)-|(leaf.north);}
+\node[sea] at (-3.35,-3.25) {Reply gives the majority};
+\node[rust] at (3.35,-3.25) {Reply gives the last reading};
+\end{tikzpicture}
+\end{center}
+{\small The only competitive edit tree from the first cycle, up
+to bit labels. The left leaves show total counts of ones. The
+right branch costs $d$ on both 110 and 111, including the case
+where the network keeps its wires.}
+
+With all three readings available before the first message,
+holding for free \emph{does} recover a strictly positive gain.
+The early deadline also raises the total bill by at least
+$729/57344$ in each class at either price, even if the network
+may wait for the paid reply at no extra charge.
+\newpage
+
+\head{1. What can be known at each deadline?}
+A fair bit selects cyclic order $A=012345$ or $B=014523$.
+Both classes choose a starting permutation and message policy
+before calibration. Pay $3/16$ for three mandatory readings with
+conditionally independent error probability $1/4$. One reports
+$B$. Only the sender observes the ordered log.
+
+After the first free bit of the prefix, bind and skip the reply,
+bind and buy it, or buy it and defer binding. Pay $c$ per purchase
+and $d$ per deferral on reaching the branch, including constant
+replies and unchanged layouts. The sender then sees the final
+reading. Only the editable class may switch once at binding, for
+2 per changed input. No service is lost by waiting. Only the
+transcript conveys evidence. Fees, programs, silence and timing
+carry none.
+
+\sub{Service}
+Keep the \repo{257-discovery/PROTOCOL.md}{six-site experiment}.
+Either class may lease one three-bit receiver for $1/40$, paid
+even if idle. Publish its eight locations before service. Pay
+$1/40$ per consecutive move, including between requests, with
+free initial placement and no return fee. Each initially empty
+six-bit register costs $1/8$.
+
+Independent fair site signs flip independently with probability
+$1/8$ per transition independently of order and readings.
+At each of four requests, observe the local sign and send to the
+successor in two synchronous rounds. The first reception can
+inform the second send. Nonempty binary prefix books are known
+to both endpoints. The incoming cap is two except at the leased
+site. Pay $1/40$ per bit beyond the first. Keep only paid local
+writes. Predict the mean of the two current signs upstream in the
+hidden cycle. Sum all 24 squared errors. There is no feedback.
+
+\sub{Reduction}
+Fix all independent tapes, including shared coins. Every realization
+defines a deterministic policy. Finite histories and conditional
+means give attainment. Randomized optima mix minimizers almost
+surely. The public posterior suffices for each complete service
+program because its expected bill is affine in that posterior.
+
+On start $A$ each log with $k$ ones has likelihoods
+$(3^{3-k},3^k)/64$ given $A,B$. Log masses are $7/32$ for each
+unanimous log and $3/32$ otherwise. Posteriors for $B$ by count
+are $(1,7,21,27)/28$. Swap site blocks $(2,3),(4,5)$ and
+complement the readings for start $B$.
+
+The logs 110 and 011 have the same count but begin on different
+prefixes. Routing by a representative of each final count could
+leak the third reading. Instead copy all decisions on 01, including
+the response to \emph{each} last reading, to 10, or vice versa.
+The two routings average to the original bill before refitting.
+Thus some optimum treats the two prefixes alike.
+\newpage
+
+\head{2. How the prefix limits the service leaves}
+Let $R(q)$ be optimized service retaining $A$ at posterior $q$,
+including all lease, storage and word charges. Use the following
+\repo{257-discovery/refine.pdf}{released values and bounds}.
+\[
+ a=R(1/28)=495/784,\quad b=R(1/4)=63/16,
+ \quad t=R(3/4),\quad h=R(27/28).
+\]
+Write $u=R(27/32)$, $v=R(9/10)$ and $C=6+a$. The full
+retention bill $F$ and the net gain $G$ from switching to $B$
+on 111 at full disclosure are
+\[
+ F=3/16+[7(a+h)+9(b+t)]/32,\qquad G=7(h-C)/32.
+\]
+The published bounds give $4.93193<F<4.99917$ and
+$0.00001728<G<0.003089$. No other log rewards a switch.
+All other 718 starts cost at least $607077/114688$ even with
+full disclosure before wiring. The tree on page 1 retaining
+everywhere costs at most $F+729/14336+c<5.07502$.
+
+\sub{Excluding a mixed leaf}
+Call counts 0,1 low and 2,3 high. For every subset containing
+both, give it a separate program and layout decision with unlimited
+free messages within service. At its pooled posterior take the
+smaller of the retention and change floors. Subtract the separate
+feasible retention witnesses weighted by their log masses from
+the weighted floor. The minimum excess is above 0.119139 over
+the subset's contribution to $F$. Even giving the other logs
+full disclosure saves at most $G$. This loses to the retained
+tree by more than 0.04020 before charging the rival for replies.
+
+\sub{Excluding other changes}
+On any remaining leaf except singleton 111 the change floor
+exceeds a legal retention witness by more than 0.20088 in
+unconditional units. Replace all edits on the same tree. Even
+giving up $G$ on 111 cannot undo this improvement. The only
+competitive edit must single out 111 at the reply. Its first
+branch must contain 110 too. Adding any other prefix would force
+a mixed sibling leaf. Thus the first message isolates prefix 11
+and the hold probability is at least $10/32$.
+
+\sub{Reconstructing the floors}
+The \repo{248-discovery/maps.py}{released calculation} tries
+720 permutations and 64 storage masks. From a source propagate
+up to two hops per request, continuing only through paid writes.
+For each source and output at earliest age $j<4$ subtract
+$(4-j)(9/16)^j\alpha^2/4$ from the total second moment 12,
+where $\alpha$ is its posterior probability of inclusion in the
+target. The newest accessible sign suffices by the Markov law.
+Add storage and the true edit fee. The witnesses use plain
+forwarding or fixed \repo{212-discovery/policies.json}{released
+programs} with actual charges.
+\newpage
+
+\head{3. The exact fee test}
+Let $L_n$ be the unconditional penalty over $F$ for pooling
+$n$ count-one logs with 000. Similarly define $H_n$ for count-two
+logs with 111. Both are nondecreasing by the option to refit.
+Plain service at every low pool is exact. It sends each sign and
+then relays the first reception with no storage, using posterior
+means. Its loss $9[1-(1-q)^2]$ gives
+\[
+ L_n=9(3/14)^2\frac{7\cdot3n}{32(7+3n)},\quad
+ L_1=\frac{243}{8960},\quad L_3=\frac{729}{14336}.
+\]
+The high penalties needed below are
+$H_1=(10v-3t-7h)/32$ and $H_3=(16u-9t-7h)/32$.
+
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+First bit tests & Counts still pooled & Excess over $F+c$\\
+\midrule
+Prefix 00 & all two-vote logs with 111 & $H_3$\\
+Prefix agreement & 001 with 000, 110 with 111 & $L_1+H_1$\\
+Prefix 11 & all one-vote logs with 000 & $L_3$\\
+Prefix 11, hold and edit & all one-vote logs with 000 & $L_3-G+5d/16$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Exhaustion}
+Separate low from high wherever both are present. On a pure
+branch split the remaining counts. The direct enumeration finds
+18,900 trees with binding flags, including constant replies.
+18,572 have mixed leaves. Beyond the table, the only pool sizes
+are $(2,2),(1,3),(3,1),(3,3)$. The first loses to $(1,1)$.
+The next two save at most $5c/16$ against $(0,3)$ or $(1,1)$,
+less than either $L_1$ or $L_3-L_1$. The last loses to $(0,3)$.
+These comparisons cover splitting 01 and 10.
+
+\sub{Optimization}
+Put $m=\min(H_3,L_1+H_1,L_3)$. Fixed and immediately bound
+editable policies both cost $F+c+m$. Holding subtracts
+$[J-5d/16]_+$ from the editable optimum, with
+\[
+ J=m-L_3+G=\min\left\{
+ G,\ \frac{16u-9t-7C}{32}-L_3,\
+ \frac{10v-3t-7C}{32}+L_1-L_3\right\}.
+\]
+Hence strict gain occurs precisely for $0\le d<16J/5$.
+If $J<0$ even free delay loses when used to edit. At $J=5d/16$
+an edit ties retention. For each minimizing row take either start
+and all eight choices of bit labels per row and start. At zero
+holding cost any redundant holds also tie.
+\newpage
+
+\head{4. Where the sign remains uncertain}
+At free delay the exact test is $16u>9t+7C+32L_3$ and
+$10v>3t+7C+32(L_3-L_1)$. The high-count retention cost $h$
+cancels from both tests. The released upper witness
+$t<7.51084031$ makes $u\ge7.227778$ and $v\ge6.971154$
+sufficient together. Neither floor follows from the previous
+absolute intervals.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Posterior & Retention lower bound & Feasible upper bound\\
+\midrule
+$3/4$ & 7.28272619 & 7.51084031\\
+$27/32$ & 7.10793731 & 7.36779610\\
+$9/10$ & \textbf{6.96581801} & 7.06716268\\
+$27/28$ & 6.63145655 & 6.64549730\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{A constraint on agreement}
+The new floor implies $H_1>0.018974$. For agreement to match
+or beat the free-delay edit requires $t>7.493054$ and a specific
+storage pattern on the $9/10$ leaf. The most that agreement could
+beat that edit by is less than 0.001668. Page 7 gives the check.
+
+\sub{A constraint on 00}
+The \repo{257-discovery/refine.pdf}{opening refit} gives
+$H_3\ge729/57344$. With empty memory the first two messages
+can deliver all reachable signs and reproduce the old writes.
+Refit only those first estimates. The summed mean square difference
+between the two order-specific conditional means is
+$3(1/2)+3(1/4)=9/4$. Multiply by the conditional posterior
+variance $81/7168$ and the branch mass $1/2$. This still leaves
+room below $L_3-G$. Equivalently, 00 alone blocks strict gain
+when the earlier high refinement threshold satisfies
+$2H_3\le 2L_3-2G$.
+
+\sub{Why interval arithmetic stops}
+Set $t=7.50$, $h=6.644$. On $[3/4,27/28]$ add
+$k(q-3/4)(27/28-q)$ to the line through those endpoints.
+At $k=8$ and $12$ both curves satisfy the displayed intervals,
+the $45/52$ bounds and the opening curvature constraint.
+The former gives $J=-5177/1792000$ and the latter
+$J=1237/448000$. These examples test the listed inequalities
+only. Neither curve is claimed to be a realizable service optimum.
+No conclusion about the true sign follows from them.
+\newpage
+
+\head{5. Paying for an answer versus paying to wait}
+\sub{No reply}
+Consider the three prefix types 00, disagreement, 11. They have
+masses $(5,6,5)/16$. Up to relabelling, isolate one type or send
+a constant. On $A$, isolating 11 gives posteriors $7/22,9/10$.
+The first uses plain service. The common optimum is
+\[
+ N=\frac3{16}+\frac{11R(7/22)+5v}{16}
+        \in[5.675397,5.707068].
+\]
+Isolating 00 gives posteriors $1/10,15/22$. A paid path check
+gives $R(15/22)>7.2544646$, so this rival costs more than
+5.709319. The free-message test alone fails. Isolating disagreement
+or sending a constant leaves the prior. Its floor is 6.561035.
+The other starts cost at least 5.93187 by the 16 prefix masks in
+\repo{248-discovery/maps.json}{[251]}. Every reached change loses
+to a retained witness. Since both representative assignments must
+be optimal, the 11 bit or its complement is forced on $A$.
+Reflect it on $B$.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Reply price & Both classes, all $d$ & Reply alone saves at least\\
+\midrule
+0 & $[4.94464,5.05002]$ & 0.62538\\
+$1/40$ & $[4.96964,5.07502]$ & 0.60038\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are enclosures. The last column subtracts the upper
+\emph{immediate} bill from a lower bound on $N$. The incremental
+saving from holding is bounded separately on page 4.
+
+\sub{Let the first bit see all three readings}
+At both prices the \repo{266-scheduler/PROOF.md}{full-access
+control [267]} has fixed and immediate bill $F+c$. With holding,
+ask whether unanimous, refine both branches, and hold only on
+unanimity when worthwhile. The editing gain is $[G-7d/16]_+$.
+Its exact cutoff $16G/7$ lies between 0.00003949 and 0.007060.
+At $d=15G/7$ unanimity saves $G/16$ while a majority first
+message permits no strict saving.
+
+The early sender pays on a smaller holding branch if it edits,
+but it must pool some counts for service. Every row on page 4
+exceeds $F+c$ by at least $729/57344$, proving a strict price
+of early communication against the full-access counterpart for
+either class. The prefix restriction can erase the edit incentive
+in the interval tests even when the second answer is free.
+\newpage
+
+\head{6. Which service programs could still matter?}
+To test the agreement branch with posterior $9/10$, put
+$i$ even. Let $X,Y$ be current signs at $i,i+1$ and $U,W$
+the preceding signs at $i-2,i-1$. Define $Z,V$ like $X,U$
+one site earlier. With full storage and unlimited messages
+the reachable posterior means are
+\[
+ M_{i+1}=(40X+4Z+27V)/80,\qquad
+ M_{i+2}=[4(X+Y)+27(U+W)]/80 .
+\]
+Omit lags at zero. The total reference loss is 5.83453125.
+Add storage, squared discrepancies and word charges. First
+apply the \repo{248-discovery/bit.pdf}{paid path bound
+[251]} to all 64 masks. Up to rotation by two, only four fall
+below 6.971154. For these, couple predictions at $i+2$ and
+$i+3$ through the shared first word from $i+1$, adapting the
+\repo{224-discovery/lease.pdf}{grouped proof [224]}.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Register mask & Decline floor & Lease floor with free moves\\
+\midrule
+23 & 6.981700 & 6.991205\\
+31 & 6.974432 & 6.983937\\
+47 & 6.965818 & 6.974712\\
+63 & 6.977367 & 6.990300\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both columns round down. The second includes the lease fee.
+Only 47 and rotations survive, meaning one even site lacks
+storage and the lease is declined. This restriction applies
+to the agreement competitor at free delay.
+
+\sub{Checks}
+See \w{SERVICE.md} for the transferred collision costs.
+Two verifiers price 444 sums across masks, requests and locations.
+One uses moments and length vectors, the other subset partitions,
+pairwise distances and recursive binary trees. The latter prices
+moves by a six-state shortest path. Separately \w{verify.py}
+reconstructs all log masses and reoptimizes the interval examples
+with direct branch costs. There is no new outcome panel.
+
+\sub{Closest results}
+\href{https://arxiv.org/pdf/1105.5755}{Asnani and Weissman}
+study how finite lookahead changes real-time coding.
+\href{https://arxiv.org/pdf/1108.2881#page=5}{Kaspi and Merhav,
+Theorem I} give deterministic encoders using the source state
+and decoder memory for a Markov source with specified decoder
+rules. Here the first message commits a paid action before the
+last sample. The shared prefix of two possible logs forces the
+$5/16$ charge and the three pooling alternatives. The result
+concerns this finite experiment only.
+\end{document}
