@@ -1,0 +1,5 @@
+# First error test
+
+[The fixed example](examples.csv) keeps the old Gate fits outside and Flag fits inside, using the exact score to duplicate tables beyond distance 13 except in the high band. The physical exception set turns off opposite signs of magnitudes 0.2 and at most 0.6 in the band. With errors it does so whenever the reported indicator is on. At 1% error the expected bill rises by 0.094961 millionths rounded up, exceeding the earlier 0.0191637 millionth lower margin. Neither the nominal difference nor the example with the old assignment refitted establishes the comparison of optima.
+
+An initial inspection of the old assignment bounds suggests that at central scores both tables of a competitive common program can be taken from the two signed menus. This shortcut is unsafe near extreme scores, where missing-core alternatives can pass a comparison with a feasible bill. Test any restriction against the full relaxed allocation bounds. Investigate a paired comparison preserving the old assignment across the change of decoder. Keep failures and report new numerical assumptions separately.
