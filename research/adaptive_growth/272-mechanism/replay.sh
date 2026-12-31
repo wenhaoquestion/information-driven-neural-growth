@@ -29,6 +29,7 @@ do
     cmp "$f" "$out/$f"
 done
 echo 'Signed splines, shared assignments and joint upper agree.'
+python3 -B frequency_bounds.py "$out" | cmp frequency.txt -
 python3 -B recheck.py | cmp recheck.txt -
 python3 -B examples.py "$out" > "$out/examples.log"
 cmp scores.csv "$out/scores.csv"

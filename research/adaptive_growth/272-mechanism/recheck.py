@@ -23,11 +23,11 @@ def prior():
         g,u = bills()
         b,p,m = schedule(data,u)
         os.chdir(SOURCE)
-        fixed,rate,_ = prices(data)
+        fixed,rate,rebate = prices(data)
     finally:
         os.chdir(HERE)
     high,low = [(b[:,j],p[:,j],m[:,j]) for j in (1,0)]
-    return data,g,high,low,fixed,rate
+    return data,g,high,low,fixed,rate,rebate
 
 
 def screens(data,g):
@@ -140,7 +140,7 @@ def paired(x,cost,tight,amount,low,high):
 
 
 def main():
-    data,g,high,low,fixed,rate = prior()
+    data,g,high,low,fixed,rate,rebate = prior()
     Z,n = screens(data,g)
     gt,tax,tight,extra,credit = charges(data,g,Z)
     assert abs((extra+np.sort(credit[:,IDX])[:,-6:].sum(1)).max()+10/99-0.555381095050505)<1e-5
@@ -161,6 +161,12 @@ def main():
         upper = second-dp(x,low,penalty).min(0)
         close(upper.max(),rows[rows['cents']==100*t]['upper_active'][0]/(100*UNIT),4e-6)
     print('Ordered active bounds match at controls, four, lower transition and selected higher prices')
+    probes = np.loadtxt('frequency.txt')
+    for outside,inside,_,cap in probes:
+        payment = outside*tax[n:,IDX]+inside*(rate if inside>0 else rebate)
+        max_gain = (second-dp(x,low,payment).min(0)).max()
+        close(max_gain,cap,4e-6)
+    print('Three separate rate probes match')
     fee = tight[n:,IDX]
     paired(x,second,fee,dp(x,low,58*fee+59*rate),low,high)
 
