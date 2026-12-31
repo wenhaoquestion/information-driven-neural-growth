@@ -57,8 +57,8 @@ def dual(lib, p, query, ref, nominal, n, coarse, families=range(5)):
     f.restype = ct.c_longlong
     assert n >= coarse and coarse > 0 and not coarse & (coarse-1)
     cuts, groups, nodes, lines = [0], [0], [], []
-    for s in nominal:
-        for j in families:
+    for code, s in enumerate(nominal):
+        for j in (families(code) if callable(families) else families):
             coeff, loc = chords(s, COST[j])
             nodes.append(loc)
             lines.append(coeff)
