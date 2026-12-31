@@ -45,13 +45,22 @@ def certificate():
         assert 0 <= gap <= optimum and (gap == 0) == (r == L)
     assert w.b/L.b > d  # impossible contact for a rational response kernel
 
-    # A second optimizer can harm a particular population. Its neutral
-    # coin also depends on the first historical vote and current orientation.
+    # Vary the neutral coin by up to eps using the first historical
+    # vote and current orientation. The full perturbation is safe, but
+    # loses minimax optimality at full retention. Half retains both.
     eps = Q(1, 100)
     assert 0 < z-eps < z+eps < 1
     penalty = B*eps*Q(3, 16)*(1-L*m*m)/m
     split = Q(3, 4)
     assert L < split and 0 < penalty < min(D*(1-split), G*(split-L)**2)
+    # For fixed imbalance the objective is convex in retention.
+    # At r=0 the fair mix remains worst. At r=1 check q=1.
+    assert D-2*G*L-penalty > 0
+    slack = G*(1-2*L)
+    cutoff = eps*slack/penalty
+    assert eps/2 < cutoff < eps
+    assert optimum > c-G*(1-L)**2+penalty/2
+    assert optimum < c-G*(1-L)**2+penalty
     witness = (L-Q(1, 4))*Q(4, 3)  # q = 3/4
     assert 0 < witness < 1 and witness+(1-witness)/4 == L
 
@@ -66,7 +75,9 @@ def certificate():
                 gain_half=G*(Q(1, 2)-L)**2, protected=optimum,
                 rational_required_slope=w.b/L.b, penalty_coefficient=penalty,
                 witness_retention=witness, witness_harm=penalty/4,
-                perturbed_retention=bad_r, perturbed_harm=-bad_gain)
+                perturbed_retention=bad_r, perturbed_harm=-bad_gain,
+                asymmetric_cutoff=cutoff, optimal_witness_harm=penalty/8,
+                full_penalty_excess=penalty-slack)
 
 
 if __name__ == "__main__":
