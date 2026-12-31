@@ -36,3 +36,8 @@ Single-site changes to the first fresh-merge transfer improve the
 gives 6.603949026 before movement, still short. Only the completed
 terminal calculation is used for the exclusion. The original
 profile and updated ledger are both retained.
+
+The first clean reproduction stopped at the earlier placement
+verifier because its local copies of search.json and plans.json were
+missing. Both inputs were already pinned. The corrected instructions
+copy both into the control directory before verification.
