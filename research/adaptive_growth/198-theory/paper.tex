@@ -1,0 +1,773 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=0.88in,bottom=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{teal}{HTML}{00665A}
+\definecolor{rust}{HTML}{AF4216}
+\definecolor{ink}{HTML}{253949}
+\definecolor{grid}{HTML}{D4DFE5}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={The price of verifying a historical vote pair}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{teal} ADAPTIVE GROWTH \quad / \quad THEORY \quad / \quad 31 DECEMBER 2026}
+
+
+{\sffamily\LARGE\bfseries The price of verifying a historical vote pair}
+
+\textbf{Abstract.} A learner deciding whether to install a second
+input can buy a historical record for $0.01$. It may then pay
+to learn whether that record changed. Verification returns a
+single bit and never reveals the original votes. We determine
+the audit prices below which purchase strictly reduces maximum
+regret subject to protection at every retention rate. The cutoff
+rises from $0.009108$ to $0.079010$ when the learner can choose
+after seeing the paid record. Near this second cutoff, almost all
+purchases follow two like current votes. Both historical
+agreements and disagreements must sometimes be checked, with
+different probabilities. The benefit persists with fixed
+predictors and vanishes with the installation lottery fixed.
+
+\section{How much is a check worth?}
+
+When calibration may fail to carry over into service, an older
+device offers one ordered pair of votes linking those phases.
+A free bit warns of possible corruption. In
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/190}{study 190}
+the entire report could have the same law at every retention,
+even with exact knowledge of the frequency of changes and both
+warning rates. Does paying to verify just the change indicator
+restore enough evidence to alter an installation?
+
+Write $W_\pi(r)$ for the maximum expected bill above a
+realized-source oracle at retention $r$. Average private coins,
+selection, both fees and service before maximizing over
+populations and laws. Use the separately maximized unaided bill
+$W_0$ and informed late benchmark $V$. For each policy class
+minimize
+\[
+ R(\varepsilon)=\inf_{\pi:\ W_\pi\le W_0+\varepsilon}
+        \sup_{0\le r\le1}\{W_\pi(r)-V(r)\}.
+\]
+Both learners keep the current probes and the warning. The
+comparison class cannot purchase. Call the reduction in $R$
+relative to its optimum $\Delta$.
+
+\begin{theorem}\label{main}
+At $\varepsilon=0$ all classes tie. At each $\varepsilon>0$,
+$\Delta>0$ exactly for $0\le c<c_*$, with a tie at and above
+the cutoff. With unrestricted fits the cutoffs satisfy
+\begin{align*}
+ 0.009107915742777&\le c_{\rm every}\le0.009107915742778,\\
+ 0.079010454523024&\le c_{\rm selective}\le0.079010454523025 .
+\end{align*}
+\end{theorem}
+
+Thus an audit priced the same as the record separates the two
+rights. Both buyers may use current evidence and the warning
+to decide whether to buy the record in the first place.
+
+\textbf{Example.} At $c=0.01$ and $\varepsilon=0.0001$, our
+selective policy cuts maximum regret by at least $0.00000110$
+service units. The guaranteed gain is small. The question here
+is how expensive the audit can be before even that option loses
+all guaranteed value. Section 7 gives a uniform lower bound on
+the gain, and Section 11 shows why a random audit commitment
+before delivery cannot reach the selective price.
+
+\newpage
+\section{Experiment, timing and service}
+
+Nature fixes $p\in\{5/8,7/8\}$, $q\in[0,1]$ within $1/4$ of $p$,
+retention $r\in[0,1]$ and a corruption law before any observations
+or policy coins. Clean devices are independent given the parameters.
+Each draws calibration source $C=+1$ with probability $q$, else
+$-1$. Its service source $S$ retains $C$ with probability $r$,
+otherwise redrawing once from $q$. A triple has fresh independent
+fair signs $X,Z$. Copy $X$ under source $+1$ or $Z$ under $-1$,
+flipping independently with probability $1/8$ to produce $Y$.
+
+Following study 190, the two current ordered triples share $C$ and exhaust all eight
+recruitment units.
+A vote is zero on $X=Z$, otherwise $+1$ or $-1$ according as $Y$
+matches $X$ or $Z$. The historical device has one calibration and
+one service vote. Write $\mathsf C,\mathsf D$ for its clean
+and delivered ordered pairs. At each parameter point fix one
+joint law of $\mathsf C,\mathsf D$ and the warning bit $F$,
+independent of the current device. Keep both vote marginals,
+including zeros. With $A=1_{\mathsf C\ne\mathsf D}$, require
+\[
+  \pr(A=1)=H=1/16,\quad
+ \pr(F=1,A=1)=3H/4,\quad \pr(F=1,A=0)=(1-H)/8.
+\]
+The warning can depend on both pairs. All learners see the raw
+probes and $F$. Buyers can pay $f=1/100$ for $\mathsf D$, then
+$c\ge0$ for $A$ before installation. The committed class must
+buy $A$ on every purchase. A selective buyer can stop after
+$\mathsf D$. Both may decline the record. Nobody observes
+$\mathsf C$, historical raw signs, the kernel or $p,q,r$. The service and cost model follows
+study 190 throughout.
+
+\textbf{Service choices.} With the available observations, fit and
+randomize freely. Before service signs choose one input or install
+both for $1/2$. Charge $1/32$ per second read and actual squared
+loss on 64 requests sharing $S$ without outcome feedback. First
+reads, storage and computation are free. The oracle knows $S$
+and pays $64(1-9/16)=28$. At conditional mean $y$ of $S$, single
+least-squares fits are $3(1+y)X/8$ and $3(1-y)Z/8$. Use the larger
+coefficient, breaking ties fairly, or their sum with both inputs.
+Savings relative to predicting zero are
+\[
+ K(y)=9(1+|y|)^2,\quad B(y)=18(1+y^2)-5/2,\quad
+ K(y)-B(y)=d_0(|y|)=5/2-9(1-|y|)^2.
+\]
+Signs never update the source. The expected benefit of reading
+twice is independent of the first sign by symmetry. Installing
+then skipping adds $1/2$ over a direct single. Optional reads give
+the same optimum as mandatory use, including the exhibited policies. Decline payment, installation and extra reads on ties except
+for the stated lotteries.
+
+\textbf{Current evidence.} Conditional on source $+1$ the vote
+probabilities in order $+1,-1,0$ are $(7,1,8)/16$. Swap the first
+two for source $-1$. At the admissible fair mix $(p,q)=(5/8,1/2)$
+the likelihood ratio of probe pair $o$ with vote sum $b$ is $7^b$.
+The means of $C,S$ given $o$ are $M=(7^b-1)/(7^b+1)$ and $rM$.
+For either calibration source, multiplication gives
+\[
+\begin{array}{c|ccc}
+ j=|M| & 0 & n=3/4 & m=24/25\\ \hline
+ P_j &39/128&1/2&P=25/128
+\end{array}
+\]
+Only two like nonzero votes yield $m$. One nonzero vote gives $n$.
+
+\newpage
+
+\section{Pricing a current action}
+
+Write $z=2q-1$ and $x=r+(1-r)z^2$. For fair probe mass $\mu(o)$,
+\[
+ \Pr(o)=\mu(o)(1+zM),\qquad \E[S1_o]=\mu(o)(z+xM).
+\]
+These follow by summing over $C$ with $\E[S\mid C]=rC+(1-r)z$.
+Fit at working retention $u>0$, using source mean $uM$. Conditional
+on $S$ the savings on either branch are the tangent of that
+branch at $uM$ evaluated at $S$, by squared-loss expansion.
+The intercept is even and slope odd. For a rule following the
+favored single with probability $w$ at magnitude $j$ and otherwise
+using both, the two orientations cancel the terms in $z$.
+Savings above $B(0)=31/2$ are
+\[
+ J_j(u,w;x)=18j^2u^2+w d_0(ju)
+ +(x-u)\{36j^2u+18wj(1-ju)\}.
+\]
+We use this identity only for constructed policies. The converse
+allows any raw-history decisions.
+
+\textbf{Benchmarks.} Fitting at $u=r$ with the optimal fair branch
+attains the fair lower bound since savings increase weakly in $x$.
+At zero use both. Thus the
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/81}{informed late value}
+and constants are
+\begin{align*}
+ V(r)&=41/2-g(r),\quad g(r)=A_0r^2+P\pos{d_0(mr)}+\tfrac12\pos{d_0(nr)},\\
+ A_0&=18(Pm^2+n^2/2)=3321/400,\qquad D=g(1)=62443/6400.
+\end{align*}
+The function $g$ is increasing and $g(r)-A_0r^2/2$ is convex.
+Subtracting $9j^2 r^2$ at each magnitude leaves both quadratics
+convex before taking the maximum.
+
+The \href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/107}{unaided rule}
+uses working retention $\lambda$ and both inputs except for a
+single with probability $w_0$ at $m$. Write
+\[
+ \lambda=(1-\sqrt{10}/6)/m,\quad T=18m(1-m\lambda),\qquad
+ w_0=(D-2A_0\lambda)/(PT).
+\]
+Here $d_0(m\lambda)=0$, $\lambda\simeq0.49266013$ and
+$w_0\simeq0.88605464$. Summing $J_j$ gives $Dx-c_0$ where
+$c_0=D\lambda-g(\lambda)$. Hence $W_0(r)=41/2+c_0-Dr$.
+Since $g(r)\le Dr$ by convexity, both endpoints attain maximum
+regret, and $W_0(\lambda)=V(\lambda)$.
+
+\textbf{Flag alone.} Test at fairness with masses $1-\lambda,\lambda$
+on $r=0,1$. Probes and warning leave these weights unchanged
+since both have fixed marginals and are independent. At any
+population and rate an admissible change law exists. Swap $H/2$
+each way between $(+,0)$ and $(0,+)$ and use fresh coins given
+change. Both cells have mass at least $1/32$.
+
+Fixed service bills are affine in $r$ at fairness. The unaided
+rule is Bayes for the test and attains average regret $c_0$.
+Thus ignoring the bit gives the flag-only optimum $c_0$ at any
+allowance. Without audits the same bound holds by the common
+report in study 190, Section 4. At fair $r=\lambda$ even free
+disclosure cannot improve service. Thus $f$ times purchase
+probability is at most $\varepsilon$ there. All prepayment
+observations occur with positive probability, ruling out purchase
+at zero allowance.
+
+\newpage
+\section{Testing all purchase decisions}
+
+We construct two endpoint laws. To refute gain, it suffices
+that on the test in Section 3 no conditional purchase earns
+its fees. Unpaid service risk is already minimal. Evaluate the
+buyer after each warning and raw probe pair, including its
+option to skip the audit after each ordered record.
+
+\textbf{Clean evidence.} Write $b=1/8$, $k=9/128$, $d=k-H=1/128$.
+The positive and negative historical products have probabilities
+$b+kx,b-kx$ respectively. Both votes are nonzero with probability
+$1/4$. Given this, their signs have independent errors with
+mean multiplier $3/4$ on their sources and $\E[CS]=x$.
+At fairness each product sign splits evenly across orientations.
+There are four one-zero cells of mass $1/8$ and a double zero of
+mass $1/4$.
+
+At fair rate zero remove $H$ from negative products. At one
+remove $H$ from positives. The unchanged positive and negative
+masses are $b+dr,H-dr$ at $r=0,1$. Put
+\[
+ p_*=b+\lambda d,\quad n_*=H-\lambda d,\quad
+ (W_l)=(107,21)/128,\qquad (M_l)=(2,6)/128 .
+\]
+Here $W_l$ is the probability of bit $l=0,1$ and $M_l$ the joint
+mass of bit and change. These are fixed in \emph{every} law.
+
+\textbf{Test family.} Describe each cell by $(s,y)$, its test
+mass and the difference in mass from rate zero to one. Its
+probability at endpoint $r$ is $s+(r-\lambda)y$. For each bit use
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Group & Positive & Negative & Zero product\\
+\midrule
+Intact & $(p_l,d_l)$ & $(n_l,-d_l)$ & $(W_l-M_l-p_l-n_l,0)$\\
+Changed & $(M_l-m_l,-e_l)$ & $(m_l,e_l)$ & $(0,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Require nonnegative masses at both endpoints and sums
+$\sum_l(p_l,n_l,d_l)=(p_*,n_*,d)$. Use $0\le e_l<d_l$.
+For each intact product split the bit proportionally across
+its orientations, including the five zero-product cells. Split
+every changed flow equally over the two removed cells. From
+$(i,j)$ send to $(-i,-is')$ for destination product $s'$.
+Even within a product this changes the pair. The removed cells
+have enough mass, and sign balance preserves both marginals.
+This realizes the whole table before probes or policy coins.
+Orientations convey no further retention information on the test.
+
+\textbf{Why remove these products?} Intact disagreements at rate
+zero have mass at least $b-H$. At one they have mass at most
+$b-k$, strictly smaller. The proposed removals meet both bounds
+and similarly minimize the difference for intact agreements.
+This motivates the family. Its sufficiency will follow by
+pricing all other transports against a matching policy.
+
+\newpage
+\section{Pricing a cell and its audit}
+
+Put $h=\lambda(1-\lambda)$, $K_*=Th$ and $A_*=9m^2h^2$.
+The posterior mean retention in a cell of positive mass is
+$\lambda+hy/s$. On the test the buyer should fit at this mean
+and optimize the branch. We also study a restriction that fixes
+both branch predictors, including the favored single, at
+$\lambda$ on all paths, allowing any installation randomization.
+
+At $j=m$ use both fitted at $\lambda$ as reference. The test
+saving contributed by a cell, including its probability and
+before charges, is
+\[
+ \Phi(s,y)=K_*[y]_++a\,y^2/s,\quad
+ a=\begin{cases}A_*& y>0,\\2A_*&y\le0.\end{cases}
+\]
+Use zero at $(0,0)$. The single wins for positive $y$, both
+for negative $y$, by the tie at $\lambda$. Expanding the two
+quadratics around that tie gives the formula. With fixed fits
+set $a=0$. The action optimized in that cell has saving at
+arbitrary $x$ given by the affine line
+\[
+ L(s,y;x)=-a(y/s)^2+
+  \{K_*1_{y>0}+2ay/s\}(x-\lambda)/h .
+\]
+Indeed its test integral is $\Phi$, and its slope follows
+from $J_m$. For $y=0$ use any $zT(x-\lambda)$, $z\in[0,1]$.
+
+For a delivered product and bit let $U,V'$ denote its intact
+and changed tuples in Section 4 and let $s_D$ be their summed
+mass. The two choices contribute
+\[
+ N=\Phi(U+V'),\qquad Y=\Phi(U)+\Phi(V')-c\,s_D .
+\]
+Take $Y$ under commitment and $\max(N,Y)$ under selection.
+Sum over products, including zero, and subtract $fW_l$.
+A nonpositive total for each bit rules out gain at $m$. Raising $c$ can only reduce these maxima. The derivation
+conditions before averaging because the audit choice can depend
+on which ordered pair actually arrived.
+
+\textbf{Other probes.} In the tests below every positive-mass
+posterior lies in $[0,0.53]$, also when some information is
+discarded. Thus $n$ always uses both, since $d_0(0.53n)<0$.
+For fixed fits the same holds by the tangent to $d_0$ at
+$n\lambda$ evaluated at the two ends. Thus the fixed-fit
+controls earn zero at $n$ before fees. For the two tests used
+with unrestricted fits, even free audits at $n$ earn at most
+\[
+ 18n^2h^2\sum_{s>0} y^2/s
+\]
+in the bit's cells, below $fW_l$ for each bit. At $j=0$ there
+is no saving. This prices every selection rule, since the raw
+orientation and probe order add no further value at fairness.
+
+\textbf{Fixed fits and reads.} In this control one may always
+omit installation and use the fixed preferred single. If
+installed, the advantage of the second read conditional on
+the first sign is constant by sign symmetry, also with these
+fixed predictors. Skipping it throughout would waste the fixed
+installation charge.
+
+\newpage
+\section{Conditions for a matching policy}
+
+We give a common verification argument for four cutoffs. In
+each case the preceding upper test breaks even at $m$ in both
+bit states. Use its optimal paid actions. On $j=m$ buy with
+probability $\tau R_l$ where $R_0=1$ and $R_1=\rho$. Never buy
+at other magnitudes. For bit $l$ and nonzero product $i$ use
+audit probability $t_{li}$, mixing only between optimal actions.
+Define two affine functions, omitting the common purchase fee,
+\begin{align*}
+ S_{li}&=R_l[(1-t_{li})L(U+V')+t_{li}(L(U)-c_*)],\\
+ C_{li}&=R_l[(1-t_{li})L(U+V')+t_{li}(L(V')-c_*)].
+\end{align*}
+These are decision scores conditional on the true change state.
+The policy observes that state only after audit. For a zero
+product skip verification when permitted and use the same
+action either way. Its score is
+\[
+ Z_l=R_l[z_lT(x-\lambda)-c_*1_{\rm committed}].
+\]
+This also specifies the response to changed zero products absent
+from the test. We will verify the following properties.
+
+\begin{enumerate}
+\item $S_{li}-Z_l=u_i$ is independent of $l$. Set $u_0=0$.
+For both possible nonzero destinations, $C_{li}-Z_l\ge v_l$
+for an affine $v_l$, with equality wherever that destination
+receives changed mass in the endpoint test.
+\item At $x=0$ let $i_*=-$ and at $x=1$ let $i_*=+$.
+At each endpoint require
+\[
+ u_{i_*}>2\max(0,v_0,v_1),\qquad u_{i_*}-u_{-i_*}>0.1 .
+\]
+Also $R_lt_{l,-}>3/4$, $0<\rho<2$ and $0<c_*<0.1$.
+\end{enumerate}
+
+\textbf{Why zero cells matter.} At either endpoint the worst
+removal deletes $H$ from $i_*$ and the worst arrivals cost
+$\sum_l M_l v_l$ in relative score. Indeed a unit removed from
+a zero product gives up $u_{i_*}$ in deletion benefit. It can
+fund at most two units of zero-product arrivals in aggregate,
+since both delivered marginals preserve the total number of
+zeros. Such arrivals improve the adversary's score by at most
+$\max(0,v_0,v_1)$ per unit. The strict inequality covers this.
+All remaining comparisons follow from the sign bounds.
+Thus the proposed transport attains the worst score at both
+endpoints even allowing all ordered couplings.
+
+\newpage
+\section{Protection between endpoints}
+
+Let $Q=\sum_l W_lR_l$. Before adjusting the unpaid action, the
+expected paid score per unit $\tau$, relative to both fitted at
+$\lambda$, is
+\[
+ G=\sum_l W_lZ_l-fQ
+   +(b+kx)u_+ +(b-kx)u_- + E .
+\]
+Here $E$ subtracts the scores $u_i$ of removed cells and adds
+relative scores $C_{li}-Z_l$ on changed arrivals, zero for a
+zero product. Let $G_0,G_1$ be the two worst endpoint values.
+Their weighted average is zero by test optimality and break-even.
+Set $D_*=G_0-G_1$. When declining at $m$ use the favored
+single with probability
+\[
+ \frac{w_0+\tau D_*/T}{1-\tau Q}
+\]
+and keep both fits at $\lambda$. Leave the other magnitudes
+unchanged. The total saving is $P\tau[G+D_*(x-\lambda)]$,
+which centers the worst endpoints at zero. We check
+$|D_*|<12$ and $0<B=k(u_+'-u_-')<1$.
+
+Now lower the actual audit fee by $\eta=c_*-c>0$, keeping the
+policy. Count only the rebate on intact negative products,
+at least $3\eta/4$ per unit mass in the score. Thus increase
+$u_-$ by $3\eta/4$ in the clean and removal terms, keeping
+all arrival scores unchanged. The endpoint comparisons survive
+since the shift is below $0.075$. The preserved negative mass
+at those minima is $H$ and $H-d$, respectively. So each
+centered endpoint improves by at least $\eta/25$.
+
+For fixed removal and arrival masses their contribution is
+affine in $x$. Even if infeasible at the endpoints, they still
+obey the endpoint inequalities, which used only total removals,
+$M_l$ and zero counts. Interpolate these bounds. The only
+quadratic is the clean contribution with coefficient $B$.
+The bill saving at every population is therefore at least
+\[
+ P\tau\{\eta/25-Bx(1-x)\}.
+\]
+Choose $\tau=\min(0.01,4\varepsilon/P)$. The coins are feasible
+by the bounds above and the saving is at least $-\varepsilon$.
+Since $g(r)\le g(x)$, regret is bounded by
+\[
+ c_0+g(x)-Dx-P\tau\{\eta/25-Bx(1-x)\}.
+\]
+This is convex by Section 3 since $2P\tau B<A_0$. Its maximum
+at the ends is $c_0-P\tau\eta/25$. This proves strict gain for
+every positive allowance as soon as the certificates hold.
+
+The adjustment on unpaid paths matters. The purchase probability
+at $m$ averages to $\tau Q$ at every law, so the gross
+contribution of the unpaid lottery minus the original single
+contribution is exactly $\tau D_*(x-\lambda)$. In particular
+this centers the endpoints without knowing which population
+or retention applies.
+
+\newpage
+\section{Three explicit certificates}
+
+\textbf{Audit every purchase.} Take
+$(p_l,n_l,d_l)=W_l(p_*,n_*,d)$, $m_l=M_l/2$, $e_l=0$.
+Thus the informative intact cells have the same posterior in
+both bit states. Changed cells carry no information. Summing
+$\Phi$ gives the exact break-even price
+\[
+ c_{\rm every}=K_*d+A_*d^2(1/p_*+2/n_*)-f.
+\]
+For fixed fits omit the quadratic term, giving $0.007783978656$
+rounded. Take $\rho=1$, all $t=1$ and $z_l=3/4$, also using
+this single probability in every changed cell. Then $v_l=0$
+and intact relative scores are independent of the bit.
+
+\textbf{Optional audit with fixed fits.} Put
+\[
+ e=d-f/K_*,\qquad
+ c_*=\frac{K_*e}{n_*+H-(1-\lambda)e},\qquad
+ t=\frac{T\lambda}{T\lambda+c_*}.
+\]
+This gives $0.065183583288$ rounded. Take $e_1=9e/20$,
+$e_0=e-e_1$, $p_1=3/50$, $p_0=p_*-p_1$, and
+\[
+ d_l=e_l+W_l f/K_*,\quad
+ m_l=M_l-(1-\lambda)e_l,\quad n_l=K_*e_l/c_*-m_l .
+\]
+Thus changed positives arrive only at zero retention. Without
+audit the positive product exactly pays $fW_l$ in test saving.
+Auditing either sign adds $K_*e_l$ before the audit fee. This
+equals the fee times negative mass, and falls short on positives
+since $p_l+M_l-m_l>n_l+m_l$.
+
+Use $\rho=1$, $z_l=0.99$, never audit a positive product,
+and audit negatives with probability $t$. Use the single on
+positives and on verified changed negatives, both on the
+remaining nonzero records. Intact relative scores match across
+bits. The changed scores before subtraction are $T(x-\lambda)$
+on positives and $t[T(x-\lambda)-c_*]$ on negatives. These
+coincide at zero by the formula for $t$. The latter is lower
+at one, so use it less $Z_l$ for $v_l$.
+
+\textbf{Installation held fixed.} Keep exactly the unaided
+installation lottery and input choice on every history and
+allow free refits. Under the first test even free audits can
+only yield a quadratic saving, bounded at $m$ by
+$18m^2h^2d^2(1/p_*+1/n_*)<0.002$ per record. Smaller probes
+also fail to pay $f$. We require both reads on installation
+in this control. Ignoring history is optimal at every allowance.
+
+\newpage
+\section{The selective cutoff with refitting}
+
+For unrestricted decisions the two fees are simultaneously
+binding. We describe a square system specifying the exact cutoff.
+No assumption about the global form of optimal policies is
+needed. A root passing the inequalities gives both bounds.
+
+\textbf{Unknowns.} In order, solve for
+\[
+ p_1,n_1,d_1,m_0,m_1,e_0,e_1,c_*,
+ t_{0+},t_{0-},t_{1+},t_{1-},\rho .
+\]
+Use Section 4 for the remaining masses. Write $[J]=J(\lambda)$
+for the intercept of a line centered at $\lambda$, and $J'$
+for its slope. Impose these thirteen equations.
+
+\begin{enumerate}
+\item For each bit, require $Y=N$ on positive and negative
+products, and $\sum_i N=fW_l$ using Section 5. These six
+equations make either audit decision optimal after each
+nonzero product and every purchase at $m$ break even.
+\item For each bit equate intercepts and slopes of
+$C_{l+},C_{l-}$, four equations. This removes any dependence
+on the allocation of nonzero changed arrivals.
+\item For intact products require
+\[
+ [S_{0i}]=[S_{1i}]\ (i=+,-),\qquad
+ S_{0+}'-S_{1+}'=S_{0-}'-S_{1-}' .
+\]
+Set $z_0=3/4$ and $z_1=(z_0-(S_{0+}'-S_{1+}')/T)/\rho$.
+This matches the intact relative scores on both products.
+\end{enumerate}
+
+Set $v_l=C_{l-}-Z_l$. The following values locate the solution.
+The interval checks use unrounded values.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Quantity & Clear & Warning\\
+\midrule
+Intact positive mass $p_l$ &0.05817902&0.07066989\\
+Intact negative mass $n_l$ &0.03863456&0.02001654\\
+Intact difference $d_l$ &0.00508222&0.00273028\\
+Changed negative mass $m_l$ &0.01330436&0.04342350\\
+Changed difference $e_l$ &0.00156493&0.00201480\\
+Purchase multiplier $R_l$ &1&1.02856314\\
+Audit on agreement &0.12336944&0.14291582\\
+Audit on disagreement &0.79423645&0.77095394\\
+Single on zero product &0.75000000&0.73589422\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+After skipping audit on nonzero votes, use the single for
+agreement and both for disagreement. Keep that assignment on
+verified intact pairs and reverse it for changed pairs. Fit at
+the corresponding test mean. These means are fixed design
+constants. The learner never sees the underlying retention rate.
+
+\newpage
+\section{Verifying the certificates}
+
+\textbf{Root enclosure.} Let $F_*$ be the Section 9 residuals.
+Use the branch signs of Section 4. All denominators are positive
+on the box below. Use the starting vector
+\[
+\begin{split}
+ (&0.07067,0.02002,0.002730,0.01330436,0.0434235,0.001565,\\
+ &0.0020148,0.07901,0.123,0.794,0.143,0.77,1.028).
+\end{split}
+\]
+The companion \code{solve.py} makes six Newton steps, taking
+midpoints of interval residuals and Jacobians, inverting the
+latter exactly and rounding coordinates to multiples of
+$10^{-48}$. This only specifies the center $a$. Form the closed
+supremum-norm box $I$ of radius $s=10^{-24}$ around it.
+For $J$ the exact rational inverse of the midpoint Jacobian
+at $a$, the verifier in the solver checks
+\[
+ \|J F_*(a)\|_\infty<s/100,\qquad
+ \sup_{x\in I}\|\mathrm{Id}-J F_*'(x)\|_\infty<1/100 .
+\]
+Each row sum uses upper bounds on absolute values. The interval
+code encloses partials by the product and quotient rules, using
+outward integer rounding at scale $10^{48}$ and integer square
+roots. The map $x\mapsto x-JF_*(x)$ takes $I$ into itself and
+contracts by the segment integral formula. Its iterates converge
+to a fixed point in $I$, hence a zero since $J$ is invertible.
+Only local uniqueness is used.
+
+\textbf{Signs.} The solver evaluates the strict inequalities
+on this box and on the explicit formulas of Section 8.
+Equalities follow from the equations or formulas, never from
+interval overlap alone. For example, at the selective root the
+endpoint scores are enclosed by the following rounded values
+with error below $0.00001$.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$x$ & $u_+$ & $u_-$ & $v_0$ & $v_1$\\
+\midrule
+0 & $-1.25960$ & $3.77092$ & $-0.40182$ & $-0.28967$\\
+1 & $1.27324$ & $-4.04155$ & $0.27287$ & $0.16927$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Over all four solutions $0.64<B<0.74$ and $-8.50<D_*<-6.69$.
+At $n$ even full audit disclosure before fees saves less than
+$0.00674$ conditional on either bit with the corresponding fit
+restriction. All mass, score and take-up checks are in
+\code{solve.py}. Sections 4--7 now prove Theorem \ref{main} and
+the two fixed-fit cutoffs. In particular free verification works
+in both regimes.
+
+The empirical search for an active set was only a guide.
+A floating point optimization suggested auditing both signs
+with positive probability and leaving each bit's zero-product
+mass invariant across rates. Allowing the zero-product
+probability within each bit to vary produced an inconclusive
+numerical search. The comparison in Sections 6--7 includes
+those variations and changes involving individual zero cells.
+It needs no restriction of the adversary to the search family.
+
+\newpage
+\section{Which audits are necessary?}
+
+\begin{theorem}
+For any sequence of strictly improving policies as the audit
+price increases to the unrestricted selective cutoff, the fair
+purchase share outside $m$ goes to zero. At $m$ the ratio of
+take-up given warning to take-up given silence converges to
+$\rho$ of Section 9. Conditional on buying at $m$, bit and
+nonzero product, the four audit probabilities converge to the
+listed $t_{li}$. Use the endpoint test of Section 9 for these
+averages.
+\end{theorem}
+
+\begin{proof}
+Clip predictions to $[-1,1]$, which can only help. Normalize by
+total purchase probability on the fair test, positive by strict
+improvement. This denominator is unchanged by any of the
+endpoint perturbations below. Unpaid choices can earn no
+positive average saving on any such test, since the probes
+and bit leave the weights unchanged. Hence paid saving per
+purchase including both fees must be positive on each test.
+
+Take a convergent subsequence of the normalized purchase weights
+by bit and raw probes and of conditional continuations after
+buying. This is possible by finite histories and compactness.
+For example, use the convex hull of vectors of conditional costs
+and audit probabilities of deterministic continuation trees with
+bounded predictions. This hull is compact in finite dimension.
+At the limiting price the paid saving on the original test is
+at most zero, so it is zero. Only $m$ survives, by Section 5.
+On each used history the continuation must be Bayes optimal.
+Every nonzero product, whether checked or unchecked, has a
+strict choice of installation and unique fitted predictions on observed signs.
+Zero products optimally skip audit and can mix at the tie.
+
+Let the limiting purchase rates at $m$ conditional on each bit,
+in common units, be $b_l$. Average the paid scores over purchased
+probe histories and the two historical orientations for each
+product. By fair symmetry these are Section 6 scores with $b_l$
+in place of $R_l$ and the actual limiting audit probabilities.
+They remain valid under small sign-balanced perturbations.
+
+At either endpoint and in either bit, move a little changed
+mass between the two nonzero destinations, in either direction.
+All four changed cells have slack. This alters no marginals.
+The limiting paid saving remains nonnegative, and was zero at
+the unperturbed law. Its derivative must vanish. Thus the two
+changed scores coincide at both endpoints for each used bit.
+After dividing by $b_l$ these are two linear equations for
+$t_{l+},t_{l-}$. The determinant in intercept and slope
+coordinates has magnitude above $5$ for each bit (see
+\code{det0}, \code{det1} in the certificate). Their unique
+solutions are those of Section 9.
+\newpage
+Finally, independently at each endpoint, shift a small amount
+of intact positive mass from one bit to the other, compensated
+by an opposite shift of intact zero products. This changes
+neither bit totals nor the intact table. Both directions are
+feasible. The same argument equates the two intact positive
+scores relative to their own zero scores. Evaluate the resulting
+affine equality at $\lambda$. Zero scores vanish there and the
+positive intercept per unit take-up in each used bit is strictly
+negative by Section 5 and the positive audit rates. Thus both
+bits must be used. Their ratio is uniquely determined and equals
+$\rho$. Every convergent subsequence has these same limits.
+\end{proof}
+
+\begin{center}
+\input{plot.tex}
+\end{center}
+{\small\textbf{Figure 1.} A. Supremum price for strict gain on
+top of the $0.01$ record fee. B. Necessary limiting audit rates
+for the unrestricted selective class on bought nonzero products
+at $m$. Computed from \code{certificate.csv}.}
+
+\textbf{Consequences.} Even allowing a random commitment after
+the bit and probes, before seeing the delivered pair, cannot
+attain the selective supremum. The audit probabilities would
+coincide across product signs within a bit. Neither always
+discarding warnings nor ignoring the bit can approach this
+cutoff. These statements concern averages. The proof does not
+force fresh random coins on each raw history.
+
+\textbf{Independent reconstruction.} Using the decimal interval
+midpoints, \code{verify.py} rebuilds the endpoint couplings,
+preserving orientation when only the second sign must flip.
+It conditions on ordered reports, prices both decision trees
+from ordered raw triples and integrates the actual losses.
+For the fixed-fit selective boundary it restores the exact
+zero flow at rate one before conditioning. It checks the
+break-even identities to $10^{-11}$ and separately exercises
+eight population settings, endpoints, contact and switch
+neighbors. The strict proof uses the interval box.
+
+\newpage
+\section{Relation to other verification problems}
+
+\textbf{Checking validity.}
+\href{https://arxiv.org/pdf/1709.03926\#page=5}{Gouleakis, Tzamos
+and Zampetakis, \emph{Certified Computation from Unreliable
+Datasets}, Section 2}, allow queries revealing whether a record
+is valid. Their Theorem 1 bounds the cost of independent
+verification within a factor of two for certification at the
+specified success probability via a covering program. Here
+the report already costs money, there is a single opportunity
+to verify it, and no invalid record need be found. Even a
+changed report can favor a particular installation on the
+least favorable test.
+
+\textbf{Inspection before selection.}
+\href{https://arxiv.org/pdf/2207.09545\#page=5}{Fu, Li and Liu,
+\emph{Pandora Box Problem with Nonobligatory Inspection:
+Hardness and Approximation Scheme}, Theorem 2.3}, give an
+optimal policy structure using an ordered subset and thresholds
+when one may take an unopened box. The choice to stop inspecting
+is similar. Our purchased signals share one uncertain joint
+law. The second observation certifies a property of the first,
+and neither observation reveals the eventual service payoff.
+
+\textbf{Random verification.}
+\href{https://jonlib.com/assets/papers/DynamicVerificationFinal.pdf\#page=14}{Li
+and Libgober, \emph{The Dynamics of Verification when Searching
+for Quality}, Theorem 1}, obtain interior verification probabilities
+that enforce indifference for a reporting agent in a dynamic
+selection problem. In our experiment nature chooses before the
+policy coins and observes no decisions. The audit frequencies
+equalize destination costs for the adversary even though no
+strategic report is solicited.
+
+\textbf{Least favorable experiments.}
+\href{https://arxiv.org/pdf/1811.04286\#page=15}{Fau{\ss}, Poor
+and Zoubir, \emph{Minimax Optimal Sequential Hypothesis Tests
+for Markov Processes}, Theorem 8 and Appendix H}, construct
+minimax tests through least favorable transitions under their
+uncertainty model. The two saddle inequalities are equally useful
+here. The fixed group totals link both warning branches, so we
+construct a single feasible joint experiment at each endpoint.
+The protected continuum requires the separate interpolation
+argument of Section 7.
+
+\textbf{Scope.} These are price thresholds for a particular
+installation problem with one historical pair and a truthful
+audit. They give no field estimate. We have not optimized the
+size of the gain below the thresholds, determined the exact
+price for a random advance commitment, or treated an unreliable
+audit. Generalizing to those settings would require repricing
+the whole sequence of observations and decisions.
+\end{document}
