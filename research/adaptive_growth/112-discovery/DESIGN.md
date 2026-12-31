@@ -29,3 +29,14 @@ constraint generation. They serve only as proposed multipliers.
 They require no optimality claim. Recompute all intercepts from scratch
 with exact finite tables. Reject negative prices and fractions above one.
 No prediction or candidate service program is added.
+
+## Normalization check
+
+The first exact run stopped at the t = 1 mass assertion. There are
+two equally weighted older signs for each fresh sign. The weights
+1, 1, 7, 7 sum to 16. The exploratory price search for the rare
+branch had used 8 in two ratios. That overstated the screen for
+five registers. We replaced the proposed prices after correcting the
+search. The verifier uses the sum of the weights, explicitly checks
+16 and recomputes the minima. It neither assumes nor tests optimality
+of these multipliers. No separation is certified for mask 47 here.
