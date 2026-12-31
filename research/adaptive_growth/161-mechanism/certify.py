@@ -1,5 +1,4 @@
 """Pointwise cost certificates and fixed-table control."""
-from pathlib import Path
 import itertools
 import numpy as np
 
@@ -78,21 +77,64 @@ class Curves:
         return np.min(gap)-slope*np.max(np.diff(self.r))**2/16
 
 
-def test(cur):
-    ref = cur.upper(cur.pair[1])
-    f = cur.interp(cur.all)
-    base = cur.interp(cur.base)
-    g = cur.interp(cur.missing)
-    print('cover,miss,any', cur.margin(cur.cover, .001), cur.margin(cur.missing), cur.margin(cur.all))
-    print('ask vs plus', np.min(ask(f) - ref(S)), np.min(ask(base) - ref(S)))
-    print('exclude missing', np.mean(np.minimum(ask(f), g(S)) - ref(S)))
-    print('any vs ref', np.mean(np.minimum(ask(f), f(S)) - ref(S)))
-    print('clue vs worst 0', np.min(ask(f) - base(S)-4*cur.interp(cur.sides[:, 0])(S)))
-    print('clue vs worst 1', np.min(ask(f) - base(S)-4*cur.interp(cur.sides[:, SETS[1]].max(axis=1))(S)))
-    print('control', np.mean(cur.sides[np.searchsorted(cur.r, S-1e-10)], axis=0))
+def control(c):
+    # Independent signs. Missing any one of the twenty core points?
+    b = c.interp(c.base)(S)
+    u = c.upper(c.pair[1])(S)
+    a = ask(c.interp(c.all))
+    gap = (np.minimum(a, c.interp(c.missing)(S))-u).mean()
+    assert gap > 8e-5
+    rows = np.searchsorted(c.r, S-1e-10)
+    assert np.max(np.abs(c.r[rows]-S)) < 1e-14
+    e = c.sides[rows]
+    # Otherwise four extra entries. Replace (0,9) by (1,8)
+    # by diminishing returns. Tally all other side allocations.
+    alt = []
+    for t in itertools.combinations_with_replacement(range(16), 4):
+        if sum(i.bit_count() for i in t) != 4 or (0 in t and 9 in t) or set(t) <= {1, 8}:
+            continue
+        alt.append((np.minimum(a, b+e[:, t].sum(axis=1))-u).mean())
+    assert min(alt) > 3.4e-5
+    assert (a-np.maximum(u, u[::-1])).min() > .002
+    # All sides use +.6 or -.6. By symmetry any mixture ties.
+    old = np.minimum(2*b, ask(lambda p: 2*c.interp(c.base)(p)))
+    top = c.upper(c.full)
+    old_hi = np.minimum(2*top(S), ask(lambda p: 2*top(p)))
+    return dict(missing=gap, allocations=len(alt), other=min(alt),
+                old=np.array([old.mean(), old_hi.mean()]),
+                new=np.array([(b+4*e[:, 8]).mean(), u.mean()]))
 
 
-if __name__ == '__main__':
-    import sys
-    for buy in [0, 1]:
-        test(Curves(sys.argv[1], buy))
+def demand(lib, c, buyer):
+    import ctypes as ct
+    from fractions import Fraction as Q
+    from bounds import P, axes
+    # Cauchy-Schwarz after both clues, before exposure to old labels.
+    un = Q(0)
+    for p in (Q(i, 100) for i in range(1, 100)):
+        for x, y in itertools.product([Q(7, 25), Q(18, 25)], repeat=2):
+            a, b = p*x*y, (1-p)*(1-x)*(1-y)
+            un += Q(3, 4)*a*b/(a+b)/99
+    assert un > Q(903, 10000)
+    margin = c.margin(c.cover, .0012)
+    assert margin > -.000105
+    # Covering tables can switch to the average reference with probability
+    # 1/1000. Uncovered tables keep their decoder and buy in expensive gaps.
+    n = 512
+    grid = axes(n)
+    f = lib.holes
+    f.argtypes = [ct.c_int, P, ct.c_double, ct.c_double, P]
+    f.restype = None
+    r = np.linspace(.09, .5, 83)
+    a = np.zeros((len(r)-1, 4))
+    for l, h, t in zip(r, r[1:], a):
+        f(n, grid, l, h, t)
+    residual = (a.min(axis=1)-1.2e-6*(r[1:]*(1-r[1:])-.0875)).min()
+    assert residual > 2e-8
+    # One universal nonbuyer can replace any buyer, row by row in
+    # expectation, by using the better of two global reference policies.
+    gap = c.margin(buyer.all)
+    assert gap > -.00016
+    # A same-table option can save much less than this transfer bound.
+    return dict(variance_lower=float(un), cover=margin, unsafe=residual,
+                combined_upper=-gap, purchase_lower=1.2e-6*(float(un)-.0875))

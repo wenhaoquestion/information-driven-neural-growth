@@ -58,9 +58,11 @@ class Planner:
         ask2 = t[:, 0]*priors+t[:, 1]*(1-priors) < 0
         return np.where(ask2[:, None], query, skip), ask2
 
-    def evaluate(self, grid, p, ask1, shared, indexed, steps):
+    def evaluate(self, grid, p, ask1, shared, indexed, steps, initial=None):
         s = np.full(len(CODE), p)
         policy = np.c_[CODE, np.zeros((len(CODE), 2))]
+        if initial is not None:
+            policy[:, 2:] = initial[:, 2:]
         best = None
         for j in range(steps):
             out = np.zeros_like(policy)
@@ -88,23 +90,15 @@ class Planner:
             policy[:, 2:] = lines
         return best
 
-    def run(self, shared, indexed, n=256):
-        grid = bins(n)
+    def run(self, shared, indexed):
+        grid = bins(256)
+        fine = bins(1024)
         rows = []
         for p in S:
-            options = [self.evaluate(grid, p, a, shared, indexed,
-                                     7 if shared else 2) for a in (False, True)]
+            options = []
+            for a in (False, True):
+                t = self.evaluate(grid, p, a, shared, indexed, 7 if shared else 2)
+                refined = self.evaluate(fine, p, a, shared, indexed, 1, t[6])
+                options.append(refined)
             rows.append(min(options, key=lambda row: row[0]))
         return rows
-
-
-if __name__ == '__main__':
-    lib, path = sys.argv[1:]
-    for buy in (0, 1):
-        c = Curves(path, buy)
-        print('lower', np.array(lower(lib, c))+6.605, flush=True)
-        for shared in [False, True]:
-            for indexed in [False, True]:
-                v = Planner(lib, c.pair[1]).run(shared, indexed)
-                print(buy, shared, indexed, 6.605+np.mean([t[0] for t in v]),
-                      np.array([t[1:6] for t in v]).mean(axis=0), flush=True)

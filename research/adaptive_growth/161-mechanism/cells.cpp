@@ -235,3 +235,51 @@ extern "C" void holes(int n,const double *tab,double r,double s,double *out){
     }
     for(int i=0;i<4;i++)out[i]=g[i];
 }
+
+// A separate integral of purchase probability and savings for T+.
+// Restrict to the only open purchase region established by the fit test.
+struct Region {
+    int n;
+    const double *tab;
+    double r;
+    real mass_lo=0,mass_hi=0,gain_lo=0,gain_hi=0;
+    void visit(int i,int j,int h){
+        auto x=tab+4*i, y=tab+4*j, X=x+4*h, Y=y+4*h;
+        double a=r*x[3]/(r*x[3]+(1-r)*Y[3]), A=r*X[3]/(r*X[3]+(1-r)*y[3]);
+        double d=16./(3*n);
+        double ul=d*i*a-eps,uh=d*(i+h)*A+eps;
+        double vl=d*j*(1-A)-eps,vh=d*(j+h)*(1-a)+eps;
+        double l[]={.4*(ul+vl-1.3),.8*(ul-vh+.35),.8*(-.05-uh+vl)};
+        double u[]={.4*(uh+vh-1.3),.8*(uh-vl+.35),.8*(-.05-ul+vh)};
+        double hi=*std::min_element(u,u+3);
+        if(hi<=0)return;
+        double lo=*std::min_element(l,l+3);
+        int k=int(std::min_element(u,u+3)-u);
+        bool stable=lo>0 && hi<min(l[(k+1)%3],l[(k+2)%3]);
+        if(h>1 && !stable){
+            int w=h/2;
+            visit(i,j,w);visit(i+w,j,w);visit(i,j+w,w);visit(i+w,j+w,w);
+            return;
+        }
+        double p=r*(X[0]-x[0])*(Y[2]-y[2]),q=(1-r)*(Y[0]-y[0])*(X[2]-x[2]);
+        double M=p+q;
+        if(M==0)return;
+        mass_hi+=M;
+        if(lo>0)mass_lo+=M;
+        if(stable){
+            double U=(2./3)*r*(X[1]-x[1])*(Y[2]-y[2]);
+            double V=(2./3)*(1-r)*(Y[1]-y[1])*(X[2]-x[2]);
+            hi=lo=min({.4*(U+V-1.3*M),.8*(U-V+.35*M),.8*(-.05*M-U+V)})/M;
+        }
+        gain_lo+=M*max(0.,lo);
+        gain_hi+=M*hi;
+    }
+};
+extern "C" void purchase(int n,const double *tab,double r,double *out){
+    Region region{n,tab,r};
+    region.visit(0,0,n);
+    out[0]=region.mass_lo;
+    out[1]=region.mass_hi;
+    out[2]=region.gain_lo;
+    out[3]=region.gain_hi;
+}
