@@ -170,7 +170,8 @@ def even(t, u0, here, nxt, equipped, downstream, discounted, split=0):
                 if downstream:
                     val += down(future, nxt.c)-nxt.D*den
                 else:
-                    val += S*den*81**2*7//(16*DEN)
+                    # After disclosing the old odd sign, refund its pairing credit.
+                    val += S*den*81**2*7//(16*DEN)-nxt.old*den
             else:
                 val += nxt.A*dx
             if best is None or val < best:

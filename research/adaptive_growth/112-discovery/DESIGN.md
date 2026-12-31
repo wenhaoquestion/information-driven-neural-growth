@@ -52,3 +52,15 @@ the receiver must still distinguish three possible old sums. Reserve
 that separate test. [missing.txt](missing.txt) holds separate prices
 for the two cases. Both must pass. This additional argument concerns
 the same frozen experiment and uses no new outcomes.
+
+## Correction during proof audit
+
+When a fresh collision meets an absent even register, disclosing the
+lost sign in the following request can invalidate a charge for pairing
+its two values. The verifier now deducts the following old-sign credit
+from that branch even if the credit is unused. See Section 4 of the
+paper. We recomputed the prices and all intercepts. The old and new
+SHA-256 digests of lower.json are respectively
+62f72cb509be796fb76ad143bcc66baa7f4a7081347a1b136e41d89fdac3a662
+and ce4b330dcd8c0f802dd235a6bb8344e821df7a907b280fc4974ecfca298a542a.
+Both decisive endpoints and both schedule audits are unchanged.
