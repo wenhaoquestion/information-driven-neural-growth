@@ -18,6 +18,7 @@ for item in lower.csv fixed.csv signed.csv fine.csv full.csv bills.json
 do
     cmp "$item" "$out/$item"
 done
+python3 -B selector.py
 python3 -B exact.py > "$out/exact.txt"
 cmp exact.txt "$out/exact.txt"
 python3 -B check_fit.py "$out" > "$out/audit.txt"

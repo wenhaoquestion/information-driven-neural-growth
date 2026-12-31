@@ -1,0 +1,449 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,95,97}
+\definecolor{grid}{RGB}{192,219,219}
+\definecolor{ink}{RGB}{23,46,59}
+\definecolor{rust}{RGB}{165,60,21}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={How much can a learner trust an old fit?}]{hyperref}
+\linespread{1.10}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 015 \hfill #1}\par\smallskip\hrule\medskip}
+\newcommand{\next}[2]{\newpage\stamp{#1}\head{#2}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\gain}{\mathcal G}
+\newcommand{\starpt}{{\color{rust}$\blacklozenge$}}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 197}
+{\LARGE\bfseries How much can a learner trust an old fit?\par}
+\medskip
+{\large A fixed decoder for two tasks with uncertain dependence\par}
+
+A learner fits two weights, serves a second task and then must
+use the first weights again. The tasks share a hidden sign with
+probability at least one half. Otherwise the second sign is a
+fresh draw. Neither the copying probability nor the outcome of the
+coin is revealed. A public score gives the marginal probability
+of a positive sign on both tasks.
+
+\sub{Decision.}
+Read the score and both weights. Their signs alone can point the
+wrong way. With the same message capacity, two tables and six
+thresholds beat every decoder that selects its table by score alone.
+Even the best pair of common tables selected by the product sign
+loses to Score. Here are bounds on differences of optimized
+worst expected bills in millionths per episode.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Bill difference & Lower & Upper\\
+\midrule
+Score minus Pair & 11.40 & 20.11\\
+Sign minus Pair  & 16.04 & 26.93\\
+Sign minus Score & 1.62 & 12.19\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These small separations use the numerical assumptions on page 9.
+The first row uses a sharper comparison at 49 of the 99 scores.
+We bound the optima without claiming that the exhibited encoders
+attain them.
+
+\sub{Why the guarantee matters.}
+When independence is possible, Pair and Score tie. Under full
+copying even Sign beats Score. Here a single program must work
+from half copying through certainty. The worst law turns out to
+be half copying for each exhibited program and every sufficiently
+near-optimal fit at that endpoint. A learner designed for certainty
+can forfeit much more through overconfidence than the whole
+advantage of reading its old weights.
+
+\sub{Scope.}
+This is an offline calculation for a specified law. It tests which
+old signals a fixed decoder should read. It supplies no device
+measurement, field result or evidence that physical growth is needed.
+
+\next{PROBLEM}{1 \quad A shared score and a hidden coin}
+Nature fixes one $r\in[1/2,1]$ for the entire law. Draw $p$ uniformly
+from the 99 interior hundredths. Draw a sign $H_1$ positive with
+probability $p$. Independently with probability $r$ copy $H_1$
+to $H_2$, otherwise redraw at $p$. Thus $r$ is the copying probability.
+Even on a redraw the signs may agree.
+
+Task $i$ has gains $(G_i,H_i G_i)$ with independent standard normal
+amplitudes. Before each calibration the learner may pay $.020$ for
+a sign report of accuracy $.72$. It then observes both gains plus
+independent standard normal errors at input $+1$. Serve tasks
+$1,2,1$ with the original gains and no service feedback. Each visit
+averages squared error over two outputs and 16 fresh common fair
+input signs with independent unit normal noise. Clue errors, input
+signs, amplitudes and all noises are independent.
+
+\sub{Commitment.}
+Each class commits one program before observing $p$. Two old
+weights $c$ stay frozen in two occupied slots even at equality.
+Only the ordered pair and $p$ survive. Every new encoder sees both,
+then any new reply and the new labels. A third scalar and two
+stored bits index 24 ordered pairs. All levels lie in
+$D=\{\pm.2,\pm.6,\pm1\}$. Repeats are legal. No fourth slot.
+The only difference is which precommitted table the decoder uses.
+\begin{center}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Class & Index & Tables allowed & Direct bits\\
+\midrule
+Score & $p$ & 99 & 14,256\\
+Pair & $p,c$ & 3,564 & 513,216\\
+Sign & $\operatorname{sign}(c_1c_2)$ & 2 & 288\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Cost.}
+At posterior mean $m$ put $h(z,m)=\|z\|^2/2-z\cdot m$.
+Expected noise plus squared gain averages 2 per visit before
+observations. The constant is $6+.600+2(.002)+.001=6.605$
+including reservation, both installations and decoding. Add
+$2h(c,m_1)$, $h(z,m_2)$ and the fees for clues taken, in
+expectation. Count storage and search separately. Direct bits
+above use three bits per level.
+
+\next{ROBUSTNESS}{2 \quad When is the endpoint enough?}
+Write $B_\pi(r)$ for the complete expected bill of a fixed
+program, including any randomization. Write
+\[
+ V(r)=\inf_\pi B_\pi(r),\qquad
+ W=\inf_\pi\sup_{1/2\le r\le 1} B_\pi(r)
+\]
+within one class. The conditional laws under copying and redrawing
+are fixed even when the learner reacts to observations. Therefore
+\[
+ B_\pi(r)=(1-r)B_\pi(0)+rB_\pi(1). \tag{1}
+\]
+Take the average over scores and histories before maximizing.
+
+\sub{Endpoint lemma.}
+If a single feasible program costs less at $1/2$ than a lower
+bound on $V(0)$, then $W=V(1/2)$. Indeed $W\ge V(1/2)$.
+Every sufficiently good member of an optimizing sequence for
+$V(1/2)$ satisfies $B_\pi(1/2)<V(0)\le B_\pi(0)$, hence has
+strictly decreasing cost by (1). Its maximum is its half-copy
+bill. Taking the limit proves the other inequality. This proof
+requires neither attainment nor convexity of the table class.
+Revealing precommitted random coins to both stages can only help
+in a lower comparison. At a fixed law even that relaxation merely
+averages deterministic bills.
+
+\sub{Application.}
+All three feasible half-copy bills are below $5.043591$.
+Even Pair at independence costs at least $5.047612$ (page 8).
+Thus the lemma applies to each class separately. In particular,
+Score and Pair can now be compared one score at a time at the
+\emph{same} half-copy law. Sign must keep the same two table
+contents across scores. Per-score retuning of the unknown law
+could not prove this reduction.
+
+\sub{Related work.}
+\href{https://arxiv.org/pdf/1810.08750\#page=2}{Duchi and Namkoong, Eq.\ (1)}
+formulate a worst-case risk over divergence neighborhoods.
+\href{https://arxiv.org/pdf/2406.01477\#page=3}{Thudi and Maddison,
+Theorem 3.1} connect a hardest mixture to an optimal robust predictor
+under conditions including convex output space and bounded loss.
+Our discrete messages and Gaussian squared loss do not satisfy
+those hypotheses. The independent control supplies the strict
+slope test above.
+
+\next{CIRCUIT}{3 \quad Six cutoffs for trusting the old signs}
+Keep the inner $4\times4$ points of $D^2$ and all four corners.
+Add one point on each side. Its smaller coordinate has magnitude
+$.6$ and the same sign as the unit coordinate in $T_+$, opposite
+in $T_-$. Sort each table lexicographically. At zero-based address
+$4i+j$, use level $i$ of the third slot in ascending order and
+bits $j$. The new encoder can always choose the cheapest entry.
+For ties prefer ordinary nearest rounding (smaller magnitude, then
+larger signed value), then lexicographic order and earliest message.
+Skip tied clues. Keep the first equally priced candidate policy.
+
+\sub{The exhibited Pair decoder.}
+Measure confidence by $d=|100p-50|$. If $d$ is at most the cutoff
+below, use the old product sign. Otherwise use the sign of $p-.5$.
+The chosen sign selects $T_+$ or $T_-$.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Old magnitudes in either order & Cutoff & Last upper score\\
+\midrule
+$.2,\ .2$ & 5 & $.55$\\
+$.2,\ .6$ & 9 & $.59$\\
+$.2,\ 1$ & 7 & $.57$\\
+$.6,\ .6$ & 19 & $.69$\\
+$.6,\ 1$ & 22 & $.72$\\
+$1,\ 1$ & 34 & $.84$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $p=.70$, opposite weights of magnitude $.2$ give a nominal
+positive probability of $.6315$ on the second task. Opposite
+unit weights give $.3966$. The gate must treat these codes alike.
+Pair uses the score in the first case and the product in the second.
+The cutoffs are not monotone in the larger magnitude at fixed
+smaller magnitude.
+
+\sub{What this compression establishes.}
+The table reproduces the fitted decoder exactly at all
+$99\cdot36\cdot24=85{,}536$ input combinations. It costs 288
+direct table bits and 36 cutoff bits plus magnitude and sign
+logic. The fitted Score just tests $p\ge .5$ and Sign compares
+two sign flags, each using the same 288 data bits. The cutoffs
+were read from the fitted program. They need not minimize storage
+or describe every optimizer. None of these counts includes the
+public encoding program or hardware timing.
+
+\next{FEASIBILITY}{4 \quad Design once and score without refitting}
+After a clue at prior $q$, update to $.72q/w$ or $.28q/(1-w)$
+where $w=.28+.44q$. For current prior $q$ and labels $Y_1,Y_2$,
+set $x=|Y_1+Y_2|/2$ and $y=|Y_1-Y_2|/2$. Conditional on a
+positive sign these are independent folded normals with unfolded
+variances $3/2,1/2$. The negative sign exchanges them. Bayes
+and Gaussian shrinkage give
+\[
+ a=\frac{q e^{2x^2/3}}{q e^{2x^2/3}+(1-q)e^{2y^2/3}},\quad
+ u=\tfrac23 ax,\quad v=\tfrac23(1-a)y,\quad (b,f)=(u+v,u-v).
+\]
+Restore the signs of the two axes in $u,v$ to recover the actual
+means. This amounts to swapping or jointly negating the folded
+means, preserving product sign.
+
+\sub{The old decision.}
+At score $p$, let $s_c=\E[a\mid p,c]$ pool both old replies.
+The new prior at copying rate $r$ is $p+r(s_c-p)$.
+Design at $t_c=(p+s_c)/2$. Start with zero continuation prices.
+On $256^2$ old bins assign the code minimizing its two-visit
+cost plus a continuation line. Update $s_c$, choose feasible new
+conditional costs from the released partitions including clue
+alternatives, and repeat up to 12 times. A line with costs $A,B$
+under the two new signs has old-sign coefficients
+\[
+ \tfrac12(A+M,B+M),\qquad M=pA+(1-p)B .
+\]
+Apply the preferred first-clue branch's best rule once on
+$2048^2$ bins of width $8/2048$ with final overflow bins.
+Recompute $t_c$ and select allowed tables. The three fits ask
+first on $.18$ through $.82$ and skip the second clue.
+
+\sub{The new decision.}
+Subdivide the folded square $[0,8]^2$ where corner decisions
+disagree with the box fit, down to width $8/2048$. At each leaf
+use a single legal fit at the integrated mean for $t_c$. Use a
+fixed legal entry outside. Record the conditional costs $A_c,B_c$
+of these actions. With $P_c,Q_c$ the old positive and negative
+joint masses for code $c$, the new contribution at rate $r$ is
+\[
+ (P_c+Q_c)B_c+\{rP_c+(1-r)p(P_c+Q_c)\}(A_c-B_c).
+\]
+Neither the partition nor the action changes at evaluation.
+
+\next{LOWER BOUNDS}{5 \quad Cover every table and every old assignment}
+At any new prior, optimized encoding cost for a table or family
+is concave as an infimum of affine costs. We use the
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/fe4de96eeecbc198f6a5939223d4020d29b01386/research/adaptive_growth/185-mechanism/paper.pdf\#page=4}{released table relaxation}
+and strengthen the signed costs on page 7.
+
+\sub{Four types.}
+Pad repeats to 24 distinct points. With the 20 core points on
+page 4 present, consider the four remaining additions on the
+outer sides. Only observations rounding to the interior of a
+particular side pay for its omissions. Relative to an empty
+side, the benefit of several additions there is a maximum of
+individual benefits, hence at most their sum. The four orientations
+have identical folded distributions. Thus redistributing to one
+per side cannot raise expected cost. That new cost without a clue
+is a fixed mixture of four pure menus, one per relative side level.
+Each addition contributes a quarter. Group the two levels of
+magnitude $.2$ by taking their lower envelope, leaving those,
+$T_+$, $T_-$ and a fourth type for a missing core. The last
+charges the cheapest missing core deletions on their disjoint
+rounding cells and grants the core back on side cells.
+
+Allow fresh tables after a paid clue for a lower bound. Capping
+each component by this ask price before mixing is conservative.
+For Score minimize over types per score. For Sign average every
+pair of types across all scores first. Precommitted mixtures use
+the same weights throughout. Pair may take the best type at each
+new prior.
+
+\sub{Assignment bound.}
+Fix $p$ and the first clue choice. For each code, chords of the
+lower knot costs cover the possible new priors. Compose each
+chord with $s\mapsto(p+s)/2$ to get lines $L_{cj}(s)$.
+For any reference price $z$ on old observations, a lower bound
+excluding fees and constant terms is
+\[
+ \E z-\sum_{c\in D^2}\max_j\E[\,z-2h(c,m_1)-L_{cj}(a)\,]_+ . \tag{2}
+\]
+For each used code choose a chord containing $t_c$. Its line
+at $a$ integrates over assigned histories to its value at $s_c$
+times usage. Discard negative savings against $z$, grant every
+code the whole space and maximize only after pooling replies.
+This proves (2) without constraining old assignments.
+
+\next{NUMERICAL METHOD}{6 \quad Resolving a narrow overlap}
+\sub{Evaluate (2).}
+Use the mean of the best two tentative cost functions ranked
+on an old rectangle by integrated cost using Score continuation
+lines. The price is invariant to joint negation and swap. Members
+of each of 12 code orbits therefore have equal integrated
+surpluses at each common chord. We may sum over the members
+before maximizing. This symmetry is imposed only on the price.
+The competing policy may use all 36 codes asymmetrically.
+
+On each rectangle the surplus before clipping has form
+$(A+Bx)a+(C+Dy)(1-a)$. The posterior increases with $x$ and
+decreases with $y$. Vary $a$ within its corner range and $x,y$
+independently between their endpoints. With resulting range
+$[l,h]$, mass $M$ and signed integral $I$, integrate directly
+if the sign is fixed. Subdivide crossings, then use the upper
+chord $h(I-lM)/(h-l)$ at final width. The broad folded axis
+has cumulative mass $\operatorname{erf}(x/\sqrt3)$ and first
+moment $\sqrt{3/\pi}(1-e^{-x^2/3})$. The narrow mass is
+$\operatorname{erf}(x)$. These suffice for $I$ and page 5.
+
+\sub{First pass.}
+We used 465 reflected prior knots. The Sign lower bill was
+$5.04358218$ approximately, below the feasible Score upper
+bill $5.04358361$. That comparison left a possible tie.
+Pair already separated from both.
+
+\sub{Refinement.}
+At 999 interior thousandths integrate $T_+$ on the folded
+square and reflect for $T_-$. For one rectangle enclose the means
+in a box by bounding $u,v$. Take the fit at the integrated mean.
+Its regret against the best available entry is a maximum of
+affine differences. Its largest corner regret times mass bounds
+the integrated regret. Split unless regret is negligible or
+width reaches $8/8192$. Swapping and jointly negating means
+handles corners outside the folded sector. Subtract the summed
+regrets from the feasible bill. Before arithmetic allowances the
+largest gap is below $5.08\,10^{-7}$.
+
+Cap the two strengthened curves by the relaxed clue price.
+Keep the stronger valid lower estimate at each knot. Interpolate
+the other types with the released bounds and strengthen the
+unrestricted lower price by the minimum over all four. Join
+selected knots by chords, dense near the fitted priors.
+Every chord only has to hold on its own interval.
+
+\next{DECISIONS}{7 \quad The adversary and the two controls}
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Class & Robust lower & Robust upper\\
+\midrule
+Pair & 5.04356349 & 5.04356919\\
+Score & 5.04357824 & 5.04358361\\
+Sign & 5.04358523 & 5.04359043\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Use nesting carefully.}
+Direct subtraction gives a lower saving of $9.05$ millionths
+for Pair over Score. By page 3 the two infima equal their
+half-copy infima. Both can choose independently at each score,
+and Pair can always copy Score. Therefore average the positive
+part of the per-score Score lower bill minus the feasible Pair
+bill including allowance. Scores $.26$ through $.74$ contribute,
+including over 71 millionths at $.50$. This raises the lower
+bound to $11.40$ millionths. No per-score claim follows for
+the other 50 scores.
+
+\sub{Common gate.}
+The winning lower cell uses $T_+$ at positive products and
+$T_-$ at negative products. Every other deterministic choice
+of contents puts at least a quarter of its mixture weight outside
+that cell. To put all four additions on the required relative
+level, each must be on a different side. A repeated entry allows
+padding to different contents. Weighting the two cheapest cells
+by $3/4,1/4$ gives a lower bill above $5.043602$, higher than
+the feasible gate bill. Entry order is immaterial to this argument.
+
+\sub{Controls.}
+Reaggregating the
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/fe4de96eeecbc198f6a5939223d4020d29b01386/research/adaptive_growth/185-mechanism/bills.json}{released evidence}
+recovers the following optimized comparisons in millionths.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Known law & Score minus Pair & Sign minus Score\\
+\midrule
+Redraw, $r=0$ & exactly 0 & $[40.30,49.96]$\\
+Copy, $r=1$ & $[23.03,41.47]$ & $[-30.79,-14.11]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At independence the new prior is always $p$. Score can perform
+the best separate fits and Pair cannot improve. That policy
+also guarantees the same bill at any $r$ by ignoring $c$ on
+the second task. Hence the two tie if independence is allowed.
+The stronger guarantee in this study changes the robust decision.
+The exact linkage threshold remains open.
+
+\next{CHECKS}{8 \quad The cost of guessing full dependence}
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+One fixed program per row & $r=0$ & $r=1/2$ & $r=1$\\
+\midrule
+Pair & 5.05176020 & 5.04356899 & 5.03537778\\
+Score & 5.05174883 & 5.04358340 & 5.03541797\\
+Sign & 5.05179807 & 5.04359023 & 5.03538238\\
+Full-copy Pair variant & 5.07062672 & 5.05037646 & 5.03012620\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last row is exploratory. Take the previous full-copy Pair
+assignment and tables. Fit each new partition at $s_c$ using
+the same bin rule as here. That program wins at full copying
+but at half linkage even the independent two-fit Score policy
+beats it. Its first clue range is $.15$ to $.85$. This is a
+mismatch test of a specific program, separate from page 8's
+known-law bounds.
+
+\sub{Numerical contract.}
+Use binary64 without fast math, extended sums for box integrals
+and the inherited $3\,10^{-8}$ knot allowances. Axis checks use
+144-bit Arb. Expand projection or posterior ranges by $3\,10^{-12}$.
+Use price and final widths $8/512,8/4096$ for the likely old clue
+choice and both near its boundary, and $8/128,8/1024$ for
+cheaper checks of the remaining choices. Keep both branches.
+The largest refined branch has fewer than 15.51 million crossing
+terms. Outside the square, the old integrand including its line
+is at least $-.61-(8/3)(x+y)$. Integrating the omitted tails
+by page 7 costs less than $10^{-8}$. Allow $10^{-7}$ for new
+signed knots, $10^{-6}$ per lower bill and $2\,10^{-7}$ per
+fixed bill. These are aggregate error assumptions, not directed
+rounding of every operation.
+
+\sub{Checks.}
+Rational reconstruction of the decimal ledgers recovers the 16
+common comparisons, unrestricted bills and affine risks.
+A separate public calculation agrees with the archived retention
+bounds. Independent tests cover 85,536 addresses, 8,450 message
+fits, 14,762 corners and all old codes at three scores.
+The first integer corner test doubled the dot product. Correcting
+the checker left all bills intact. At nine induced priors direct
+midpoint risk estimates differ by less than $6\,10^{-7}$ at
+design and $2.3\,10^{-5}$ conditionally. These are checks of fit
+and scale, not accuracy certificates.
+\end{document}
