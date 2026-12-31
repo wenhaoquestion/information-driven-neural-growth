@@ -1,0 +1,472 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.85in,bottom=.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{rust}{HTML}{994320}
+\definecolor{mist}{HTML}{E5F4F1}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={One more bit for the receiver},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{sea}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\w}[1]{\texttt{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/e2f95ad81ee720642aea334b8b6bbd50d3b070d3/research/adaptive_growth/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.08}
+\raggedbottom
+\begin{document}
+{\small\color{sea}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 164}}
+\begin{flushleft}
+{\LARGE\bfseries\color{ink}One more bit for the receiver}\\[5pt]
+{\large Two cheaper endings for a fixed cycle with six-bit registers}
+\end{flushleft}
+
+An omitted sign can still be predictable. Before discarding the last
+available reference for that sign, two sites can agree on how they
+will communicate next. Only one of them may need to remember
+how reliable the reference was.
+
+\sub{Result}
+Both Joint endings in \cite{joint} are strictly suboptimal. On log 111
+keep the cycle and its six registers, and freeze all sends, estimates
+and writes of the first two requests. The new programs even keep
+the third request's sends and estimates. Changing its writes and
+the final exchange saves the following amounts.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Start & Joint & New bill & Exact saving\\
+\midrule
+Early & 6.646347 & 6.645829 & $74821588899/144611548856320$\\
+Late & 6.652379 & 6.651834 & $4931335077/9038221803520$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Why the change fits}
+For each fixed pair of fresh signs the new programs use six
+encoding tables. Early needs ten distinct reconstructions and Late
+needs nine within the class below. The sender and receiver share a
+three-bit label for the encoding table. A receiver-only bit selects
+one of at most two reconstructions for that table.
+
+\begin{center}
+\begin{tikzpicture}[x=1.55cm,y=.68cm,font=\small]
+\foreach \i/\name/\last in {1/Sender/$A$,0/Receiver/$d$}{
+  \node[left,ink] at (0,\i+.5) {\name};
+  \foreach \x/\z in {0/$X$,1/$Z$}{
+    \draw[ink] (\x,\i) rectangle ++(1,1) node[midway] {\z};}
+  \draw[sea,fill=mist] (2,\i) rectangle ++(3,1) node[midway] {shared table $k$};
+  \draw[rust] (5,\i) rectangle ++(1,1) node[midway] {\last};}
+\end{tikzpicture}
+
+{\small Six paid bits at each site. Only the meaning of the last bit differs.}
+\end{center}
+
+We prove optimality in a specified class that allows $256^6$ choices
+of first transmission rules at the penultimate request and flexible
+register labels. The general fixed-start intervals remain open.
+Both still lie above the price of switching. With a free opening,
+even the decision about changing the cycle remains unresolved.
+\newpage
+
+\head{1. The comparison}
+Number sites modulo six. Each observes a sign at each of four
+requests $t=0,1,2,3$. Signs start independent and fair, then flip
+independently with probability $1/8$. A site's target is the average
+of the current signs at its two predecessors in a hidden cycle.
+Given the calibration log 111, orders 012345 and 014523 have weights
+$1/28$ and $27/28$, independently of the signs. Keep 012345.
+Every request has two synchronous sends to the next site. Only
+the second send can use the first reception.
+
+Each word has one or two bits from a binary prefix book selected
+using only information already common to both endpoints. Pay
+$1/40$ per actual second bit, $1/8$ per initially empty six-bit
+register at all six sites, and all 24 squared errors. Predict and
+write locally, clearing everything except paid state. There is no
+feedback, pooling, silence or timing channel. Exclude common
+calibration. The best switch costs $5199/784$ including edits
+\cite{task}. A tie permits retention.
+
+\sub{Projection for design}
+At even $i$ write $X,Y,Z$ for current signs at $i,i+1,i-1$, and
+$U,W,V$ for previous signs at $i-2,i-1,i-3$. On the full reachable
+source histories the means are
+\[
+ 224M_{i+2}=4(X+Y)+81(U+W),\qquad
+ 224M_{i+1}=112X+4Z+81V.
+\]
+Omit delayed terms at zero. A sign can travel two steps now or four
+from the previous request. Each delayed sign is discounted by
+$3/4$. Weighting the two orders gives the displayed coefficients.
+Subtracting the sum of squared coefficients in forecast units from
+$24/2$ gives $5589/1024$. Orthogonality leaves just the squared
+differences from $M$ to add to this baseline. The replay scores
+both original orders directly.
+
+\sub{Fixed openings}
+At zero forward the fresh sign and then the first reception.
+At one send the fresh sign and the sign from two sites back at zero,
+then relay the incoming word. Late uses two raw bits everywhere.
+Early at even origins uses \w{0} or \w{10} on a fresh repeat, for
+older minus or plus, and \w{11} on a fresh change. Estimate missing
+terms by zero. Store each of the three fresh signs and their three
+older reports, substituting bit zero for an omission. This stored
+bit represents minus. The opening costs above projection, including
+extra bits, are $113763/401408$ and $3/10$ respectively for Early
+and Late \cite{joint}.
+\newpage
+
+\head{2. The search class}
+For the rest of the paper $X,Y,Z,U,W,V$ refer to request two.
+Write $(x,r),(y,w),(z,v)$ for the previous local sign and stored
+older reference at $i,i+1,i-1$ respectively. Thus $z=W$.
+The reference $r$ is for $U$ and may be a replacement. The odd
+references $w,v$ are intact. Use bits zero and one for minus and
+plus in table indices. Formulas for predictions use signed values.
+
+\begin{center}
+\begin{tikzpicture}[x=3.1cm,y=1cm,font=\small]
+\foreach \i/\s in {0/{i-1},1/i,2/{i+1},3/{i+2}}
+ \node[ink] at (\i,.86) {$\s$};
+\foreach \i/\s in {0/h,1/f,2/H}
+ \draw[->,sea,thick] (\i+.1,.36)--(\i+.9,.36) node[midway,above] {$\s$};
+\foreach \i/\s in {1/h,2/J}
+ \draw[->,rust,thick] (\i+.1,-.18)--(\i+.9,-.18) node[midway,below] {$\s$};
+\node[sea,left] at (0,.36) {first};
+\node[rust,left] at (0,-.18) {second};
+\end{tikzpicture}
+\end{center}
+
+\sub{Penultimate exchange}
+Each site separately chooses one mask per stored pair. Mask 0 sends
+just the fresh sign, mask 3 both signs, mask 1 includes the older
+sign only on a fresh repeat, mask 2 only on a change. For mask 1
+use \w{0} for both matches, \w{10} for an older mismatch alone and
+\w{11} for a fresh change. Mask 2 uses \w{0} on repeats and
+\w{10}, \w{11} on changes in older bit order. Each site thus has
+$4^4=256$ rules. Its next two neighbors have the pair needed to
+identify the mask from the frozen writes.
+
+Even sites forward verbatim. At $i+1$ allow any second description
+$J$ of $(f,W)$ preserving $X$ within each common context
+$(x,r,y,w,H)$. Both endpoints have the context before $J$.
+The receiver at $i+2$ may use its own older report $\ell$ for the
+initial sign at $i$ when estimating $81(U+W)$. Add $4(X+Y)$.
+At the odd output use $112X+4Z+81V$, estimating an omitted $V$
+by $3v/4$. Divide both estimates by 224.
+
+\sub{Boundary}
+The pair $i,i+1$ has common data
+$D=(x,r,z,v,X,Z,f,h)$ since the even relay forwarded $h$.
+Allow arbitrary functions of $D$ for the shared three-bit index
+$k$ and the decoder bit $d$. Both keep $X,Z,k$. The even site also
+keeps $A=S_{i-2,2}$ from its incoming relay. The odd site keeps $d$.
+The raw data $D$ are then gone. Section 3 specifies the final maps.
+\newpage
+
+\head{3. Design before compressing the state}
+Write $F=S_{i,3}$ and $B=S_{i-3,2}$. At three the odd site
+$i+1$ transmits $Z$ then the $A$ recovered from the first reception,
+each in one bit. Thus $i$ receives $B$ in the first round. The
+even site sends a first word on $(F,A)$ preserving $A$, and a
+second word on $(F,B)$ indexed also by its first word. Both books
+may use $(X,Z,k)$. Only the odd estimate can additionally use $d$.
+
+The even estimate uses 81 times the two incoming signs' sum plus
+$3(Z+A)$ in its own coordinates. The odd estimate adds $3Z$ to
+a reconstruction of $112F+81B$. Divide by 224. These restrictions
+fix how the strong delayed terms reach the even outputs and how
+weak terms are estimated. Their three weak residuals per pair cost
+$3\cdot4^2(7/16)/224^2=21/224^2$.
+
+\sub{Relaxation}
+For the design lower bound allow the entire $D$ in place of
+$(X,Z,k,d)$ at both endpoints. Conditional on $D$, $F$ repeats
+$X$ with probability $7/8$. The signs $A,B$ are independent of
+each other and of $F$. Indeed given the two previous pairs, $f,h$
+reveal the fresh changes and either give their separate older
+samples or omit them independently of those samples. The four
+source chains involved in $(X,U)$ and $(Z,V)$ are disjoint.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Report at two & $32\Pr(A{=}+\mid D)$ Early & Late & $32\Pr(B{=}+\mid D)$\\
+\midrule
+Minus & 4 & 4 & 4\\
+Plus  & 28 & 28 & 28\\
+Omitted, reference minus & 9 & 7 & 7\\
+Omitted, reference plus  & 25 & 25 & 25\\
+\bottomrule
+\end{tabular}
+\end{center}
+An intact reference two transitions back gives $7/32$ or $25/32$.
+With Early, given $x$ and $r=0$, the probability that the original
+older sign was plus equals $(1/2)(1/8)/(1/2+1/16)=1/9$.
+A plus reference was never replaced. Thus a zero on omission
+gives $(7+18/9)/32=9/32$.
+
+The table applies to every mask, with some rows then absent.
+All 16 pairs occur with mask 1 for either fixed $X,Z$. Denote the
+two probability numerators by $p,q$.
+\newpage
+
+\head{4. When two estimates can use the same words}
+For fixed $X,p,q$ enumerate partitions of $(F,A)$ separating
+the two $A$ values. At each first word enumerate every partition
+of the remaining $(F,B)$ rows into at most four cells. Use the
+conditional mean in each second cell. For one or two cells the
+minimum extra length is zero. For three it is one minus the
+largest cell probability, and for four it is one. This exhausts
+the depth-two prefix possibilities. The choice minimizes squared
+discrepancy plus the price of both words.
+
+\sub{Example}
+Fix $X$ minus and $p=4$. When $A$ is minus, the best first
+word identifies $F$. With $A$ plus, either value of $F$ gives the
+same first word. For both $q=4$ and $q=7$ one optimal table is
+\begin{center}
+\begin{tabular}{@{}ccccrr@{}}
+\toprule
+$F$ & $A$ & $B$ & Words & Estimate at $q=4$ & At $q=7$\\
+\midrule
+$-$ & $-$ & either & \w{0}, raw $B$ & $-112+81B$ & $-112+81B$\\
+$+$ & $-$ & either & \w{11}, raw $B$ & $112+81B$ & $112+81B$\\
+$-$ & $+$ & $-$ & \w{10}, \w{0} & $-193$ & $-193$\\
+$-$ & $+$ & $+$ & \w{10}, \w{10} & $0$ & $-372/37$\\
+$+$ & $+$ & $-$ & \w{10}, \w{10} & $0$ & $-372/37$\\
+$+$ & $+$ & $+$ & \w{10}, \w{11} & $193$ & $193$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The entries estimate the strong part in units of $1/224$. In
+the middle cell the two possible values are $-31,31$. Their
+weights are $7q,32-q$. Changing $q$ changes their conditional
+mean without changing the best encoding.
+
+\sub{Packing rule}
+At each $X$, group identical pairs of encoder tables, splitting
+a group if it would require more than two distinct tables of means.
+Number the groups $k$ and the means inside a group $d$. The
+sealed maps need only six indices per $X$ and at most two mean
+tables per index. The sender has no use for $d$ after the write.
+All the full-information terminal minima are therefore attainable
+with the six-bit registers at the winning masks. The replay reaches
+48 even states, 40 Early odd states and 36 Late odd states at each
+respective site.
+\newpage
+\head{5. Joint choice of masks around the cycle}
+A mask at two changes both the current prediction and what can
+be saved for the next one. The current relay from an odd site
+interacts with the preceding even rule. Its stored contribution to
+terminal predictions interacts with the following even rule.
+
+\sub{Two cost arrays}
+Use context indices $s,t\in\{0,1\}^2$ and masks $a,b$.
+Each entry includes the probability of the context pair. The even
+context is $(x,r)=s$ and the odd context has mass $1/4$,
+independent of $s$. We need only these pairwise marginals.
+
+\begin{itemize}
+\setlength{\itemsep}{3pt}
+\item $C_{st}(a,b)$ at two uses $(y,w)=t$ from the next odd
+site. Pay for $f$, $H$, its verbatim relay and $J$. Minimize
+the even discrepancy plus the $J$ fee by partitioning $(f,W)$
+within each $H$ with disjoint cells for the two $X$ values.
+Take separate means given $\ell$. Add the odd discrepancy
+two sites along, $81^2(7/16)/224^2$ on an omission by $H$.
+\item $T_{st}(a,b)$ at three uses $(z,v)=t$ from the preceding
+odd site. Take the minimum in Section 4 averaged over the two reports
+and fresh changes given these contexts. Leave the constant weak
+residual aside.
+\end{itemize}
+To evaluate $C$, draw the initial signs at $i,i-2$ fairly,
+advance them one step, and apply the replacement rule to get $r$.
+Obtain $\ell$ from the first initial sign with an independent
+replacement on the change at $i+2$ in Early. Advance $w$ to $W$
+and $x,y$ to $X,Y$. For $T$ use $z$ for the previous $Z$ and
+advance $v$ to $V$. In particular the right and left odd contexts
+need not be independent in an actual history.
+
+\sub{Closing the cycle}
+For two adjacent even rules $e,e'$ separated by odd rule $o$ the
+edge weight is
+\[
+ K(e,o,e')=\sum_{s,t}\big[C_{st}(e_s,o_t)+T_{st}(e'_s,o_t)\big].
+\]
+Minimize each $o_t$ separately. Enumerate all $256^3$ triples of
+even rules and sum the three resulting edges around the cycle.
+The unique minimizing mask assignment uses mask 1 everywhere for
+both starts. Minimizing just one edge would choose masks 1, 1, 3.
+Its last even rule would give full reports for free.
+This understates the optimum per pair by $.00021267$ for Early
+and $.00020326$ for Late.
+\newpage
+
+\head{6. A local certificate and a memory obstruction}
+\sub{Checking all $256^6$ choices}
+The rational checker evaluates the following margin for each
+$s,t,a,b,c$, suppressing the context indices.
+\[
+ C(a,b)+T(c,b)+T(a,1)-T(c,1)-C(1,1)-T(1,1).
+\]
+The two extra $T$ entries telescope around the three edges at
+each fixed $s,t$. The margin vanishes for $a=b=1$ regardless
+of $c$. Every other case is strictly positive.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Start & Zero & Positive & Smallest positive margin\\
+\midrule
+Early & 64 & 960 & $6538455553/6356551598080$\\
+Late  & 64 & 960 & $934065079/794568949760$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Since every site appears as a left even or middle odd endpoint,
+equality requires all masks to be 1. The rest of each bill is
+$6357/1024$ plus the opening excess from Section 1, three times
+$21/224^2$, and three times the sum of $C(1,1)+T(1,1)$ over
+contexts. This bound on the search class equals the direct replay.
+
+\sub{Why a common label alone fails}
+Fix $X,Z$ and mask 1. For each $p,q$, record the eight estimates
+of $112F+81B$ indexed by $(F,A,B)$. Every input has positive mass.
+For a given pair of partitions the conditional means are unique.
+The checker also enumerates ties among partitions. All minimizing
+choices for any one $p,q$ give the same eight entries.
+
+The 16 posterior pairs yield ten distinct vectors for Early and
+nine for Late at each fixed $X,Z$. Here equal letters within a
+matrix denote equal vectors. For $X$ minus, order both axes by
+increasing numerator, with $p$ indexing rows and $q$ columns.
+\[
+ \text{Early}\quad
+ \begin{pmatrix}
+ a&b&c&d\\ e&f&g&d\\ e&h&g&d\\ i&h&j&d
+ \end{pmatrix}
+ \qquad
+ \text{Late}\quad
+ \begin{pmatrix}
+ a&b&c&d\\ e&b&f&d\\ e&g&f&d\\ h&g&i&d
+ \end{pmatrix}.
+\]
+The checker counts the vectors separately for both signs of $X$.
+If two contexts use the same
+shared label with no decoder bit, all terminal maps on those eight
+inputs are identical. They give one vector. Hence eight labels
+cannot realize the minimum. All other mask assignments lose by
+the strict margin above. One decoder bit suffices by Section 4.
+
+This necessity statement holds with the register format of Section 2
+and the terminal interface of Section 3. It does not exclude a
+different encoding of the two fresh signs, other boundary messages
+or a different allocation of bits. Fixing independent random tapes,
+including shared coins, gives deterministic rules. Averaging them
+cannot improve the class minimum.
+\newpage
+
+\head{7. Replay and remaining intervals}
+The seal fixes the chosen maps and three controls before direct
+target scoring. Variant 0 forgets both older references on omission,
+1 uses only the even one, 2 only the odd one and 3 uses both.
+All have mask 1. The first three requests agree with Joint on
+every charge and prediction. Variant 0 reproduces both Joint bills.
+\begin{center}
+\begin{tabular}{@{}lcrrr@{}}
+\toprule
+Start & Variant & Squared loss & Extra bits & Bill\\
+\midrule
+Early & 0 & 5.562955 & 13.335663 & 6.646347\\
+      & 1 & 5.562809 & 13.334450 & 6.646170\\
+      & 2 & 5.562893 & 13.318325 & 6.645851\\
+      & 3 & 5.562853 & 13.319035 & \textbf{6.645829}\\
+\midrule
+Late  & 0 & 5.509299 & 15.723221 & 6.652379\\
+      & 1 & 5.509145 & 15.719742 & 6.652139\\
+      & 2 & 5.509237 & 15.705883 & 6.651884\\
+      & 3 & 5.509146 & 15.707505 & \textbf{6.651834}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Decimals are rounded. Variant 2 sends fewer bits than 3 but costs
+more. Variant 1 yields smaller squared loss than 3 in both starts.
+The ordering depends on the stated price.
+
+\sub{All legal continuations}
+Retain the lower endpoints from \cite{joint}. For the optimal bill
+after each fixed opening, the resulting closed intervals are
+\[
+\begin{aligned}
+\text{Early}\quad&
+\left[\frac{5202463251021}{784000000000},\
+\frac{96766603098373725800901}{14560500850523058995200}\right],\\[5pt]
+\text{Late}\quad&
+\left[\frac{1660714821}{250000000},\
+\frac{300603735821463}{45191109017600}\right].
+\end{aligned}
+\]
+Widths are $.01003433$ and $.00897428$, a reduction of $4.90\%$
+and $5.73\%$. Their lower endpoints exceed $5199/784$. With the
+opening free and all six registers installed the floor in \cite{relay}
+is $10600837599/1600000000$. The new Early witness lowers its
+upper endpoint but still exceeds switching by about $.01445174$.
+There is no resolution of the unrestricted editing decision.
+\newpage
+
+\head{8. Verification and relation to prior results}
+\sub{Separate calculations}
+\w{synthesis.py} uses projected loss and the released prefix coder
+utilities. \w{audit.py} works independently of the design code. It reconstructs the
+posterior pairs from the initial signs and transitions, enumerates
+normalized labeled maps and prices a cell with unnormalized masses
+$m_j$ and scaled values $u_j$ by
+\[
+ \frac{\sum_{j<k}m_jm_k(u_j-u_k)^2}{224^2\sum_jm_j}.
+\]
+These checks include all local inequalities of Section 6. No
+numerical tolerance determines a winner.
+
+\w{replay.py} reuses the released prefix implementation and target
+scorer. It executes the sealed continuation separately, reconstructs
+the common indices at both endpoints and checks the word sets and
+register range. It evaluates all $2^{18}$ sign histories through
+request two and sums over the last independent flips. At an odd
+receiver only the preceding even site's fresh flip can enter the
+final estimate. Even estimates are independent of all final flips.
+The ledger records exact losses by request, site and order plus bit
+counts and boundary fingerprints. All eight bills agree exactly.
+
+\sub{Closest results}
+Aras, Dutech and Charpillet \cite{aras}, Section 5.4, formulate
+finite-horizon joint policies by local sequences. Here a history
+can affect the next request only through its paid write. Nayyar,
+Mahajan and Teneketzis \cite{common}, Theorem 3, optimize
+prescriptions through common information. The label here specifies
+a pair's encoding rules. It need not specify its estimates. Different
+edges have different shared information. Kaspi and Merhav \cite{km},
+Theorem I, fix memory updates and reproductions for a real-time
+coding result. Wood, Linder and Yüksel \cite{wood}, Theorem 4,
+obtain near-optimal periodic finite-memory codes in their stationary
+setting. The finite comparison here prices a specific deadline and
+jointly chooses the penultimate writes and last exchange. It is an
+offline counterexample to optimality of two particular programs.
+
+\begingroup\small
+\begin{thebibliography}{7}
+\setlength{\itemsep}{1pt}
+\bibitem{task} ING discovery. \repo{100-discovery/deadline.pdf}{What two bits can buy before a wiring change}.
+\bibitem{joint} ING discovery. \repo{124-discovery/ending.pdf}{When the first two requests rule out a tie}.
+\bibitem{relay} ING discovery. \repo{148-discovery/relay.pdf}{One relay rule for the same view}.
+\bibitem{aras} R. Aras, A. Dutech and F. Charpillet. \href{https://arxiv.org/pdf/0707.2506\#page=11}{Mixed Integer Linear Programming for Exact Finite-Horizon Planning in Decentralized POMDPs}.
+\bibitem{common} A. Nayyar, A. Mahajan and D. Teneketzis. \href{https://arxiv.org/pdf/1209.1695\#page=19}{Decentralized Stochastic Control with Partial History Sharing: A Common Information Approach}.
+\bibitem{km} Y. Kaspi and N. Merhav. \href{https://arxiv.org/pdf/1108.2881\#page=5}{Structure Theorems for Real-Time Variable-Rate Coding With and Without Side Information}.
+\bibitem{wood} R. Wood, T. Linder and S. Yüksel. \href{https://arxiv.org/pdf/1606.09135\#page=12}{Optimal Zero Delay Coding of Markov Sources: Stationary and Finite Memory Codes}.
+\end{thebibliography}
+\endgroup
+\end{document}

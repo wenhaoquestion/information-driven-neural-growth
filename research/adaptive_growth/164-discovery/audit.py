@@ -153,12 +153,13 @@ def check(name):
     result = json.loads(Path('replay.json').read_text())[name]
     design = json.loads(Path('search.json').read_text())[name]
     # At each context pair price a future contribution for odd mask 1.
-    minimum, gaps = 0, []
+    minimum, loose, gaps = 0, 0, []
     for (x, r), (y, w) in product(C, repeat=2):
         A = {(a, b): now(early, x, r, w, a, b) for a, b in product(M, repeat=2)}
         T = {(a, b): later(early, x, r, w, a, b) for a, b in product(M, repeat=2)}
         base = A[1, 1]+T[1, 1]
         minimum += base
+        loose += A[1, 1]+T[3, 1]
         for a, b, c in product(M, repeat=3):
             margin = A[a, b]+T[c, b]+T[a, 1]-T[c, 1]-base
             if (a, b) == (1, 1):
@@ -167,6 +168,7 @@ def check(name):
                 assert margin > 0
                 gaps.append(margin)
     assert len(gaps) == 960
+    assert loose == Q(design['search']['loose'][0]) < minimum
     assert minimum == Q(design['search']['optimum'][0])
     prefix = Q(113763, 401408) if early else Q(3, 10)
     value = Q(6357, 1024)+prefix+3*(minimum+Q(21, UNIT))
@@ -176,8 +178,16 @@ def check(name):
     # optimal reconstructions cannot share an identical two-endpoint state.
     sizes = []
     for X in B:
-        profiles = {terminal(X, p, q)[1] for p in (4, 9 if early else 7, 25, 28)
-                    for q in (4, 7, 25, 28)}
+        profiles, matrix = {}, []
+        for p in (4, 9 if early else 7, 25, 28):
+            row = ''
+            for q in (4, 7, 25, 28):
+                vector = terminal(X, p, q)[1]
+                row += profiles.setdefault(vector, chr(97+len(profiles)))
+            matrix.append(row)
+        if X == 0:
+            assert matrix == (['abcd', 'efgd', 'ehgd', 'ihjd'] if early else
+                              ['abcd', 'ebfd', 'egfd', 'hgid'])
         sizes.append(len(profiles))
     assert sizes == [10 if early else 9]*2
     print(name, 'strict comparisons', len(gaps), 'least margin', min(gaps),
