@@ -114,7 +114,9 @@ def overlap(w):
         repeat = i[0], j[1], i[2], j[3]
         flip = j[0], i[1], j[2], i[3]
         if repeat in e and flip in e:
-            best = min(best, (a[i]+b[j]+3*e[repeat]+3*e[flip])//8)
+            # P is fair in the balanced part. The repeat-only part
+            # discloses a transition of U, with probabilities 7/8 and 1/8.
+            best = min(best, (4*(a[i]+b[j])+21*e[repeat]+3*e[flip])//32)
     return best
 
 

@@ -32,3 +32,15 @@ It will not claim optimality.
   winning row would not certify a positive increase. A zero-price
   rerun must recover the old entries. Keep all other fees, disclosures,
   route transfers, and the same rounding direction.
+
+## Correction to the overlap check
+
+The first implementation and audit used equal weights on the two
+repeat-only minima. Reproducing the old overlap at c78f9c59 gives
+56521553 for the negative reference, including the odd account.
+Conditioning on the transition leaves its prior probabilities 7/8
+and 1/8. Use weights (4,4,21,3)/32 for the two balanced and two
+repeat-only minima. The audit sums over the four (P,U) masses directly.
+The corrected entry is 56124016. The original value is withdrawn.
+The minimum slack over the priced cases still covers both proposed
+upgrades. All opening minima and the final bound remain unchanged.

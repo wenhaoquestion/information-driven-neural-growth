@@ -104,11 +104,15 @@ def common_length(w):
     rpt = branch(0, w)
     best = S
     for a, b in product(rpt, repeat=2):
-        cost = 3*(rpt[a]+rpt[b])
+        # Reconstruct component masses over actual (P, U) pairs.
+        pair = {(p, u): Q(7 if p == u else 1, 16)
+                for p, u in product((0, 1), repeat=2)}
+        cost = sum(m*rpt[a if p == u else b]*3/4 for (p, u), m in pair.items())
         for p in (0, 1):
             signature = tuple((a if p == k % 2 else b)[k] for k in range(4))
-            cost += branch(v.signs[p], w)[signature]
-        best = min(best, cost/8)
+            weight = (pair[p, 0]+pair[p, 1])/4
+            cost += weight*branch(v.signs[p], w)[signature]
+        best = min(best, cost)
     return best
 
 
