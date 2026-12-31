@@ -1,4 +1,6 @@
 """A second optimizer using unconditional mass and unordered slot pairs."""
+import json
+from pathlib import Path
 from itertools import product
 from math import prod
 
@@ -179,8 +181,29 @@ def frontier(data):
                                                      for m in ("One", "Resident", "Split")))
 
 
+def prior_actions(data):
+    """Compare the five original menus with the released seal in its own units."""
+    base = json.loads(Path("../232-synthetic/policies.json").read_text())
+    for model in MODELS:
+        old = {"Early": "1", "Late": "2"}.get(model, model)
+        key = select(data, F(0)) if model == "Split" else data["models"][model]
+        plan = data["policies"][key]
+        prev = base["policies"][base["panels"]["main"]["policies"][old]]
+
+        def indices(units):
+            return [25*(s == -1) + 5*a + b for s, a, b in units]
+
+        assert indices(prev["initial"]) == [x for x in [START, plan["preload"]] if x is not None]
+        for word, act in plan["actions"].items():
+            flag, slot, state, mask, z = prev["actions"][word]
+            assert [act[0], act[1], act[3], act[4]] == [flag, slot, mask, [4*x for x in z]]
+            assert [x for x in act[2] if x is not None] == indices(state)
+    print("100 original actions, masks and predictions match the released seal")
+
+
 if __name__ == "__main__":
     panel = read()
+    prior_actions(panel["original"])
     for name, size in (("original", 2), ("expanded", 9)):
         print(name)
         check(panel[name], size)
