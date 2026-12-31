@@ -1,0 +1,731 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=0.86in,bottom=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{teal}{HTML}{00665A}
+\definecolor{rust}{HTML}{AF4216}
+\definecolor{ink}{HTML}{253949}
+\definecolor{grid}{HTML}{D4DFE5}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={When three audits distinguish and four guide installation}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\tv}{\operatorname{TV}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{teal} ADAPTIVE GROWTH \quad / \quad THEORY \quad / \quad 31 DECEMBER 2026}
+
+{\sffamily\LARGE\bfseries When three audits distinguish and four guide installation}
+
+\textbf{Abstract.} A learner can verify one historical record
+repeatedly before deciding whether to install a second input.
+Each audit has a hidden error probability specific to the record,
+bounded by $1/4$ and averaging $1/10$ separately among changed
+and intact records. Three replies distinguish every pair of
+individual experiments at two critical retention rates. Yet
+mixtures of admissible experiments still agree exactly. A fourth
+reply separates even the mixtures and, with free disclosure,
+guides installation with strictly smaller maximum regret for every positive
+protection allowance. At a record fee of $0.01$ plus $0.01$
+per reply no advance lottery earns a guaranteed gain.
+
+\section{Three questions about the same signal}
+
+A verifier can make most of its mistakes on the very records
+that distinguish environments. Repeating the audit helps because
+the replies are independent given the record. The experiment
+does not disclose how difficult that particular record is.
+
+\begin{theorem}\label{result}
+In the experiment of Section 2 let a count bound limit the
+number of replies on every path. For the first two rows compare the fair
+population at retention zero and one. The last row uses the
+full parameter space. The smallest counts with the
+following properties are
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Property & Count\\
+\midrule
+No pair of individual laws has identical visible distributions & 3\\
+No pair of mixtures of laws has identical visible distributions & 4\\
+Free disclosure reduces protected regret at every positive allowance & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+At zero allowance even free disclosure ties. With the record
+priced at $0.01$, all per-reply prices at least $0.009327$ give a
+tie even for unbounded lotteries over finite counts. At $0.00034$
+per reply, fifteen suffice at every positive allowance.
+\end{theorem}
+
+The first test can use a different statistic for each proposed
+pair of laws. A learner has to choose one strategy before it knows
+the law. We give the lower bounds with exact ordered records and
+the positive decisions with scores a learner can compute.
+Sections 7 and 11 give fixed rules. The supremum price for strict
+gain and the optimal size of the improvement remain open.
+
+\textbf{Notation.} Total variation (TV) is half the sum of
+absolute probability differences. For a statistic in $[a,b]$
+its expectation gap is bounded by $(b-a)\tv$ by subtracting
+$a$ and separating positive and negative mass differences.
+A mixture here is an analytical prior over complete experiments.
+Nature in the underlying decision problem chooses a single law.
+
+\newpage
+\section{The experiment and objective}
+
+We retain the service and historical vote model of
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/239}{study 239}.
+Nature fixes $p\in\{5/8,7/8\}$, $q\in[0,1]$ within $1/4$ of $p$
+and retention $r\in[0,1]$. Two devices are independent. On each,
+draw a calibration source $B=+1$ with probability $q$, else $-1$.
+The service source $Y_*$ retains it with probability $r$ or
+redraws once from $q$. Each triple uses fresh independent fair
+signs $X,Z$. The label copies $X$ under source $+1$ or $Z$ under
+$-1$ with independent flip probability $1/8$. Vote zero on $X=Z$,
+otherwise $+1$ on an $X$ match and $-1$ on a $Z$ match.
+
+\textbf{History.} Draw one clean ordered pair $C$ of calibration
+and service votes on the historical device. Deliver a pair $D$
+preserving both vote marginals including zero, and a warning
+$F\in\{0,1\}$. With $S=1_{\{C\ne D\}}$, require
+\[
+ \Pr(S=1)=1/16,\qquad
+ \Pr(F=1\mid S=1)=3/4,\qquad \Pr(F=1\mid S=0)=1/8 .
+\]
+Fix a function $u(C,D,F)\in[0,1/4]$ with
+$\E[u\mid S=s]=1/10$ for $s=0,1$. Conditional on this tuple each
+reply independently flips $S$ with probability $u$. One joint law
+and one function apply to every count. Both are fixed before
+current probes or buyer coins, independently of the current device.
+
+\textbf{Decision.} Observe two raw current calibration triples
+sharing $B$, exhausting eight recruitment units, and $F$. Skip or
+commit to $D$ and a finite number $k\ge0$ of replies. Pay $f+kc$
+even for zero votes. Only then see the delivered votes and ordered
+replies. There is no upgrade or further disclosure. In particular
+$C,S,u,p,q,r$ are hidden. The nonbuyer sees only current probes and
+$F$. All classes may randomize and fit freely unless restricted.
+
+Choose one input or install both for $1/2$ before service.
+Pay $1/32$ per second read and actual squared losses over 64
+requests sharing $Y_*$ with no feedback. First reads, storage,
+computation and fitting are free. Break single ties fairly and
+decline payment, extra reads and installation on ties except for
+specified lotteries.
+
+\textbf{Criterion.} Above the realized-source oracle, average
+the entire bill including selection, fees and service before
+maximizing over populations and laws at each $r$. Denote this
+worst bill by $W_\pi(r)$. With original unaided bill $W_0$ and
+informed late benchmark $V$, minimize
+\[
+ \sup_{0\le r\le1}\{W_\pi(r)-V(r)\}
+ \quad\text{subject to}\quad W_\pi(r)\le W_0(r)+\varepsilon
+ \quad\text{for every } r.
+\]
+Gain is the reduction relative to the best nonbuyer.
+
+\newpage
+\section{Service costs and the endpoint lower bound}
+
+We rederive the needed identities from studies
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/81}{81}
+and \href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/107}{107}.
+Given mean service source $y$, the conditional-mean fits are
+$3(1+y)X/8$, $3(1-y)Z/8$ or their sum. The oracle loss is
+$64(1-9/16)=28$. Net savings over predicting zero are
+\[
+ K(y)=9(1+|y|)^2,\quad B_2(y)=18(1+y^2)-5/2,\qquad
+ K(y)-B_2(y)=\psi(|y|)=5/2-9(1-|y|)^2 .
+\]
+The expected value of the second read is independent of the first
+sign. The signs have no information about the source.
+Installing and skipping every extra read adds $1/2$ over using the
+same single. Hence optional and mandatory use give the same optimum.
+
+At fair $q=1/2$ the raw current likelihood ratio is $7^b$ for
+vote sum $b$. Write $M=(7^b-1)/(7^b+1)$. Multiplying the two vote
+laws $(7,1,8)/16$ on $(+,-,0)$ and its sign reverse gives
+\[
+ (\Pr(|M|=j))_{j=0,n,m}=(39/128,1/2,P),\quad
+ n=3/4,\quad m=24/25,\quad P=25/128 .
+\]
+The conditional service mean is $rM$. For general $q$, put
+$z=2q-1$ and $x=r+(1-r)z^2$. A current history $o$ of fair mass
+$\mu$ has mass $\mu(1+zM)$ and $\E[Y_*1_o]=\mu(z+xM)$ by
+conditioning on $B$. For the rules we construct, with fits at working mean $vM$, squared
+loss gives the tangent to the chosen saving curve at $vM$.
+Averaging opposite orientations cancels the terms in $z$.
+Thus at magnitude $j$ the saving equals that tangent at $jv$
+evaluated at $jx$, for a symmetric choice of branch.
+
+Fitting at $v=r$ with the fair optimal branch achieves the fair
+lower bound since the tangents have nonnegative slope. Thus
+\begin{align*}
+ V(r)&=41/2-g(r),\qquad g(r)=Ar^2+P\pos{\psi(mr)}+\tfrac12\pos{\psi(nr)},\\
+ A&=18(Pm^2+n^2/2)=3321/400,\qquad D_*=g(1)=62443/6400 .
+\end{align*}
+Subtracting $9j^2r^2$ leaves both branches convex. Hence
+$g(r)-Ar^2/2$ is convex and $D_*x-g(x)\ge Ax(1-x)/2$.
+Set
+\[
+ L=(1-\sqrt{10}/6)/m,\qquad T=18m(1-mL),\qquad
+ w=(D_*-2AL)/(PT).
+\]
+Here $.492<L<.493$, $9.1<T<9.2$, $.886<w<.887$ and $\psi(mL)=0$.
+
+\newpage
+\section{What the historical report must change}
+
+Use fits at $L$ and both inputs except for the favored single
+with probability $w$ at $m$. Tangency gives net savings over
+$B_2(0)$ of $D_*x-c_0$ with $c_0=D_*L-g(L)$. Hence
+\[
+ W_0(r)=41/2+c_0-D_*r,\qquad W_0(L)=V(L).
+\]
+The maximum regret is $c_0$, attained at both endpoints. At any
+population a feasible law exists. Swap $1/32$ in each direction
+between $(+,0)$ and $(0,+)$, both of mass at least $1/32$, draw
+the prescribed warning given status and set $u=1/10$.
+
+\textbf{A lower-bound experiment.} Test at $(p,q)=(5/8,1/2)$
+with prior weights $1-L,L$ on $r=0,1$. Neither the current probes
+nor $F$ update these weights since they have fixed independent
+marginals. The unaided rule is Bayes for service under this test,
+since the conditional service mean is $LM$. Subtract $V$ at
+each endpoint separately. Average regret $c_0$ lower-bounds
+the worst regret of every nonbuyer. This proves flag-only
+optimality for every allowance.
+
+If two endpoint mixtures of laws give identical visible history
+distributions, no free report updates the test weights either.
+This conclusion includes any lottery over prefixes of the report
+chosen by probes and warning. A mixture averages risks of
+admissible laws, so gives a lower bound even when it has no
+representation by one tuple function.
+
+\textbf{Counting evidence.} We work in units of $1/128$ of
+probability. The clean negative and positive products have masses
+$16-9x,16+9x$. Indeed both votes are nonzero with probability
+$1/4$ and then have expected product $(3/4)^2\E[BY_*]=9x/16$.
+At fairness the orientations split equally. There are four
+one-zero cells of mass 16 each and one double zero of mass 32.
+True changes have mass 8. Consequently intact negative mass
+at zero exceeds that at one by at least $16-8-7=1$ and intact
+positive mass at one exceeds that at zero by at least $25-8-16=1$.
+
+For a tuple let $t=u$ on intact records and $t=1-u$ otherwise.
+An ordered word of length $k$ with $j$ ones has probability
+$t^j(1-t)^{k-j}$. Hence agreement through moment $k$ of these
+masses in every $(D,F)$ cell suffices for equality of all
+observations. Conversely, prefix probabilities of all ones
+supply each moment through $k$, including the cell mass.
+
+\newpage
+\section{Exactly three for individual laws}
+
+\textbf{Two can agree.} The old one-audit example in study 239
+has maximum conditional tuple error $17/90$ and passes the cap.
+Repeating its implied audit already breaks that particular
+match at two. A different pair survives.
+
+At each endpoint remove eight units only from product
+$i=2r-1$. In the warned group use this table, with cells
+given by (mass, error probability). Write
+$v=5063/22000$ and $a=(33/50)/v$.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Delivered product & Intact & Changed\\
+\midrule
+$i$ & $(8,59/400)$ & $(5/2,7/125)$\\
+$-i$ & $(7,1/10)$ & $(a,v),\ (7/2-a,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Without warning use nine intact positives at error $1/10$,
+all intact zeros at $461/4800$ and one changed arrival of
+each sign at zero error. This gives intact and changed warning
+masses 15 and 6, and error masses 12 and $4/5$ respectively.
+
+Split intact signs and each changed flow evenly over orientations.
+For a removed pair $(b,bi)$ send to $(-b,-bs)$ for target sign
+$s$, except that the second changed flow to $-i$ keeps the
+first coordinate. Every flow changes the pair, both marginals
+hold and the two different rates use distinct tuples. In each
+warned row the first three sums of mass times $1,t,t^2$ agree
+across rows by substitution. The silent observations already
+agree. Thus $k=0,1,2$ all permit erasure.
+
+\textbf{Three cannot agree.} For a proposed pair of laws
+fix a visible cell $(D,F)$. Each endpoint has at most one
+intact bias there, since $C=D$. Denote these biases by $a,b$
+using zero if absent. Form
+\[
+ P(t)=\frac{(t-a)(t-b)(4-3t)}{(1-a)(1-b)} .
+\]
+It vanishes on both intact atoms. On changed records,
+\[
+ 1-u\le (1-4u/3)^2(1+3u)\le P(1-u)
+ \le(1-u)^2(1+3u)\le1+u .
+\]
+For the first inequality divide the difference by $u$ to get
+$4/3-56u/9+16u^2/3$, decreasing and positive through $1/4$.
+The last difference is $u^2(5-3u)$.
+
+Estimate intact mass by $1-P$. Weight negative products by $+1$,
+positive by $-1$, zeros by zero. The resulting expected score at
+zero minus that at one is at least
+$2-2(4/5)=2/5$ units. Evaluate the three linear factors of $P$
+on separate replies. Their absolute bounds are $1,1,4$ after
+normalization. The score is bounded by 5, so total variation is
+at least $(2/5)/(128\cdot10)=1/3200$.
+
+\newpage
+\section{Why three still fail for the learner}
+
+The cubic depends on two hidden biases per visible cell. A law
+drawn from a prior can introduce several intact biases in a
+cell even though each law separately has only one.
+We give a finite rational certificate of this distinction.
+
+\textbf{Witness.} In \code{mixture.csv} there are nine base laws
+at zero and eight at one. Each row lists a law index, endpoint,
+law weight, clean pair, delivered pair, warning, within-law
+probability and tuple error. For each law $i$ use its listed
+weight $\omega_i$ once. Give weight $\omega_i/4$ to each of
+its four images under simultaneous sign reversal and coordinate
+exchange on both pairs (including the identity). These operations
+preserve the fair clean distribution and both marginals.
+The test uses 36 and 32 components respectively.
+
+\textbf{Exact check.} The following finite sums specify the
+certificate independently of its construction. Within
+each image let $m$ denote a row probability. Verify positivity,
+unique tuples, the cap, the clean table of Section 4 and the two
+delivered marginals $(1,2,1)/4$. Sum $128m$ by status and
+warning. The two rows must be $(105,15)$ and $(2,6)$. Sum
+$128mu$ by status for the values $12,4/5$. Check positive
+weights summing to one per endpoint. For each of the 18 visible
+cells and each of the eight three-bit words $w$ compute
+\[
+ \sum_{i:\ r_i=r}\frac{\omega_i}{4}
+ \sum_{\text{images}}\ \sum_{\text{rows at }(D,F)}
+ m\prod_{j=1}^3 t^{w_j}(1-t)^{1-w_j}.
+\]
+All 144 differences are exactly zero. The standalone
+\code{check.py} performs these sums with fractions, deriving
+the clean probabilities by sign enumeration. It also checks all
+shorter words and length four, where the distance for these
+mixtures exceeds $0.016$. This proves the lower bound in the
+second and third rows of Theorem \ref{result}.
+
+\textbf{How to reconstruct the certificate.} We searched over
+candidate functions on a rational grid, optimizing weighted
+flow masses by linear programming. With each function fixed,
+both error budgets and every moment equation are linear.
+The file \code{basis.txt} keeps just the selected supports
+and active constraints. The generator \code{mixture.py}
+eliminates 118 unknowns exactly. It matches powers zero through
+three by warning and by four orbits (negative, positive, one zero,
+double zero). The four images then equalize orientations.
+Each candidate is checked again after dividing its masses by
+its weight. An aggregate allocation with multiple errors per
+intact tuple would be insufficient. In particular, imposing
+a single error rate on all arrivals of a given status would
+discard the ambiguity this test exploits.
+
+The first searches kept all zero products intact. Allowing
+changes between zero-product cells at endpoint one added
+freedom to match the error budgets. In the witness some flows
+swap the double zero with single zeros while others reverse
+the nonzero sign. This observation describes the construction.
+It does not establish necessity of these changes.
+
+\newpage
+\section{A fourth reply gives an observable decision}
+
+Write $J$ for the count of ones among four replies.
+On a negative delivered product only, report the $J$th entry
+of the following list, starting at zero. Else report zero.
+\[
+ G_J=\left(\frac{4001}{4000},\,\frac{396349}{400000},\,
+ \frac{195599}{150000},\,-\frac{163591}{800000},\,\frac{167}{8000}\right)_J .
+\]
+Call the resulting score $G$. On that product its conditional
+expectation is the binomial average
+\[
+ Q(t)=1.00025-0.03751t+1.93499t^2-8.576405t^3+5.69955t^4.
+\]
+On the entire allowed range we have
+\[
+ 1\le Q(u)\le1.013,\qquad 0\le Q(1-u)\le0.021+0.9u .
+\]
+The displayed polynomial and constants are exact. To verify, divide
+each of $[0,1/4]$ and $[3/4,1]$ into 64 equal intervals.
+On each $[a,b]$ substitute $t=a+(b-a)s$. For power coefficients
+$v_j$ in $s$, compute the five Bernstein coefficients
+\[
+ B_i=\sum_{j=0}^i v_j\binom{i}{j}/\binom{4}{j}.
+\]
+The polynomial equals $\E B_N$ for $N\sim\mathrm{Bin}(4,s)$ by
+counting all-success subsets. Its range lies between the extreme
+coefficients. On the low interval the coefficient bounds are
+$1.00005$ from below and $1.01245$ from above. On the high interval
+the minimum exceeds $0.00002$, and the maximum for
+$Q(t)-0.9(1-t)$ is $167/8000$. See \code{score.py} for the
+rational loops.
+
+Across all populations and laws, Section 4 and the changed
+error budget imply
+\[
+ 8-9x\ \le\ 128\E G\ \le\
+ 1.013(16-9x)+8(0.021)+(4/5)(0.9).
+\]
+At the fair endpoints the lower bound at zero is 8 and the upper
+bound at one is $7.979$. The inequalities survive arbitrary
+mixtures. Since the score range is shorter than $1.6$, even
+the convex hulls have TV distance at least $21/(128000\cdot1.6)$.
+
+\textbf{Implementation.} Define $H=7.9895-128G$, so $|H|<160$.
+For $x\le L$ use the lower score bound and for $x\ge L$ the
+upper. In the first case $L-x\le1-x$, in the second $x-L\le x$.
+Thus
+\[
+ (x-L)\E H\ \ge\ .0105|x-L|-9.117x(1-x).
+ \tag{1}
+\]
+This single score uses no unknown probabilities and can be
+computed after the four replies arrive.
+
+\newpage
+\section{Free verification and the protection constraint}
+
+Suppose $f=c=0$. Past four replies the learner may ignore extras.
+Use the benchmark fits and change only the single probability at
+$m$ to $w+\tau H$ with $\tau=\min(.0005,\varepsilon/5)$.
+This lies in $[0,1]$. The difference of the single and both
+tangents is $T(x-L)$. The reduction in the unaided bill at this
+population is therefore
+\[
+  PT\tau(x-L)\E H .
+\]
+By (1) the bill can rise by at most $PT\tau\cdot9.117/4<5\tau$,
+so protection holds. For regret, add the unused margin
+$D_*x-g(r)\ge Ax(1-x)/2$ to this reduction. The sum is at least
+\[
+ PT\tau\cdot .0105|x-L|+(A/2-9.117PT\tau)x(1-x).
+\]
+For $|x-L|\ge1/4$ the first term exceeds $.004\tau$ if $\tau>0$.
+Otherwise $x\in(.24,.75)$ and the second alone suffices.
+This proves strict gain uniformly over the population and law.
+
+\textbf{Would refitting alone work?} Keep every installation
+and input choice and both reads whenever installed. Only at $n$
+use working retention $L+sH$, where
+$s=\min(10^{-8},\varepsilon/100)$. It stays between zero and one.
+The tangent of the both-input quadratic now gives reduction
+\[
+ 9n^2\{2s(x-L)\E H-s^2\E H^2\}
+ \ \ge\ 9n^2s\{.021|x-L|-18.234x(1-x)-25600s\}.
+\]
+The possible rise is below $100s$ for $s>0$. Adding the same
+unused margin gives more than $.02s$ by the preceding two
+regions. Thus free verification can also help without any
+change of installed structure.
+
+\textbf{Zero allowance.} At fairness retain seven units of
+intact negatives and seventeen of intact positives. Remove
+$9-9r$ negatives and $9r-1$ positives. This works for
+$1/9\le r\le1$. Send all eight removed units to positives,
+reversing the first coordinate, splitting orientations equally.
+Keep all zeros, and draw the warning by status and replies at
+$u=1/10$. The visible history including true status has constant
+law on this interval. The current raw probes also have constant
+law. For any policy of finite risk the expected bill here is
+affine in $r$ since only the current service source distribution
+varies, affinely. At $L$ even free information cannot beat
+$V(L)=W_0(L)$ because history is independent of the current
+device. An affine bill below $W_0$ touching it at an interior
+point agrees throughout. At one this forces regret $c_0$.
+With a positive record fee, full support of prepayment observations
+at $L$ already rules out any purchase at zero allowance.
+
+\newpage
+\section{One adverse experiment for all prices and counts}
+
+Take $f=.01$ and $c\ge.009327$. We now give a different pair
+of individual laws. Equating reports for each count separately
+would not price a lottery over counts chosen before delivery.
+
+\textbf{The test.} For pricing, return to probabilities. Put $W_l=\Pr(F=l)$ and
+$M_l=\Pr(F=l,S=1)$, so $128W=(107,21)$ and $128M=(2,6)$.
+As in Section 5, remove only product $2r-1$ at each endpoint.
+Set $h_0=.49$ and use the following parameters.
+\begin{center}
+\begin{tabular}{crrrrr}
+\toprule
+$l$ & $a_l$ & $b_l$ & $d_l$ & $m_l$ & $e_l$\\
+\midrule
+1 & $.0216$ & $.0098$ & $.00134$ & $.02326$ & $.00066$\\
+0 & $(16+h_0)/128-a_1$ & $(8-h_0)/128-b_1$ & $1/128-d_1$ & $.00656$ & $.00303$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Within warning $l$, the joint intact positive and negative masses
+are $a_l+(r-h_0)d_l,b_l-(r-h_0)d_l$. Intact zeros take the
+remaining $W_l-M_l$ after these masses, split in clean proportions.
+Of $M_l$ changed units, deliver negative product with joint mass
+$m_l+(r-h_0)e_l$, positive otherwise. Split orientations equally,
+reversing the first coordinate on each changed flow. These
+masses are positive, sum to the required clean and status totals,
+and preserve both marginals. This rational test was guided by
+the truthful test of
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/215}{study 215}.
+
+\textbf{Targeting.} Set $u=.1$ except on intact nonzero
+products $i\in\{-1,+1\}$ of joint mass $b$ in warning $l$.
+There use
+\[
+ u=.1+\frac{i(2r-1)W_l}{2500 b}.
+\]
+The shifts cancel in each warning. Even these perturbed
+probabilities lie within $[.09,.11]$. Every orientation has
+the indicated rate. The \code{paid} rows in \code{endpoints.csv}
+give all resulting tuples. No dependence on $k$ is needed.
+
+\textbf{Value of a cell.} Conditional on the warning let
+$A_0,A_1$ be probabilities of an observed cell at the two
+endpoints, $y=A_1-A_0$, $s=A_0+Ly$ and $h=L(1-L)$.
+The updated mean retention is $v=L+hy/s$ for $s>0$.
+The best service saving at magnitude $j$ over using both fitted
+at $L$, before multiplying by $s$, equals
+\[
+ 18j^2(v-L)^2+\pos{\psi(jv)} .
+\]
+Both terms increase weakly with $j$ and the reference is optimal
+before delivery for all three magnitudes. Thus it suffices
+to bound the advantage at $m$.
+
+\newpage
+\section{Why even an unbounded count lottery ties}
+
+Expanding the last display at the tie $mL$ gives the contribution
+of a positive-mass cell to the conditional advantage,
+\[
+ \Phi(s,y)=Th\pos{y}+
+ \begin{cases}
+ 9m^2 h^2 y^2/s & y>0,\\
+ 18m^2 h^2 y^2/s & y\le0 .
+ \end{cases}
+\]
+Sum before choosing the count. Each cell is an ordered vote
+pair and a count $j$ of positive replies. For each tuple
+contribute its conditional mass times
+$\binom{k}{j}t^j(1-t)^{k-j}$, since orders within a count have
+the same likelihood ratio. The table bounds the resulting
+sums from above in millionths at the largest count of each row.
+Gross value is nondecreasing by discarding replies. The fee
+column uses $c=.01$ and the smallest count.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$k$ & No warning & Warning & Minimum fee\\
+\midrule
+0 & 9703 & 9556 & 10000\\
+1 & 18109 & 19327 & 20000\\
+2 & 24011 & 24128 & 30000\\
+3--4 & 27962 & 27927 & 40000\\
+5--8 & 30270 & 30238 & 60000\\
+9--16 & 37226 & 36858 & 100000\\
+\bottomrule
+\end{tabular}
+\end{center}
+For exact upper rounding \code{price.py} brackets $\sqrt{10}$
+between adjacent multiples of $10^{-20}$ by integer square root.
+Use the larger $h$ and $T$ bounds and smaller $s$ in each term.
+Even replacing the fee by $.01+.009327k$ covers each row.
+
+\textbf{Large counts.} Let $b$ be TV of the conditional
+observations. The positive and negative parts of $y$ each sum to
+$b$. Since $s\ge.49|y|$, $9m^2h^2<.52$ and $Th<9.2/4$, total
+advantage is at most $(9.2/4+3(.52)/.49)b<6b$ for $b>0$.
+Include true status to bound TV. Conditional on either warning,
+TV of $(D,S)$ is less than $.0125$. On the common mass of
+these cells, the sum of minimum cell mass times absolute error
+difference is at most $.0016$ by the two opposite perturbations
+at each endpoint.
+
+Along a Bernoulli parameter $u$ the half sum of absolute
+derivatives of the word probabilities is
+$\E|J-ku|/(2u(1-u))\le\sqrt{k}/(2\sqrt{u(1-u)})$
+for $J\sim\mathrm{Bin}(k,u)$. Integration over $[.09,.11]$
+between the two parameters thus costs at most $2\sqrt{k}$
+times their difference. The unmatched masses and the common
+parts give $b\le.0125+.0032\sqrt{k}$. For $k\ge16$ use
+$\sqrt{k}\le k/4$ to get $6b<.01+.009327k$.
+No prepayment history can profit conditionally. Averaging any
+count lottery preserves the bound, including infinite expected
+charges, which cannot improve a finite bill.
+
+\newpage
+\section{Discounting only the audits}
+
+Can the repeated channel cover the record fee at all?
+Keep $f=.01$, lower $c$ to $.00034$, and commit to fifteen
+replies when buying. Score a negative delivered product with
+the following function of the number $J$ of ones. Score every
+other product zero.
+\[
+ B(J)=
+ \begin{cases}
+ .96764,\ .99776,\ .90714 & J=0,1,2\text{ respectively},\\
+ 1 & 3\le J\le7,\\
+ 0 & 8\le J\le15 .
+ \end{cases}
+\]
+Write $Z_B$ for the resulting score. The same 64-interval
+Bernstein check as in Section 7, now of degree fifteen,
+bounds the conditional expectation on negative arrivals by
+$[.9675,.9731]$ on intact records and $[0,.07u]$ on changes.
+The script \code{discount.py} expands the binomial average
+before checking. Thus
+\[
+ .9675(8-9x)\le128\E Z_B\le .9731(16-9x)+.8(.07).
+\]
+At zero the lower bound is $7.74$, at one the upper bound is
+$6.8677$. Put $H_B=7.304-128Z_B$. As in (1),
+\[
+ (x-L)\E H_B\ge .436|x-L|-9x(1-x)
+             \ge .436(.49)-10x(1-x).
+\]
+The second step uses
+$|x-L|\ge .49-\min(x,1-x)\ge .49-2x(1-x)$.
+
+Only at $m$ buy with probability $\tau=\min(.01,\varepsilon/2)$.
+After purchase take the single with probability $1-Z_B$.
+Without purchase at that magnitude use probability
+\[
+ \frac{w-\tau+\tau(7.304/128)}{1-\tau}.
+\]
+Both are feasible by the bounds on $w$. Keep all predictors
+unchanged. The average single probability is
+$w+\tau\E H_B/128$. Including the fee of $.0151$, the reduction
+in the bill is at least
+\[
+ P\tau\left\{\frac{T}{128}\big(.436(.49)-10x(1-x)\big)-.0151\right\}.
+\]
+The constant in braces exceeds $.00008$. The possible rise
+is less than $2\tau$ when $\tau>0$. Adding the unused regret
+margin $Ax(1-x)/2$ absorbs the negative term. Hence a positive
+allowance gives strict gain. Reducing the fee preserves the
+result.
+
+This control isolates the effect of price. It retains the
+unknown function, both conditional error constraints, the
+advance choice and the installation problem. We have not
+optimized the fifteen weights for regret or the number of
+replies for that fee. The supremum price for strict gain lies
+between $.00034$ and $.009327$.
+
+\newpage
+\section{Checks and interpretation}
+
+\begin{center}
+\input{plot.tex}
+\end{center}
+{\small\textbf{Figure 1.} Horizontal labels are reply counts.
+A shows distances for the two saved examples, with dashes
+at zero. These are attainable distances. B shows the larger
+of the two conditional upper bounds from Section 10 against
+the cheapest purchase within each count range at $.01$ per
+reply. The two panels use different adverse experiments.}
+
+\textbf{Independent arithmetic check.} Draw a coin with bias zero
+with probability $1/3$ and $3/4$ otherwise. Compare a coin with
+bias one with probability $1/3$ and $1/4$ otherwise. Means and
+second moments coincide at $1/2$ and $3/8$. Third moments are
+$9/32$ and $11/32$. Each of the eight ordered strings has a
+probability gap of $1/16$ in absolute value by expanding the
+cubic. Thus TV first becomes positive at three replies, where
+it equals $1/4$. This example from the protocol does not impose
+the vote constraints.
+
+\textbf{What was checked.} The verifier \code{check.py} reads
+the certificates without importing their constructors. It
+checks the coin example, all ordered words through four replies
+and the tuple constraints with rational arithmetic. At the
+counts in Section 10 it separately integrates the squared losses
+over signs, noise and service source using a 30-place
+approximation to $\sqrt{10}$. The upper bounds themselves use
+outward inequalities in \code{price.py}. The free policies were
+also tested at both ends of the score envelope on a grid of
+1,001 values of $x$. Section 8 proves the continuum result.
+
+\textbf{Decision.} At a single audit with constant $u=1/10$,
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/226}{study 226}
+certifies a gain at the stated prices. With truthful status
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/215}{study 215}
+also gives a gain. Here even limiting the adverse functions
+to $[.09,.11]$ still permits the paid obstruction. Free evidence
+can guide installation, but it can also guide a fixed installation's
+predictors. The information and prices decide which conclusion
+about structural adaptation is warranted.
+
+\newpage
+\section{Related results and limits}
+
+\textbf{Moments of grouped observations.}
+\href{https://arxiv.org/pdf/2007.08101\#page=2}{Gordon, Mazaheri,
+Rabani and Schulman, \emph{The Sparse Hausdorff Moment Problem,
+with Application to Topic Models}, Section 1}, give the coin
+interpretation of moments for grouped Bernoulli observations.
+Section 4 uses that equivalence within each visible cell.
+\href{https://arxiv.org/pdf/1502.06644\#page=5}{Vandermeulen
+and Scott, \emph{On the Identifiability of Mixture Models from
+Grouped Samples}, Theorems 4 and 5}, give the sharp general
+$2m-1$ group size for identifying an $m$-component mixture
+against mixtures of at most that many components. Their
+sufficiency argument uses independence of tensor powers of
+distinct measures. Here a cell can have up to nine distinct
+biases from nine clean pairs. We only need to distinguish
+two constrained retention classes.
+
+\textbf{Repeated labels.}
+\href{https://proceedings.mlr.press/v202/liu23g/liu23g.pdf\#page=5}{Liu,
+Cheng and Zhang, \emph{Identifiability of Label Noise Transition
+Matrix}, Theorem 4.2 and proof in the supplement}, study three
+informative labels with one conditional transition matrix.
+Their three views are independent given the instance and true
+label. Given $D,F$ and changed status here, several possible
+clean pairs can still yield different error rates. The replies
+can therefore remain dependent conditional on that information.
+Only the intact atom is unique. Section 5 uses this asymmetry.
+
+\textbf{Approximation and testing.}
+\href{https://arxiv.org/pdf/1504.01227\#page=21}{Wu and Yang,
+\emph{Chebyshev polynomials, moment matching, and optimal estimation
+of the unseen}, Appendix A, Lemma 5}, relate a moment-constrained
+mass difference to polynomial approximation of a reciprocal.
+Here we bound two error intervals differently and charge the
+changed side against a known first moment.
+\href{https://www.stat.berkeley.edu/users/binyu/ps/LeCam.pdf\#page=2}{Yu,
+\emph{Assouad, Fano, and Le Cam}, Lemma 1 and remark on
+pp.\ 424--425}, explains why mixtures can yield a stronger
+testing obstruction. Our contribution is the exact count gap
+for this constrained experiment, its finite witnesses, and
+the link to protected service decisions and advance prices.
+
+\textbf{Scope.} The learner receives one historical pair.
+Conditional independence given the tuple, its fixed error
+function and the cap all enter the proofs. Fresh records,
+new warnings, an option to upgrade after seeing votes or a
+different service model would require new bounds. The paper
+gives no estimate of field reliability or biological growth.
+\end{document}
