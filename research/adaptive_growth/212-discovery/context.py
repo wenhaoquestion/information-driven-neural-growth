@@ -55,10 +55,10 @@ def reduce_stage(n, current, delayed, future=None, opening=False):
     return np.stack(result)
 
 
-def layers(n):
+def layers(n, terminal=None):
     # shapes (...,36,8) and (...,36,36,8) carry all later
     # combinations of cap pairs and empty-register pairs.
-    last = {(c, b): reduce_stage(n, c, b) for c in PAIR for b in PAIR}
+    last = {(c, b): reduce_stage(n, c, b) for c in PAIR for b in PAIR} if terminal is None else terminal
     totals = []
     for a, b in product(PAIR, repeat=2):
         middle = []
