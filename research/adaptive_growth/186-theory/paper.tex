@@ -1,0 +1,623 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=0.88in,bottom=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{teal}{HTML}{00665A}
+\definecolor{rust}{HTML}{AF4216}
+\definecolor{ink}{HTML}{253949}
+\definecolor{grid}{HTML}{D4DFE5}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={When two accurate warning rates hide the signal}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{teal} ADAPTIVE GROWTH \quad / \quad THEORY \quad / \quad 31 DECEMBER 2026}
+
+
+{\sffamily\LARGE\bfseries When two accurate warning rates hide the signal}
+
+\textbf{Abstract.} A learner deciding whether to install a second
+input can buy a historical record. A free warning detects three
+quarters of changed records and flags one eighth of intact records.
+Both numbers are exactly right in every population. Even if the
+fraction of changed records is also known, the learner can lose
+the entire benefit of purchase. We construct a joint law that
+gives each of the eighteen possible reports the same probability
+at every retention rate. Moving just $5/2048$ of warning probability
+within either group suffices. We give the sharp tradeoff between
+the two groups and show when surviving information can improve
+the installation decision. Some informative records are still too
+expensive at the stated fee.
+
+\section{What does an error rate promise?}
+
+The learner wants to know how well a calibration source carries
+over into service. An older device offers one pair of votes linking
+those phases. In
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/178}{study 178}
+a randomized warning about changes to that pair made purchase
+valuable even under targeted corruption. There the bit came from
+a fresh coin given change status. What if the detector is more
+likely to alarm on some records than on others with the same status?
+
+For a policy $\pi$, maximize its expected bill above the
+realized-source oracle over populations and joint laws separately
+at each retention $r$. Call this $W_\pi(r)$. Average selection,
+private coins, fees, observations and service before maximizing.
+Let $W_0$ be the separately maximized unaided bill and $V$
+the informed late value. Protect every rate and minimize
+\[
+ R_{\mathcal C}(\varepsilon)=
+ \inf_{\pi\in\mathcal C:\ W_\pi\le W_0+\varepsilon}
+ \ \sup_{0\le r\le1}\{W_\pi(r)-V(r)\}.
+\]
+Both classes keep the warning and two current probes. Only the
+buyer may pay for the record. Let
+$\Delta=R_{\rm flag}-R_{\rm buyer}$.
+
+\begin{theorem}\label{main}
+With the two aggregate warning rates and change probability
+at most $1/16$, both risks equal $c_0\simeq2.79161331$.
+Thus $\Delta(\varepsilon)=0$ for every $\varepsilon\ge0$ and
+every nonnegative fee. Fixing the change probability at exactly
+$1/16$ gives the same result.
+\end{theorem}
+
+At fee $0.01$ and fixed change mass $1/16$, conditional independence
+gives $\Delta\simeq0.17168234\,\varepsilon$ for small allowances.
+This comparison holds the amount of corruption and the frequency
+of warnings fixed. What changes is which records trigger the bit.
+
+\textbf{Decision implication.} A validation study could measure
+both error rates and the frequency of changes without settling
+whether to pay for the record. A more useful check here would
+bound how much warning probability shifts toward pairs with
+disagreeing votes within each group. Sections 5--7 quantify the
+needed control and give purchase rules that use only observable
+votes and warnings. Section 8 separates this information question
+from the price of acting on it.
+
+\newpage
+\section{Experiment, timing and service}
+
+Nature fixes $p\in\{5/8,7/8\}$, $q\in[0,1]$ within $1/4$ of $p$,
+retention $r\in[0,1]$ and a corruption law before any observations
+or policy coins. Clean devices are independent given the parameters.
+Each draws calibration source $C=+1$ with probability $q$, else
+$-1$. Its service source $S$ retains $C$ with probability $r$,
+otherwise redrawing once from $q$. A triple has fresh independent
+fair signs $X,Z$. Copy $X$ under source $+1$ or $Z$ under $-1$,
+flipping independently with probability $1/8$ to produce $Y$.
+
+Following study 178, the two current ordered triples share $C$ and exhaust all eight
+recruitment units.
+A vote is zero on $X=Z$, otherwise $+1$ or $-1$ according as $Y$
+matches $X$ or $Z$. The historical device has one calibration and
+one service vote. Write $\mathsf C,\mathsf D$ for its clean
+and delivered ordered pairs. At each parameter point fix one
+joint law of $\mathsf C,\mathsf D$ and the warning bit $F$,
+independent of the current device. Keep both vote marginals,
+including zeros. With $A=1_{\mathsf C\ne\mathsf D}$, require
+\[
+ a=\pr(A=1)\le h,\qquad
+ \pr(F=1,A=1)=\beta a,\qquad \pr(F=1,A=0)=\alpha(1-a),
+\]
+where $\beta=3/4$, $\alpha=1/8$ and $h\le H=1/16$.
+Allow dependence on either pair. Both classes see the two raw probes and the warning.
+Only the buyer may then pay $f=1/100$ once to see the delivered
+ordered votes. The learner knows the experiment. The values of $p,q,r$, the
+kernel, actual change, clean
+pair and historical sign orientations remain hidden.
+
+\textbf{Service choices.} With the available observations, fit and
+randomize freely. Before service signs choose one input or install
+both for $1/2$. Charge $1/32$ per second read and actual squared
+loss on 64 requests sharing $S$ without outcome feedback. First
+reads, storage and computation are free. The oracle knows $S$
+and pays $64(1-9/16)=28$. At conditional mean $y$ of $S$, single
+least-squares fits are $3(1+y)X/8$ and $3(1-y)Z/8$. Use the larger
+coefficient, breaking ties fairly, or their sum with both inputs.
+Savings relative to predicting zero are
+\[
+ K(y)=9(1+|y|)^2,\quad B(y)=18(1+y^2)-5/2,\quad
+ K(y)-B(y)=d_0(|y|)=5/2-9(1-|y|)^2.
+\]
+Signs never update the source. The expected benefit of reading
+twice is independent of the first sign by symmetry. Installing
+then skipping adds $1/2$ over a direct single. Optional reads give
+the same optimum as mandatory use, including the exhibited policies. Decline payment, installation and extra reads on ties except
+for the stated lotteries.
+
+\textbf{Current evidence.} Conditional on source $+1$ the vote
+probabilities in order $+1,-1,0$ are $(7,1,8)/16$. Swap the first
+two for source $-1$. At the admissible fair mix $(p,q)=(5/8,1/2)$
+the likelihood ratio of probe pair $o$ with vote sum $b$ is $7^b$.
+The means of $C,S$ given $o$ are $M=(7^b-1)/(7^b+1)$ and $rM$.
+For either calibration source, multiplication gives
+\[
+\begin{array}{c|ccc}
+ j=|M| & 0 & n=3/4 & m=24/25\\ \hline
+ P_j &39/128&1/2&P=25/128
+\end{array}
+\]
+Only two like nonzero votes yield $m$. One nonzero vote gives $n$.
+
+\newpage
+
+\section{Pricing a current action}
+
+Write $z=2q-1$ and $x=r+(1-r)z^2$. For fair probe mass $\mu(o)$,
+\[
+ \Pr(o)=\mu(o)(1+zM),\qquad \E[S1_o]=\mu(o)(z+xM).
+\]
+These follow by summing over $C$ with $\E[S\mid C]=rC+(1-r)z$.
+Fit at working retention $u>0$, using source mean $uM$. Conditional
+on $S$ the savings on either branch are the tangent of that
+branch at $uM$ evaluated at $S$, by squared-loss expansion.
+The intercept is even and slope odd. For a rule following the
+favored single with probability $w$ at magnitude $j$ and otherwise
+using both, the two orientations cancel the terms in $z$.
+Savings above $B(0)=31/2$ are
+\[
+ J_j(u,w;x)=18j^2u^2+w d_0(ju)
+ +(x-u)\{36j^2u+18wj(1-ju)\}.
+\]
+We use this identity only for constructed policies. The converse
+allows any raw-history decisions.
+
+\textbf{Benchmarks.} Fitting at $u=r$ with the optimal fair branch
+attains the fair lower bound since savings increase weakly in $x$.
+At zero use both. Thus the
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/81}{informed late value}
+and constants are
+\begin{align*}
+ V(r)&=41/2-g(r),\quad g(r)=A_0r^2+P\pos{d_0(mr)}+\tfrac12\pos{d_0(nr)},\\
+ A_0&=18(Pm^2+n^2/2)=3321/400,\qquad D=g(1)=62443/6400.
+\end{align*}
+The function $g$ is increasing and $g(r)-A_0r^2/2$ is convex.
+Subtracting $9j^2 r^2$ at each magnitude leaves both quadratics
+convex before taking the maximum.
+
+The \href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/107}{unaided rule}
+uses working retention $\lambda$ and both inputs except for a
+single with probability $w_0$ at $m$. Write
+\[
+ \lambda=(1-\sqrt{10}/6)/m,\quad T=18m(1-m\lambda),\qquad
+ w_0=(D-2A_0\lambda)/(PT).
+\]
+Here $d_0(m\lambda)=0$, $\lambda\simeq0.49266013$ and
+$w_0\simeq0.88605464$. Summing $J_j$ gives $Dx-c_0$ where
+$c_0=D\lambda-g(\lambda)$. Hence $W_0(r)=41/2+c_0-Dr$.
+Since $g(r)\le Dr$ by convexity, both endpoints attain maximum
+regret, and $W_0(\lambda)=V(\lambda)$.
+
+\textbf{Flag alone.} Use the fair population at $r=0,1$ with
+weights $1-\lambda,\lambda$. At both endpoints choose the same
+change mass and fresh warning coins given change status.
+Any fixed $a\le H$ is possible even away from fairness. Swap $a/2$
+each way between $(+,0)$ and $(0,+)$. Each cell has mass at least
+$1/32$ by the vote probabilities. This preserves the entire table.
+
+Neither bit nor probes alter the weights. Fixed service costs
+are affine in $r$ here, so the unaided action is Bayes on this
+test. Its average regret is $c_0$. Hence $R_{\rm flag}=c_0$ at
+every allowance, attained by ignoring the bit. At $r=\lambda$
+in the fair population even free history independent of this
+device cannot improve service. Protection implies
+$f\pr(\text{purchase})\le\varepsilon$ there. With positive fee,
+zero allowance thus precludes buying on any probe and bit by
+full support.
+
+\newpage
+\section{One law for both warning outcomes}
+
+The clean historical vote product has probabilities
+\[
+ \pr(+1)=b+kx,\qquad \pr(-1)=b-kx,\qquad
+ \pr(0)=3/4,\qquad b=1/8,\quad k=9/128 .
+\]
+Indeed both votes are nonzero with probability $1/4$. Conditional
+on that event each sign has mean $3/4$ times its source, with
+independent vote errors and $\E[CS]=x$. At fairness each nonzero
+product splits equally across its two orientations. A cell with
+one zero has mass $1/8$, and the double zero has mass $1/4$.
+
+\textbf{Build the report at $a=H$.} At fairness and retention zero, take
+$32/512$ of probability from negative products. At retention one
+take the same amount from positive products. In each case send
+$18/512$ to the opposite product and $14/512$ back to the original
+product. Split every operation equally between orientations.
+Send $(i,j)$ to $(-i,-is)$ for destination product $s$.
+Every moved pair changes. The marginals survive since each mass
+transfer preserves the sign balance in both coordinates. Both
+delivered tables equal the midpoint of the two clean tables.
+
+Start with fresh warning coins given change status. On unchanged
+pairs move $5/2048$ of warning mass from positive to negative
+products at rate zero and from negative to positive at rate one.
+Divide each move equally between orientations. This relabels
+pairs, leaving all delivered masses and both aggregate rates
+intact. Section 6 checks capacity. Direct addition gives the
+following joint masses for \emph{each} indicated ordered pair.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Units of $1/4096$ & $++$ or $--$ & $+-$ or $-+$ & One zero & $00$\\
+\midrule
+Clear &247 &121 &448 &896\\
+Warning &81 &63 &64 &128\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Interpolate the entire law of $(\mathsf C,\mathsf D,F)$ with
+weights $1-r,r$. The clean table is affine in $r$, all constraints
+hold at each rate, and the report stays fixed. Disintegrating
+given the clean pair implements the law before the current probes.
+
+\begin{proof}[Proof of Theorem \ref{main}]
+Use the same endpoint weights as in Section 3 with these two
+laws. Even revealing $(F,\mathsf D)$ for free leaves the weights
+unchanged conditional on any current probes. The unaided service
+action is still Bayes. Every buyer therefore has average regret
+at least $c_0+f\pr(\text{purchase})$, also a lower bound on
+maximum regret. Ignoring both signals attains $c_0$. At positive
+fee any positive take-up somewhere actually worsens the maximum,
+since every prepayment observation occurs on this test.
+\end{proof}
+
+\newpage
+\section{How much dependence is enough?}
+
+Measure departures from fresh coins in units of joint probability.
+For each clean and delivered cell pair let $p_{cd}$ be its mass
+and $l_{cd}$ its flagged mass. Bound the movement of warnings in
+each group at each parameter point by
+\[
+ \tfrac12\sum_{c=d}|l_{cd}-\alpha p_{cd}|\le u,\qquad
+ \tfrac12\sum_{c\ne d}|l_{cd}-\beta p_{cd}|\le v .
+\]
+Keep the aggregate equalities. Each half sum equals the total
+positive shift, even for an empty group. Setting $u=v=0$
+recovers the fresh coins. Call a common distribution of the
+whole report at the fair endpoints \emph{erasure}. By convexity
+the same interpolation as in Section 4 extends it to all fair
+rates. Put $\delta=\beta-\alpha=5/8$ and $R=\alpha(b-k)=7/1024$.
+
+\begin{theorem}\label{sharp}
+For $0\le h\le H$ and $u,v\ge0$, erasure is possible exactly when
+\[
+ h\ge k/2,\qquad
+ \delta(k-h)\le u+\min(u,R)+\min\{2v,(1-\beta)(2h-k)\}.
+\]
+This holds for $a\le h$ and for $a=h$.
+\end{theorem}
+
+\textbf{Necessity.} Let $N$ indicate a delivered negative product.
+Write $Z$ locally for a score. The three observable scores below have expectations at least $L$
+at fair rate zero and at most $U$ at fair rate one. Write
+$d=b-h$, $e=b-k$, $s=\min(u,R)$.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Score $Z$ & $L$ & $U$\\
+\midrule
+$N$ & $d$ & $e+h$\\
+$(\beta-F)N$ & $\delta d-u-v$ & $\delta e+s+v$\\
+$(1-F)N$ & $(1-\alpha)d-u$ & $(1-\alpha)e+s+(1-\beta)h$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Indeed, at any population let $y$ be unchanged negative mass,
+so $b-kx-h\le y\le b-kx$. Changed negatives can add at most
+$h$. For the second score the unchanged contribution is between
+$\delta y-u$ and $\delta y+\min(u,\alpha y)$, since one cannot
+remove more flags than exist. The changed contribution is
+between $-v$ and $v$. For the last score replace $\delta$ by
+$1-\alpha$ on unchanged pairs and count between zero and
+$(1-\beta)h$ unflagged changes. This proves the table, and also
+\[
+ L-kx\ \le\ \E Z\ \le\ U+k(1-x)
+\]
+everywhere, since the respective bounds are increasing functions
+of the clean negative mass with slopes at most one.
+
+A common law requires $L\le U$ in every row. The first row gives
+$h\ge k/2$ and the last two give exactly the two alternatives
+inside the minimum in Theorem \ref{sharp}. In detail, the second
+requires $\delta(k-h)\le u+s+2v$. The third requires
+$(1-\alpha)(k-h)\le u+s+(1-\beta)h$. Subtract
+$(1-\beta)(k-h)$ on both sides of this last inequality to
+obtain the remaining restriction.
+
+\newpage
+\section{Attaining every point on the boundary}
+
+\textbf{Sufficiency.} Repeat the transport in Section 4 using
+total $h$, sending $k/2$ to the opposite product and $h-k/2$
+to the same product. The source products have masses $b$ and
+$b+k$ respectively, both above $H$. The common delivered table
+is again the midpoint. Under fresh coins, flagged negative mass
+at rate one exceeds that at zero by
+\[
+ \alpha[(b-k)-(b-h)]+\beta[k/2-(h-k/2)]
+ =\delta(k-h)=:\gamma.
+\]
+There is an equal opposite discrepancy on positives.
+
+Within changed pairs move warning mass $t$ from positive to
+negative products at rate zero and in reverse at rate one. Take
+\[
+ t=\min\{v,(1-\beta)(h-k/2),\gamma/2\},\qquad y=\gamma-2t .
+\]
+Each donor has $\beta k/2$ flags, more than $\gamma/2$.
+The second term is the receiving capacity. On unchanged pairs
+move $\min(y/2,R)$ in the same direction at one and the remaining
+$y-\min(y/2,R)$ at zero. Both fit $u$, since
+$y\le u+\min(u,R)$ by hypothesis. Available flags at one are
+$R$. At zero they are $\alpha b=32/2048$ and the required move
+is at most $31/2048$ since $\gamma\le45/2048$. Both recipients
+have unflagged mass at least $(1-\alpha)(b-h)>31/2048$.
+
+Split each move evenly. All eighteen masses now agree, including
+the untouched zero cells. This proves Theorem \ref{sharp}.
+\hfill$\square$
+
+\begin{center}
+\input{plot.tex}
+\end{center}
+{\small\textbf{Figure 1.} On or above a curve, erasure is feasible
+at the indicated budget $v$ on changed pairs. With unrestricted
+dependence on unchanged pairs alone it starts at $9/256$.
+With dependence on changed pairs alone it starts at $7/128$.
+At $H$, the least $u+v$ is $5/2048$. Either group can supply all
+of it or both can share it. The dark and green curves coincide
+until the smaller changed budget binds.}
+
+\newpage
+\section{Turning a separation into an installation rule}
+
+Erasure makes purchase worthless. Does its failure help the
+learner, given that a policy cannot use the unknown retention or
+population? Use any row of Section 5 with $\ell=L-U>0$.
+
+\begin{theorem}\label{positive}
+For a fee $0\le f<T\lambda(1-\lambda)\ell$, every positive
+allowance permits a strict reduction in maximum regret. In
+particular at zero fee and positive allowance, Theorem
+\ref{sharp} exactly characterizes zero purchase value.
+\end{theorem}
+
+\begin{proof}
+Keep all fits at $\lambda$. Change only the decision at $j=m$.
+Let $B_*$ be the maximum possible score, respectively $1,\beta,1$.
+Each score ranges over an interval of length one. Set
+$c=\lambda L+(1-\lambda)U$. Purchase with small probability
+$\tau$ regardless of the bit. Use the favored single with
+probabilities
+\[
+ \text{paid}\quad B_*-Z,\qquad
+ \text{unpaid}\quad \frac{w_0+\tau(c-B_*)}{1-\tau}.
+\]
+Use both otherwise. The unpaid coin is feasible by interiority of
+$w_0$. The overall change in single probability is
+$\tau(c-\E Z)$. By Section 3 the total saving over the unaided
+rule, fee included, is
+\[
+ P\tau\{T(x-\lambda)(c-\E Z)-f\}.
+\]
+The bounds $L,U$ in a separating row lie in the score range
+by feasibility and the endpoint inequalities. Thus the saving
+is at least $-P\tau(T+f)$. Take this magnitude below the allowance.
+
+For $x\le\lambda$ replace $\E Z$ by $L-kx$ for a lower bound on
+saving, and for $x\ge\lambda$ by $U+k(1-x)$. Call the resulting
+braced term $Q(x)$. Since $g(r)\le g(x)$, regret is at most
+\[
+ c_0+g(x)-Dx-P\tau Q(x).
+\]
+This is convex on each half when $2P\tau Tk<A_0$, by the
+curvature in Section 3. At $x=\lambda$ the bound is $P\tau f$.
+At both endpoints it equals
+$c_0-P\tau[T\lambda(1-\lambda)\ell-f]$.
+For small enough $\tau>0$ all three values are strictly below
+$c_0$. This proves uniform improvement. For instance one may take
+$\tau$ positive up to the minimum of
+\[
+ \frac{1-w_0}{2},\quad \frac{w_0}{2},\quad
+ \frac{\varepsilon}{2P(T+f)},\quad
+ \frac{A_0}{4PTk},\quad \frac{c_0}{2P(1+f)} .
+\]
+The first two bounds keep the unpaid coin interior since
+$-1\le c-B_*\le0$.
+\end{proof}
+
+The three scores have different uses. The first detects too few
+changes to hide the clean difference. The second cancels a fresh
+warning coin on changes. The third counts clear disagreements
+when there are too few unflagged changes to cover them. All
+can be implemented with the same predictors.
+
+\newpage
+\section{An informative record can lose money}
+
+Keep aggregate rates with unrestricted $u,v$ and fee $f=0.01$.
+At $h=1/32$ the first score has gap $1/128$. Its margin
+$T\lambda(1-\lambda)/128-f$ exceeds $0.00778$. Hence a strict
+gain is possible for every positive allowance. At $h=35/1024$
+the gap is still $1/512$. No two feasible endpoint reports can
+agree. Nevertheless the optimal gain is zero at every allowance.
+
+\textbf{A test below the erasure threshold.} At each fair endpoint
+mix the least-change erasure of Section 6 ($h=k/2$, $v=0$)
+with a clean pair and fresh coin. Put weights $35/36,1/36$ on
+these mechanisms, so actual change mass is exactly $35/1024$.
+Both components meet the joint rate constraints, which are linear.
+Each vote marginal is preserved, and the warning probability is
+constant across rates. Use test weights $1-\lambda,\lambda$
+on those endpoints. Every unpaid action is priced at the
+unaided posterior, even after seeing the bit.
+
+Let $B_l$ be the test probability of bit $l$ and $p_{l+},p_{l-}$
+its joint masses with positive and negative delivered products.
+Only the clean component changes the report probabilities between
+endpoints. Hence, with $b_0=1-\alpha$ and $b_1=\alpha$, the
+conditional mean retention after purchase is
+\[
+ \lambda+\frac{v_l}{p_{l+}},\quad
+ \lambda-\frac{v_l}{p_{l-}},\quad \lambda
+ \quad\text{on }+, -, 0,\qquad
+ v_l=\lambda(1-\lambda)b_l k/36 .
+\]
+Orientations carry no further information. The means lie between
+$0.485$ and $0.496$, so $j=n$ always uses both. At $m$, positive
+product favors the single and negative favors both. Expanding
+the two branch quadratics at $\lambda$, the optimal conditional
+net saving at $m$ is
+\[
+ \frac{T v_l+9m^2 v_l^2(1/p_{l+}+2/p_{l-})}{B_l}-f .
+\]
+At $n$ the numerator becomes $18n^2v_l^2(1/p_{l+}+1/p_{l-})$.
+At zero it vanishes. The resulting savings are rounded below.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Bit & $j=0$ & $j=n$ & $j=m$\\
+\midrule
+Clear & $-0.01$ & $-0.00994992$ & $-0.00537398$\\
+Warning & $-0.01$ & $-0.00998041$ & $-0.00617874$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All six prices are strictly negative. No randomized selection
+by raw probes and bit improves on declining throughout the test.
+This proves the claim even with fixed change mass. The same
+record admits strict gain for free by Theorem \ref{positive}.
+
+\newpage
+\section{Holding change frequency fixed}
+
+The following exact local comparisons use the same two probes,
+service tariff, fee $0.01$ and protection criterion. Entries are
+rounded values of $\Delta/\varepsilon$ for
+$0<\varepsilon\le0.00074$. All classes tie at zero allowance.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Change mass & Warning assumption & Ratio\\
+\midrule
+$0$ & Either & $15.39330938$\\
+$1/16$ or $\le1/16$ & Fresh given change & $0.17168234$\\
+$1/16$ or $\le1/16$ & Aggregate only & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{No changes.} With aggregate constraints the bit may
+still depend on the pair. Ignoring it guarantees the clean value.
+Choosing a fresh independent bit caps performance at that same
+value, since the learner can generate such randomness privately.
+Use the released
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/144}{clean selective result}
+with two probes. Its policy uses just the product and its bound
+allows the full history. Its coefficient lies between
+$15.39330937793044$ and $15.39330937793045$.
+
+\textbf{Independent control.} Study 178, Theorem 1, bounds the coefficient by
+\[
+ 0.17168234185040929\le \Delta/\varepsilon\le 0.17168234185040930 .
+\]
+The policy protects every law with $a\le H$ and thus works
+at $a=H$. Its matching three-rate bound uses exactly $H$ at
+each atom. Those atoms remain admissible when the learner knows
+the mass. Both models have $\pr(F=1)=21/128$ at $a=H$.
+
+\textbf{A direct failure of protection.} At fairness and retention
+one, change $H$ from positive product to negative product,
+flipping the second sign and splitting evenly. Keep sensitivity
+constant on changes. Put the entire unchanged flag mass $15/128$
+on the $17/128$ surviving positive pairs, equally by orientation.
+The delivered table and flag frequency are unchanged from fresh
+warning coins on this very transport.
+
+Use the midpoints of the full certificate in study 178 with
+purchase probability $0.1$ after two like nonzero current votes
+and no warning. Retain its warning take-up of about $0.033862$
+on those votes. For each bit and product evaluate $J_m$ at the
+specified paid and unpaid actions. Mix by the bit's purchase
+probability, subtract the expected fee, then average by the joint
+table and multiply the change from baseline by $P$. The fair bill at rate one with fresh coins saves about
+$0.00012815549$ against $W_0(1)$. With the new flags it
+\emph{exceeds} $W_0(1)$ by between $0.006735903573$ and
+$0.006735903574$, over eight times the $0.00074647$ allowance.
+This check concerns the rounded policy. Theorem \ref{main}
+allows full reoptimization and proves the stronger decision
+result without relying on any rounding.
+
+\newpage
+\section{Equivalent arguments, checks and scope}
+
+\textbf{Distance between experiments.}
+The clean fair endpoint tables have total variation $9/128$.
+By the coupling bound and triangle inequality a common delivered
+table requires $h\ge9/256$. Moving $9/512$ from each of the
+two surplus cells gives the midpoint, exactly meeting that
+bound. This part is standard.
+\href{https://arxiv.org/pdf/2605.24741\#page=10}{Vallinayagam,
+Pensia and Jog, \emph{On the Sample Complexity of Robust Binary
+Hypothesis Testing}, Fact 2.8}, give the clipped likelihood
+ratios for total variation neighborhoods. Here the warning
+depends on actual movement in a coupling. Even at the same
+midpoint, its two joint tables must agree simultaneously.
+
+\textbf{Joint constraints.}
+\href{https://arxiv.org/pdf/2012.12449\#page=3}{Finkelstein,
+Adams, Saria and Shpitser, \emph{Partial Identifiability in
+Discrete Data With Measurement Error}, Section 2}, bound
+linear functionals of joint masses by linear programming.
+One could impose equality of the two observed tables directly
+in such a program. Theorem \ref{sharp} eliminates the hidden
+cells analytically. Three scores suffice and each violated
+constraint gives a feasible policy at low enough price.
+
+\textbf{Correcting a noisy label.}
+\href{https://dept.stat.lsa.umich.edu/~tewaria/research/natarajan13learning.pdf\#page=3}{Natarajan,
+Dhillon, Ravikumar and Tewari, \emph{Learning with Noisy Labels},
+Lemma 1}, invert a binary noise channel. Here
+$(\beta-F)/\delta$ recovers the unchanged indicator in conditional
+expectation under fresh coins. Multiplying by $N$ then gives
+the second score up to scale. Aggregate rates alone leave a
+possible bias of $(u+v)/\delta$ in this weighted expectation.
+
+\textbf{Unknown dependence.}
+\href{https://arxiv.org/pdf/2106.00088\#page=13}{De Oliveira,
+Ishii and Lin, \emph{Robust Aggregation of Correlated Information},
+Theorem 1}, establish sufficiency of a best single source for
+two states and actions with known marginal experiments and
+arbitrary dependence. Here the marginal delivered experiment
+itself is uncertain. The learner selects after the bit and must
+protect a continuum of rates. The two-point test works because
+its mean hits an installation tie.
+
+\textbf{Verification and limits.} The companion \code{verify.py}
+checks the rational laws against ordered sign triples, constructs
+a second transport on 348 budget combinations and integrates
+service bills in $\mathbb Q(\sqrt{10})$. The inequalities
+establish the continuous bounds. The assigned
+case at $H$ is exact. The precise positive-fee cutoff between
+$1/32$ and $35/1024$ for aggregate caps remains open. The claims
+concern one record, known rates and the specified costs. They
+give no estimate for a trained warning system in the field.
+\end{document}
