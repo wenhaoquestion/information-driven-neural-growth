@@ -8,3 +8,10 @@ contradicted by the released Tail bill 117381/17920. In paths.py,
 using mass instead of lag_mass in the price of h reproduces the
 failure. The corrected calculation first removes the factor of 7.
 Reject any floor above a feasible bill at the same placement.
+
+The first execute.py draft unpacked a pair from the archived scorer
+even at requests zero through two. In score, returning the first
+component at every request reproduces a TypeError during summation.
+Only the final request returns a pair of losses and view metadata.
+After the interface fix all five programs agree with bills.py for
+each request. No policy changed.
