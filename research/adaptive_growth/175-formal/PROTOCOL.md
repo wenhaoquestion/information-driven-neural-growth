@@ -1,0 +1,23 @@
+# Six lists per edit without a common barrier
+
+[Issue #175](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/175) · [Columns](../67-formal/PROTOCOL.md) · [Sequential pool](../151-formal/README.md) · [Synchronized pool](../163-formal/README.md)
+
+## Decision
+
+Use d ≥ 3, n = 2^d, natural logs and m = ceil(d / ln d). Nature fixes every row before private randomness. Each read targets one edit and one original width-one column including complements and tags, costs one and flips independently with probability 1/8. Commit a whole local list before any of its answers. Allow at most six lists per edit with arbitrary interleaving of lists, full feedback between them, joint private coins and stopping. Return all decisions. Require total reads Q ≤ K on every path, separately from the maximum over row vectors of E[Q + 2n H] with H mistakes.
+
+Find the order of the least K supporting bill O(md ln d). Compare synchronized six-list service and feedback after every read. Test a change of confidence for later edits after an early rejection. Against that construction, try independently selecting edits whose third list uses an idle reference, then marking one whose fourth list also uses it. Test whether the resulting allocation bounds survive arbitrary scheduling. A faster legal scheme refutes a floor. A seventh local list, one overlong path or a vector exceeding the claimed bill defeats a construction. Charge simultaneous rejections, false agreements, partial service and all guesses. Cover decisions made without decoding.
+
+Use released project inputs, public primary literature and new offline proofs and synthetic arithmetic only. No field data or prediction panel. Kernel-check a decisive bound in Lean 4.34.1. Report axioms, remaining paper steps and reproducible checks.
+
+## Exact finite tests
+
+Use the eight matched caps of the synchronized comparison. At depth four serve three edits with total caps 90, 141, 189 and 333. At depth eight serve four with caps 504, 636, 764 and 1660. Use the same majority family on both sides.
+
+* Choose odd h from 1 through R = 2d+1. Buy h copies per outer field, h per gated inner field in the estimated block and h per validation orientation at the estimated pair, in three lists. Use tag zero, take separate majorities and accept agreements. On rejection allow one fresh retry with odd t through R copies per address field, then R of the first probe. Honor its majority on the last read. Zero h or zero t means an immediate fair guess at that stage.
+* Optimize index-order service. Choose h from the remaining balance and number of edits. On rejection choose t with the same information updated for fees. Later edits see the new balance. Compare synchronized service allowing the entire vector of h choices in advance, including unequal settings, and optimizing retries jointly given the rejection set. No finer use of answers in either menu. Include the earlier synchronized settings, immediate guessing and the released unrestricted pooled walk at lead and validation count (1,1) at four and (2,5) at eight.
+* Minimize worst expected total bills. Retain exact ties including sorted initial multisets for synchronized service and optimal choices for the current edit on the staggered side. For a representative path calculation break ties by the smallest size or lexicographically smallest sorted multiset. Check the staggered recursion by enumerating ordered agreement and rejection paths. Check the calculation below separately. No global finite optimality claim.
+
+## Public calculation for independent checking
+
+Public arithmetic problem. Serve three noisy edits in index order under a total cap of 189 reads. Every read costs one and flips independently with probability 1/8. An incorrect final bit costs 32. Each edit has two four-bit addresses and a hidden bit b. Use h = 3 until a previous edit has rejected, then h = 5 permanently for subsequent edits. Estimate each outer bit by majority of h copies, then each inner bit in that block by majority of h (inactive bits are zero). At this pair take separate majorities of h copies per probe. The probes before noise are (b,b) on a hit and (0,1) on a miss. Accept agreements. On disagreement reserve 50 reads for each later edit, then buy the largest affordable retry from sizes 3 and 1, or guess fairly if neither fits. A retry of size t redoes both address stages with t copies per bit and returns a majority of nine fresh reads of the first probe at the new pair, even at the cap. Pay only for actual reads. For fixed rows find the probability of any forced guess, expected total read fees and worst expected bill. Give formulas and six decimals.
