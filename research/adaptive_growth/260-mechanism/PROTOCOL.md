@@ -1,0 +1,17 @@
+# Noise after the old fit
+
+[Issue #260](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/260) · mechanism · offline round 020. Freeze before calculating the new error cases. Use [the earlier law](../245-mechanism/PROTOCOL.md), [released comparison](../245-mechanism/README.md), [decision](../254-scheduler/README.md), their [pinned inputs](inputs.sha256) at b4dadaab28d9b277d663129d884df8109a066fd1, public primary literature and new deterministic offline calculations. No sample, prediction panel, field data or held input.
+
+## Timing and prices
+
+Nature fixes one hidden copy probability r in [1/2,1]. Commit one program before play for each known error rate e in [0,1/2]. Draw p=i/100 uniformly for i from 1 to 99. The first sign is positive with probability p. The second copies it with probability r and otherwise independently redraws at p. Each task has gains (G, HG) with independent standard normal amplitudes. Offer a .72-accurate sign report before each calibration at input +1 with two noisy labels. Keep independent normal errors, 16 fresh fair common signs per visit and mean squared loss over both outputs in visits 1, 2, 1 at original gains. No feedback.
+
+Only p and the actual old ordered predictions c persist. Pay loss twice on c. Levels are ±.2, ±.6 and ±1. Commit Boolean functions b0,b1 of the 36 codes with at most six disagreements in one physical labeling. After c is fitted, independently flip the indicator of scores 60 through 69 with probability e. Only the selector sees the resulting bit and uses it and c to choose the address. The new encoder knows p,c, address and legal new evidence. A third weight and two stored bits address 24 ordered predictions in each table. The decoder still sees p and address. Pay .600 reserved, .002 per installation including fitting, .020 per clue and .001 to decode.
+
+Charge one millionth every episode plus one millionth once if the corrupted indicator is on and the realized code is in the disagreement set. Include false triggers outside. The optimized common selector uses any one Boolean map and pays neither. Report storage and offline work separately.
+
+## Decision and tests
+
+Compare optimized expected bills after averaging over scores, indicator noise and histories before taking the worst r. Permit asymmetric maps, refitting, both clue opportunities and randomization. Reoptimize for each e. A positive lower bound on net saving proves strict advantage. An upper bound at or below zero rules it out. Equality ties. Test e=0 against #252, e=.01 and e=.5. Bound the first loss of strict advantage and justify any endpoint or monotonicity step. Retain ambiguous results and label refinements.
+
+Try the endpoint argument with a zero-edit fallback, and compare the fair channel to a mixture of common selectors. Use the released assignment inequalities and both signed menus. Preserve one pre-noise assignment per score. Test both a fixed program and an assignment responding to expected charges. Try to retain an optimal common map outside while bounding the cost of erroneous routing there. For an upper bound consider interpolation and assignment floors including randomized addresses. Keep the original numerical allowances visible and independently check decisive arithmetic on ordered codes, including true and false trigger probabilities. Inherit prior action ties (skip tied clues, ordinary rounding then lexicographic and earliest message order). Retain the first equally good candidate, preferring no change at zero incremental saving.
