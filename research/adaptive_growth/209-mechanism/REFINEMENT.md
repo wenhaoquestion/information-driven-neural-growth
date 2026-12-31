@@ -1,0 +1,9 @@
+# Exploratory refinement after the released-ledger comparison
+
+The [first pass](pilot.txt) settles the direction at the registered interfaces. Average lower and upper bills for the ordered signs and Pair still overlap. Summing nonnegative improvements at a single common law gives the strict result. The fitted Gate takes the earlier Sign policy within 13 hundredths of the midpoint and Score beyond. This cutoff came from comparing feasible half-copy costs.
+
+The published Pair cutoffs also suggest a sharper test of attribution. Give the decoder exactly two binary inputs in addition to the score. Replace the ordered signs by the product sign and a flag for **both magnitudes at least 0.6**. The flag cannot depend on the score. This class contains Gate and is contained in Pair. It can copy the published Pair program at distances 10 through 19 hundredths from the midpoint. Elsewhere let it copy Gate.
+
+This comparison with Signs lacks nesting. Bound the price of giving up the extra individual sign elsewhere. For each first clue choice, unequal table contents within either product group force some mixture weight away from the most favorable type, when that type is pure. Otherwise charge no extra. On scores where the proposed flag policy improves the lower bill, use the bound directly. At other scores also allow the optimal Gate and subtract a bound on any benefit of asymmetric signs. A nonpositive lower result leaves the equal-bit comparison unresolved. Retain the first pass.
+
+Refine old surplus integration if needed. Keep the released prices, law and arithmetic allowances. Check a finer boundary mesh at unchanged reference price for the two pure types on the likely first-clue branch and near its boundary. Preserve the other types and the other branches. Report any additional searches separately. The flag and mesh choices are exploratory. No claim of a minimal decoder or universal sufficiency follows.
