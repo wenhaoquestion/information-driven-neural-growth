@@ -1,0 +1,447 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,95,97}
+\definecolor{grid}{RGB}{192,219,219}
+\definecolor{ink}{RGB}{23,46,59}
+\definecolor{rust}{RGB}{165,60,21}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={How reliable must an override be?}]{hyperref}
+\linespread{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 020 \hfill #1}\par\smallskip\hrule\medskip}
+\newcommand{\next}[2]{\newpage\stamp{#1}\head{#2}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\prior}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/b4dadaab28d9b277d663129d884df8109a066fd1/research/adaptive_growth/#1-mechanism/paper.pdf\#page=#2}{study #1, p.~#2}}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\stamp{MECHANISM \quad 260}
+{\color{ink}\sffamily\bfseries\huge How reliable must an override be?\par}
+\medskip
+A switch changes how a decoder reads an earlier prediction.
+Only six ordered predictions may change address. An independent
+error can suppress the switch or activate it at the wrong score.
+Both mistakes matter even though the decoder knows the score.
+
+\sub{One percent remains open.}
+After reoptimization the saving can be no greater than
+$0.82238$ millionths per episode at this error rate. The lower
+bound allows a loss of one millionth. In a narrower test that
+freezes the fits and optimizes the competing common rule, the
+switch still saves a nominal $0.25225$ millionths.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+Error & Lower & Upper & Decision after both fees\\
+\midrule
+$0$ & $0.01916$ & $0.91063$ & Strict saving\\
+$0.001\%$ & $0.00201$ & $0.91063$ & Strict saving\\
+$1\%$ & $-1$ & $0.82238$ & Either sign or tie\\
+$10\%$ & $-1$ & $0.20380$ & Either sign or tie\\
+$13\%$ & $-1$ & $0.01601$ & Either sign or tie\\
+$14\%$ & $-1$ & $-0.03328$ & Strict loss\\
+$50\%$ & $-1$ & $-1$ & Exact flat fee loss\\
+\bottomrule
+\end{tabular}
+
+Net saving in millionths per three visits, rounded outwards.
+\end{center}
+
+\sub{The first tie is unique.}
+In probability units it satisfies
+\[
+ \boxed{\quad 0.0000111757 < e_* \le 0.133246607 .\quad}
+\]
+At the lower end a forced subset of predictions protects a
+misrouted task. At the upper end a comparison to two free rules
+uses the same old fit on both branches of the channel.
+The bounds inherit numerical assumptions on page 10.
+
+For the fixed example, false activations outside the band explain
+more than three quarters of the first-order cost of indicator
+error. At some scores the two tables are identical and a wrong
+activation costs only its fee.
+
+\next{EXPERIMENT}{1 \quad Corrupt the signal after fitting}
+Use the Gaussian law of \prior{245}{2}. Draw $p=i/100$ uniformly
+over $i=1,\ldots,99$. Sign $H_1$ is positive with probability $p$.
+With one hidden probability $r\in[1/2,1]$, copy this sign to $H_2$.
+Otherwise redraw at $p$. Each task has gains $(G_j,H_jG_j)$ for
+independent standard normal $G_j$.
+
+Before calibrating at input $+1$ on both outputs, one may buy
+a $.72$-accurate sign report. Serve visits $1,2,1$ at the original
+gains without feedback. Each visit averages squared error on
+two outputs and 16 fresh fair common signs as inputs. Label
+errors are independent standard normals. Errors, report noise,
+inputs and amplitudes are independent.
+
+The old ordered predictions $c$ on levels $\pm.2,\pm.6,\pm1$
+are the actual weights served twice. Only $p,c$ persist. Before
+play commit two Boolean maps $b_0,b_1$ of these 36 pairs. Fix
+their physical labels and let $E=\{c:b_0(c)\ne b_1(c)\}$ with
+$|E|\le6$. After the fit draw
+\[
+ T={\bf1}\{60\le i\le69\},\qquad
+ B=T\mathbin{\mathrm{XOR}}Z,\qquad Z\sim{\rm Bernoulli}(e)
+\]
+with $Z$ independent. Only the selector sees $B$. It returns
+$b_B(c)$. The new encoder sees $p,c$, this address and legal new
+evidence. The decoder sees $p$ and address. A third level and
+two stored bits select one of 24 ordered predictions per table.
+
+\sub{Prices.}
+Add $.600$ reserved, $.002$ per installation including fitting,
+$.001$ to decode and $.020$ per report. The paid class also owes
+$\eps(1+B{\bf1}\{c\in E\})$ per episode, $\eps=10^{-6}$.
+The common class uses any single Boolean map and pays neither
+extra charge. Both fit their own old policy, clues, maps and
+downstream choices. Optimize the worst expected bill over one
+$r$ for all scores and histories, for each known $e\in[0,1/2]$.
+
+\next{OPTIMA}{2 \quad Why the tie is unique}
+\sub{Reduce to one copy probability.}
+For a fixed program the bill is affine in $r$ by conditioning
+on the copy coin. The extra charges are independent of $r$.
+At $r=0$, even a decoder reading all of $c$ costs at least
+$5.047612$ (\prior{197}{3}). At half copying a score-only program
+costs below $5.043584$ (\prior{209}{3}). Duplicate its table and
+set $E$ empty to pay only the extra flat fee. In either class
+a minimizing sequence at half eventually has negative slope
+and hence its worst bill there. Nature can choose half. This
+proves the reduction for both infima. Random seeds only average
+deterministic bills at this law.
+
+Let $W$ denote the common infimum. For paid program $\pi$ let
+$A_\pi(e)$ be its bill at half including the event toll but
+excluding the flat fee. Put
+\[
+ M_\pi(e)=(W-A_\pi(e))/\eps,\qquad
+ N(e)=\sup_\pi M_\pi(e)-1 .
+\]
+The program specifies actions even on branches of zero
+probability. $M_\pi$ is affine in $e$. Uniformly bounded expected
+loss on each branch follows from bounded predictions, Gaussian
+second moments and bounded fees. Thus $N$ is continuous and
+convex even though the winning program may change.
+
+\sub{Fair coin.}
+Fix the reported bit to zero throughout or to one throughout.
+In either case a common rule can copy the entire program except
+for its extra fees. At $e=1/2$ the two bills average with equal
+weights and the event fee is nonnegative. Hence
+$M_\pi(1/2)\le0$. Zero edits give $N(e)\ge-1$ everywhere, so
+$N(1/2)=-1$. In particular
+\[
+ M_\pi(e)\le (1-2e)M_\pi(0). \tag{1}
+\]
+A convex function minimized at the right endpoint decreases
+strictly while above that minimum, by interpolation to the
+endpoint. The perfect signal pays (\prior{245}{1}). Therefore
+there is exactly one zero. The endpoint chord alone puts it
+below $.23832$.
+
+\next{COMPARATORS}{3 \quad One fit, two possible addresses}
+Group ordered pairs under joint negation and exchange. In fifths
+the 12 representatives are $(a,b)$ with $a=1,3,5$ and
+$b=-a,-a+2,\ldots,a$. Sizes $n_j$ are two for $|b|=a$ and four
+otherwise. Let $x,y$ count ones in each orbit of $b_0,b_1$.
+Below score 50 reflect the second coordinate and sign reports
+on both tasks, using $100-i$ and the corresponding permutations
+of \emph{both} vectors. The maps stay fixed.
+
+\sub{Assignment floor.}
+At half copying a code's new positive prior is $t=(p+s_c)/2$,
+where $s_c$ is the old positive posterior pooled over observations
+assigned to $c$. Given $p,c$, the address is independent of the
+signs. Both possible addresses therefore see the same $t$.
+For each first clue choice use the released reference price $z$,
+old residual $h_c=\|c\|^2-2c\cdot m$ at posterior mean $m$,
+and the new cost chords of \prior{221}{5}. A type $k$ has
+per-entry saving bound
+\[
+ P_{ck}=\max_l\E\pos{z-h_c-\ell_{ckl}(a)} .
+\]
+Here $a$ is the old sign probability given the observation and
+$\ell$ extends a chord composed with $(p+a)/2$. Choose a segment
+containing $t$. Its affine extension averages correctly on
+assigned observations. Discard negative savings and admit all
+observations. This gives the bound, pooling first clue replies
+before maximizing. It includes the optional new clue.
+
+\sub{Fractional counts.}
+At a score with $\Pr(B=1)=q$ weight the two savings for each
+entry by $1-q,q$. The same old assignment satisfies both
+inequalities. Symmetry of the prices gives effective counts
+\[
+ u=(1-q)x+qy .
+\]
+Thus the released affine floors apply to real $u$ as well as
+integer counts. No symmetry of the actual fits is required.
+Routing before fitting could change the pooled posterior and
+invalidate this step.
+
+\next{UPPER BOUND}{4 \quad Price disagreement against two rules}
+For common map $R$ write $V_i(R)$ for its best bill at score
+$i$ and $U_{Ri}$ for a feasible upper. Compare with product
+sign $G$ and with $X=b_0$ extended to every score. Keep the
+released Gate fit for $G$. For $X$ keep the old Gate fit outside
+the band and the old Flag fit inside. Choose either signed menu
+per address on those fits, minimizing each group's sum of
+conditional lines (\prior{233}{6}).
+
+Let $S_i$ be the floor with identical table contents. For
+distinct contents use, for each old clue choice $d$,
+$A_k(u)=\sum_j u_j P_{jk}$ and
+\[
+ D_i(u)=\min_{d,\alpha,\beta}
+ \{6.605+.020d+\E z-10^{-6}-\alpha A(u)-\beta A(n-u)\}.
+\]
+Use all 15 quarter mixtures of signed sides $+,-$ and smaller
+side levels, plus one missing-core type, per address. Exclude
+the two identical pure signed pairs. Each forces an entire
+table. Padding preserves distinctness (\prior{221}{6}).
+Since $R$ can copy identical tables, the excess over $V_i(R)$
+before extra fees is at least
+\[
+ C_{Ri}(u)=\min\{\max(0,S_i-U_{Ri}),\,D_i(u)-U_{Ri}\}.
+\]
+
+\sub{Outside the band.}
+Ignore the nonnegative firing toll here only in the converse.
+For $e\le1/4$, write the channel as a mixture of zero error
+and a probe switching to $b_1$ with probability $1/h$. Use
+$u_h=x+(y-x)/h$. At zero the program costs at least $V_i(X)$.
+Thus lower bounds on the two excesses are
+\begin{align*}
+ L_{Xi}&=e\max_{h\in\{1,2,4\}} h C_{Xi}(u_h),\\
+ L_{Gi}&=(1-4e)C_{Gi}(x)+4e C_{Gi}(u_4).
+\end{align*}
+Here $C_{Xi}(x)$ can be negative. Against $X$ we use the exact
+zero lower bound on excess when no error occurs.
+The probe with $h=1$ is simply forced use of $b_1$ at this
+score. The maximum can be taken separately by score against
+the same $X$. The choice between $G$ and $X$ must wait for
+the sum over scores.
+
+\next{SEARCH}{5 \quad Which pairs can still pay?}
+On $I=\{60,\ldots,69\}$ put $u=e x+(1-e)y$. The untolled
+bill floor has the form
+\[
+ B_i+\min(0,v_i u)+\min(0,v_i(n-u)).
+\]
+With the first clue, plus dominates the two nonsigned columns
+entrywise. Without it even free type choice by code costs
+more than all plus with it. $B_i$ is the all-plus floor and
+$v_i=P_+-P_-$. Every component increases with $i$, with
+$v_i n>0$. Only one group can benefit from minus, and only
+on a prefix (\prior{233}{6}). These comparisons survive
+fractional counts.
+
+\sub{Price the event.}
+On the reported-on branch each differing entry pays one
+millionth when visited. Use the saving decrements at 128
+millionths from \prior{245}{6}. For each entry take the smaller
+signed decrement and cap it by both gaps from plus to the free
+nonsigned columns. The skipped-clue inequality still holds
+after adding all these increments. Convexity of the positive
+part bounds savings at one by interpolation. Call the band sum
+of the increments divided by 128 the vector $d$. Add at least
+$(1-e)d|y-x|$ to the summed floor. The absolute value is
+entrywise. Opposite changes within an orbit can only raise
+the counted toll relative to this bound.
+
+Let $J$ denote this charged band floor and $O$ the other scores.
+For each pair,
+\[
+ M_\pi(e)\le
+ \frac{\min_{R=G,X}\{\sum_{i\in I}U_{Ri}-\sum_{i\in O}L_{Ri}\}-J}
+ {99\eps} . \tag{2}
+\]
+Use the 3,966 outside vectors from \prior{233}{5} for programs
+with $M_\pi(0)\ge1.30$. Any such pair must save at least
+that much even before event fees, above the earlier $.85$
+screen. Label complements are taken jointly. Test both orientations, all 11 prefixes
+and final counts within six moves. For each orbit enumerate
+moves of one sign, bounding unvisited savings by remaining
+budget times the best positive unit saving. All other programs
+satisfy $M_\pi(e)\le1.30(1-2e)$ by (1). This screen leaves
+23,083 pairs on 1,014 outside vectors.
+
+\next{LOWER BOUND}{6 \quad Keep a usable table after a mistake}
+A nearly optimal common rule may use unfamiliar tables at
+extreme scores. Restricting it to two signed menus would make
+a lower bound on saving unsafe. Instead retain a subset in every
+optimal downstream table. Apply this at $e=0$ to a minimizing
+sequence of paid programs. Conditional on a fixed old fit, each
+table can be chosen optimally since there are finitely many
+tables and optimal actions are pointwise cost minima. An unused
+table can include the subset for free.
+
+\sub{Forcing a point.}
+The core consists of 16 interior grid points and four corners.
+Pad to 24 distinct entries. If a particular core point is missing,
+enumerate the four side counts $k_l\in\{0,\ldots,4\}$ with
+$m=\sum k_l-4>0$. At each prior knot use the full grid lower
+bill, the cheapest side masks of those sizes, the required
+singleton deletion charge and the cheapest $m-1$ others. The
+regrets are supported on disjoint full-grid nearest cells
+(\prior{161}{5}). Minimize over counts. Also allow the new
+clue at its fee, using unrestricted lower chords after each
+reply. Take the cheaper option and interpolate by chords.
+Concavity holds by minimizing affine prior costs over policies.
+
+For $p\ge.5$ test the whole interval $[p/2,(1+p)/2]$.
+Compare this deletion floor to one fixed mixture of the two
+signed menus. Their core is augmented by the four points of
+product $+.6$ or $-.6$. Try plus weights
+$0,.25,.5,.75,.90,.95,.98,1$. For each sign use the closer
+knot's feasible policy on each half interval. Check endpoints
+and midpoints. If one mixture wins everywhere, one of its
+menus wins on the group's average. The omitted point is forced.
+
+\sub{Survivors.}
+Through $.80$ the whole core is forced. Above $.80$ retain
+at least 14 points, excluding only the orbits of $(3,-1)$ and
+$(3,-3)$ in fifths from the guarantee. The smallest certified
+deletion margin for retained points exceeds four millionths.
+Reflect at low scores as before.
+
+\next{TOLERANCE}{7 \quad Transfer the perfect-signal guarantee}
+On a correct address keep the original encoder. On a wrong
+address use just the retained set. This is implementable because
+the encoder knows $p,c$ and both maps. It can detect a changed
+address without seeing the hidden bit. With equal addresses
+there is no damage. Prior $t$ is unchanged by the error.
+
+\sub{Cost of a fallback.}
+On folded axes $|Y_1\pm Y_2|/2$ for the new calibration labels,
+use 128 bins per axis through 8, including overflow in the last
+bin. Choose the retained prediction nearest the posterior mean
+on each rectangle and undo folding. This gives a legal line in
+the prior, skipping the new clue. Use the closer knot's line
+on each half interval and subtract the unrestricted lower chord
+including the clue option. Cap this difference below at zero.
+
+For each score majorize the resulting regret by
+$A_i+b_i(t-p)$ throughout $[p/2,(1+p)/2]$. For each slope
+$b_i=j/2048$ with $-128\le j\le32$ integral, take the smallest
+intercept passing both ends of every half interval. The line
+dominates zero as well. Choose the best intercept and round
+up to a whole millionth. Since $\E[t\mid p]=p$, the average
+damage from misrouting is at most $e A_i$, even if we count
+every code as changed. The largest possible additional event
+fee is another $e\eps$ per episode.
+
+\sub{Result.}
+With the released perfect lower bound rounded down,
+\[
+ N(e)\ge \max\{-1,\ .019163699-e\,169761/99\}.
+\]
+At $.01$ this only guarantees the zero-edit alternative.
+On the other side, the integer upper results at $.13$ and $.14$
+before the flat fee have numerators $1005842550860$ and
+$957045283080$ over $990000000000$. Their chord after the fee
+crosses at $325103516/2439863389$. Convexity gives the stated
+ceiling. Neither calculation identifies an optimal mask.
+
+\next{DIAGNOSTIC}{8 \quad Where one percent hurts}
+Take product sign and change the address for opposite signs
+with magnitudes summing to at most $.8$ when $B=1$. Use the
+two signed tables in the band and for $|i-50|\le13$. Elsewhere
+duplicate the sign favored by the score. With ascending third
+level rank $a$ and two-bit integer $j$, use entry $4a+j$ in
+lexicographic order starting at zero.
+
+Hold the old Gate fit outside and Flag fit inside. The new
+encoder uses a signed policy at the original fitted prior even
+when misrouted. Also refit the old assignment to expected
+charges. Mix each pair of conditional new costs by the observed
+bit's probability \emph{before} minimizing the old cost. Add
+the expected event toll on that code. Compare both old clue
+decisions. The selected fit buys at 65 scores for $.01$ error.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Old fit & Error & True & False & Charged bill\\
+\midrule
+Fixed & $1\%$ & .02096033 & .00227542 & 5.0435715546\\
+Refitted & $0$ & .02116755 & 0 & 5.0435714370\\
+Refitted & $1\%$ & .02095562 & .00227539 & 5.0435715320\\
+Refitted & $50\%$ & .01057713 & .11376079 & 5.0435761821\\
+\bottomrule
+\end{tabular}
+
+True and false firings are probabilities per episode.
+\end{center}
+
+The fixed bill rises by $.09496$ millionths at one percent.
+Missed switches cost $.01989$, false switches $.07301$ and
+the net fee increase $.00206$. Even an outside activation at
+$.59$ can help. At $.38$ it costs about $67.5$ millionths
+averaged over codes before fees. This asymmetry makes error
+frequency alone misleading.
+
+\sub{Frozen comparison.}
+Keep identical old fits and new signed policies on both sides.
+Allow the common rule any map and choose either sign for each
+address by score. The minimum of affine bills is concave in
+counts, so all 4,096 corners suffice. Product sign attains
+$5.0435718069$ nominally. The fixed paid example's saving of
+$.25225$ millionths at one percent is smaller than two feasible
+allowances combined. Refitting both classes is a different test.
+
+\next{AUDIT}{9 \quad Scope and reproducibility}
+\sub{Numerics.}
+Use the lower and feasible allowances from \prior{245}{11},
+respectively $10^{-6}$ deducted and $2\,10^{-7}$ added per
+bill, with $10^{-7}$ on signed knots. The subset calculation
+uses \prior{161}{10}, including $3\,10^{-8}$ per evaluated
+knot bound, and $2\,10^{-7}$ for fallback lines. Assume these
+cover aggregate arithmetic and tails. The calibrated examples
+use 16,384 old and 8,192 new bins per axis, binary64 and
+extended sums with 144-bit axis checks. No sampling is involved.
+
+Convert the published decimal receipts at scale $10^{44}$.
+Center outside table savings at plus, rounding differences up,
+bill floors down and feasible increments up in units $10^{-14}$.
+Round the accumulated band prefix coefficients down before
+multiplying by nonnegative counts. The comparison uses integers.
+The zero-error upper differs from the released upper by less
+than $10^{-9}$ millionths due to this extra rounding.
+
+\sub{Checks.}
+A suffix dynamic program recovers all pairs. Enumerating the
+mixtures separately and using ordered entries agrees within
+$10^{-7}$ millionths on all 18 upper tests. A second deletion
+check enumerates 3,876 side-mask quadruples. Full old grids
+at $.42$ and $.64$ agree with both fitted bills and firing
+rates within $10^{-10}$. These checks reuse the numerical
+inputs. Under uniform old codes the true and false rates at
+one percent are $1/60$ and $89/59400$, quite different from
+the fitted rates.
+
+\sub{Related results.}
+\href{https://arxiv.org/pdf/1611.00270\#page=2}{Xu et al.,
+Theorem 1} give a low-information regime with no capacity gain
+for noisy encoder state on binary-input channels.
+\href{https://arxiv.org/pdf/2605.07260\#page=3}{Yoon et al.,
+pp.~3--4 and Figure 2} compare expert routes with 32 alternatives at matched
+compute in frozen models. Here the old fit changes the event
+distribution and both visits still count. Each direct decoder
+takes 28,512 bits plus 36 common bits and, if paid, a 36-bit
+mask. Offline search and logic have no bill. This evidence
+concerns routing at fixed capacity. It leaves the need for
+physical growth open.
+\end{document}
