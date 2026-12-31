@@ -13,7 +13,7 @@ from refine import Plan, axes, dense, compose, integral
 ANCHOR = 128
 
 
-def charged(root, i, functions):
+def charged(root, i, functions, toll=ANCHOR, n=16384):
     p = i/100
     pilot = Plan(root, p, 'Score').fit(1)
     ref = np.ascontiguousarray(pilot[6][:, 2:])
@@ -25,16 +25,15 @@ def charged(root, i, functions):
             assert nodes[:-1][idx].min() <= p/2 and nodes[1:][idx].max() >= (1+p)/2
             # This shifts each candidate's own surplus separately. The
             # reference and all unchanged codes retain their original values.
-            lines.append(compose(p, raw[idx])+ANCHOR*1e-6)
+            lines.append(compose(p, raw[idx])+toll*1e-6)
             cuts.append(cuts[-1]+idx.sum())
         where.append(cuts[-1])
     a = np.ascontiguousarray(np.vstack(lines))
     assert a.min() > -.61
     out = np.zeros(len(a)+1)
-    n = 16384
     terms = integral(root)(n,1024,axes(n),p,1,ref,np.array(where,dtype=np.int32),a,out)
     pay = np.maximum.reduceat(out[1:], cuts[:-1]).reshape(12,2)
-    return [i,ANCHOR,terms,out[0],*pay.T.ravel()]
+    return [i,toll,terms,out[0],*pay.T.ravel()]
 
 
 def run(root):
