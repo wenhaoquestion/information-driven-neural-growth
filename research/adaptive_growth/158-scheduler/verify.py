@@ -136,6 +136,7 @@ def bracket(row):
     a, b = re.findall(r"\[([^\]]+)\]", row)[0].split(",")
     return Q(a), Q(b)
 
+
 def delivery():
     seal = table(153, "seal.json")
     for name, digest in seal["files"].items():
@@ -197,8 +198,124 @@ def delivery():
     assert values[".96208798412"][1] < FEE < values[".96208798414"][0]
     assert values[".90"][1] < FEE < Q(".90")*gross[0]
 
+    quote = [(Q(".90")*g-FEE)/shared for g in gross]
+    assert shared == Q(next(r for r in rows if r.startswith("first split")).split("immediate=")[1].split()[0])
+    assert Q(".00328") < quote[0] < quote[1] < Q(".00329")
+    print("First split mass", float(shared), "break-even charge there at .9", *map(float, quote))
+
+
+def reserve():
+    raw = lines(154, "results.txt")
+    fields = lambda row: {k: Q(v) for k, v in re.findall(r"(\w+)=(-?[0-9/]+)", row)}
+    counts = defaultdict(int)
+    for i, line in enumerate(raw):
+        if not line.startswith("d="):
+            continue
+        t = fields(line)
+        d, m = int(t["d"]), t["m"]
+        n = 2**d
+        assert t["K"] == t["k"]*m and t["guess"] == m*n
+        bills = []
+        for j, name in [(1, "pool"), (3, "separate")]:
+            assert raw[i+j].strip().startswith(name+" ")
+            a = fields(raw[i+j+1])
+            price = a["reads"]+2*n*(a["wrong"]+a["unfinished"]/2)
+            assert price == a["bill"] and a["reads"] <= t["K"]
+            bills.append(price)
+        diff = bills[0]-bills[1]
+        assert diff == t["pool_minus_separate"]
+        if m == 1:
+            assert diff == 0
+        if d == 4:
+            assert min(bills) > t["guess"]
+        if d == 8 and m > 1:
+            assert bills[0] < min(bills[1], t["guess"])
+        counts[d, m > 1, (diff > 0)-(diff < 0)] += 1
+    assert sum(counts.values()) == 32 and counts[4, True, 1] == 8 and counts[8, True, -1] == 12
+    assert counts[4, False, 0]+counts[8, False, 0] == 8
+    print("#154 depth, multiple edits, sign of pooled minus separate", dict(counts))
+
+
+def drift():
+    rows = list(csv.DictReader(lines(155, "certificate.csv")))
+    cert = defaultdict(dict)
+    for r in rows:
+        key = r["mode"], r["timing"], r["delta"]
+        lo, hi = Q(r["lower"]), Q(r["upper"])
+        assert lo <= hi and r["quantity"] not in cert[key]
+        cert[key][r["quantity"]] = lo, hi
+    assert len(rows) == 428 and len(cert) == 42
+    for (mode, timing, delta), row in cert.items():
+        if not delta:
+            continue
+        lo, hi = row["slope"]
+        a, b = cert[mode, timing, ""]["radius"]
+        if Q(delta) >= b:
+            assert lo == hi == 0
+            continue
+        assert Q(delta) < a and lo > 0
+        x, y = row["gain"]
+        u, v = row["budget"]
+        assert u > 0 and max(lo, x/v) <= min(hi, y/u)
+    for timing in ("select", "advance"):
+        quarter = cert["full", timing, "1/4"]
+        cap = quarter["linear_cap"]
+        budget = quarter["budget"]
+        rate = Q(25, 128) if timing == "select" else Q(1)
+        assert max(cap[0], rate*budget[0]) <= min(cap[1], rate*budget[1])
+        print("#155", timing, "radius, slope at .25, linear cap, slope at .4",
+              *(float(pair[0]) for pair in (cert["full", timing, ""]["radius"],
+                                            quarter["slope"], cap, cert["full", timing, "2/5"]["slope"])))
+
+
+def slots():
+    data = table(156, "bills.json")
+    levels = {1, 3, 5, -1, -3, -5}
+    for u, v in product((1, 3, 5), repeat=2):
+        outputs = {(x, y) for x, y in product(levels, repeat=2)
+                   if abs(x) == abs(y) or {abs(x), abs(y)} & {u, v}}
+        assert len(outputs) == (36 if u != v else 28)
+    assert Q(1, 1000)+Q(3**2-1, 2*5**2) == Q(".161")
+    ref = data["three"]
+    for price in (".161", ".201"):
+        t = data["buyer"][price]
+        assert t["purchase"] == [0, 0] and t["bill"] == ref["bill"]
+    alt = data["buyer"][".121"]
+    assert alt["bill"][1] > ref["bill"][0] and alt["purchase"][0] > 0
+    assert ref["first_clues"] == alt["first_clues"] and ref["second_clues"] == alt["second_clues"] == 0
+    assert ref["premium"][::2] == alt["premium"][::2]
+    a, b = ref["premium"][1]
+    x, y = alt["premium"][1]
+    lower = (a-y)*ref["kept"][1][0]
+    upper = (b-x)*alt["kept"][1][1]
+    assert Q(".0000008706") <= lower <= upper <= Q(".0000008885")
+    print("#156 saving at .121", float(lower), float(upper))
+
+
+def relay():
+    tests = table(157, "certificate.json")["tests"]
+    first = tests["released"]
+    switch = Q(5199, 784)
+    for row in tests.values():
+        inc = Q(row["increase"])
+        assert inc == Q(3*(sum(row["opening"])-sum(first["opening"])), 2*10**9)
+        assert Q(first["lower"])+inc == Q(row["lower"]) == switch-Q(row["shortfall"])
+    joint = tests["joint"]
+    assert Q(tests["overlap_only"]["increase"]) == 0
+    assert joint["opening"] == [94249224]*2 and list(map(len, joint["minimizing_rows"])) == [2, 2]
+    assert Q(joint["increase"]) == Q(4461, 5000000)
+    witness = Q(196478155573051089, 29561827675340800)
+    assert str(witness) in "\n".join(lines(157, "README.md"))
+    assert Q(joint["lower"]) < switch < witness
+    print("#157 closed fraction", float(Q(joint["increase"])/Q(first["shortfall"])),
+          "remaining", joint["shortfall"])
+
 
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Enable assertions")
     delivery()
+    reserve()
+    drift()
+    slots()
+    relay()
