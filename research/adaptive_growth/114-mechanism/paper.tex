@@ -1,0 +1,625 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,101,105}
+\definecolor{rust}{RGB}{169,65,24}
+\definecolor{ink}{RGB}{28,44,58}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={When a memory bit saves a weight}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 008 \hfill #1}\par\smallskip\hrule\medskip}
+\begin{document}
+\color{ink}
+\stamp{MECHANISM \quad / \quad 114}
+{\huge\bfseries When would a memory bit justify\\buying a fourth weight?\par}
+\medskip
+{\large Choosing what to remember about a rounded two-output fit\par}
+\medskip
+
+\textbf{Abstract.}
+A learner with three scalar slots serves two tasks in succession, then
+returns to the first. A fourth slot would let it retain both two-weight fits.
+What if it can save one extra bit from the first calibration? A flag for
+costly conversions can make expansion strictly valuable at fixed encoding.
+Yet the best binary encoder spends both messages on different ways to
+recycle a weight. The fourth slot has zero option value at that optimum.
+The bit itself earns between $0.0009467$ and $0.0009555$ per episode before
+fees. The joint decision sometimes favors the more damaging conversion
+on the first task because the message also governs information purchases
+and allocation on the second. We bound all measurable binary encoders under
+a specified Gaussian law, four-level rounding and fixed tariffs.
+
+\begin{center}
+\small\sffamily\setlength{\unitlength}{1pt}\input{figure.tex}
+\end{center}
+{\small\textbf{Figure 1.} Two ways to compress a rounded pair with unequal
+magnitudes. The optimal encoder writes zero above the teal line and one
+below it. The diagonal uses just the smaller loss on return. The plotted
+window shows where the rules disagree. Slopes and intercepts come from
+the second-task decisions in \texttt{menu.csv}.\par}
+
+\sub{A testable distinction.}
+At positive posterior means $(.700,.625)$ the stored values have magnitudes
+$(1,1/3)$. Lowering the larger entry costs $.02222$ on return and raising
+the smaller costs $.02778$. The best bit selects the latter option.
+At $(.700,.620)$ it selects the former. Both initial predictions are
+identical. The learner can implement this comparison at calibration
+without saving either residual.
+
+\newpage
+\stamp{CONTRACT}
+\head{1 \quad What the learner may keep}
+Before seeing either score, choose a class and an encoding contract.
+\textbf{Reuse} and \textbf{Late} each pay $.600$ for three slots, including
+idle ones. Late alone may buy one more for $C=.201$ on arrival two.
+With a bit contract, pay $t\ge0$ exactly once on every first two-slot
+fit, including a constant bit, without refund. Otherwise there is no bit.
+The price covers any extra work to encode, retain and consult it.
+Both classes pay $.002$ per task installation for fitting and control,
+$.001$ per new signed route, and $.001$ more to write a conversion.
+Thus releasing a slot by conversion costs $e=.002$ before return damage.
+Public decision tables can be designed offline for the known law.
+
+\sub{Information.}
+Each task independently reveals $p$ uniform on $.01,.02,\ldots,.99$.
+The gains are $(G,HG)$ with $G$ standard normal and $H$ an independent
+sign positive with probability $p$. Optionally pay $.020$ for a clue
+that reports $H$ correctly with probability $.72$, independently given
+$H$. Put $q=.28+.44p$. The updated prior $r$ for $H=+1$ is $p$
+on skipping, $.72p/q$ on a positive reply or $.28p/(1-q)$ otherwise.
+
+Before calibration, commit to a pair or a single with fixed relative sign
+$s\in\{-1,1\}$. Fit from one label pair at input $+1$, the gains plus
+independent unit normal errors. A pair rounds each posterior mean on the
+output axes. A single $(z,sz)$ rounds the scalar projection along $(1,s)$.
+Use nearest rounding to $-1,-1/3,1/3,1$ with saturation. Prefer smaller
+magnitude and then larger value. The bit cannot affect this fit or its
+first service.
+
+The precommitted encoder may use all first calibration information,
+including the score and any clue. Only the actual codes, routes and paid
+bit survive. There is no write indicator, retained random seed, auxiliary
+record or service feedback. Observe the second score, optionally buy its
+clue, then decide the second structure and any conversion or purchase
+before its calibration. Convert an old pair, if desired, to the best legal
+signed single determined by the stored state. An old single stays fixed.
+Allow a freed slot to sit idle.
+
+\sub{Service.}
+Serve task one, task two, then task one again with its original gains
+and surviving predictor. Each visit averages squared error over two
+outputs and 16 fresh fair signs shared by the outputs. Labels are gains
+times the sign plus independent standard normal noise. Sum all three
+losses and charges. Break action ties by skipping the clue, avoiding
+purchase, avoiding conversion, preferring an arriving pair and favoring
+the positive sign in that order. Retain ties between classes.
+
+\newpage
+\stamp{GEOMETRY}
+\head{2 \quad Two costs hidden by one rounded pair}
+Let $x,y$ be the absolute half-sum and half-difference of the calibration
+labels. Conditional on $H=+1$ they are independent folded normals with
+underlying variances $3/2,1/2$. The variances swap when $H=-1$. Set
+\[
+ A_x=r e^{2x^2/3},\quad B_y=(1-r)e^{2y^2/3},\quad
+ w=\frac{A_x}{A_x+B_y},\quad U=\tfrac23 xw,\quad V=\tfrac23 y(1-w).
+\]
+The density ratio gives posterior probability $w$ for $H=+1$. Conditional
+on each sign, the informative half-sum or half-difference estimates $G$
+with noise variance $1/2$. Its posterior multiplier is $2/3$ and residual
+variance $1/3$. Write $u,v$ for $U,V$ with the observed half-sum and
+half-difference signs restored. The posterior output mean is
+$M=(u+v,u-v)$. The two single projections are $u$ and $v$ in the norm
+$\|z\|^2=(z_1^2+z_2^2)/2$.
+
+\sub{Lemma 1.}
+Write $k=2/3$. On a mixed pair the posterior magnitudes before rounding,
+in decreasing order, satisfy $b=U+V>k$ and $f=|U-V|<k$. Up to signs
+and ordering the code is $(1,1/3)$. The only necessary single actions
+lower the large magnitude (D) or raise the small one (A), preserving
+signs. Their return damage before charges is
+\[
+ d=k(b-k),\qquad a=k(k-f).                                      \tag{1}
+\]
+Conditional on a code and bit use the averages of these expressions over
+the histories actually assigned to that state.
+
+\textbf{Proof.}
+The change from code $Y$ to $Z$ conditional on all calibration information
+is $\|Z-M\|^2-\|Y-M\|^2$. The conditional variance and service noise
+cancel. For each possible common magnitude, signs aligned with the code
+are best throughout the cell. Expanding the squares yields (1).
+A second conditioning on the stored state proves the averaging rule.
+Neither the new score nor its reply carries further information about
+the old gains. Equal magnitudes admit exact conversion with zero damage.
+Every change has nonnegative damage by nearest rounding. \hfill$\square$
+
+The two folded signs are independent fair coins given $x,y$. They determine
+the location and sign of the larger entry. Each orientation therefore has
+the same normalized law within a fixed relative sign. Positive relative
+sign means $U>V$, negative means $V>U$. Reflecting $r$ to $1-r$
+interchanges these groups. A first policy need not respect this reflection.
+
+\newpage
+\stamp{ALL BINARY ENCODERS}
+\head{3 \quad The later plan gives the bit its meaning}
+For each second score there are six plans. P or S skips the clue and
+takes a pair or single. PP, PS, SP and SS buy the clue, with the actions
+listed for positive then negative replies. A single takes the better
+sign after the reply. The released four-level risks verify that this is
+the more likely sign, with equality at $r=1/2$. Given a plan, let $R$
+be its mean visit loss, $I$ its clue indicator and $\beta$ its pair rate.
+Let $h(z)$ average, over the 99 scores, the minimum of
+\[
+ R+.020 I+.001(1-\beta)+z\beta.
+\]
+Here $z$ is the additional cost to fit a pair. The price is zero after a
+first single, $e$ after an equal pair and $e$ plus conditional damage
+after a mixed pair. In Late cap the price at $C$. An idle conversion
+cannot pay. Buying to install a single cannot help. A cheaper way to
+free a slot dominates the dearer one on every pair branch.
+
+\sub{Proposition 2.}
+In each mixed code an optimal bit compares two affine costs, each of the
+form $\alpha_i+\beta_i d$, $\alpha_i+\beta_i a$, or the constant
+$h(C)-h(e)$ for Late. Here $\alpha_i+\beta_i z$ is an exposed segment
+extended as a line for $h(e+z)-h(e)$ on $0\le z\le C-e$.
+For Reuse alone extend its menu beyond $C-e$ if needed.
+
+\textbf{Proof.}
+Fix a producing policy and any two received messages. For each message
+optimize the old replacement and all new decisions at its conditional
+mean damage. A supporting line active there represents an attainable
+schedule for all scores. If a purchase is cheaper, use the constant.
+Now hold those two plans fixed and assign every calibration history
+to the cheaper plan in expectation over the independent next task.
+This pointwise minimum can only improve the bill. Reoptimizing after
+reassignment can only improve it again. In particular if a prescribed
+replacement would be suboptimal under its new cell, the relaxation
+allowing it has the same optimum as the required best replacement.
+A tie between plans permits either label. Random assignment cannot reduce
+the pointwise minimum. Optimizing first choices with the lines fixed
+is linear in their mixing probabilities. These observations give a finite
+joint minimum and cover randomized encoders without hidden state. \hfill$\square$
+
+\texttt{menu.py} intersects the six midpoint lines per score. Rational
+interval checks at the ends and each crossing exclude all other lines
+by affinity. Reflected changes coincide exactly. The 80 exposed schedules
+give 160 conversion plans plus a purchase plan for Late. We solve Late
+and establish attainability in Reuse, so no extrapolation of the menu is
+used in the optimization.
+
+\newpage
+\stamp{RESULT}
+\head{4 \quad The bit pays for better recycling}
+\textbf{Theorem 3 (computer-assisted).}
+In the stated model, at every bit price $0\le t\le .0011$ the optimal
+contracted policies in both classes initially take a pair throughout.
+They buy the first clue at scores 19 through 81 percent inclusive.
+They never buy a slot. On a mixed code write zero if
+\[
+  \alpha_{36}-\alpha_{20}+\frac{6873}{13750}d
+       \ \le\ \frac{16807}{24750}a,                              \tag{2}
+\]
+and one otherwise. The intercept difference lies in
+$[.0091993950,.0091995361]$. On equal codes write zero. Exchanging
+message names has no effect. The gross saving from the optimal bit,
+also the break-even price in each class, lies in
+$[.0009467,.0009555]$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+First state & Plan & Second choices through score 50 & Pair rate\\
+\midrule
+Equal magnitudes &0&1--50 P&1\\
+Mixed, no bit &42&1--14 S,\ 15--37 PS,\ 38--50 P&.43578\\
+Mixed, zero &36&1--13 S,\ 14--32 PS,\ 33--50 P&.49985\\
+Mixed, one &20&1--10 S,\ 11--19 PS,\ 20--50 P&.67907\\
+\bottomrule
+\end{tabular}
+\end{center}
+Reflect the second score above 50 and reverse reply order. A new pair
+triggers conversion. On zero use D, on one use A. Keep the old fit
+when taking S. For equal magnitudes use the original values as a single.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Contract, either class & Bill before bit fees & Conversion rate\\
+\midrule
+No bit & $[5.110659,5.110684]$ & $[.95470,.95504]$\\
+Optimal bit & $[5.109715,5.109725]$ & $[.96499,.96510]$\\
+Local flag, same first decisions & $[5.109723,5.109733]$ & $[.96448,.96461]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Implementation.}
+\texttt{policy.py} uses $.00919946555$ in (2), within $7.1\,10^{-8}$
+of the exact contrast. A wrong branch can lose at most that much on a
+mixed code since the affine costs must be that close. The cell checks
+cover this entire contrast interval. Multiplying by mixed mass below
+$.081$ bounds the extra expected cost by $5.8\,10^{-9}$.
+
+The next three sections prove the optimization and the computational
+bounds. Section 8 gives the price test and a flag that
+induces purchases.
+
+\newpage
+\stamp{JOINT OPTIMIZATION}
+\head{5 \quad A lower bound that keeps the first decision honest}
+For each relative sign $g$ choose an unordered pair $K$ of plans,
+allowing duplication. Let $L_{gK}(r)$ integrate their minimum excess
+over $h(e)$ on that mixed sign, zero elsewhere. Using the same $K$
+on the four orientations within a sign loses nothing. Given the first
+policy, each orientation has one quarter of the same objective and can
+use the same minimizer. Allow different choices for the two signs.
+
+For first score $i$ and plan $j$, let $W_{ijr}$ be the mass of branches
+that fit a pair with updated prior $r$. Let $\pi=\sum_r W_{ijr}$. Write
+$R_1$ for the expected first loss including any single branches. The
+cost before mixed corrections and common charges is
+\[
+ B_{ij}=2R_1+.020 I+.001(1-\pi)+(e+t)\pi .
+\]
+Indeed $h(e)-h(0)=e$ since all new scores take P at both prices.
+Add $.604+h(0)$ once per episode. The remaining two corrections are
+$\sum_r W_{ijr}L_{gK}(r)$, one per sign. The negative-sign group uses
+the positive integral at $1-r$.
+
+\sub{Relaxation with a canceling transfer.}
+For an arbitrary array $v_r$ set
+$T_{ij}=\sum_r W_{ijr}(v_{1-r}-v_r)/2$. Minimize independently by
+sign the following bill averaged over first scores,
+\[
+ \min_K\frac1{99}\sum_i\min_j
+ \left\{B_{ij}/2 \ \pm T_{ij}+\sum_r W_{ijr}L_{gK}(r)\right\}.       \tag{3}
+\]
+Use plus for the positive group and minus for the negative. With any
+shared first decision the transfers cancel. Separate minima therefore
+lower-bound the joint minimum. By reflection their optimal values agree.
+If the same first policy attains both lower bounds, the relaxation is
+exact. This is a bound on asymmetric policies as well.
+
+\texttt{search.py} takes $v$ to be the midpoint estimates for D36 and
+A20 used together. It tests all $\binom{162}{2}=13041$ menus per sign.
+Subtract $t/2$ in (3), so the coefficient of price is $(\pi-1)/2\le0$.
+The displayed first policy has $\pi=1$. At $.0011$ even the best lower
+bound among menus with purchase exceeds the reference upper bill by
+over $.000150$ per sign. Every menu using only one type of conversion
+misses by over $.000133$. For the 376 remaining menus the same first
+plan wins at each score by over $.00008$ against other plans using that
+menu. Both inequalities persist down to zero price. Thus the first
+decisions agree, (3) is tight and none of the survivors needs purchase.
+
+\newpage
+\stamp{ENCLOSING THE LOSS}
+\head{6 \quad Discretizing the search without restricting the bit}
+All integrations use the folded density
+$4e^{-x^2-y^2}(A_x+B_y)/(\pi\sqrt3)$.
+We require rectangle integrals of $1,U,V$ and
+$Q=\E[G^2\mid x,y]=1/3+4(wx^2+(1-w)y^2)/9$.
+The posterior denominators cancel. Integrate the two product densities
+separately. The folded normal with underlying variance $d_0/2$ has
+cumulative moments through order two at $z$ given by
+\[
+ P=\operatorname{erf}(z/\sqrt{d_0}),\quad W(0)-W(z),\quad
+ d_0 P/2-zW(z),\qquad W(z)=\sqrt{d_0/\pi}\,e^{-z^2/d_0}.
+\]
+Use $d_0=1,3$. The six pinned inputs include the risk intervals and
+the checked moment generator from study 90.
+
+\sub{Global screen.}
+Work on $[0,8]^2$ with $U>V$. Split squares in four until classified
+and the corner ranges of both damages are at most $1/128$, or until
+side $8/32768$. Here $U$ increases in $x$ and decreases in $y$,
+and conversely for $V$. The upper calculation groups outer squares by
+binned mean damages and commits to one plan throughout each bin, using
+the true integrated damages on interior squares. At uncertain edges
+use full mass with nonnegative upper damages. This gives an upper
+bound because a fixed plan dominates the pointwise minimum from above.
+
+For a lower bound drop partial squares and enclose each interior
+damage rectangle by lattice endpoints spaced in units of $1/128$.
+For fixed plans $f(d,a)$ is a concave minimum of two affine functions.
+Spreading a point to corners with its mean preserved can only reduce
+expected cost. On two different actions $f$ is supermodular since the
+increment from increasing $d$ is larger when the competing cost at $a$
+is higher. For two actions on one coordinate, or a constant alternative,
+the cross difference is zero. Thus the least favorable joint allocation
+puts the smallest possible mass at the high-high corner. For total mass
+$p$ and high marginal masses $h_1,h_2$ computed from the two moments,
+that mass is $\max(0,h_1+h_2-p)$. This proves the lower bound using
+only integrated moments. Clipping corner coordinates above $.5$ further
+decreases cost by monotonicity. Squares entirely above the clipping
+point in one coordinate simply have that coordinate set to $.5$.
+These two finite sums, with the lower and upper intercepts respectively,
+feed (3). \texttt{boxes.cpp} visits at most 2,690,221 contributing
+squares per prior. The lattice constrains integration alone.
+
+\newpage
+\stamp{TWO CLOSE CONTINUATIONS}
+\head{7 \quad Why direct comparison matters}
+\sub{Conditional consistency.}
+Pool the priors induced by the winning first plan, weighting every reply
+branch by its probability divided by 99. In the positive group the three
+tests are $U+V>k$, $U>V$, $U-V<k$. D$i$ beats A$j$ precisely when
+\[
+ U+cV\le z,\qquad c=\frac{\beta_i-\beta_j}{\beta_i+\beta_j},\qquad
+ z=k+\frac{\alpha_j-\alpha_i}{k(\beta_i+\beta_j)} .
+\]
+For any such cut put $L=3z/2$. Testing $U+cV>z$ amounts to comparing
+$A_x(x-L)$ with $B_y(L-cy)$. The left side increases in $x$ because
+the derivative after removing $A_x$ is at least $1-L^2/3>0$ for all
+tested $L$. Bound the right product over a whole $y$ strip, bracket
+both $x$ cuts on the grid and intersect. Integrate inner rectangles and
+use corner bounds on uncertain parts. This encloses both message masses,
+their conditional damages and the absolute risks.
+
+Both messages have positive mass. Each line must minimize the second bill
+at its own conditional damage, or a better second decision is possible.
+At 2048, 8192, 32768 and 65536 strips per axis \texttt{pool.cpp} and
+\texttt{pool.py} retain 159, 23, 10 and 7 menus in succession. At (36,20)
+the conditional D and A damages lie in $[.065407,.065666]$ and
+$[.039826,.040130]$. Both are strictly inside the corresponding intervals
+of optimality. Each replacement is better than reversing its direction.
+
+\sub{Comparing close menus.}
+Subtract the reference A20 cost pointwise. Write $v$ for D36 minus A20,
+$D'$ for D$i$ minus D36 and $A'$ for A$j$ minus A20. The gap is
+\[
+ \min(v+D',A')-\min(v,0).                                        \tag{4}
+\]
+Cancel identical second choices before enclosing each intercept.
+Use lower forms $d',a'$ for $D',A'$ and bounds $l,h$ for $v$. Where
+$h<0$ and $h+d'<a'$, the gap is at least $d'$. Where $l>0$ and
+$l+d'>a'$, it is at least $a'$. Opposite stable choices similarly give
+$a'-h$ or $l+d'$. Otherwise a valid floor is
+$a'+(-h)_+-(-l-d'+a')_+$. In every case $\min(d',a')$ is also a
+floor by monotonicity. The next page details integration of these bounds.
+
+\newpage
+\stamp{BOUNDARY AUDIT}
+\head{7.1 \quad How the smallest gap is resolved}
+\texttt{gap.cpp} integrates the affine floors exactly by rectangle
+moments where the cell and choices are fixed. Subdivide other squares
+down to side $s=8/n$. For any affine form $F=a+bU+cV$ multiply by
+$A_x+B_y$ and divide by $M=A_X+B_Y$ at the top right corner $(X,Y)$.
+The numerator separates into $A_x(a+kbx)+B_y(a+kcy)$. Chord
+interpolation on each axis gives a plane. The maximum interpolation
+error after division by $M$ is at most
+\[
+ \frac{s^2}{8M}\{ A_X J(X,b)+B_Y J(Y,c)\},\qquad
+ J(x,b)=(4/3+16x^2/9)(|a|+k|b|x)+8xk|b|/3 .
+\]
+Indeed two derivatives give these upper bounds, and a function with
+second derivative bounded by $J_0$ differs from its chord by at most
+$J_0$ times half the product of distances to the endpoints.
+
+Under uniform area the plane has law $l_0+mS+n_0T$ for independent
+unit uniforms and nonnegative increments. Integrating a clipped line
+twice gives
+$\Delta_m\Delta_{n_0}(l_0)_+^3/(6mn_0)$ for the positive-part mean,
+where $\Delta_b f(x)=f(x+b)-f(x)$. Differentiating in $l_0$ gives
+the positive area. The code uses the equivalent triangle and trapezoid
+cases, including constant limits. Shift the plane down and up by its
+error for area tests. Intersect three mixed tests by the union lower
+bound and the smallest marginal upper bound. Multiply by the signed
+pointwise floor using lower mass for a positive floor, upper otherwise.
+
+For full squares with uncertain actions, integrate the two hinges in
+(4) using their plane means plus or minus the error, truncating below
+at zero. The narrow product density varies by a factor at most
+$R=1/(1-2s(X+Y))$ by $e^{-z}\ge1-z$. The denominator varies by at
+most $Q_0=M/(A_{X-s}+B_{Y-s})$. Thus relative to full probability
+mass, area fractions can be bounded with factors $(RQ_0)^{\pm1}$.
+For nonnegative normalized plane integrands the denominator cancels,
+giving factors $1/R$ and $RQ_0$ for lower and upper means.
+
+Five gaps separate at $n=8192$. The lower estimate for (35,21) is
+$-3.33\,10^{-9}$ rounded down, still inconclusive. At $n=32768$ it
+exceeds $1.642\,10^{-9}$ per sign before a $10^{-9}$ allowance.
+Thus all six competitors lose. This ranking is less robust numerically
+than the purchase exclusion in Section 5, which uses none of these gaps.
+
+\newpage
+\stamp{PAYMENT AND COUNTEREXAMPLE}
+\head{8 \quad What has positive value?}
+The optimal Late solution uses only Reuse actions. Restricting both
+classes to its encoder still gives the same bill. Reuse cannot beat the
+Late minimum because Late includes all its policies. Section 5 holds up
+to $.0011$. We now show that the bit stops paying inside this range.
+
+Let $P_b$ be the unconditional mass of mixed first pairs assigned bit $b$
+across both signs. Write $D_b,A_b$ for their integrated damages in (1).
+Use $i_0=36,i_1=20$ and $T_0=D_0,T_1=A_1$. The no-bit calculation
+of study 90 uses only D with line 42 in the mixed cell. The first plan
+is identical. Subtract on the same histories to get
+\[
+ \sum_{b=0}^1\big[(\alpha_{42}-\alpha_{i_b})P_b+
+                   \beta_{42}D_b-\beta_{i_b}T_b\big].
+\]
+\texttt{bill.py} recovers the earlier bill endpoints to 12 decimals
+and encloses this difference as in Theorem 3. Every initial fit takes
+two slots, so the expected fee is exactly $t$ throughout this interval.
+At equality with gross saving either contract ties, with no bit preferred.
+Beyond $.0011$ the optimum over bit contracts cannot fall because each
+feasible policy has nonnegative payment frequency. This proves the full
+price test, including the possibility of saving fees by choosing singles.
+
+\sub{A flag that makes buying pay.}
+Keep the same first policy. Write one only on mixed codes where both
+$d$ and $a$ exceed $.200$. This has positive mass. For example, $r=1/2$
+occurs on a positive clue at score $.28$, which buys the clue.
+At $x=y=2$ both $U,V$ equal $2/3$. Slight perturbations give either
+mixed sign while keeping both damages above $.200$.
+Conditional on the flag every conversion then costs more than $.202$
+with the edit. At $.201$ the second pair rate is $347/3750>0$ with a
+strictly active schedule. Hence $h$ increases strictly immediately to the
+right, and by monotonicity every such flagged Reuse continuation costs
+more than Late. All other states can only favor Late weakly. This is a
+strict comparison at fixed first decisions and encoder.
+
+A controller tested with just this flag would see evidence for buying.
+The global comparison shows why that would be misleading. Spending
+one message to isolate expensive conversions sacrifices a second kind
+of useful conversion. The fixed three-slot learner can instead use both
+messages to adapt to the next score.
+
+\newpage
+\stamp{CHECKS AND SCOPE}
+\head{9 \quad Interpreting the signal}
+A flag that simply selects the lower damage switches at $b+f=4/3$.
+Under the same first decisions its two optimal second lines are 32
+and 28. The global policy uses lines 36 and 20. Their different pair
+frequencies tilt the boundary in Figure 1. Conditional on choosing a
+single for task two the old pair stays untouched. Multiplying return
+damage by the probability of actually converting explains the tilt.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Encoder & Bit & Mass & Keep & D & A\\
+\midrule
+Equation (2), rounded &0&.025910&1.632197&1.697733&1.834563\\
+ &1&.014081&1.604848&1.711090&1.644825\\
+Return alone &0&.026272&1.620016&1.678005&1.813923\\
+ &1&.013719&1.627452&1.749222&1.679344\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 1.} Independent numerical reconstruction per relative
+sign. Mass sums over four orientations. The three absolute conditional
+return MSEs exclude charges. \texttt{reconstruct.py} splits the integration
+at cell and bit intersections, bisects each posterior boundary, then
+integrates prediction error under both latent signs with product
+Gauss--Legendre rules of orders 12 and 20. Both agree at the displayed
+precision. This is a numerical check of the bounds.\par}
+
+\sub{Related decision problems.}
+\href{https://krvarshney.github.io/pubs/VarshneyV_icassp2008.pdf\#page=2}{K.\ R.\ and L.\ R.\ Varshney,
+\emph{Minimum Mean Bayes Risk Error Quantization of Prior Probabilities}}
+(2008, Sections 3.1--3.2) derive boundaries by intersecting conditional
+risk lines for binary detection. \href{https://arxiv.org/pdf/1911.00216\#page=2}{Hanna et al.,
+\emph{On Distributed Quantization for Classification}} (pp.\ 2--3)
+place distributed quantization before a trained classifier.
+\href{https://arxiv.org/pdf/2609.20882\#page=4}{Armstrong,
+\emph{Task-Oriented Quantization for Quadratic Scheduling}} (Proposition 5,
+pp.\ 4--5) obtains affine assignment boundaries and projected centroid
+actions for a scheduling simplex. The pointwise assignment principle
+is shared. Here the actions are whole contingent plans, first allocation
+changes the population inside the fixed rounded code, and the bit cannot
+alter initial predictions. The global comparison in (3) addresses this
+coupling. Alternating encoding and decision updates alone would leave
+multiple consistent plans.
+
+This known-law result concerns two tasks, certain return, fixed axes,
+a single calibration pair per task and four mandatory levels. A bit
+priced only when informative, learned coding with finite data or actual
+hardware costs would require a new comparison.
+
+\newpage
+\stamp{NUMERICAL APPENDIX}
+\head{A \quad Error budget and failed checks}
+The bounds use the released four-level risk intervals, rational menu
+arithmetic and binary64 integration with contraction disabled in C++.
+They are computer-assisted inequalities under ordinary round-to-nearest
+arithmetic. No simulated outcomes enter the proof.
+
+\sub{Truncation and comparisons.}
+The folded broad tail beyond eight has mass below $6.7\,10^{-11}$,
+first moment below $5.4\,10^{-10}$ and second moment below
+$4.4\,10^{-9}$ by the Gaussian tail bound and Section 6. The narrow
+tail mass is below $1.2\,10^{-29}$. On mixed codes $0\le a\le4/9$,
+$d\le4(x+y)/9$. The negative part of (4) is bounded by the larger
+of the negative parts of $d',a'$, whose intercepts and slopes in
+damage units have absolute value below $.04$. Thus lost negative gap
+in the tail is below $2\,10^{-11}$. The moment tables use Arb at
+144 bits with conversion checked to relative $2\,10^{-16}$ plus
+$10^{-31}$. The cut and corner guards of at least $2\,10^{-13}$ cover
+the input and arithmetic errors in positive ratios and in the offsets
+of the separated tests (under 40 operations with coordinates at most
+eight). For a plane normalized by $M$, endpoint rounding and cancellation
+are covered by an added $10^{-12}$ vertical allowance. Area probabilities
+use the shifted planes and a further $10^{-9}$ fraction guard.
+
+\sub{Accumulation.}
+A cumulative edge has absolute error below $4\,10^{-16}$. Including
+subtraction, use $1.2\,10^{-15}$ per difference. For disjoint rectangles
+on an $n$ grid, each coordinate interval sum weighted by the other
+coordinate's mass accumulates at most $n$ such errors. To see this,
+slice along the other axis and count disjoint intervals on each slice.
+The same bound holds with a first moment weight since its total is
+below one. Thus each integrated mass or first moment costs less than
+$9\,10^{-11}$ in endpoint errors at $32768$ including products.
+In (4) the accumulated absolute coefficients on mass and either first
+moment in any exact affine part are below one each. Hinge and area
+terms use mass times bounded factors. On terminal squares crossing
+the bit cut, the hinge arguments there have magnitude below $.2$
+by the corner ranges at $n\ge8192$ and the line differences. The
+combined weighted error is below $6\,10^{-10}$. Sequential addition
+over fewer than 400,000 contributing tiles has relative factor below
+$4.5\,10^{-11}$ on the sum of absolute contributions, below two.
+We debit $10^{-9}$ for each final difference including the tail.
+
+\newpage
+\stamp{REPRODUCTION}
+\head{B \quad Which checks carry the conclusion?}
+For the coarser screen, any corner cost is below one. Computing a
+high marginal multiplies moment errors by at most 128 before clipping.
+The four corner masses use two such marginals and the joint high
+mass. At fixed total, moving a marginal by $\eta$ changes the expected
+cost by at most $|\eta|$ since the corner cost range is below one
+and the opposite pairing moves that much mass. A change in total
+also perturbs the joint high mass by at most the same amount.
+Using Section A's three moment errors, each damage error is below
+$2\,10^{-10}$ and the summed high-mass errors are below $8\,10^{-8}$.
+The fewer than three million additions per prior contribute under
+$10^{-9}$ on nonnegative masses summing to at most one.
+The final dot products have fewer than 13,000 terms each. The screen
+uses $2\,10^{-7}$ per prior in either direction, including the tail.
+Transfers can be arbitrary and use the same computed entries with
+opposite signs. For the conditional check at $n\le65536$ use $4\,10^{-8}$
+per pooled endpoint including tails, second moments, three disjoint
+bands per group and corner corrections. In \texttt{bill.py} printed
+intervals include an additional $10^{-11}$ per endpoint.
+
+\sub{Checks in order.}
+Run \texttt{bash replay.sh} with an empty output directory. The program
+reconstructs the menus, global screen, conditional check, paired gaps,
+bills, policy tests, independent integration and figure, then rebuilds
+this paper. The key question about a fourth slot is settled by
+\texttt{screen.json}. The close ranking in \texttt{gaps.txt} determines
+which conversion plans to use. The gross price in \texttt{bills.json}
+uses shared histories and retains the entire interval.
+
+\sub{Negative and inconclusive checks.}
+Preliminary integration split on old code edges alone. At 10 versus
+18 nodes the leading pair changed between (36,20) and (35,21).
+The bit boundary must be resolved as well. The final independent
+integration splits there. A conservative first version of the gap
+bound credited no positive contribution from partial squares. Even
+at $n=65536$ the lower estimate for (35,21) was negative.
+The area bound in Section 7.1 resolved this without changing the
+experiment. A direct public arithmetic replication of (1) agreed with
+the signed actions and tie. Separate exact enumeration checked all
+eight signed singles at 720 rational means.
+
+\sub{Released inputs.}
+The \href{https://github.com/wenhaoquestion/information-driven-neural-growth/issues/114}{assignment}
+and the accompanying \texttt{PROTOCOL.md} identify the fixed-output
+contract of study 102 and the derivations and risks of study 90.
+The latter's Sections 3--7 establish the no-bit comparison used here.
+All earlier results are preserved.
+\end{document}
