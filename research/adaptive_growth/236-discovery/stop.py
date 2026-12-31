@@ -44,6 +44,12 @@ def services():
     assert upper == 7*h/10+3*((a+3*b)/4+fixed)/10
     lo, edit, plain = (list(map(Q, layout[k])) for k in ('keep', 'change', 'plain'))
     assert lo[:3] == plain[:3] and edit[6] == C == 6+lo[0]
+    # The second best layout must also pay for the edit.
+    from layouts import A, B, DEN, WIRES, forward, gains
+    gain = gains()
+    matches = [g for g in WIRES if g != A and min(r[6] for r in forward(g, gain))
+               +2*DEN*sum(x != y for x, y in zip(A, g)) <= C*DEN]
+    assert matches == [B]
     minimum = lo[:4]+[t0, lower, H0]
     maximum = plain[:4]+[t, upper, h]
     assert all(l <= r < e for l, r, e in zip(minimum[:-1], maximum[:-1], edit[:-1]))
