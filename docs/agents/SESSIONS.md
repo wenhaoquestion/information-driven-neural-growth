@@ -19,7 +19,7 @@ Open the Codex Command Center on the same host and account with `codex agents`. 
 | formal | Look for a gap in a proof, formalize a tractable claim or independently replicate it | A buildable proof with assumptions and axioms, or a precise replication report |
 | synthetic | Stress the most fragile premise with a controlled shift | Frozen design, threshold or failure case and a runnable check |
 
-**December 30, 2026 Pacific.** The owner resumed continuous offline work with round 002. Check the [owner decision](../../research/growth_coordination_20261120/STATUS.md#offline-round-002) and [restart checklist](OFFLINE_LOOP.md#before-any-restart) against the latest handoff and live stops. The local supervisor can interrupt a turn. Reconcile interrupted work before reusing the conversation. Keep trial operations, field work, held data and the unfinished assessment paused.
+**December 31, 2026 Pacific.** Finish offline round 021 only, then pause pending explicit owner resumption. This supersedes the December 30 continuous authorization. No new round or follow-up tickets. Check the [owner decision](../../research/growth_coordination_20261120/STATUS.md#offline-round-021-closeout) and [restart checklist](OFFLINE_LOOP.md#before-any-restart) against the latest handoff and live stops. The local supervisor can interrupt a turn. Reconcile interrupted work before reusing the conversation. Keep trial operations, field work, held data and the unfinished assessment paused.
 
 On the original host, after [configuring scratch](STORAGE.md), inspect the private handoffs. Keep IDs and absolute paths local.
 
