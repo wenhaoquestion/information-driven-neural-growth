@@ -40,6 +40,17 @@ At three bits per scalar the direct table costs are 14,256 bits for Score, 28,51
 - [Independent enumeration](verify.txt) exposed a column-order mismatch in the first panel check and a conservative [earlier bound](https://github.com/wenhaoquestion/information-driven-neural-growth/blob/ff310211e31d48eea6ed9fc3818f95436916e3c8/research/adaptive_growth/209-mechanism/results.json) that discounted the missing-core charge. With aligned columns and the full charge, 6,553,600 quadrant allocations reproduce the analytic bounds. The audit prices the same programs at four rates. A separate public check and local enumeration agree on 102 negative Pair representatives and 85,536 decoder inputs.
 - [Risk checks](risk.txt) compare all old moments on four branches and use independent midpoint quadrature at twelve new fits. These diagnostics do not certify every floating operation. This is a calculation under a specified law with no field data or hardware measurements.
 
+### Arithmetic correction · December 31, 2026
+
+[Independent review](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/214#pullrequestreview-6575504609) found that halving an integer zero rounded the asymmetric floor to floating point before subtraction at scores 93–99 on both grids. At 94 this put the floor below Gate despite zero displacement. [The corrected calculation](bounds209.py) keeps zero rational and checks that twice the difference from Gate equals the displacement in every branch.
+
+Only the Gate minus Signs upper bound and Signs minus Flag lower bound changed on each grid. Their refined values are 2.0134177126980135 and 0.5555212627462394 millionths, respectively. The rounded panel, intervals and decisions are unchanged.
+
+| Results | SHA-256 |
+|---|---|
+| [Before correction](https://github.com/wenhaoquestion/information-driven-neural-growth/blob/b3a331403bbe9e850912aa349eb9bf20256bef52/research/adaptive_growth/209-mechanism/results.json) | `f5f2da3f05156491d674ea471fa88fe5470ce4c502af00c6b06117fc67b6df36` |
+| [Corrected](results.json) | `f8b319c0bc51db9a1ea4be89d635895bace42dd73802805e60f64680effd5e67` |
+
 ## Reproduce
 
 Use Python 3.12.3, NumPy 2.6.0 and python-flint 0.9.0 with assertions enabled. From this directory, check the 42 pinned public inputs and recompute the comparisons.

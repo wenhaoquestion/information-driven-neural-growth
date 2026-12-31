@@ -41,16 +41,19 @@ def costs(z, pay):
     # Charge it in full. For a complete core, one displaced side suffices.
     def displacement(x, j):
         if j >= 2:
-            return 0
+            return F(0)
         runner = max(x[1-j], x[2])
         return min((x[j]-runner)/4, x[j]-x[3])
     margins = [displacement(x, j) for x, j in zip(sign, winners)]
     delta = min(margins)
     gate = z-sum(map(max, sign))
+    # Halving even a zero displacement must keep the Gate floor exact.
+    asymmetric = gate+delta/2
+    assert isinstance(asymmetric, F) and 2*(asymmetric-gate) == delta
     any_pair = min(sum(pay[4]), sum(max(col) for col in zip(*pay[:4])))
     return dict(Score=z-max(joint), Gate=gate, Signs=gate,
                 Flag=z-sum(map(max, flag)), Pair=z-any_pair,
-                asymmetric=gate+delta/2,
+                asymmetric=asymmetric,
                 distinct=gate+(delta if winners[0] == winners[1] else 0))
 
 
