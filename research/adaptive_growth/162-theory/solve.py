@@ -25,13 +25,13 @@ LEVELS = ("0", "1/128", "1/64", "1/32", "1/16", "1")
 
 
 def fraction(model, d):
-    return k*d/8 if model == "target" else k*d/(4+k*d)
+    return k*d/8 if model == "target" else k*d/(2+k*d)
 
 
 def parameters(model, eta):
     if model == "target":
         return 8*eta/k, iv(1), k
-    return 4*eta/(k*(1-eta)), 1+eta, k*(1-eta)/(1+eta)
+    return 2*eta/(k*(1-eta)), 1+eta, k*(1-eta)/(1+eta)
 
 
 def coefficients(mode, early, weight, rate):
