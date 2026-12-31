@@ -1,0 +1,19 @@
+# Price the realized address change
+
+[Issue #245](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/245) · mechanism · offline round 019. Freeze before computing the new toll results. Use the [Gaussian law and timing](../233-mechanism/PROTOCOL.md), [six-change bounds](../233-mechanism/README.md), [round decision](../242-scheduler/README.md), their [released inputs](inputs.sha256) at bcc4e16e1c445e8dba3f2a72962a099886a65055, public primary literature and new offline mathematics and deterministic numerical checks. No field or assessment data, empirical sampling, forecasts or outcome panel.
+
+## Commitment
+
+Nature fixes a hidden copy rate r in [1/2,1]. Commit one program for the interval. The public score i/100 is uniform over i=1 through 99. The positive first sign probability is i/100. The second sign copies with probability r and otherwise redraws independently at i/100. Keep the original independent normal amplitudes and label errors, two output gains, optional .72 sign report before each two-label calibration at +1 and the 16 fair common inputs per visit. Mean squared error counts for both outputs on visits 1, 2, 1 at the original gains. No feedback.
+
+Only score and the ordered old predictions persist. Both old slots cost loss twice and both use levels ±.2, ±.6, ±1. The new encoder sees score, old pair and permitted new evidence. One additional level and two bits address 24 ordered predictions per table. The decoder sees the score and one address bit. Pay .600 reserved, .002 per installation including fitting, .020 per clue and .001 to decode.
+
+The common selector chooses any Boolean function of the old pair. The paid selector commits two functions, outside and inside scores 60 through 69 inclusive, with one physical alignment differing on at most six ordered codes. It sees only that indicator and the old pair. No per-score or per-code relabeling. Charge one millionth per episode plus t once if and only if the score is inside and the observed pair is in the disagreement set. The common selector pays neither. Keep search, logic and storage separate.
+
+## Decision
+
+Average before taking the worst r. Optimize all legal fits, asymmetric maps, both clue decisions and randomization. Test t equal to one millionth. Bracket the largest tolerable toll using strict improvement over the optimized common selector. Equality ties. A positive lower bound on the optimized net saving suffices. An upper bound at or below zero precludes a strict win. Report unresolved intervals. Include zero edits, zero toll against the published six-entry endpoints, and charging t every band visit or every episode.
+
+Use the half-copy comparison with a zero-edit fallback. Try a construction preserving the outside of an optimal common map or its reflection, pricing individual changed entries by their realized probabilities under the released symmetric fit. For a converse, compare to the outside extension and the product sign. Price changed entries inside the old assignment lower bound itself, allowing arbitrary refitting. Try a second anchor at 128 millionths per firing and interpolation. Keep both clue choices, the published arithmetic and tail allowances, and verify on ordered codes independently. Include a separate example refitting the first assignment with the toll and fixed continuation lines. Report firing frequencies and distinguish these examples from class bounds. Try tolls 0, 1, 2, 8, 32, 64 and 128 in millionths. Preserve failures and label any subsequent refinements.
+
+Inherit prior action ties including skipping tied clues, ordinary rounding, lexicographic and earliest message conventions. Prefer no change at zero incremental savings, then earlier entries within identical options. Commit the mask once for all ten scores. No sampling seeds enter this calculation.
