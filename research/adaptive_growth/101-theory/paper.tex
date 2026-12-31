@@ -1,0 +1,414 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=0.88in,bottom=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{teal}{HTML}{00665A}
+\definecolor{rust}{HTML}{AF4216}
+\definecolor{ink}{HTML}{253949}
+\definecolor{grid}{HTML}{D4DFE5}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={What is a linked record worth?}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{teal} ADAPTIVE GROWTH \quad / \quad THEORY \quad / \quad 30 DECEMBER 2026}
+
+{\sffamily\LARGE\bfseries What is a linked record worth?}
+
+\textbf{Abstract.}
+A learner can pay to read a second input. Its current probes reveal
+which input matters in calibration but say nothing about whether the
+source will persist. We price two observations from an earlier device.
+Linking calibration to service lowers the minimax cost of hidden
+persistence by $0.07256822$ service units. Two unrelated observations
+with the same marginal laws are worth zero. The linked record changes
+which input set to buy, even allowing arbitrary refitting. One
+least favorable distribution prices all three experiments. To verify it
+we control a quadratic risk across the full parameter set. Every optimal
+linked rule loses to the optimal unaided rule at the fair mix with
+retention one half.
+
+\section{Which evidence should change an input set?}
+
+Suppose two probes point to $X$. Installing $Z$ may still pay if the
+device will change sources. An earlier device shows whether its own
+calibration and service evidence agreed. Can this help when its
+source draw is independent of the current one? We extend the game of
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/94}{study 94}.
+
+\textbf{Environment.} Nature fixes $p\in\{5/8,7/8\}$, $q\in[0,1]$
+with $|q-p|\le1/4$, and retention $\rho\in[0,1]$ before any private
+coins. All are hidden. Source $+1$ copies $X$, source $-1$ copies
+$Z$. Each triple consists of fresh independent fair signs
+$X,Z$ and a response $Y$ made by flipping the selected sign independently with probability
+$1/8$. A target device draws calibration source $C$ with
+$\pr(C=1)=q$. Its service source $S$ retains $C$ with probability
+$\rho$ and otherwise redraws once from the same distribution. Devices
+are independent given the parameters.
+
+\textbf{Before data.} Choose no history, one linked calibration and
+service pair from another target device, or two unrelated triples
+from independent target draws. Either pair costs the same flat fee
+$f\ge0$. Also choose counts $(s,t,k)$ of fresh shifted audits,
+fresh target audits and probes of the current device, with
+$s+4t+4k\le8$ in separate recruitment units. Counts are nonnegative
+integers. Shifted audits draw source $+1$ with probability $p$.
+The $k$ probes share $C$. Joint lotteries over offer and counts are
+allowed. Only triples and their roles are observed.
+
+\textbf{After data.} Fit freely and select one input before fresh signs
+or pay $1/2$ to install access to both. The first read is free.
+Charge $1/32$ per second read, either mandatory after installation
+or optional upon seeing the first sign. Pay squared error on 64
+requests with the same $S$ and no outcome feedback. Computation
+and storage are free. Randomization is unrestricted.
+
+\textbf{Objective.} An oracle knowing $S$ predicts $3/4$ times its
+input, paying $28=64(1-9/16)$. Write $R_\pi$ for expected service
+cost above 28 before the history fee. Let $V(\rho)$ be the smallest
+worst $R$ over $p,q$ with known $\rho$, late purchase and no history.
+For each offer $j$ our target is
+\[
+ C_j=\inf_{\pi\ \mathrm{using}\ j}\ \sup_{\rho,p,q}
+        \{R_\pi(p,q,\rho)-V(\rho)\}.
+\]
+The fee ceiling is $C_{\rm none}-C_j$. The same benchmark applies
+throughout.
+
+\textbf{Decision in brief.} In each offer the optimal rule spends eight
+units on two probes. With two like probe votes in the linked offer, opposite historical
+votes favor installing both inputs. Like historical votes favor
+staying with one. If either historical vote vanishes, the optimal
+rule declines with probability about $0.994$. These decisions use
+no source labels, retention flags or estimates supplied by nature.
+
+\newpage
+\section{The current decision}
+
+Given data and a conditional mean $v$ of $S$, conditional expectation
+minimizes squared loss. The fitted single predictors are
+$3(1+v)X/8$ and $3(1-v)Z/8$. Choose the larger coefficient,
+breaking a tie fairly. With two signs use their sum. On 64 requests
+the expected savings against predicting zero are
+\[
+ K(v)=9(1+|v|)^2,\qquad B(v)=18(1+v^2)-5/2,
+ \qquad d(y)=5/2-9(1-y)^2 .
+\]
+Here $K-B=d(|v|)$, and $5/2=1/2+64/32$. Seeing a first sign
+reveals nothing about $S$. The conditional reduction from adding
+the second predictor is its squared coefficient regardless of the
+first sign. So optional use after installation gives
+$\max(B,K-1/2)$, leaving the late optimum $\max(B,K)$ unchanged.
+Past service signs cannot update $v$. Decline or skip at ties
+except for the specified minimax mixtures.
+
+\textbf{Raw evidence.} On $X\ne Z$, vote $+1$ if $Y=X$ and $-1$
+otherwise. On agreement vote zero. Given source $+1$, probabilities
+in order $(+, -, 0)$ are $(7,1,8)/16$. Swap the first two for $-1$.
+At the feasible fair mix $(p,q)=(5/8,1/2)$, every fresh audit is
+independent of the current device. If $b$ is the sum of probe votes,
+the raw likelihood ratio for $C$ is $7^b$. Thus its posterior mean
+is $M=(7^b-1)/(7^b+1)$, and the service mean is $\rho M$ when
+retention is known. With two probes, write $n=3/4$, $m=24/25$ and
+$P=25/128$. Multiplying the vote probabilities gives
+\[
+\begin{array}{c|ccc}
+ & |M|=0 & |M|=n & |M|=m\\ \hline
+ k=0&1&0&0\\
+ k=1&1/2&1/2&0\\
+ k=2&39/128&1/2&P
+\end{array}
+\]
+The last cell consists of two like nonzero votes. Both savings
+curves increase strictly with $|v|$. Thus two probes uniquely
+maximize fair savings for $\rho>0$. All 22 allocations tie there
+at zero retention. The optimal fair savings above $B(0)=31/2$ are
+\begin{equation}
+ g(u)=Au^2+P\pos{d(mu)}+\tfrac12\pos{d(nu)},\quad
+ A=18(Pm^2+n^2/2)=3321/400 .
+ \label{eq:g}
+\end{equation}
+Here $[z]_+=\max(0,z)$ and $D=g(1)=62443/6400$. The function $g(u)-Au^2/2$ is convex on
+$[0,1]$. Indeed each magnitude $j$ contributes the maximum of two
+quadratics with second derivatives $18j^2,36j^2$ on this interval.
+Subtract $9j^2u^2$ before averaging.
+
+\textbf{A symmetry identity.} Fit at $v=uM$ using a fixed $u$.
+Consider policies based on $M$ with installation probabilities
+depending only on $|M|$. The savings of a fixed fit under source $S$ equal
+$G(v)+G'(v)(S-v)$ for its branch $G=K$ or $B$. This follows by
+expanding squared loss, using the chosen single branch at zero.
+For raw probes $o$ of fair probability $P_0(o)$, put $a=2q-1$.
+Weighting the two source likelihoods gives
+\[
+ \pr(o)=P_0(o)(1+aM),\quad
+ \E[S\,1_o]=P_0(o)\{\rho(M+a)+(1-\rho)a(1+aM)\}.
+\]
+Averaging cancels odd terms in $M$. The intercept $G(v)-vG'(v)$
+is even and the slope odd after averaging ties. Hence savings match
+those at the fair mix with retention
+\begin{equation}
+ x=\rho+(1-\rho)a^2 . \label{eq:x}
+\end{equation}
+
+\newpage
+\section{One distribution challenges every offer}
+
+A known-$\rho$ learner can take two probes and fit optimally at the
+fair mix with $u=\rho$. Its savings there extend along a supporting
+line of $g$ with nonnegative slope. Indeed the fixed fit agrees
+with $g$ at $\rho$, is feasible at every other fair retention, and
+has slope $\E_0[M G'(\rho M)]\ge0$ above the constant baseline.
+Equation~\eqref{eq:x} gives $x\ge\rho$, so fair savings are worst.
+This proves the informed value of
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/81}{study 81},
+\[
+ V(\rho)=36-31/2-g(\rho)=41/2-g(\rho).
+\]
+At zero retention all counts can achieve the tie by fitting at zero.
+
+\textbf{What linkage measures.} Let $h$ be the product of the two
+historical votes. Given a source $c$, a vote is nonzero with
+probability $1/2$ and then has mean $3c/4$. The historical source
+product has expectation $x$ in~\eqref{eq:x}. Thus, for $\kappa=9/16$,
+\begin{equation}
+ L_0(x)=3/4,\qquad L_h(x)=(1+h\kappa x)/8
+ \quad(h=\pm1) \label{eq:mass}
+\end{equation}
+are the linked class probabilities. With unrelated records replace
+$x$ by $a^2$. The product alone confounds imbalance with persistence.
+For example $(q,\rho)=(1/2,1/4)$ and $(3/4,0)$ give the same $x$.
+At the level of the full linked law the vote mean $3a/8$ and the
+product mean $9x/64$ identify $\rho=(x-a^2)/(1-a^2)$ when $|a|<1$.
+At $q=1$ retention has no effect. A single observation of the pair
+does not supply those expectations.
+
+\textbf{A prior for a lower bound.} Fix the fair mix and put weight
+$\lambda$ on $\rho=1$, the rest on $\rho=0$, where
+\begin{equation}
+ \lambda=(1-\sqrt{10}/6)/m,\qquad d(m\lambda)=0 .
+ \label{eq:prior}
+\end{equation}
+This is the first decline threshold. Given the full historical pair
+in the linked experiment, the posterior endpoint weight is
+\[
+ u_h=\frac{\lambda(1+h\kappa)}{1+h\kappa\lambda}.
+\]
+Indeed a zero vote has source-independent likelihood. For two
+nonzero votes $v_1,v_2$ the joint probability at the fair mix is
+$(1+\kappa \rho v_1v_2)/16$ by sign symmetry. Raw orientations
+conditional on votes are source-independent. Thus no extra detail
+changes the odds. Unrelated records leave weight $\lambda$.
+
+Current probes have the same likelihood at both endpoints. Given
+the record, the current experiment is a mixture with service mean
+$u_hM$. It is essential to condition first, because both devices face
+the same endpoint. Each $u_h$ is positive, so even allowing
+record-dependent counts in this lower bound, two probes win strictly.
+Subtracting the prior average of $V$, we obtain
+\begin{equation}
+ C_{\rm none}, C_{\rm unrelated}\ \ge\ c_0=\lambda D-g(\lambda),
+ \qquad C_{\rm linked}\ \ge\ c_1=\lambda D-\sum_h L_h(\lambda)g(u_h).
+ \label{eq:lower}
+\end{equation}
+As $\sum_h L_h(\lambda)u_h=\lambda$ and the weights $u_h$ vary,
+strict convexity gives $c_1<c_0$. Comparing two lower bounds alone
+cannot price the record. We next attain both.
+
+\newpage
+\section{A rule that attains the price}
+
+\begin{theorem}
+Both inequalities in~\eqref{eq:lower} are equalities, for mandatory
+or optional reads. The linked fee ceiling is
+$\Delta=c_0-c_1\in(0.072568220734349,0.072568220734350)$.
+The unrelated ceiling is zero. Randomizing over offers cannot
+increase either ceiling.
+\end{theorem}
+
+\begin{proof}
+Use two probes. At working weight $u$, fit at $uM$ and install
+except that when $|M|=m$ decline with probability $w$. Read both
+if installed. At the fair mix with retention $u$, savings above
+$31/2$ are $U(u,w)=Au^2+wP d(mu)$. With the fit held fixed,
+the line from Section 2 at arbitrary population and retention is
+\[
+ J(u,w;x)=U(u,w)+(x-u)b(u,w),\qquad
+ b(u,w)=2Au+18wPm(1-mu).
+\]
+This derivative holds $w$ fixed. Without linkage choose
+\[
+ u=\lambda,\qquad w=(D-2A\lambda)/(18Pm(1-m\lambda))\simeq0.886055.
+\]
+Ignore any unrelated record. Then $J=Dx-c_0$. The excess over
+$V$ is $g(\rho)-J\le c_0$ since $g(\rho)\le D\rho$.
+
+With linkage choose the following parameters. The second switch
+$m\lambda/n$ exceeds $0.630$, so only the last magnitude can
+require a decline. Every row is optimal under its conditional prior.
+\[
+\begin{array}{lccc}
+\toprule
+\text{Historical votes} & h & u_h\ \text{(rounded)} &
+    w_h\ \text{on like current votes}\\ \midrule
+\text{Opposite} & -1 & 0.29816733 & 0\\
+\text{At least one zero} & 0 & 0.49266013 & z\\
+\text{Like} & 1 & 0.60274732 & 1\\ \bottomrule
+\end{array}
+\]
+At fixed parameters the two devices are independent. Average the
+lines with the \emph{actual} probabilities in~\eqref{eq:mass} to get
+\[
+ F_z(x)=\sum_h L_h(x)J(u_h,w_h;x)=\alpha+\beta x+\gamma x^2 .
+\]
+Set $e(z)=F_z(1)-F_z(0)-D$. This affine function has
+$-1.327<e(0)<-1.325$ and $0.008<e(1)<0.009$. Choose
+$z=-e(0)/(e(1)-e(0))\simeq0.993937$. Then $\beta+\gamma=D$ and
+\[
+ 0.455<\gamma=\kappa\{b(u_1,1)-b(u_{-1},0)\}/8<0.456.
+\]
+All displayed bounds follow by substitution using
+$3.162277660168379<\sqrt{10}<3.162277660168380$
+or exact comparisons in Section 6.
+
+Thus $F_z$ is increasing and $2\gamma<A$. The excess is bounded
+above by $g(\rho)-F_z(\rho)$, strictly convex by Section 2. Its two
+endpoint values coincide. Their prior average equals $c_1$ by
+conditional optimality, so this bound is attained. Finally the
+same prior lower bounds any pre-data lottery by the weighted sum
+of the respective values plus expected fees. Mixing the displayed
+rules attains that sum. This proves the price claim.
+\end{proof}
+
+At $f=\Delta$ every mixture of no history and linkage ties either
+pure choice. A free unrelated record ties no history. Where offers
+tie, one may decline the record.
+
+\newpage
+\section{Which part of the decision needs history?}
+
+\begin{center}
+\input{plot.tex}
+\end{center}
+{\small\textbf{Figure 1.} Service units for 64 requests. Left, the
+single-input advantage $d(mt)$ under the endpoint prior, with the
+three possible historical updates. Right, the difference in expected
+loss between the two optimized rules at fixed retention. Positive
+values favor linkage. Computed from \code{certificate.csv}.}
+
+\textbf{A restriction on installation.} Let installation use any current data
+and private coins while only the subsequent fit and optional reads
+can use history. Worst excess is at
+least $c_1+0.02812667$ with mandatory use and $c_1+0.01558985$
+with optional use.
+
+To see this, return to the endpoint prior. On each raw two-probe
+observation with $|M|=m$, the historical classes still have masses
+$L_h(\lambda)$. If the rule always installs there, it loses
+$d(mu_1)$ on class $+1$ relative to the optimal fitted action.
+If it always declines, it loses $-d(mu_{-1})$ on class $-1$.
+Class zero ties. Randomization takes convex combinations of those
+expected penalties. Multiplying by the mass $P$ gives a lower bound
+on the extra risk
+\[
+ P\min\{L_1(\lambda)d(mu_1),\ -L_{-1}(\lambda)d(mu_{-1})\}.
+\]
+With optional use replace $d(mu_1)$ by $\min\{1/2,d(mu_1)\}$,
+since the installed learner may skip the second read. Both bounds
+survive mixing counts. With fewer probes, even unrestricted
+purchases lose at least
+$\sum_h L_h(\lambda)\{g(u_h)-9n^2 u_h^2\}$ under this prior.
+Indeed one probe beats none and stays below the second switch.
+This exceeds $0.7$ by $g(u_h)\ge Au_h^2$ and $\E u_h^2\ge\lambda^2$.
+
+\textbf{A limit to the gain.} The linked rule improves on the
+no-history rule by $\Delta-\gamma x(1-x)$ before fees, by
+subtracting their savings curves. Thus at the fair mix with
+$\rho=1/2$ it loses $0.04133187$ even for a free record.
+
+This reversal holds for \emph{every} minimax pair at the fair mix.
+Attaining the prior bound forces two probes and optimal actions
+on all raw cells, each of positive mass. Squared loss fixes fitted
+predictions. Skipping after installation costs more than declining.
+The only freedom affecting risk is the decline tie on two like probes,
+requiring $h=0$ under linkage. Within this tie the fair raw distribution
+is independent of $\rho$ and each action's expected cost depends only
+on $|M|$ and $\rho$. Only the mean decline probability matters.
+Both endpoints must attain the bound since both have positive prior
+weight. This pins the mean by the nonzero slope of $e$ or of
+$b(\lambda,w)$ in $w$.
+
+
+
+\newpage
+\section{Verification and closest results}
+
+\textbf{Checks.} The frozen protocol compares linked history
+against the entire unrelated class. The following intervals enclose
+the exact optima. The fee is per acquired pair, separate from
+recruitment. The lower and upper proof witnesses coincide.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Offer & Lower bound & Upper bound\\ \midrule
+None & 2.791613309644788 & 2.791613309644789\\
+Unrelated & 2.791613309644788 & 2.791613309644789\\
+Linked & 2.719045088910438 & 2.719045088910439\\ \bottomrule
+\end{tabular}
+\end{center}
+The calculation in \code{solve.py} keeps each number in the form
+$a+b\sqrt{10}$ with rational coefficients. Opposite signs are
+resolved by comparing $a^2$ with $10b^2$. The solver checks the
+threshold order, both signs of $e$, curvature, equality of prior and
+endpoint values, and the adverse midpoint. The small positive
+$e(1)$ matters. Rounding $z$ up to one breaks the equalization.
+
+The reconstruction in \code{verify.py} shares only field arithmetic
+with the solver. It enumerates ordered raw triples for the historical
+pair and for zero through two probes. At the fair mix the link produces
+two like nonzero votes with probability $1/8$ at zero retention and
+$25/128$ at full retention. With equal prior odds this gives posterior
+$25/41$, a separate check from the prior in~\eqref{eq:prior}.
+The program conditions on each raw record, minimizes over all 22
+allocations after integrating independent fresh audits, and fits
+directly by conditional expectation. It charges actual squared
+losses and fees by realized service source. It checks both
+installation restrictions and reproduces the released late profiles
+and hidden-retention benchmark.
+
+The 91 paired deployments cover both $p$ values at each interval's
+ends and midpoint plus the admissible fair mix. Thirteen retentions
+include both endpoints, all quartiles and both sides of the released
+switches. These finite checks test the algebra. Convexity and
+monotonicity provide the continuous guarantee.
+
+\textbf{Prior work.} Three comparisons delimit the contribution.
+
+\href{https://repub.eur.nl/pub/2159/eur_franses_AE73.pdf#page=3}{Pelzer,
+Eisinga and Franses (2001), Section 2.1, equation (1)}, relate
+marginals to transitions in repeated cross sections. Here inflow
+$(1-\rho)q$ and exit $(1-\rho)(1-q)$ reduce their recursion to
+$q=(1-\rho)q+\rho q$. Independent snapshots can teach $q$ while
+leaving every retention law possible.
+
+\href{https://arxiv.org/pdf/1603.00126#page=4}{Duchi, Khosravi and
+Ruan, equation (3) and Section 3}, express DeGroot information as
+expected reduction in concave uncertainty. Taking
+$H(t)=tD-g(t)$ gives exactly $\Delta=H(\lambda)-\E H(u_h)$.
+The extra step is proving that the same prior prices both robust
+experiments despite the quadratic risk created by linkage.
+
+\href{https://arxiv.org/pdf/2403.01386#page=4}{Hu, Zhu, Brunskill
+and Wager, Theorem 2.1}, obtain near-minimax regret for Gaussian
+subgroup allocation via relaxation and rounding. Here repeat probes
+share a latent source, and a separate linked observation alters the
+optimal input purchase. The price relies on a common retention law,
+known noise, a feasible fair mix and no service feedback. It gives
+no general criterion for growing a neural network.
+\end{document}
