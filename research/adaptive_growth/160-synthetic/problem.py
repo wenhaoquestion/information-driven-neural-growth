@@ -81,7 +81,7 @@ def tie(pair):
             a[2] == "-", pair)
 
 
-def optimize(contract, ids, values, price=None):
+def optimize(contract, ids, values, price=None, high_tie=False):
     rows = []
     for pair, first, weights in menu(contract, ids, price):
         bill = first+sum(w*values[s, mode][k] for (s, mode, k), w in weights)//4096
@@ -89,7 +89,12 @@ def optimize(contract, ids, values, price=None):
     rows.sort(key=lambda r: (r[0], tie(r[1])))
     cost, winner, first, weights = rows[0]
     near = [r for r in rows if r[0]-cost < WIDTH]
-    assert all(r[2:] == (first, weights) for r in near)
+    if high_tie:
+        # The caller separately checks every reachable action of the S column.
+        assert price == F(3, 8) and len(near) == 2
+        assert {p for v, p, _, _ in near if v == cost} == {("NXM", "RBZ"), ("RBZ", "NXM")}
+    else:
+        assert all(r[2:] == (first, weights) for r in near)
     return cost, winner, len(rows), len(near), rows[len(near)][0]-cost
 
 
@@ -105,7 +110,10 @@ def solve(graph, offset, price=None):
         codes = {m: bytearray() for m in modes}
         for node in nodes[:graph[1][day]]:
             if second is not None:
-                val, read = c.read(c.costs(node, after["S"]), second)
+                x, z, both = c.costs(node, after["S"])
+                best, other, _ = sorted(((x, 0), (z, 1), (both+second, 2)))
+                assert other[0]-best[0] >= 256
+                val, read = best
                 now["S"].append(val)
                 codes["S"].append(read)
                 continue
