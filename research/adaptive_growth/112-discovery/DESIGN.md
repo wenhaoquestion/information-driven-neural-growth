@@ -1,0 +1,31 @@
+# Pricing the same message twice would be a mistake
+
+The unit of analysis is a wire, its two endpoints and the next output.
+For an even site i write f for the first word and J for its successor's
+second word. Write h for the first word arriving at i and g for the
+second word leaving i. Use the same h at the next even site in two ways.
+
+* To price the odd output give the decoder the previous even input
+  from two sites back. Charge h and g here. Charge a lost distinction
+  in the fresh even sign in f by transferring M to the even calculation.
+* To price the even output use the same arriving first word as an
+  observation alongside J. Charge f and J here. Where two histories
+  have the same first word, require one book for J. In particular if
+  the first word misses only the older sign on a rare fresh flip at
+  t = 1, f must work unchanged on the frequent branch. Combine their
+  costs in proportion 1 to 7.
+* When the first word hides a fresh sign, J must cover two sources.
+  Assign a fraction c of the next even error to the remaining uncertainty
+  of their sum, allowing J to encode that sum. Discount the next local
+  calculation accordingly. This preserves noninjective relays.
+
+[prices.txt](prices.txt) is a list of test values in billionths.
+Rows use the least mask under rotations by two, time from one through
+three, and the even site. A and B price lost routes, D offsets the
+discount. The last five columns transfer a cost for indistinguishable
+histories back to the first word of the neighboring odd calculation.
+Values came from exploratory floating linear inequalities with
+constraint generation. They serve only as proposed multipliers.
+They require no optimality claim. Recompute all intercepts from scratch
+with exact finite tables. Reject negative prices and fractions above one.
+No prediction or candidate service program is added.
