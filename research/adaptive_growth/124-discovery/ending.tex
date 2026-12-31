@@ -1,0 +1,515 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.85in,bottom=.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\definecolor{ink}{HTML}{162E45}
+\definecolor{sea}{HTML}{006C68}
+\definecolor{rust}{HTML}{AC4723}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={When the first two requests rule out a tie},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{sea}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\early}{\textsc{Early}}
+\newcommand{\late}{\textsc{Late}}
+\newcommand{\w}[1]{\texttt{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\linespread{1.11}
+\begin{document}
+{\small\color{sea}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 124}}
+\begin{flushleft}
+{\LARGE\bfseries\color{ink}When the first two requests rule out a tie}\\[6pt]
+{\large The price of a missing reference in a six-site communication problem}
+\end{flushleft}
+
+A fixed network can use storage and longer descriptions to compensate
+for a slow route. Does improving its last two decisions suffice to
+match the cost of changing that route? In two candidate programs the
+answer is already determined at the halfway point.
+
+\sub{Theorem}
+In the experiment of Section 1, let $H_E,H_L$ be the minimum expected
+bills over all legal continuations after the two specified starts.
+Include both earlier requests and all fees except common calibration.
+Then
+\begin{align*}
+ \frac{5202463251021}{784000000000}
+ &\le H_E\le\frac{196478155573051089}{29561827675340800},\\[2pt]
+ \frac{1660714821}{250000000}
+ &\le H_L\le\frac{39062940813}{5872025600}.
+\end{align*}
+Both lower endpoints exceed $C=5199/784$, the best genuine change.
+The gaps are at least $0.0044174$ and $0.0114817$, respectively.
+
+\begin{center}
+\begin{tikzpicture}[x=1.95cm,y=1cm,font=\small]
+\draw[gray] (0,0)--(5.15,0);
+\foreach \i/\v in {0/61,1/62,2/63,3/64,4/65,5/66}{
+ \draw[gray] (\i,0)--++(0,-.08);
+ \node[below,ink] at (\i,-.1) {6.\v};}
+\draw[dashed,rust,thick] (2.137755,0)--(2.137755,2.75);
+\node[above,rust] at (2.137755,2.75) {switch};
+\foreach \x/\z/\y/\c in {2.579496/3.634669/2.28/sea,3.285928/4.237917/1.48/sea,.899767/3.634669/.68/ink}{
+ \draw[line width=2pt,\c] (\x,\y)--(\z,\y);
+ \fill[\c] (\x,\y) circle (2.5pt);
+ \draw[\c,fill=white,thick] (\z,\y) circle (2.8pt);}
+\node[left,sea] at (0,2.28) {\early};
+\node[left,sea] at (0,1.48) {\late};
+\node[left,ink] at (0,.68) {Free start};
+\end{tikzpicture}
+
+{\small Filled dots give lower bounds. Open circles are achieved bills.}
+\end{center}
+
+The new programs improve both released bills \cite{prev}. With a free
+start and all six registers, the lower bound of \cite{paired} remains
+$6.61899767125$. The new feasible bill is about $6.646347$.
+This interval still contains $C$. An attempt to match the switch
+must revisit the first two requests, possibly just the state update.
+This is a finite offline comparison conditional on one calibration log.
+
+\sub{Why the two starts fail}
+The expensive start buys precise information early and leaves too
+little room to pay for later messages. The cheaper start actually
+forgets a reference in three places at once. Even when the sign can
+be transmitted later, the two ends no longer share the same useful
+predictor for compressing it. A bound that simply gives that reference
+back misses the decision.
+\newpage
+
+\head{1. What is fixed at the boundary?}
+Signs $S_{j,t}\in\{-1,1\}$ start independent and fair at six sites.
+They flip independently with probability $1/8$ at each transition.
+For each $t=0,1,2,3$ each site predicts the average of its two
+predecessors' current signs in a hidden cycle. Given log 111 the cycles
+012345 and 014523 have respective probabilities $1/28,27/28$,
+independent of the signs. The installed cycle is 012345. Switching
+to 014523 costs 6 for three changed inputs and $495/784$ in loss
+under plain forwarding, optimal among changes by \cite{prev}.
+
+Retain the installed cycle. Pay $1/8$ once for each of six initially
+empty six-bit registers. Each request brings a local sign and two
+synchronous sends to the successor. Each send uses a nonempty binary
+prefix word of at most two bits. A second bit costs $1/40$.
+The endpoints must already share the choice of book.
+Only the second send can use a first reception. Predict and update
+locally, clearing all state except the registers. There is no feedback.
+Minimize the expected sum of 24 squared errors and charges.
+Fix all source-independent random tapes, including shared tapes, for a
+deterministic lower proof. Averaging preserves the result.
+
+\sub{Reference risk}
+Work modulo six. For each even $i$ write
+\[
+ X=S_{i,t},\quad Y=S_{i+1,t},\quad Z=S_{i-1,t},\qquad
+ (U,W,V)=(S_{i-2,t-1},S_{i-1,t-1},S_{i-3,t-1}).
+\]
+Two current hops and four hops from the preceding request give the
+following conditional means on the complete source histories that
+can reach each site, with older terms absent at zero.
+\[
+224M_{i+1}=112X+4Z+81V,\qquad 224M_{i+2}=4(X+Y)+81(U+W).
+\]
+Indeed one step of age discounts a sign by $3/4$ and a more remote
+past adds no information. Subtract each sum of squared coefficients
+divided by $224^2$ from the target second moment $1/2$.
+Across all outputs the result is $5589/1024$. Orthogonality adds just
+the squared discrepancies from $M$ to this baseline.
+
+\sub{The two starts \cite{prev}}
+At zero send the fresh sign then relay the first reception.
+Keep the local sign and both receptions. At one send the fresh sign
+and the previous sign from two sites upstream, then relay verbatim.
+Use two raw bits except at even origins in \early. There, a change
+of the fresh sign gives \w{11} and omits the older sign. Otherwise
+send \w{0} or \w{10} for older bit zero or one. Use bit zero for
+minus. Predict $M$ with a missing term estimated by zero. Each site
+keeps three fresh signs (own and two upstream) and the corresponding
+three older signs, replacing an omission by \emph{bit} zero everywhere.
+\newpage
+
+\head{2. An erased reference has a different law}
+Request one costs \late{} 12 extra bits and no discrepancy.
+In \early{} a short word occurs with probability $(7/8)/2$ at each
+even origin and again at its relay. The expected count is $75/8$.
+Each of three even outputs misses a fair older sign with probability
+$1/8$, contributing $3(81/224)^2/8=19683/401408$ in total.
+Including storage and all four requests' reference risk, the amounts
+to which the remaining fees and discrepancies must be added are
+\[
+ K_E=6357/1024+113763/401408,\qquad K_L=6357/1024+3/10 .
+\]
+
+\sub{Disclosure lemma}
+At $t=2$ consider the even output at $i+2$. Let $x,y$ precede
+$X,Y$ and $u,w$ precede $U,W$. Normally disclose $x,y,u,w$ and
+all other source history through request one except $U,W$.
+On the event that \early{} erased $u$ at origin $i$, disclose the
+flip from $u$ to $U$ in place of $u$. This event is known from
+$S_{i,0},x$. In the latter context $U$ is fair. The other three
+variables $X,Y,W$ have independent repeat and change weights $7,1$
+and are independent of $U$. Normally $U$ also has weights $7,1$.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Register & Fresh triple at one & Older triple from zero\\
+\midrule
+$i$ & $x,W,U$ & $r,w,R_{i-2}$\\
+$i+1$ & $y,x,W$ & $w,r,S_{i-3,0}$\\
+$i+2$ & $S_{i+2,1},y,x$ & $R_{i+2},w,r$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $R_j$ denotes the older bit retained for origin $j$ and $r=R_i$.
+It is important that $R_{i-2}$ can depend on the flip at $i-2$.
+
+\sub{Proof}
+On erasure $r$ is constant. Reversing both $u$ and $U$ preserves
+their joint mass and $R_{i-2}$. At fixed $W$ this leaves both
+downstream registers unchanged, and the last register is also
+independent of $W$. The first sender may see $U$ and infer $u$
+under the disclosure. No extra copy of $u$ reaches the other
+two sites. Ordinary contexts fix $u$ and allow the first register
+to vary with $U$. The probability statements now follow by independence
+of the chains and the symmetry of their initial signs. The script
+\w{boundary.py} checks these facts on all 4,096 histories per start.
+
+Erasure has probability $1/8$ independently of $x,u$. A disclosure of
+$u$ on this event would restore a predictive reference that both
+downstream registers lost. Section 5 shows how much that would cost
+the proof. The disclosure supplies no flag to a running program.
+\newpage
+
+\head{3. Which words must agree?}
+Use the paired inequalities of \cite{paired}, Sections 2, 3, 5 and 6,
+on just the last two requests. We give the specialization and explain
+why the changed disclosure preserves all transfers.
+\begin{center}
+\begin{tikzpicture}[x=3.35cm,y=1cm,font=\small]
+\foreach \i/\s in {0/{i-1},1/i,2/{i+1},3/{i+2}}{
+ \node[ink] at (\i,.92) {$\s$};}
+\foreach \i/\s in {0/h,1/f,2/{H'}}{
+ \draw[->,sea,thick] (\i+.1,.36)--(\i+.9,.36) node[midway,above] {$\s$};}
+\foreach \i/\s in {1/g,2/J}{
+ \draw[->,rust,thick] (\i+.1,-.18)--(\i+.9,-.18) node[midway,below] {$\s$};}
+\node[sea] at (.48,-.24) {first above};
+\node[rust] at (.48,-.6) {second below};
+\end{tikzpicture}
+\end{center}
+
+\sub{Even account}
+Charge $f,J$ and the discrepancy at $i+2$. Keep $X,U,Y,W$ unknown,
+using Section 2 at two and ordinary strict prefixes at three.
+Leave later samples of $U,W$ at their origins unconditioned. They
+cannot arrive. Disclose unrelated sources as needed. Then
+\[
+ f=f(X,U,W),\qquad H'=H'(Y,W),\qquad J=J(f,Y,W).
+\]
+The receiver has only $(H',J)$ from these four variables. At three
+the same restrictions follow by distance. The previous $U$ is three
+hops from the middle sender and $W$ is three from the receiver.
+At fixed $W$ the $f$ book is common across $X,U$. On each cell of
+$H'$ only one $J$ book can be used.
+
+\sub{Odd account}
+Charge $h,g$ and the discrepancy at $i+1$. Use ordinary strict
+prefixes, leaving $X,Z,V$ unknown and granting $U$. Then $f=f(X)$,
+$h=h(Z,V)$ and $g=g(X,h)$. Indeed $V$ cannot reach $i$ before
+$h$, and $Z$ is simultaneous. The odd observer sees $(f,g)$.
+There is one book for $h$ and one for $g$ given $f$.
+If $f$ merges the two $X$ values at fixed $U,W$, put $m=1$.
+Add $M_t m$ to the even account and deduct it here, with
+$M_2=.010$ and $M_3=.0067$. The test flips only $X$. It is unchanged
+by the two disclosures, including when $u$ is inferred from $U$.
+
+\sub{Pairing}
+At two, group the four $(Y,W)$ rows inside cells of $H'$.
+If any pairs differ only in $Y$, take all such pairs. Otherwise
+take all available pairs differing only in $W$. Failing both,
+pair opposite corners of relative mass $49:1$ if possible.
+Disclose remaining rows singly. Deduct $.012,.011,.0017$ respectively
+per unit of paired mass and add the same amount in the neighboring
+odd account where $H'$ plays the role of $h$. The neighboring odd
+account relabels $(Y,W)$ as $(Z,V)$. This tests the same table on
+the same histories. At two the middle register in Section 2
+cannot see an erased $u$, even as $W$ varies. In particular, it is
+safe to reveal $u$ for the odd account. At three disclose
+all $(Y,W)$ singly with no transfers.
+\newpage
+\head{4. Charging a loss of access only once}
+Use primes for the next account, at $t=3$ with even index $i+2$.
+In particular $X,Y$ become its older inputs $U',W'$.
+Put $A=B=.05$, $c=.79$ and $D=.00012$.
+
+\sub{Ordinary transition}
+Outside the pairs differing only in $Y$, add $A$ if changing $X$
+alone does not change $J$. Then $i+2$ cannot distinguish the two
+histories after the request. Only $J$ could bring $X$ there.
+Its next first word $f'$ must ignore $U'$ at fixed other inputs.
+Deduct $A$ at three whenever this independence holds in an ordinary
+account, even if the sender simply chose to ignore the sample.
+Likewise add $B$ in the odd account if changing $Z$ alone preserves
+$g$, and deduct $B$ whenever $h'$ ignores its older odd input.
+This latter rule applies throughout. It uses the unique two-hop
+route to $i+1$. The sign $Z$ becomes the previous input $V'$ to
+that site's next first send. The test is at fixed $X,V$, so the
+deduction holds whenever the charge is used.
+
+\sub{A pair differing only in $Y$}
+Here $H'$ coincides for both $Y$ values at fixed $W$. The next
+even receiver at $i+4$ needs $81(X+Y)$ in scaled units. Only $J$
+can bring information about this sum. Indeed $X$ must advance two
+steps now. The alternative path for $Y$ uses the second send of
+$i+2$, which sees the same $H'$ on both histories. More recent
+signs at these origins cannot arrive by that deadline.
+
+Condition on the group, its fixed context and $W$. Disclose $U$
+as well for this future error, hence also $u$ under either disclosure.
+Unrelated future signs can be given away, including the two weak
+terms at the next output. This proves that its expected discrepancy
+on the group is at least
+\[
+ F=224^{-2}\E\big[\Var\big(81(X+Y)\mid J,U,\text{group and context}\big)
+                  \mid\text{group and context}\big].
+\]
+Add $cF-D$ now. In the next even account retain weight $1-c$ on
+its discrepancy and add $D$, with no $A$ deduction. This uses at
+most the available error. Allowing an estimate of the sum is essential
+because a relay can lose the individual signs while preserving the sum.
+
+\sub{Consistency}
+The choice between these two accounts is constant across the four
+unknowns at three. The previous collision test compares the two
+values of $Y$, cannot depend on simultaneous $X$ and precedes the
+next fresh samples. Thus we may minimize over both treatments in
+each disclosed group at three. Each charge has a matching deduction
+or uses a reserved part of a future squared error. Each wire fee is
+paid once. There are no incoming charges at two. This gives a lower
+bound after summing the accounts, even if their minimizing local
+functions cannot be implemented together.
+\newpage
+
+\head{5. Computing the lower endpoints}
+A book with at most two observed cells can use a single bit for each.
+Three cells require at least $1-\max_j p_j$ expected additional bits,
+where $p_j$ are the cell probabilities. Four require one. Use these
+minima on the disclosed rows. A subset of an actual book remains
+prefix free, so this can only reduce the fee. Within each observed cell use squared
+error about its weighted mean. With weights $p_j$, scaled targets
+$v_j$ and total cell mass $b$, its contribution equals
+\[
+ \frac{\sum_{j<k}p_jp_k(v_j-v_k)^2}{224^2 b}.
+\]
+
+\sub{Enumeration}
+In each even group partition all rows into at most four $J$ cells.
+For each fixed $W$, allow any $f$ partition of $(X,U)$ refining
+the partition by $J$ at every applicable $Y$ simultaneously. In a
+fresh pair this is one refinement of both columns. Different $W$
+values can use different $f$ tables. Minimize over all group types.
+In the odd account try both $m$ values. With $m=1$ partition $(Z,V)$
+by $h$ and $(X,h)$ by $g$. Otherwise give away $X$ and use a single
+$X$ value as its contribution is a constant offset. Include all
+transfers and route charges in the minima.
+
+The table gives lower bounds in billionths, rounding down. In the
+even rows reflect all signs to set the predecessor of $X$ to plus.
+The first two entries use predecessor of $U$ minus then plus. The
+last uses the fair law. In odd rows set the predecessor of $Z$ to
+plus and order the predecessors of $(V,X)$ lexicographically.
+These reflections concern the relaxed minima, with no symmetry
+restriction on the programs.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Account & 1 & 2 & 3 & 4\\
+\midrule
+Even 2 & 18175048 & 18869672 & 43924445 & \\
+Odd 2 & 19486188 & 19486188 & 19486188 & 19486188\\
+Even 3 & 6836383 & 6826640 & &\\
+Odd 3 & 139508 & 81354 & 81354 & 139508\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Average each row uniformly by independence and fairness, except
+use weights $(7,7,2)/16$ on even 2 for \early{} and $(1,1,0)/2$
+for \late. Multiply the sum by $3/10^9$ and add $K_E$ or $K_L$.
+This gives the stated lower bounds. Treating every reference as
+available gives only $5194995038031/784000000000$ for \early{},
+below the switch. The erasure correction adds about $0.009526$.
+
+\w{lower.py} uses the pinned verifier of \cite{paired} with the
+displayed prices. \w{crosscheck.py} enumerates labeled maps afresh,
+checking all 2,795 partitions at eight rows and using the pair
+formula above. Each exact minimum is within two billionths above
+or equal to its entry. No optimizer tolerance is needed.
+\newpage
+
+\head{6. A feasible relay that uses private information}
+We now construct the upper endpoints. Names in this section refer
+to request two. The programs use the same first book everywhere.
+Encode the fresh sign relative to its previous value and the older
+sign relative to its stored reference. Give priority to the fresh
+component. Send \w{0} if both repeat, \w{10} if only the older
+component changes and \w{11} on a fresh change, omitting the
+older sign. A replacement bit zero really is the reference minus.
+
+The even relay $g$ repeats $h$. Thus $i+1$ knows $X,Z$. It uses
+the reported $V$ if present and $3/4$ times the stored reference
+otherwise. This reference came from an odd origin, so it was never
+erased. The omission depends on a separate chain's flip.
+
+\sub{Using the middle site}
+Site $i+1$ knows $W$ even if its first word $H'$ omitted it.
+Use $J$ to describe $(f,W)$ while preserving $X$. Both endpoints
+know $x,r,w$ in the table on page 3. From $H'$ they know whether
+$Y$ changed and the report of $W$, using a question mark for
+omission. These five fields select a common book.
+The receiver additionally knows $\ell=R_{i+2}$, a possibly replaced
+copy of $S_{i,0}$. This bit helps estimate whether $r$ is reliable.
+
+For example, take \early{} with the five fields \w{0001?} in
+bit notation. The following table shows every sender input.
+The last columns give the estimate of $81(U+W)$.
+\begin{center}
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+$(f,W)$ & $J$ & $X$ & $\ell=0$ & $\ell=1$\\
+\midrule
+$(\w{0},0)$ & \w{0} & 0 & $-162$ & $-162$\\
+$(\w{0},1),(\w{10},0),(\w{10},1)$ & \w{10} & 0 & $216/19$ & $18$\\
+$(\w{11},0),(\w{11},1)$ & \w{11} & 1 & $-13851/116$ & $-243/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only the receiver selects the last column to use. It adds $4(X+Y)$
+in signs and divides by 224. The alternatives in the middle row
+can have different sums. A verbatim copy of $f$ would convey
+no extra detail about the omitted $W$. To see the effect of the
+private bit, take $J=$\w{10}. When $\ell=1$ and $x$ is bit zero,
+the older sign at $i$ must have been plus and then changed. Thus
+$r=0$ is certainly a replacement. When $\ell=0$ that conclusion
+no longer follows.
+
+\sub{Offline design}
+Sum exactly over independent fair $S_{i,0},u$,
+then $x,U$ by their transitions. Apply the actual replacement rule
+to $r$ and use the independent flip at $i+2$ to determine $\ell$.
+Extend by $w,W,X$ and the flip of $Y$. For each candidate partition
+of sender inputs preserving $X$, take means separately by $(J,\ell)$
+and add the fee on $J$. Only the compiled tables enter service.
+\newpage
+
+\head{7. Saving state for the last request}
+After two, sites $i,i+1$ both know $X,Z$ and both first words $f,h$
+because $g$ repeated $h$. Keep $X,Z$ and a three-bit label for
+the reports of $U,V$ in $f,h$. Each report is zero, one or missing.
+For $X$ bit zero merge \w{01} and \w{11}. For $X$ bit one merge
+\w{00} and \w{10}. The remaining seven reports each get a label.
+Of this pair the even site alone also keeps $S_{i-2,2}$ from its incoming relay.
+The registers use six and five bits respectively. Discard everything
+else, including the raw values of the missing reports.
+
+\sub{Terminal sends}
+Now reindex $X,U,Y,W,Z,V$ at three. Use the shared label and the
+previous $X$ to select the first book at $i$. Send a description of
+$(X,U)$ preserving $U$. Site $i+1$ forwards decoded $U$ as a raw
+second bit. Its first bit already sent the stored $W$.
+This gives the even output its two strong components exactly.
+For each weak component use $3/4$ times the sign held from two.
+
+Site $i$ receives $V$ from $i-1$ in round one. Describe $(X,V)$
+in round two using a book also indexed by $f$. The odd output uses
+the conditional mean of $112X+81V$ on these two words and the
+shared state. Add three times its stored sign for the preceding $Z$,
+then divide by 224.
+
+\sub{How the state changes the law}
+Before merging, the two older reports are independent. Their
+omissions depend only on independent fresh flips, independent of
+the resulting fresh signs by stationarity. Given a reported sign
+the next value has weights $7,1$. On omission it is fair. Take
+the mixture over report pairs belonging to the label \emph{before}
+conditioning on the first and second words. The new $X$ independently
+follows the transition from its stored sign. The weak $Z$ flip is
+independent. The receiver's own current sign adds no information
+about these chains. Section 8 verifies the actual terminal means
+directly against the two targets.
+
+\sub{Competing designs}
+At two consider four choices per parity for including the older
+component (never, on repeats, on changes, always), always preserving
+the fresh one. Cross the 16 choices with forwarding or joint relaying.
+For each choice test every single merger when nine labels are needed.
+Enumerate all terminal first partitions preserving $U$, then all
+second partitions of the available $(X,V)$ in each first cell.
+Use minimum expected lengths for the free partitions. Only the
+selected first masks, both sending older signs on repeats, are
+described above. The minimization is restricted to this family.
+\newpage
+
+\linespread{1.02}\selectfont
+\head{8. Replay, controls and limits}
+\w{programs.json} and the design ledger were sealed at
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/commit/48b8f89a1e383b59f75798b2dc92dcd153880520}{48b8f89a}
+before direct scoring. The separate \w{replay.py} uses no design
+functions. It packs each register, checks agreement of both book
+indices and labels, and executes all four selected programs.
+It enumerates $2^{18}$ histories through two with integer weights,
+then sums the relevant independent final flips for each output.
+It computes squared losses on the original targets under each order
+before weighting them $1:27$. It checks zero conditional residual
+mean for each terminal receiver, even splitting by its own preceding
+sign. Its own fresh flip is independent. Both possible fresh even
+flips are pooled within indistinguishable odd views.
+
+\begin{center}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Start & Relay at two & Loss & Additional bits & Total\\
+\midrule
+\early & Released program & 5.594088 & $13389/1024$ & 6.670968\\
+ & Repeat & 5.580034 & $863949/65536$ & 6.659604\\
+ & Joint & 5.562955 & $436983/32768$ & 6.646347\\
+\late & Released program & 5.538158 & $15825/1024$ & 6.674510\\
+ & Repeat & 5.526818 & $1019853/65536$ & 6.665861\\
+ & Joint & 5.509299 & $1030437/65536$ & 6.652379\\
+\bottomrule
+\end{tabular}
+\end{center}
+All pay $3/4$ storage, zero editing and $1/40$ per additional bit.
+Decimals are rounded. With \early{}, the joint relay buys about
+$0.017079$ less loss than repeating for about $0.003821$ extra.
+Three nonwinning mask pairs tie across relay families for each start.
+No selected bill ties the switch. Choosing a different start could
+change which references survive and which books the endpoints share.
+
+\sub{Relation to earlier results}
+Theorem 4 of Mahajan and Teneketzis \cite{mt} gives nested design
+equations for a single real-time link with receiver memory.
+Kaspi and Merhav \cite{km}, Theorem I, give deterministic encoder
+structure for given decoder rules with a rate cost. Cregg, Linder
+and Yüksel \cite{cly}, Theorems 1--2, give near-optimal coding results
+for discounted and average distortion from stationarity. Here a
+different register belongs to each endpoint. Only common observations can
+select a book, while a private observation can select a reconstruction.
+The new result is the instance-specific disclosure and cost separation
+for both starts, together with improved programs on that same network.
+
+\begingroup\small
+\begin{thebibliography}{5}
+\setlength{\itemsep}{1pt}
+\bibitem{prev} ING discovery. \href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/87e24aac527287f7ee4707f750c0465cb282feca/research/adaptive_growth/100-discovery/deadline.pdf}{What two bits can buy before a wiring change}.
+\bibitem{paired} ING discovery. \href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/87e24aac527287f7ee4707f750c0465cb282feca/research/adaptive_growth/112-discovery/memory.pdf}{When a fixed cycle needs every register}.
+\bibitem{mt} A. Mahajan and D. Teneketzis. \href{https://arxiv.org/pdf/cs/0511026\#page=8}{A Decision Theoretic Framework for Real-Time Communication}.
+\bibitem{km} Y. Kaspi and N. Merhav. \href{https://arxiv.org/pdf/1108.2881\#page=5}{Structure Theorems for Real-Time Variable-Rate Coding With and Without Side Information}.
+\bibitem{cly} L. Cregg, T. Linder and S. Yüksel. \href{https://arxiv.org/pdf/2311.12609\#page=5}{Reinforcement Learning for Near-Optimal Design of Zero-Delay Codes for Markov Sources}.
+\end{thebibliography}
+\endgroup
+\end{document}
