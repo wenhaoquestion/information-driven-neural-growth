@@ -32,7 +32,7 @@ old = raw.table(checked(EARLY/"certificate.csv",
                         "d9bb638f6c30064c9b1d052802d2cc493c434e150e129f6a66b81c77df9812f3"))
 with (HERE/"certificate.csv").open() as f:
     bounds = {name: (Q(lo), Q(hi)) for name, lo, hi in list(csv.reader(f))[1:]}
-assert len(bounds) == 23 and all(0 <= hi-lo <= Q(2, 10**14) for lo, hi in bounds.values())
+assert len(bounds) == 25 and all(0 <= hi-lo <= Q(2, 10**14) for lo, hi in bounds.values())
 H, F = Q(1, 2), Q(1, 100)
 L, w, z_old = (prev[k] for k in ("contact", "baseline_decline", "neutral_decline"))
 assert L == old["lambda_prior"] and w == old["no_history_skip"]
@@ -249,6 +249,19 @@ def verify():
         deploy(*policy)
     within("refit_penalty", refit_control(ts, z, budget, reduction, grid))
     print("Refit-only construction checked at three purchase probabilities.")
+    only, _, _ = dual(Q(3, 50))
+    g0, gm, g1 = (gain(only, z_old, H, r) for r in (0, H, 1))
+    critical = H-(g1-g0)/(4*(g1+g0-2*gm))
+    lowest = gain(only, z_old, H, critical)
+    within("paid_only_critical", critical)
+    within("paid_only_rate", g1/(-lowest))
+    assert lowest < gm < 0 < g1 < g0 and g1/(-lowest) > slope
+    for r in grid | {critical}:
+        for p, q in raw.STATES:
+            cost = paid(only, z_old, q, r)
+            assert cost <= single(L, H, r)-lowest
+            assert cost-raw.informed(2, r) <= prev["baseline"]-g1
+    print("Paid-branch refit alone beats fixed fits. Checked its interior minimum.")
     for eps in (Q(0), Q(1, 10**8), Q(1, 10**5), Q(1, 100)):
         take = eps/budget
         assert 0 <= take <= 1 and take*F <= eps

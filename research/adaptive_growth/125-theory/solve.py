@@ -134,6 +134,15 @@ def rows():
     yield "fit_minus", posterior(b, -1), posterior(a, -1)
     yield "fit_plus", posterior(a, 1), posterior(b, 1)
     yield "refit_penalty", penalty(a), penalty(b)
+    # A strict improvement even with the whole unpaid branch frozen.
+    v = Q(3, 50)
+    tilt = Q(3, 4)*T*(z_old-neutral(v))
+    critical = H-tilt/(2*curvature(v))
+    assert D > curvature(v)-tilt and H < critical < 1
+    rate = gain(v, z_old, 1)/(-gain(v, z_old, critical))
+    assert fixed < rate < ratio(b)
+    yield "paid_only_critical", critical, critical
+    yield "paid_only_rate", rate, rate
 
 
 if __name__ == "__main__":
