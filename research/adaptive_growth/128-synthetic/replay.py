@@ -87,6 +87,11 @@ def price(key, row, lookup, run):
         ledger.append([day, *later])
         loss += err
     assert ledger[0][0][1]+ledger[1][0][1] <= D
+    if key == ("common", "adaptive", "both"):
+        assert joint["10"]*2048 == 1197*START
+        assert F(ledger[0][2][0], D) == F(1953, 16384)
+        assert all(r == 0 for _, r, _ in ledger[0])
+        assert all(x == u == 0 for x, _, u in ledger[1])
     orders, rent, use = [F(sum(col), D) for col in zip(*(ledger[0]+ledger[1]))]
     fees = [F(members, 16), rent*F(9, 32), orders/2, use*F(5, 32), F(sum(paid), 16)]
     bill = loss+sum(fees)
@@ -141,6 +146,19 @@ def checks(rows):
         print("common", t, d, "minus best", bound(rows["common", t, d][0]-win))
 
 
+def witness(grids, ids):
+    # A sees a match and receives zero. Check both branches of request two.
+    for odds, t, action in ((F(15, 4), 0, 0), (F(105, 16), 1, 0), (F(15, 16), 1, 6)):
+        for (i, j), k in ids.items():
+            if F(*weights(-1, i, j)) == odds:
+                assert grids[-1][t][MODES.index("AN")][k] == action
+                break
+        else:
+            raise AssertionError("missing belief")
+    assert F(1197, 2048)*(F(15, 19)*F(1, 8)+F(4, 19)*F(1, 2)) == F(1953, 16384)
+    print("common adaptive both, request 3 order probability 1953/16384")
+
+
 if __name__ == "__main__":
     graph, grids, plans = plan.verify()
     states, sizes, ids, _ = graph
@@ -149,3 +167,4 @@ if __name__ == "__main__":
     print("law-class-direction A B ties/menu error orders rentals installed_reads",
           "entry rental_cost order_cost use_cost bit_cost charges bill")
     checks({k: price(k, row, lookup, run) for k, row in plans.items()})
+    witness(grids, ids)
