@@ -1,0 +1,28 @@
+# Inputs for the schedule check
+
+Use the archived posterior design and replay interfaces as controls.
+Use their released proofs for zero upgrades, reachability, stationary
+ports and paid memory. The execution check uses only the earlier
+history law and actual target scorer. Pins relative to
+research/adaptive_growth at the protocol revision follow.
+~~~text
+4bcc54ba0979e66fcc21c924a558d6d00c1abb58eafff353d93e1ce84734e710  124-discovery/replay.py
+fe151ba7906efa5a3a66e0ffdf44d608401b1f41c3bdd60eba7eb9be5ddca5a2  188-discovery/DESIGN.md
+23803e6297d4424ad0f6828afa1361f14224743a4407c7d04b294f9da77aa89b  188-discovery/TABLES.md
+412d493ca4fcc90fa694e25bca7b6aa2a51387e6af22a0109205832c3897aaa5  188-discovery/PLACEMENT.md
+d087827e796a3fdf127a34dfc4b4611d7ee909420f661adf748396a70fb8d192  188-discovery/design.py
+7a330950541b07d3d3c5045bb0e1cd4d85f395677714307e2a7afd2db44729b8  188-discovery/plans.json
+b703a0cd3d41b12307372e2ed9fbba5caf984b4a677a106741e16fbcdf087bbd  188-discovery/search.json
+1aa19bafd5037a440115d1d8e0ff71c1b1412d7110bcb96f0fa94e3e21eeaefb  188-discovery/seal.sha256
+fb169c4a9ea9c113c2fda91fb28f512a6da1d0e79481a95f6d1b8cba5ff61a84  188-discovery/replay.py
+1fdeadf18ea96c29d59a60bf1b71f9ce1c3d39930b6fcdfb31650cb5a5c6e97c  188-discovery/INPUTS.md
+28cab9b6bf381f0c18315483044dffbe43d5ff428172b4a0a0826a4f98aef388  200-discovery/CHAINS.md
+4fb79c3e76361d7caef1d031b01ae51150c512b35cc10fda974d14a49a9fe0f5  200-discovery/SIDE.md
+632c613fa209fa52a35ebcf72aab07d01b6f2f34fcbfd9a3aa69f32cd3595301  200-discovery/DETOUR.md
+78d227b74fe8ab73d557cae9e68d0ce4afb87f6dca9627b0965d2d9827534239  200-discovery/audit.py
+3a354e96f5b9fb32418111d030c9634cb0d5961e101373f84ea75ddaf194e24c  176-discovery/floor.json
+b47fcf7947879881b24bdd9e3b7a63bd4b14e8a23270b36ae03bdfb40503268a  176-discovery/README.md
+ce4b330dcd8c0f802dd235a6bb8344e821df7a907b280fc4974ecfca298a542a  112-discovery/lower.json
+55d5d07352914af4b177dcaf79336dcd2b9faa6bc065879f9db4502d28b9491a  164-discovery/replay.json
+a4040c37d9a944b2670adac6239abcaa7a04c56e9874ecec93f83467a1324e1c  88-discovery/layouts.py
+~~~
