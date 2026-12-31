@@ -1,0 +1,427 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.85in,bottom=.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{rust}{HTML}{994320}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={Refinement after wiring},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{sea}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\w}[1]{\texttt{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/b4dadaab28d9b277d663129d884df8109a066fd1/research/adaptive_growth/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.115}
+\raggedbottom
+\begin{document}
+{\small\color{sea}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 257}}
+\begin{flushleft}
+{\LARGE\bfseries\color{ink}Refinement after wiring}\\[5pt]
+{\large When a second bit pays, who should get it?}
+\end{flushleft}
+
+A network has three noisy readings about the order generating its
+targets. Only an observer sees the readings. It sends one public bit
+to guide an irrevocable wiring choice. After that, the network
+can buy one more bit from the same observer for service. The first
+bit alone determines whether to buy.
+
+\sub{Result}
+At either tested price, zero or $1/40$, \textbf{buy on both
+branches}. Every optimum recovers the count of ones for service.
+Either candidate order can serve as the initial wiring. Allowing
+rewiring saves \textbf{exactly zero at every nonnegative price}.
+These conclusions include optimization over the first bit itself.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+ every node/.style={font=\small},
+ box/.style={draw,rounded corners=2pt,minimum width=1.2cm,
+ minimum height=.58cm,fill=white}]
+\foreach \x/\c/\t in {0/sea/Send majority first,8/rust/Isolate the profitable edit}{
+ \begin{scope}[shift={(\x,0)},color=\c]
+ \node[font=\bfseries\small] at (0,0) {\t};
+ \draw[thick] (0,-.35)--(0,-.55)-|(-1.6,-1.1) (0,-.55)-|(1.6,-1.1);
+ \draw[thick] (-1.6,-1.1)--(-1.6,-1.8)-|(-2.4,-2.45)
+ (-1.6,-1.8)-|(-.8,-2.45);
+ \end{scope}}
+\begin{scope}[color=sea]
+\draw[thick] (1.6,-1.1)--(1.6,-1.8)-|(.8,-2.45) (1.6,-1.8)-|(2.4,-2.45);
+\node[box] at (-1.6,-1.1) {0, 1};
+\node[box] at (1.6,-1.1) {2, 3};
+\foreach \i in {0,1,2,3} \node[box] at (1.6*\i-2.4,-2.45) {\i};
+\node at (0,-3.18) {Four distinct service programs available};
+\end{scope}
+\begin{scope}[shift={(8,0)},color=rust]
+\draw[thick] (1.6,-1.1)--(1.6,-2.45);
+\node[box] at (-1.6,-1.1) {0, 1, 2};
+\node[box] at (1.6,-1.1) {3 \enspace switch};
+\node[box] at (-2.4,-2.45) {0, 1};
+\node[box] at (-.8,-2.45) {2};
+\node[box] at (1.6,-2.45) {3};
+\node at (0,-3.18) {Two leaves for three remaining counts};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+{\small From start $A$, boxes group counts at the wiring and
+service deadlines. Even a free second bit cannot separate three
+remaining counts on a single branch. The proof also tests
+splitting logs of equal count and changing the initial layout.}
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Price & Common optimum & Saving over none & Loss buying on one side\\
+\midrule
+$0$ & $[4.93193,4.99917]$ & $\ge 3645/57344$ & $\ge 729/57344$\\
+$1/40$ & $[4.95693,5.02417]$ & $\ge 11057/286720$ & $\ge 61/286720$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All bills include calibration. Bounds are outward. The equalities
+follow by cancelling common service optima. No numerical separation
+of overlapping bill intervals is presumed.
+
+Buying on just one branch can strictly beat both uniform purchase
+rules precisely between two thresholds (page 6). We identify
+one exactly and bound the other. Their order and even whether that
+open interval is nonempty remain unresolved.
+\newpage
+
+\head{1. What the two bits can control}
+A fair hidden bit chooses cycle $A=012345$ or $B=014523$.
+Commit a starting permutation of six sites and the message tree
+before calibration. Pay $3/16$ for three mandatory readings,
+conditionally independent with error $1/4$. A one reports $B$.
+After the first message, fixed wiring remains unchanged. Editable
+wiring can change once at 2 per changed input. The second bit
+costs $c\ge0$ whenever purchased, including constant replies. No
+extra signal passes through silence, timing or program choice.
+
+\sub{Service}
+Use the public transcript for all remaining calibration dependence.
+Either learner may lease one three-bit receiver for $1/40$, even
+if it then goes unused. Publish its eight locations before seeing
+service signs. Pay $1/40$ per move between consecutive rounds,
+including across requests, with free initial placement and no
+return fee. Pay $1/8$ for each initially empty six-bit register.
+
+Independent fair site signs flip independently with probability
+$1/8$ per transition, independently of the order and log.
+At each of four requests a site sees its sign and sends to its
+successor in two synchronous rounds. Its first reception may inform
+the second send. Use nonempty binary prefix books common to both
+endpoints with depth at most two, or three into the leased receiver.
+Pay $1/40$ per actual bit beyond the first. Retain only paid local
+writes. Predict the mean of the two current signs upstream in the
+hidden cycle. Sum all 24 squared errors. There is no feedback.
+See the \repo{248-discovery/PROTOCOL.md}{inherited service law}.
+
+\sub{Posterior}
+For start $A$ write $k$ for the number of ones. The log likelihoods
+given $A,B$ are $3^{3-k}/64,3^k/64$. Thus count masses and
+posteriors for $B$ are
+\[
+ w=(7,9,9,7)/32,\qquad p=(1,7,21,27)/28.
+\]
+Pool a leaf by averaging its posteriors with the log masses.
+Each complete program, estimates included, has affine conditional cost
+in this posterior. Start $B$ is equivalent by swapping blocks
+$(2,3),(4,5)$ and complementing the log.
+
+\sub{Why counts suffice}
+Fix all independent random tapes. The minimum is attained since
+histories and discrete choices are finite and conditional means
+minimize squared loss. For each count draw one representative log
+uniformly and route that entire count to its representative's
+transcript. Keep all original programs and public decisions.
+The mean bill over the nine possible routings is exactly the original
+bill by exchangeability within counts. Refitting can only lower
+it. Hence some optimal policy assigns whole counts. For any
+optimal ordered map \emph{every} such routing must be optimal.
+Randomization can mix only minimizers almost surely.
+\newpage
+
+\head{2. The two endpoint experiments}
+Write $R(q)$ for the minimum service bill retaining $A$ at posterior
+$q$. It includes paid registers, words and optional mobile lease.
+Use $a,b,t,h$ for $R(p_k)$ in count order. Put $L=\{0,1\}$,
+$H=\{2,3\}$. Each pair has mass $1/2$.
+
+\begin{center}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Counts & Posterior & Retention, exact or bounded & Change floor\\
+\midrule
+0 & $1/28$ & $495/784$ & $943/112$\\
+1 & $1/4$ & $63/16$ & $169/16$\\
+2 & $3/4$ & $[7.28272619,7.51084031]$ & $159/16$\\
+3 & $27/28$ & $[6.63145655,6.64549730]$ & $5199/784$\\
+$L$ & $5/32$ & $2655/1024$ & $9937/1024$\\
+$H$ & $27/32$ & $[7.10793731,7.36779610]$ & $8799/1024$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Inputs}
+Use \repo{248-discovery/bit.pdf}{[251, pp.\ 3--8]} and the
+\repo{236-discovery/stop.pdf}{mandatory comparison in [240]}.
+For $0,1,L$ send the current sign, then relay the first reception.
+Use posterior means with no registers or lease. For $2,H$ take
+the \repo{212-discovery/policies.json}{released count-two program}
+with key \w{------} and for 3 its count-three counterpart.
+Reweight the two original order losses at the leaf, add $6/8$
+for registers and actual extra bits divided by 40. These are
+witnesses. The lower bounds use the paid path tests of [251]
+and the \repo{176-discovery/README.md}{narrow} and
+\repo{224-discovery/README.md}{lease} exclusions at $27/28$.
+
+\sub{First bit for wiring, free full log for service}
+The fixed bill is $F$. Only count 3 benefits from a change.
+Sending its indicator suffices to pay 6 to switch three inputs
+to $B$ and use plain forwarding, attaining $C=6+a=5199/784$.
+The editable bill is $F-G$, where
+\[
+ F=\frac3{16}+\frac{7(a+h)+9(b+t)}{32},\qquad
+ G=\frac7{32}(h-C)\in [0.00001728,0.003089].
+\]
+No fee for refinement applies in this control. All other 718
+starts cost at least $607077/114688>5.29329$ even with the full
+log at both deadlines and ordinary edit fees.
+
+\sub{No second bit}
+Majority achieves the common optimum of [251],
+\[
+ M=\frac3{16}+\frac{R(5/32)+R(27/32)}2
+    \in[5.03785,5.16779].
+\]
+It remains feasible at every optional price, excluding the 718
+starts. For compulsory purchase add $c$ on both sides of this
+comparison. We can now work from $A$.
+\newpage
+
+\head{3. What is a second answer worth?}
+Measure the conditional saving from refining each majority branch
+while retaining the wiring, before the purchase charge. Write
+\[
+ \ell=R(5/32)-\frac{7a+9b}{16}=\frac{729}{7168},\qquad
+ U=R(27/32)-\frac{9t+7h}{16}.
+\]
+Then $M=F+(\ell+U)/2$. Separate absolute intervals give only
+$-0.024316<U<0.370001$. The option to ignore the answer gives
+$U\ge0$. To test $1/40$, keep the same service program on both
+sides of the comparison.
+
+\sub{Opening lemma}
+Let $P$ be the count posterior within a pooled transcript, and
+$q=\E P$. Revealing it reduces the optimal conditional retention
+bill by at least
+\[
+                     \frac94\,\operatorname{Var}(P).
+\]
+To prove this, fix an optimal pooled program. At the first request
+all registers are empty. Send each current sign, then relay the
+first reception, using one bit each time. Site $j$ now sees the
+triple of its own sign and the first two upstream signs on $A$.
+With public choices and tapes fixed, the old first reception
+depended only on the preceding sign. The second could depend also
+on the sign two steps back. Everything the site formerly used
+can therefore be reconstructed from this triple.
+
+Keep the mask and lease route. Simulate the old writes locally,
+clearing everything else at the usual boundary. This keeps the
+entire later service unchanged and incurs no extra word charge.
+At the opening use conditional means given the triple. This
+normalization cannot increase the bill, hence achieves the same
+pooled optimum. After disclosure change only those estimates.
+
+Let $m_{Aj},m_{Bj}$ be the two order-specific conditional target
+means given this triple. Its law is independent of the order and
+readings. The new estimate differs by
+$(P-q)(m_{Bj}-m_{Aj})$. At even sites the two $B$ sources are
+both absent from the triple. At odd sites only the immediate
+predecessor is common. Therefore
+\[
+ \sum_j \E(m_{Bj}-m_{Aj})^2=3(1/2)+3(1/4)=9/4 .
+\]
+Squared-error projection proves the lemma.
+
+\sub{The narrow margin}
+Inside either pair the posterior difference is $3/14$.
+Consequently
+\[
+ U\ \ge\ \frac94\frac9{16}\frac7{16}
+                 \left(\frac3{14}\right)^2
+   =\frac{729}{28672}=\frac1{40}+\frac{61}{143360}.
+\]
+For $L$ the opening gain repeats at all four requests because
+plain forwarding is optimal at all three relevant posteriors.
+\newpage
+
+\head{4. Why the edit loses at every price}
+It suffices to consider whole counts. A leaf is mixed if it contains
+members of both $L$ and $H$. Splitting them across the two children
+of the same first message is allowed.
+
+\sub{A mixed service leaf}
+Take any such pair $i,j$ inside it. Grant that pair its own
+program including its own choice of edit. Let $K_{ij}$ be the
+free-message floor at the pair's pooled posterior with that option,
+and $r_i,r_j$ the separate retention witnesses on page 3. Then
+the excess for this pair over its share of $F$ is at least
+\[
+ d_{ij}=(w_i+w_j)K_{ij}-w_i r_i-w_j r_j.
+\]
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Pair & 02 & 03 & 12 & 13\\
+\midrule
+$d_{ij}$, rounded down & 0.72546 & 1.19660 & 0.36526 & 0.78951\\
+\bottomrule
+\end{tabular}
+\end{center}
+Even granting the rest separate full information saves at most
+$G$. Thus the total exceeds $F+0.36526-G>M$, before buying
+any extra bits. Under mandatory purchase add $c$ on both sides.
+
+\sub{Any change affecting a count below 3}
+Without mixed leaves the only possibilities for a leaf containing
+such a count are $0,1,2,L,H$. Subtract each retention witness
+from its change floor and multiply by its mass. In this order
+the differences exceed $1.7036,1.8632,0.6824,3.5556,0.6124$.
+Keep the tree. Replace all edits by retention on the same leaves,
+using the witnesses on these five types and the optimum on a
+singleton 3. The entire potential loss on 3 is at most $G$.
+The replacement is legal across both children and strictly wins.
+
+\sub{Changing only on 111}
+The first bit must isolate 3. At most two leaves remain for
+$0,1,2$. Avoiding a mixed leaf forces $L$ and singleton 2, hence
+a purchase with probability at least $25/32$. Its bill is at least
+\[
+ F-G+\ell/2+25c/32.
+\]
+Compare two fixed trees, one splitting both pairs and one splitting
+only $H$. Their better bill is $F+\min(c,\ell/2+c/2)$. The
+difference decreases to $c=\ell$, then increases, so it is at least
+\[
+                     9\ell/32-G>0.025514 .
+\]
+With compulsory purchase the excess over fixed full refinement is
+at least $\ell/2-G>0$. This exhausts all edits on reached paths.
+\newpage
+
+\head{5. The complete price comparison}
+The remaining trees retain the start. Each pair can occupy a single
+leaf or be split into two. The following are the minimum purchase
+probabilities for the indicated distinctions.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Separate counts within & Buy probability & Bill less $F$ & Labelled maps\\
+\midrule
+Neither & 0 & $(\ell+U)/2$ & 2\\
+$L$ only & $1/2$ & $(c+U)/2$ & 4\\
+$H$ only & $1/2$ & $(\ell+c)/2$ & 4\\
+Both & 1 & $c$ & 24\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With three leaves at most one can be short. The heaviest leaf is
+the unsplit pair of mass $1/2$. Making a singleton short instead
+would require buying with probability $23/32$ or $25/32$.
+Four leaves require buying everywhere. Majority first attains
+every row at minimum probability, proving the exact common bill
+\[
+ \boxed{\displaystyle
+ V_{\rm fixed}(c)=V_{\rm editable}(c)=
+ F+\tfrac12\min(\ell,c)+\tfrac12\min(U,c) .}
+\]
+The no-purchase optimum is $M$ and mandatory refinement costs
+$F+c$ at every price. The latter follows also by solving at zero
+and adding the fee to every compulsory policy.
+
+\sub{All ties}
+For positive prices take all minimizing rows. Buy on a majority
+branch exactly when its threshold exceeds $c$, with either action
+at equality. If both are split, any bijection of the four counts
+to the four transcripts works, including parity first. There are
+three unordered pairings at the root and eight labellings of each.
+If a pair stays together, the minimum-rate maps use majority first
+up to inversion. At zero only the four-leaf row wins.
+
+No splitting of equal counts adds an optimum. Fix the purchase
+flags. Every representative routing on page 2 must use every
+available leaf. With four leaves a change of one count would
+create a collision. With fewer leaves, majority membership is
+forced up to inversion, and for three leaves the two singleton
+labels can only be swapped together. Hence two optimal routings
+cannot differ on just one count. This also covers tied rows.
+
+\sub{Consequences}
+Selective purchase strictly beats both uniform rules exactly
+when $\min(\ell,U)<c<\max(\ell,U)$. We have
+$0.0254255<U<0.370001$ and $\ell\approx0.101702$.
+At both tested prices the saving over no purchase is
+$(\ell+U)/2-c$. Relative to free full-log service the cost is
+$c$ for fixed wiring and $c+G$ for editable wiring.
+\newpage
+
+\head{6. Checks that could reverse the result}
+\sub{Rebuild the bounds}
+The released \repo{248-discovery/maps.py}{map calculation}
+grants unlimited messages at no word or lease charge. For each
+of 720 permutations and 64 masks, propagate a source by zero to
+two hops in one request. Across requests allow continuation only
+from paid registers. For each source-output pair let $d$ be the
+first reachable age and $\alpha$ the posterior probability of
+inclusion in that target. From the total second moment 12 subtract
+the term below for each $d<4$. Add the storage cost separately.
+\[
+                     (4-d)(9/16)^d\alpha^2/4 .
+\]
+The newest accessible sign suffices by the Markov law. Each step
+multiplies its conditional mean by $3/4$. Independent sources
+contribute orthogonally. Minimize over masks and add twice the
+number of changed inputs when pricing alternative permutations.
+For $K_{ij}$ minimize over retention and all changes. The proof
+uses this relaxation for exclusions, and the stronger paid bounds
+on page 3 for the absolute intervals and $G$.
+
+\sub{Allow all eight logs to differ}
+The first check, \w{envelope.py}, classifies 434 count maps,
+or 1,600 cases with change flags. Independently, \w{ordered.py}
+sums the opening errors over all 64 sign vectors and both orders.
+It then scores all $2^8+2\cdot3^8+4^8=78{,}914$ labelled trees
+directly. For each retained leaf lower bound the excess over
+its contribution to $F$ by the larger of the opening refit and
+the free-message floor less the individual retention witnesses.
+For a change use its floor less those witnesses. Both children
+must agree on whether a change occurs. Even grant them separately
+chosen changed permutations. Subtract the fee saved by stopping.
+
+On $A$, every reached edit still loses to $F+c$ by more than
+$0.04776$ at zero and $0.04229$ at $1/40$. The 24 zeros at each
+price each separate all four counts. Restricting the purchase to
+one first-bit value gives the positive lower bounds on page 1.
+Page 3 excludes other starts apart from the reflection.
+
+\sub{Relation to earlier results}
+\href{https://arxiv.org/pdf/1802.07458}{Matsuta and Uyematsu}
+study successive refinement with two reconstructions.
+\href{https://arxiv.org/pdf/1110.6916}{Chia, Asnani and Weissman}
+study actions that affect available side information.
+Here the extra answer uses the original log and the earlier action
+binds both continuations. The final minimum resembles
+\href{https://doi.org/10.1109/18.32124}{Chou, Lookabaugh and
+Gray's optimal tree pruning}. Choosing a majority tree to prune
+requires first ruling out every competing root that could exploit
+an edit. This finite proof makes no claim about learned networks
+or prospective performance.
+\end{document}
