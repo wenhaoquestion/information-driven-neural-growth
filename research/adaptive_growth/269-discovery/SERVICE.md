@@ -102,3 +102,24 @@ is feasible at 9/10 with its original estimators and costs below
 7.067163. Exploring the same grouped prices at 27/32 did not
 close the larger gap there. No positive claim rests on a price
 search, an unattained floor or a timing measurement.
+
+## No paid answer
+
+With only one early bit, the first two readings give three
+prefix types 00, disagreements and 11. Their masses are 5/16,
+6/16, 5/16. For normalized start A, isolate 11. The two pooled
+posteriors are 7/22 and 9/10. Plain service is exact at 7/22.
+The v bounds above put the resulting optimum between 5.675397
+and 5.707068 including calibration. Isolating 00 instead gives
+1/10 and 15/22. For the latter posterior the scalar proof with a
+common denominator of 70400 gives a lower bill of 7.2544646
+before calibration. This puts the alternative above 5.709319,
+a gap exceeding 0.002251. Its unpriced floor alone was inconclusive.
+
+Isolating disagreement or sending a constant yields the prior
+posterior. The other starts lose by the [map table](../248-discovery/maps.json)
+restricted to the 16 masks constant on each prefix. All relevant
+named edit floors exceed the witnesses. Copying either disagreement
+prefix to the other preserves the average bill before refitting,
+so splitting them cannot tie. Thus only the 11 indicator or
+its complement wins on A, with the reflected choice on B.

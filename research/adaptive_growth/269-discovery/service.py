@@ -62,7 +62,9 @@ def analyze(m, basic):
 
 if __name__ == '__main__':
     table = prices.compute(P)
-    Path('prices.json').write_text(json.dumps({str(P): table}, indent=2, default=str)+'\n')
+    prices.DEN = 6400*11  # Also represent the no-reply posterior 15/22 exactly.
+    skip = prices.compute(Q(15, 22))
+    Path('prices.json').write_text(json.dumps({str(P): table, '15/22': skip}, indent=2, default=str)+'\n')
     grouped = {}
     for m, row in enumerate(table['cases']):
         if g.a.orbit(m) == m and row['floor'] < THRESHOLD:
