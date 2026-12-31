@@ -19,12 +19,15 @@ assert T0**2 < 90*m*m < T1**2
 configs = {
     # Acquisition multipliers, zero-product installation weights, tilt.
     16: ((982314482, 1090111927), (244609424, 265151375), 15264226),
+    14: ((967770400, 1164217484), (247864189, 283107283), 13839827),
     13: ((972239961, 1141444010), (209890685, 238474319), 20230325),
 }
 # Per endpoint: intact negative, intact positive, changed intercepts, slope.
 lines = {
     16: [("3.70663", "-1.20683", "-.07799", "-.04927", ".19685"),
          ("-3.95712", "1.21597", "-.00005", "-.00005", "-.89469")],
+    14: [("3.68081", "-1.24759", "-.07513", "-.03668", ".14651"),
+         ("-3.93524", "1.25595", "-.02487", "-.00005", "-.82013")],
     13: [("3.76193", "-1.05888", "-.07205", "-.03883", ".15508"),
          ("-4.02312", "1.06670", "-.01299", "-.00005", "-.78613")],
 }
@@ -44,6 +47,9 @@ def read():
             key = k, flag, sign
             assert 0 <= j <= a <= a+l <= k and (a or not l)
             assert k != 16 or a in (0, 3)
+            if k == 14:
+                assert a <= 3 and l in (0, 11)
+                assert (a, j, 11-l) not in buy[key]
             assert (a, j, l) not in buy[key] and weight > 0
             buy[key][a, j, l] = Q(weight, unit)
     assert set(buy) == set(product(configs, range(2), (-1, 1)))
@@ -59,7 +65,7 @@ def coefficients(key, rows, fits, r, seen):
     k, flag, sign = key
     purchases, baseline, _ = configs[k]
     rate, base = Q(purchases[flag], unit), Q(baseline[flag], unit)
-    assert 0 <= base <= rate < Q("1.15")
+    assert 0 <= base <= rate < Q("1.17")
     initial = defaultdict(Q)
     prob = [Q(0)]*(k+1)
     lower = (L0-r)*(T1 if r else T0)
@@ -126,7 +132,7 @@ def verify():
                         print(k, r, flag, sign, changed, pieces, depth)
             gross = ((8-r)*a+(16+r)*d+2*c0+6*c1+Q(".8")*e)/128
             margin = gross-bill+Q(tilt, unit)*(T1 if not r else T0)*(r-L1)
-            assert margin > Q(2 if k == 16 else 1, 100000)
+            assert margin > Q(1 if k == 13 else 2, 100000)
             print("cap", k, "endpoint", r, "margin above", margin*10**6//1, "millionths")
             curvature += (1-2*r)*9*(a-d)/128
         assert 0 < curvature < Q(".72")
