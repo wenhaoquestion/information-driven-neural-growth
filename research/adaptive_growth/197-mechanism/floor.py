@@ -14,14 +14,14 @@ def integral(root):
     return f
 
 
-def dual(root, p, ask, n, coarse):
+def dual(root, p, ask, n, coarse, curves=COST, segments=chords):
     assert n >= coarse > 0 and not coarse & (coarse-1)
     pilot = Plan(root, p, 'Score').fit(ask)
     ref = np.ascontiguousarray(pilot[6][:, 2:])
     cuts, blocks, lines = [0], [0], []
     for s in pilot[8]:
-        for family in COST:
-            raw, nodes = chords((p+s)/2, family)
+        for family in curves:
+            raw, nodes = segments((p+s)/2, family)
             # Restrict the chord list to this score's possible new priors.
             use = (nodes[1:] >= p/2) & (nodes[:-1] <= (1+p)/2)
             assert nodes[:-1][use].min() <= p/2 and nodes[1:][use].max() >= (1+p)/2
