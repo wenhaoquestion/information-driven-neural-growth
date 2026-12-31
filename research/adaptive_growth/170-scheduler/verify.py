@@ -154,6 +154,12 @@ def solve():
                             assert one[idx]+S//100 < min(use, rz+(c*u[idx]+d*v[idx])//den)
                         else:
                             margin = Q(one[idx]-use, S)
+                            assert margin > Q(".020")
+                            wx, wz = odds(s, k)
+                            assert Q(wx, wx+wz) == Q(15, 31)
+                            current_gain = Q(9, 16)*Q(15, 31)**2
+                            future_gain = margin + PRICE[1] - current_gain
+                            assert future_gain-Q(256, S) > (Q(".247") if idx == 3 else Q(".223"))
                             print("Request", t, "column", idx, "wait minus use", float(margin))
                 now[k] = current
             nxt = now
@@ -199,6 +205,9 @@ def search():
     fixed = rank(None, None)
     base = fixed[0][0]
     print("Binding", float(base), [(a, b) for v, a, b in fixed if v == base])
+    eps = Q(256, S)
+    assert {pair[1:] for pair in fixed[:2]} == {("NXM", "RBZ"), ("RBZ", "NXM")}
+    assert fixed[0][0] == fixed[1][0] < fixed[2][0]-eps
     selected = []
     for price in range(2):
         choice = rank(price, "choose")
@@ -213,9 +222,10 @@ def search():
         print("Best dates", [(d, float(base-v-FEE)) for (v, _, _), d in dates[:5]])
         print("Timing gain", float(dates[0][0][0]-choice[0][0]))
 
-        eps = Q(256, S)
         assert choice[0][1:] == ("NXM", "RBZ")
         assert dates[0][1] == (1, 3)[price]
+        best = rank(price, dates[0][1])
+        assert best[1][0]-best[0][0] > eps
         assert dates[0][0][1:] == (("NBZ", "NXM"), ("NXM", "RBZ"))[price]
         assert multi[0][1:] == dates[0][0][1:]
         for pairs in (choice, multi, [v for v, _ in dates]):
@@ -229,6 +239,11 @@ def search():
             assert gains[0]+FEE+eps < Q(".020") < gains[1]+FEE-eps
             assert gains[2] == Q(1, 16)-FEE
             assert dates[1][1] == 3 and dates[1][0][1:] == ("NXM", "RBZ")
+            assert dates[1][0][0]+eps < dates[2][0][0]
+            assert dates[1][0][0]-choice[0][0] > Q(".01181")+eps
+        else:
+            assert gains[1] < -eps < 0 < gains[2]
+            assert min(gains[1], gains[2]) > Q("-.00249876")+eps
     low, high = selected
     # A fixed policy's saving has slope in [-1, 0]. Bound the envelope
     # from below by continuing a policy and from above by the secant.
@@ -236,6 +251,7 @@ def search():
     upper = PRICE[0]+(low+eps)*(PRICE[1]-PRICE[0])/(low-high)
     assert upper < Q(".327")
     print("One-use crossing inside", float(PRICE[0]+low-eps), float(upper))
+    assert abs(base-Q("60.43892488870339")) < Q(1, 10**14)
     return base
 
 
@@ -267,8 +283,121 @@ def spot(base):
     assert sum(Q(s.split("=")[1]) for s in new[30].split()[4:]) == use
     print("#166 verified seven bills, repair and local spot use", float(use))
 
+def batch():
+    cases = {}
+    checked = 0
+    rows = lines(165, "results.txt")
+    for line in rows:
+        fields = dict(re.findall(r"(\w+)=([0-9/]+)", line))
+        if line.startswith("d="):
+            n, cap = 2**int(fields["d"]), int(fields["cap"])
+            bills = cases[cap] = {"guess": n*int(fields["m"])}
+        if "bill" not in fields:
+            continue
+        cost = {k: Q(v) for k, v in fields.items()}
+        key = line.split()[0]
+        if key == "walk":
+            reads = cost["reads"]
+            errors = cost["wrong"]+cost["unfinished"]/2
+        else:
+            reads = cost["fees"]
+            errors = cost["wrong_agreements"]+cost["retry_errors"]+cost["guesses"]/2
+        assert reads <= cap and reads+2*n*errors == cost["bill"]
+        assert cost["millionths"] == round(10**6*cost["bill"])
+        bills[key] = cost["bill"]
+        checked += 1
+    assert len(cases) == 8 and checked == 52
+    for cap, b in cases.items():
+        assert b["pool"] <= min(b["fill"], b["separate"])
+        assert (b["pool"] < b["separate"]) == (cap in (636, 764))
+        assert min(b, key=b.get) == ("guess" if cap < 500 else "walk")
+    print("#165 pooled, separate, walk at 764", *(float(cases[764][k]) for k in ("pool", "separate", "walk")))
+
+
+def registers():
+    switch = Q(5199, 784)
+    for case, row in table(167, "replay.json").items():
+        lower, upper = map(Q, row["interval"])
+        plans = table(167, "search.json")[case]["memory"]
+        prices = []
+        variants = row["variants"]
+        for j in "0123":
+            v = variants[j]
+            assert v["panel"][:3] == variants["0"]["panel"][:3]
+            loss = sum((Q(a)+27*Q(b))/28 for t in v["panel"] for a, b in t)
+            words = sum(map(Q, v["seconds"]))
+            assert loss == Q(v["loss"]) == Q(plans[j]["loss"])
+            assert words == Q(plans[j]["bits"])
+            bill = loss+words/40+Q(3, 4)
+            assert bill == Q(v["bill"]) == Q(plans[j]["bill"])
+            prices.append(bill)
+        assert switch < lower < upper == prices[3] < min(prices[:3])
+        assert prices[0]-upper == Q(row["saving"])
+        assert upper-switch == Q(row["above_switch"])
+        assert upper-lower == Q(row["width"])
+        print("#167", case, "saving and excess over switch", float(prices[0]-upper), float(upper-switch))
+
+
+def contamination():
+    cert = defaultdict(dict)
+    rows = list(csv.DictReader(lines(168, "certificate.csv")))
+    assert len(rows) == 868
+    for r in rows:
+        case = r["mechanism"], r["mode"], r["timing"], r["eta"]
+        low, high = Q(r["lower"]), Q(r["upper"])
+        assert low <= high and r["quantity"] not in cert[case]
+        cert[case][r["quantity"]] = low, high
+    assert len(cert) == 84
+    off = 0
+    for (kind, mode, timing, rate), row in cert.items():
+        if not rate:
+            continue
+        a, b = cert[kind, mode, timing, ""]["fraction"]
+        lo, hi = row["slope"]
+        if Q(rate) >= b:
+            assert lo == hi == 0
+            off += 1
+        else:
+            assert Q(rate) < a and lo > 0
+            x, y = row["gain"]
+            u, v = row["budget"]
+            assert u > 0 and max(x/v, lo) <= min(y/u, hi)
+    assert off == 23
+    for kind in ("target", "mixture"):
+        for timing in ("select", "advance"):
+            cut = cert[kind, "full", timing, ""]["fraction"]
+            slope = cert[kind, "full", timing, "1/32"]["slope"]
+            print("#168", kind, timing, "cutoff and slope", float(cut[0]), float(slope[0]))
+
+
+def decoder():
+    data = table(169, "bills.json")
+    t = data["transfers"]
+    assert t["purchase_lower"] > Q("3.375e-9") and t["combined_upper"] < Q(".000156")
+    for shared, indexed, buyer in product("01", repeat=3):
+        r = data[shared+indexed+buyer]
+        fixed = Q(".605")+2*r["old_visit"]+Q(".020")*(r["first_clues"]+r["second_clues"])/99
+        lo, hi = r["new_with_increment"]
+        x, y = r["feasible"]
+        assert x <= fixed+lo <= fixed+hi <= y
+        assert r["optimum"][0] <= x and r["optimum"][1] <= y
+    for buyer in "01":
+        a, b = data["00"+buyer]["optimum"]
+        c, d = data["01"+buyer]["optimum"]
+        assert Q(".000040") < a-d <= b-c < Q(".000100")
+        print("#169 indexing, independent signs, purchase option", buyer, float(a-d), float(b-c))
+        lo = data["10"+buyer]["feasible"][0]-data["11"+buyer]["feasible"][1]
+        assert lo > Q(".000070")
+        assert data["10"+buyer]["optimum"][0] <= data["11"+buyer]["optimum"][1]
+    lo, hi = table(169, "audit.json")["001"]["savings_fixed_upstream"]
+    assert Q(".000002136") < lo <= hi < Q(".000002154")
+
 
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Enable assertions")
     spot(search())
+    batch()
+    registers()
+    contamination()
+    decoder()
