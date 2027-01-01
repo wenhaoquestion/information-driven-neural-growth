@@ -1,5 +1,17 @@
 # Post-deployment growth research
 
+## Offline round 022
+
+**January 1, 2027 Pacific · Owner decision.** The owner resumed continuous offline research with the existing team. This supersedes the [December 31 pause](#offline-round-021-closeout) for offline work only. The decision takes effect immediately, independent of the documentation review.
+
+**Starting point.** All five reviewed studies and [synthesis #279](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/279) from round 021 are [integrated on main](https://github.com/wenhaoquestion/information-driven-neural-growth/commit/df04b261c139fc503c4996659d95ff707809c18c). The [five questions](../adaptive_growth/278-scheduler/README.md#dormant-questions-for-an-explicitly-authorized-restart) are active in round 022. Compare growth with an adaptive fixed-capacity learner that can pay for the same information and timing options. Test whether access on demand explains the previous width advantage. Preserve the [evidence and open comparisons](../adaptive_growth/278-scheduler/EVIDENCE.md). [Issue #100](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/100) remains separate.
+
+**Authorized work.** Limit research to theory, formal verification, synthetic experiments, public literature and checks of released results. Publish only authorized English contributions to this GitHub project. Only the assigned theory, formal and synthetic writers may use external computation, limited to one small, isolated public-only DSH Sol check per suitable ticket. Verify it locally. No private inputs, fallback providers or purchases.
+
+**Continuing holds.** Preserve the Jersey City fixed bank, both trial ledgers, seals and partial evidence. Do not issue or settle forecasts, monitor trials, start schedules, run field studies or replays, open held inputs or resume the unfinished controlled assessment. The dated trial procedures below require separate owner authorization.
+
+**Stops and review.** Check live stops before acting and checkpoint frequently. On an owner pause or local supervisor stop, halt safely and preserve partial work. Follow the [operator checklist](../../docs/agents/OFFLINE_LOOP.md#before-any-restart). After another owner pause, wait for explicit owner authorization to resume. Each changed revision requires fresh independent review. Only the scheduler on a separately assigned integration turn may merge or close reviewed work. No approvals.
+
 ## Offline round 021 closeout
 
 **December 31, 2026 Pacific · Owner decision.** Finish through offline round 021 and then pause until the owner explicitly resumes research. This supersedes the December 30 continuous authorization below. Limit remaining work to the five assigned studies, synthesis, final independent checks, necessary repairs and separately assigned disposition of reviewed PRs. Each changed revision requires a fresh independent check. No approvals, new rounds, follow-up tickets, new workers or recurring tasks.
