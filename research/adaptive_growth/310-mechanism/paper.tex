@@ -1,0 +1,448 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,95,97}
+\definecolor{grid}{RGB}{192,219,219}
+\definecolor{ink}{RGB}{23,46,59}
+\definecolor{rust}{RGB}{165,60,21}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={Can relearning avoid a query fee?}]{hyperref}
+\linespread{1.16}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 024 \hfill #1}\par\smallskip\hrule\medskip}
+\newcommand{\next}[2]{\newpage\stamp{#1}\head{#2}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\prior}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/6ac405c64ee49ece83f59b979d7dd96a3b13a891/research/adaptive_growth/#1-mechanism/paper.pdf\#page=#2}{study #1, p.~#2}}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\stamp{MECHANISM \quad 310}
+{\huge\bfseries\color{ink} Can relearning avoid a query fee?\par}
+\medskip
+A learner can pay for information between two visits to an
+old task. Only its old prediction determines whether it buys.
+When that prediction rule is frozen, improving the average
+forces a loss at score $0.86$ (\prior{298}{5}). What if the
+learner changes its predictions to steer clear of the fee?
+
+\head{Relearning reduces the fee but leaves a loss}
+At this score and half copying, fix any nonempty proper purchase set.
+Relearning strictly reduces the optimal probability of paying
+compared with keeping any optimal common fit. It also raises
+the cost before query fees. Both conclusions hold across
+ties. The resulting bill is strictly below the frozen bill
+and strictly above the original common bill.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{@{}lr@{}}
+\toprule
+At $0.86$ and half copying & Excess in millionths\\
+\midrule
+Any nonempty purchase set, allowing refitting & $>0.00269691$\\
+Cheapest complete avoidance of a nonempty set & $(51.8626,\ 55.953)$\\
+Any mixture saving $0.04$ or more on average & $>0.00012095$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Complete avoidance means the learner assigns zero probability
+to every code in the set. The cheapest option omits a single
+pair with opposite signs and magnitudes $1$ and $.2$.
+All four such ordered pairs tie. For comparison, keeping the old rule costs at most four
+extra even if the learner asks on every episode.
+
+\sub{Decision.}
+No program can lower the worst average while protecting all
+99 conditional bills. At $0.86$ even a decoder told the exact
+old pair cannot offset a fee. This includes draws that lose
+on average, so randomization cannot restore the guarantee.
+The result uses the numerical allowances on page 10.
+It concerns a fixed prediction capacity and a gate that
+cannot see the score.
+
+\next{MODEL}{1 \quad Allow both old predictions to change together}
+The public score is $p=i/100$ with $i$ uniform from 1 to 99.
+The first sign $H_1$ is positive with probability $p$. A
+single hidden rate $r\in[1/2,1]$ gives the probability that
+$H_2$ copies $H_1$. Otherwise redraw at $p$. Each task has
+gains $(G_j,H_jG_j)$ with an independent standard normal
+amplitude. Before each calibration at input $+1$ one may buy
+an independent $.72$-accurate sign report. Observation and
+label errors are independent standard normals.
+
+Serve tasks $1,2,1$ without feedback. Each visit averages
+squared loss over both outputs and 16 fresh common fair
+input signs. Use levels $\{\pm.2,\pm.6,\pm1\}$. Fit the
+ordered pair $c$ before first service and use it again at
+the original gains on return. Both old losses count.
+Only $p,c$ persist.
+
+\sub{The information restriction.}
+Fix a common optimum $C$ using one Boolean address map of
+$c$. Allow $S$ to relearn the first report decision and the
+entire assignment to $c$ at each score. Commit before play
+to purchase set $A$ and two maps with at most six physical
+disagreements. Ask exactly when $c\in A$, learning whether
+$60\le i\le69$. Only a paid yes uses the second map.
+The new encoder knows $p,c$, address and legal new evidence.
+A third level and two bits index 24 ordered predictions per
+table. The decoder sees score and address, no query flag.
+
+\sub{Bill.}
+Include $.600$ reserved, $.002$ twice for installation
+including fitting, $.001$ decoding and $.020$ per report.
+Pay $4\eps$ per query including negative or unchanged replies,
+plus $\eps=10^{-6}$ per actual override. Let $B(P,p,r)$ be
+the conditional expected bill. Take the uniform score average
+and then its supremum over $r$ for $W(P)$. Require
+\[
+ W(S)<W(C),\qquad B(S,p,1/2)\le B(C,p,1/2)\quad\text{for every }p.
+\]
+Average coins first and use the same $C$ throughout.
+
+\next{COMPARISON}{2 \quad Why one local optimum is enough}
+Condition on any independent random choices as complete
+plans. The local bounds below apply to each fixed draw.
+A mixed program can include costly draws even if its mean
+is small. Even granting shared coins only averages deterministic
+bills at a fixed law. A plan's bill is affine in $r$. At zero
+copying even giving $c$ to the decoder costs at least
+$5.047612$ on average. Duplicating a score-only table costs
+below $5.043584$ at half copying (\prior{197}{3},
+\prior{209}{3}). A common plan at least as good at half
+therefore has negative slope. The optimal common worst
+average equals the optimal half average. Every common optimum
+uses half-optimal draws almost surely. Given the address map,
+each draw minimizes each score's bill separately.
+
+\sub{Focus on $.86$ at half.}
+The answer is always negative. For a fixed draw, write $R$ for the bill before
+query charges. No override is possible. For a lower comparison
+grant a separate 24-entry table for every ordered code.
+Denote the minimum of $R$ by $J$ with that information.
+Write $U=4.998964935343311\ldots$ for the feasible upper
+from the Gate fit of \prior{221}{9}, using two copies of one
+table $T_+$. It is available for every address map.
+
+\sub{The key claim.}
+If $R\le U+4\eps$, the old rule skips the first report and
+uses all 36 codes. For that rule one $T_+$ can match
+or improve the new cost of every code separately (pages 4--5).
+Consequently $J$ is attainable by duplicating $T_+$ under
+\emph{any} map. In particular
+\[
+               B(C,.86,1/2)=J,\qquad R\ge J
+\]
+for every common tie and every competitor respectively. The
+same claim covers minimizers with a charge up to $4\eps$,
+since retaining the unpriced policy costs at most $J+4\eps$.
+
+Existence follows from \prior{285}{3}. Old code probabilities
+given the observation form a weakly compact set in a finite
+product of $L^2$ spaces. Each code's sign masses and integrated
+posterior means are continuous moments. For fixed tables the
+optimized continuation is continuous in those masses by
+uniformly bounded affine coefficients. First choices and
+tables range over finite sets.
+
+\next{RELAXATION}{3 \quad Price an old code without fixing its new prior}
+For old observation $o$, let $a(o)$ be the posterior probability
+of a positive first sign and $m(o)$ the posterior gain mean.
+At half copying the new prior given a used code is
+$t_c=(p+\E[a\mid c])/2$. Both old visits contribute the residual
+$h_c=\|c\|^2-2c\cdot m$. The remaining noise and gain squares
+and fixed fees give $6.605$ before reports.
+
+\sub{One free table per code.}
+Let $F(t)$ be the best residual new cost including the optional
+report and free choice of contents. As an infimum of affine
+costs it is concave. Use the lower knots of \prior{197}{6}
+and \prior{197}{7}. A core contains the 16 interior points and
+four corners. Signed tables $T_\pm$ add four side points of
+product $\pm.6$. The other two bounds allow smaller additions
+and a missing core. With the core, the saving from several
+points on one side is bounded by the sum of individual
+savings. Side symmetry thus allows a quarter mixture of pure
+additions. Grant fresh tables after a paid report in the lower
+comparison. Take the minimum over types at each knot
+\emph{before} interpolating. Every chord bounds $F$ below.
+
+\sub{A bound for arbitrary assignments.}
+For fixed first choice $q$ use the reference $z(o)$
+of \prior{197}{7} and $Z=6.605+.020q+\E z-10^{-6}$.
+Compose chords with $(p+a)/2$ and extend affinely to
+$\ell_l(a)$. A hypothetical price $b\eps$ on one code gives
+\[
+ P_c(b)=\max_l \E\pos{z-h_c-\ell_l(a)-b\eps},\qquad
+ R+b\eps w_c\ge Z-P_c(b)-\sum_{d\ne c}P_d(0),
+ \tag{1}
+\]
+where $w_c$ is its probability. Use the segment containing
+$t_c$. On assigned observations its affine extension averages
+to the segment value. Drop negative savings and grant each
+code all observations. Pool old replies before maximizing.
+An absent code saves zero and its column can be deleted.
+
+The crucial order is to let each old code select any new
+contents first. A free refit can change its pooled prior.
+The menu restriction on the next page follows from a cost
+test on those new assignments.
+\next{PRIOR TEST}{4 \quad A refit cannot reach a better table cheaply}
+Measure gaps from $U$ in millionths. Buying the first report
+has floor above $3997$ even with free contents per code.
+For skipping, let $D=(Z-\sum_c P_c(0)-U)/\eps$. We get
+$D>-1.98266$. Simply dropping any one column raises the
+floor to more than $25.10$. Thus every code occurs whenever
+$R\le U+4\eps$.
+
+\sub{Force the priors into an interval.}
+Test one code at a time. Keep the segments touching the
+indicated range and add the stated term to that code's
+affine costs in (1).
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Hypothesis on $t_c$ & Addition & Minimum gap over codes\\
+\midrule
+$[.43,.501]$ & $.15(a-.142)$ & $>7.5178$\\
+$[.918,.93]$ & $-.15(a-.976)$ & $>25.1022$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, $t_c\le.501$ implies $\E[a\mid c]\le.142$.
+Each addition has nonpositive assigned mean under its
+hypothesis. It therefore preserves a lower bound. All other
+codes still have free choice of table. Both bounds exceed
+four. Thus $.501<t_c<.918$ for each code on a competitive
+fit. Reusing the frozen calculation would give a different
+left margin because it already presupposes plus.
+
+\sub{Now compare table contents.}
+On $[.501,.918]$ an attainable plus policy costs less than
+the lower curves for minus, small and missing by more than
+$.26$, $147.44$ and $.55$ millionths, respectively. Test both
+ends of each interval after intersecting lower knots and
+halves of the feasible prior intervals. Keep the closer
+endpoint's feasible policy throughout a half (\prior{298}{5}).
+The best plus cost is no higher. Full-core mixtures and
+missing cores are therefore covered. The encoder can optimize
+separately by $c$ while the decoder always uses $T_+$.
+This proves the claim on page 3. The certificate only needs
+a common optimal table to exist.
+
+\next{QUERY PRICE}{5 \quad Charge every reply, even after partial avoidance}
+Write $d=(R-J)/\eps\ge0$ and $Q=\Pr(c\in A\mid p=.86)$.
+For $A\ne\varnothing$ pick any one member. We have $Q\ge w_c$.
+By (1), for $b\ge4$,
+\[
+ d+bQ\ \ge\ K_b=\min\left\{3997,\;
+ D+\min_c(P_c(0)-P_c(b))/\eps\right\}.
+\]
+For buying the first clue use its unpriced lower bound. For
+skipping use $J\le U$. Both inequalities hold on the
+\emph{same} policy, so
+\[
+ d+4Q=(1-4/b)d+(4/b)(d+bQ)\ge(4/b)\max(0,K_b). \tag{2}
+\]
+\begin{center}\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Auxiliary $b$ & $K_b$ & Bound at four\\
+\midrule
+$4$ & $-1.97868$ & $0$\\
+$2048$ & $-.00470$ & $0$\\
+$4096$ & $1.86010$ & $.001817$\\
+$8192$ & $5.26640$ & $.002571$\\
+$12288$ & $8.28493$ & $.002697$\\
+$16384$ & $10.94160$ & $.002671$\\
+$32768$ & $18.60814$ & $.002272$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Entries are rounded. Taking $12288$ gives $d+4Q>.00269691$.
+A nonempty set can never break even at $.86$. Compulsory
+purchase costs exactly four extra when optimized there.
+
+\sub{Mixtures.}
+Let $\alpha$ be the probability of drawing a nonempty set.
+The conditional excess is at least $.00269691\alpha$ in
+millionths. Protecting $.86$ forces $\alpha=0$ and hence a
+common program, ruling out strict gain. Each draw saves less
+than $.89188$ on the half average even with relearning
+(\prior{285}{1}). Empty draws save at most zero. Thus a
+worst-rate saving of $.04$ requires $\alpha\ge.04/.89188$,
+giving the stated $.00012095$ floor. This target is feasible
+without safeguards even with the old fit frozen, for every tie
+(\prior{285}{8}). The earlier unconstrained worst-tie guarantee exceeds $.04003$.
+
+\next{RESPONSE}{6 \quad Why the probability of paying strictly falls}
+Fix a nonempty proper set $A$. At $.86$ let $v(x)$ be the
+minimum of $d+xQ$ for $0\le x\le4$, with the old rule free.
+By pages 3--5 every minimizing fit can use the same plus table,
+skips the first clue and uses every code. This holds for any
+fixed routing maps. At $x=0$, $v(0)=0$. Let $Q_x$ denote
+the rate under any minimizer at $x$.
+
+\sub{No shared minimizer.}
+Suppose a minimizing old rule worked at $s<t$. Give it one
+common choice of optimal plus continuations at its induced
+priors. These are optimal at both prices since the charge
+depends only on $c$. Hold the continuations fixed. Given old
+labels $y$, let $L_c(y)$ be the conditional unpriced cost
+of choosing $c$. Differences of these costs are continuous.
+The old term uses posterior means with positive Gaussian
+densities. The new term is affine in the old sign posterior.
+Set
+\[
+ f(y)=\min_{c\notin A}L_c(y)-\min_{c\in A}L_c(y).
+\]
+Optimality requires pointwise minimization almost everywhere.
+With positive probability the rule uses a queried code, so
+$f\ge t\eps$ somewhere. It also skips on positive probability,
+so $f\le s\eps$ somewhere. The calibration plane is connected
+and has full support. On a nonempty open set $s\eps<f<t\eps$,
+requiring opposite choices. This is impossible. This extends
+the boundary argument of \prior{285}{10} to any two prices.
+
+\sub{Strict ordering, including ties.}
+Test each optimizer at the other price. Neither test can tie.
+Thus
+\[
+ (t-s)Q_t < v(t)-v(s) < (t-s)Q_s .
+\]
+In particular $0<Q_4<Q_0$ and $0<d_4=v(4)-4Q_4$.
+Any frozen optimal common rule pays exactly $4Q_0$ extra
+after optimizing its continuation. Taking $d=0$ in the
+$4096$ test recovers $Q_0\ge.00045412$ from the frozen
+study. Relearning strictly improves on that rule's actual
+fee. For $s=0$ and $t=4$, strictness uses no subtraction of
+nearly equal numerical bounds. The size of the refitting
+benefit remains unresolved.
+\next{COMPLETE AVOIDANCE}{7 \quad What if no purchased code ever occurs?}
+Fix a nonempty set before play and require $Q=0$ at $.86$.
+Minimize the conditional bill allowing any such set. More
+exclusions only restrict this problem because the address on
+every realized code is the off address. Every conditional rule here can be extended arbitrarily
+at other scores with the same maps. It suffices to test
+singleton exclusions for the minimum. We will also check ties
+with larger sets. Keep $U$ as the same origin throughout.
+
+\sub{The first bound.}
+In fifths, take representatives $(a,b)$ with $a=1,3,5$,
+$b=-a,-a+2,\ldots,a$ in that order, numbered from zero.
+Swapping coordinates and jointly negating gives orbits of
+size two when $a=|b|$ and four otherwise. The reference and
+integrals of (1) respect this symmetry. Divide each orbit
+total by its size, without imposing symmetry on actual fits.
+Deleting one column gives $D+P_c(0)/\eps$. Only orbits
+7, 8 and 9 give bounds below 60. The first clue remains
+excluded from contention by its floor above 3997.
+
+\sub{Remove the action from the reference too.}
+Let $y_1,y_2$ be the old labels. The two signs of
+$y_1+y_2,y_1-y_2$ are independent fair signs even conditional
+on the first task sign and both absolute values. This follows
+by diagonalizing the conditional Gaussian into independent
+centered sum and difference coordinates. Fold both axes
+positive, swapping or jointly negating the actions accordingly.
+
+Grant these signs to both new stages for the lower bound.
+In one of the four sectors the forbidden action becomes its
+representative. Remove it there before ranking the reference
+costs. Keep all 35 remaining ordered actions and let each have
+its own chord. In the other sectors even restore the forbidden
+action. The reference is the pointwise mean of the two best
+tentative lines ranked by integrated cell cost. Recompute (1)
+in each sector separately. If $L_j$ is this affected sector's
+gap from $U$ and $L_*$ allows every code, use
+\[
+                      (L_j+3L_*)/4 .
+\]
+Prices are per sector with its probability normalized to one.
+Only the final sum uses sector probabilities.
+
+\next{CONSTRUCTION}{8 \quad The cheapest pair to give up}
+\sub{An attainable upper.}
+Skip the first clue. Keep Gate's legal new policies at $.86$
+for each old code and duplicate $T_+$. In the folded coordinates
+choose a representative on each old cell by its integrated
+cost, including the two predictions and that code's new policy.
+In sectors that would send the forbidden representative to
+the missing ordered pair, repeat with that representative
+excluded. Restore signs before making both predictions.
+Only $p,c$ persist. The new policy fixed for $c$ needs no
+sector information. The address maps can be identical
+everywhere, or differ only at the forbidden code.
+\begin{center}
+{\sffamily\bfseries One ordered action removed}\\
+{\small Millionths above the same feasible reference $U$}\\[4pt]
+{\small\sffamily\input{chart.tex}}\\[2pt]
+{\footnotesize
+\textcolor{rust}{\rule{2pt}{8pt} First lower bound}\quad
+\textcolor{teal}{\rule{10pt}{7pt} Refined interval}\quad
+Representatives in fifths}
+\end{center}
+The upper for $(5,-1)$ is below $53.97$, while every
+other orbit has lower above $55.87$. Its four members tie
+by symmetry of the conditional problem with free choice
+of maps. Two of them together affect different sign sectors,
+giving at least $(2L_8+2L_*)/4>105$. Any other multiple
+exclusion already contains a more expensive singleton.
+
+\sub{Return to the actual common baseline.}
+The ordering above compares absolute bills using one
+origin. Since $U-1.98266\eps<J\le U$, complete avoidance of
+the cheapest set costs between $51.8626$ and $55.953$
+millionths above $J$. This is a conditional comparison at
+one score. A draw with an empty purchase set is a separate
+control. Mixtures that dilute a nonempty set with empty
+draws pay in proportion to the former's probability.
+
+\next{AUDIT}{9 \quad Evidence, limits and related work}
+\sub{Integration.}
+Use the folded axes $|y_1\pm y_2|/2$. The narrow and broad
+cumulative masses are $\operatorname{erf}(x)$ and
+$\operatorname{erf}(x/\sqrt3)$. Integrate fixed affine
+costs with the corresponding first moments. On uncertain
+boxes use an upper chord of the positive part. The main
+grid starts at 512 bins per axis through 8 and refines to
+16,384. The initial 256 to 8,192 calculation left the lower
+prior test open at $-2.55$ millionths. The construction
+uses the final bin for overflow.
+
+As in \prior{197}{9}, assume $10^{-6}$ subtracted per lower
+bill and $2\,10^{-7}$ added per feasible bill cover tails
+and arithmetic, including new references. Allow $10^{-7}$
+on signed knots and $3\,10^{-8}$ on original menu bounds.
+Use 144-bit axis checks, binary64 and extended sums,
+then rational arithmetic on saved decimals. These are
+conditional numerical certificates. An ordered check shares
+the integral inputs. A separate unpooled 2,048 grid gives
+an upper $54.952$ above $U$ for orbit 8, also below $55.87$.
+
+\sub{Comparisons.}
+\href{https://arxiv.org/pdf/1707.06613\#page=9}{Dwork et al.,
+Theorem 2} optimize a monotone joint loss over decoupled
+classifiers. \href{https://arxiv.org/pdf/2302.03874\#page=3}{Joren
+et al., R2} specify a baseline for those opting out of
+personalization. \href{https://arxiv.org/pdf/2609.14299\#page=1}{Zhao
+and Ni} evaluate adaptive acquisition with a frozen predictor.
+\href{https://web.stanford.edu/class/ee398a/handouts/papers/Chou\%20-\%20EC\%20VQ.pdf\#page=4}{Chou,
+Lookabaugh and Gray, (3)} price indices during assignment.
+Here the index makes two predictions. Changing its distribution
+strictly helps at a fixed query price without restoring the
+conditional guarantee.
+
+Both legal decoders use $99\cdot2\cdot24\cdot6=28{,}512$
+direct bits. The gate can store a 36-bit purchase set and
+two 36-bit maps. A common map takes 36 bits. Search, logic
+and program storage are outside the bill. The analysis
+does not test physical growth or field outcomes.
+\end{document}
