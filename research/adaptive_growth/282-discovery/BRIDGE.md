@@ -92,3 +92,19 @@ inherited request totals before removing those two entries.
 The [result](bridge.json) gives at least 6.99476342 for unleased
 mask 47 and its two rotations. All other cases keep their
 published bounds.
+
+## What was already sufficient?
+
+[The earlier stopping problem](../236-discovery/PAIR.md) already
+traces this relay. It discloses W for the later residual, retains
+the first tables separately at each D, and keeps more other
+charges. Its [ledger](../236-discovery/relay.json) gives
+6.97441927 or more for decline on 47. Combined with the other
+mask exclusions in #276, **the prior certificates alone suffice**
+for the sign against agreement. The minimum over masks in that
+earlier stopping paper by itself would miss the sign. The new
+bound removes the disclosure of W and prices the first book
+across D as well. It raises this particular decline bound by
+more than 0.02034. The minimum over all masks improves much less.
+Treat each as a separate proof of a lower bound on the entire
+service bill. Never add two bounds on the same discrepancy.
