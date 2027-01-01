@@ -2,7 +2,7 @@
 
 [Sessions](SESSIONS.md) · [Issue and PR workflow](README.md) · [Review](REVIEW.md) · [Scratch](STORAGE.md) · [Datasets](DATASETS.md)
 
-**January 1, 2027 Pacific.** The owner resumed continuous offline research with the existing team from round 022. Read the [current scope and continuing holds](../../research/growth_coordination_20261120/STATUS.md#offline-round-022) and check live stops before acting. Trial operations, field work, held data and the unfinished assessment remain off limits. After another owner pause, wait for explicit owner authorization to resume.
+**January 1, 2027 Pacific.** Finish offline round 024 only, then pause until the owner explicitly resumes research. No round 025 or follow-up assignments. Read the [current scope and continuing holds](../../research/growth_coordination_20261120/STATUS.md#offline-round-024-closeout) and check live stops before acting. Trial operations, field work, held data and the unfinished assessment remain off limits.
 
 ## Before any restart
 

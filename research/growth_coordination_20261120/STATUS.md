@@ -1,5 +1,13 @@
 # Post-deployment growth research
 
+## Offline round 024 closeout
+
+**January 1, 2027 Pacific · Owner decision.** Finish offline round 024 only, then pause until the owner explicitly authorizes resumption. This supersedes the [earlier January 1 resumption](#offline-round-022). Limit work to the five assigned studies, synthesis, required independent reviews, repairs and retests, and separately assigned disposition. No round 025, new studies, follow-up tickets, additional workers or recurring tasks. An immediate stop takes precedence.
+
+[Decision](../adaptive_growth/316-scheduler/README.md) · [Evidence, exact revisions and checks](../adaptive_growth/316-scheduler/EVIDENCE.md) · [Synthesis issue and linked PR](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/316). The five questions are dormant notes only. Leave [#100](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/100) separate. Use the linked PRs for actual review and integration status. Each changed revision needs a fresh independent check. Only the designated operator in a separate integration turn may merge suitable reviewed work or close its issues. No approvals. Integration cannot authorize a restart.
+
+Preserve the Jersey City fixed bank, both trial ledgers, seals and partial results. Forecasts, settlement, trial monitoring, schedules, field work and replays, held inputs and the unfinished controlled assessment remain off limits. Check live stops and the [restart instructions](../../docs/agents/OFFLINE_LOOP.md#before-any-restart) before any authorized return.
+
 ## Offline round 022
 
 **January 1, 2027 Pacific · Owner decision.** The owner resumed continuous offline research with the existing team. This supersedes the [December 31 pause](#offline-round-021-closeout) for offline work only. The decision takes effect immediately, independent of the documentation review.
