@@ -35,8 +35,9 @@ def path(t, kind, cap, full):
     now = [128*x for u, x, v in signs]
     future = [81*(4*x+3*u) for u, x, v in signs]
 
-    def price(ref):
-        w = [7**((u == ref and side)+(x == 1)+(t > 1 and v == 1)) for u, x, v in signs]
+    def price(context):
+        ref, lag = context
+        w = [7**((u == ref and side)+(x == 1)+(v == lag)) for u, x, v in signs]
 
         @cache
         def mass(g):
@@ -69,7 +70,8 @@ def path(t, kind, cap, full):
             return best
         return solve((1 << n)-1, cap)/sum(w)
 
-    return sum(map(price, refs))/len(refs)
+    contexts = list(product(refs, (0,) if t == 1 else (1, -1)))
+    return sum(map(price, contexts))/len(contexts)
 
 
 def certificate(fn):

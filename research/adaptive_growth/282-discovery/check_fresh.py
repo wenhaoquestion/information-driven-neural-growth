@@ -31,8 +31,8 @@ def audit(t, kind, cap, full):
     refs = (-1, 1) if side and t > 1 else (0,)
     signs = list(product((-1, 1) if side else (0,), (-1, 1), (-1, 1)))
     answers = []
-    for r in refs:
-        w = [(7 if t > 1 and z == -1 else 1)*(7 if x == -1 else 1)*
+    for lag, r in product((0,) if t == 1 else (-1, 1), refs):
+        w = [(7 if z == lag else 1)*(7 if x == -1 else 1)*
              (7 if side and y == r else 1) for y, x, z in signs]
         block = {}
         for mask in range(1, 1 << len(signs)):
