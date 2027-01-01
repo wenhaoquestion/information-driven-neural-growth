@@ -24,6 +24,8 @@ python3 -B example285.py "$out"
 cmp scores.csv "$out/scores.csv"
 cmp example.csv "$out/example.csv"
 python3 -B events285.py | cmp event.txt -
+python3 -B figure.py "$out"
+cmp bars.tex "$out/bars.tex"
 echo 'All ordered event and loss checks passed.'
 if test "${2-}" != numbers
 then
