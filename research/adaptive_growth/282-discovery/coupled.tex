@@ -1,0 +1,371 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.85in,bottom=.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{rust}{HTML}{994320}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={What a fixed rival must forget},pdfauthor={ING discovery}]{hyperref}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{sea}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\w}[1]{\texttt{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/df04b261c139fc503c4996659d95ff707809c18c/research/adaptive_growth/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.115}
+\raggedbottom
+\begin{document}
+{\small\color{sea}\textsf{INFORMATION-DRIVEN NEURAL GROWTH \quad / \quad DISCOVERY \quad / \quad 282}}
+\begin{flushleft}
+{\LARGE\bfseries\color{ink}What a fixed rival must forget}\\[6pt]
+{\large Paying to change three inputs after a two-stage message}
+\end{flushleft}
+
+A fixed network can spend information on tracking fresh signs or
+on carrying old ones further. What must it give up to compete
+with a network that can change its wiring? Consider the
+\repo{269-discovery/PROTOCOL.md}{six-site experiment} where the
+sender sees only two of three readings at the first message.
+Waiting to bind the wires is free. The reply costs zero or $1/40$.
+
+\sub{Result}
+Among the reduced deterministic trees, only one fixed rival
+can still match or beat the prefix-11 edit.
+Its first bit must test prefix 00 on the first cycle, reflected
+on the other. And it must sacrifice some current information even
+\emph{before} the final request.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Fixed first bit tests & Fixed bill minus actual edit\\
+\midrule
+First two readings agree & $[0.00209097,\ 0.03625492]$\\
+Prefix 11 & $[0.00001728,\ 0.00308870]$\\
+Prefix 00 & $[-0.01909694,\ 0.08275354]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All intervals round out. Both prices give the same differences.
+The fixed policy can optimize its whole communication program
+on each public leaf. Every bill includes calibration, 24 losses,
+storage, actual words and any lease, moves and changed inputs.
+
+\sub{A necessary loss}
+On the pooled high leaf of prefix 00, ask a separate diagnostic
+question at each output of requests one and two, numbering from
+zero. How accurately could that site reconstruct the mean of the
+two \emph{current} predecessors on its own cycle from its actual
+view? For a deterministic match or improvement, the sum of the
+twelve minimum squared errors must exceed
+\[
+ \boxed{\quad 0.014\quad}
+\]
+and exceed $0.02446$ with even one register missing. This rules
+out every program preserving those current means, regardless of
+the quality of its final decoder. It includes the two high-count
+programs tested here, even with all estimates refitted.
+
+\sub{Limit}
+A different lossy program may still win. The optimized gain from
+allowing edits is between zero and $0.003089$. This is a finite
+model result, with no field or biological inference.
+\newpage
+
+\head{1. What the sender can separate}
+A fair bit chooses cyclic order $A=012345$ or $B=014523$.
+Pay $3/16$ for three readings with independent error $1/4$.
+Choose a starting permutation and message rule before the readings.
+Only the sender sees them. Its first bit uses the first two in
+order. On that bit alone bind and skip, bind and buy, or buy and
+hold. Only the reply can use all three. Pay $c\in\{0,1/40\}$ on
+purchase. No signaling by silence, delay or program choice.
+Editing costs 2 per changed input, once at binding.
+
+\sub{Service}
+After the public transcript, each site can buy a six-bit register
+for $1/8$, initially empty. A lease costs $1/40$ even if idle.
+Commit its eight receiver locations before service, first free,
+$1/40$ per change including across requests, no return charge.
+Site signs start independent fair and flip independently with
+probability $1/8$, independent of order and readings. Each of four
+requests gives the local sign and two synchronous sends, with
+the first reception available for the second send. Nonempty
+binary prefix books are common to the endpoints. Incoming length
+is at most two, three at the leased receiver. Each bit beyond
+one costs $1/40$. Only paid local writes persist. Score every
+output by squared error against the mean of its two current
+predecessors in the hidden order. No feedback.
+
+\sub{Reduction}
+The \repo{269-discovery/REDUCTION.md}{ordered tree proof} and
+its 18,900 cases apply unchanged. Every optimum buys on both branches.
+All 718 other starts and leaves mixing high and low counts lose.
+Immediate binding gives no optimized editing gain. From $A$ the
+only competitive change is to $B$ on 111. It changes three inputs.
+The first bit isolates 11 and commits to holding on both 110
+and 111. The other branch uses a majority reply.
+\begin{center}
+\begin{tikzpicture}[x=1.28cm,y=.67cm,font=\small]
+\foreach \j/\word in {0/000,1/001,2/010,3/100,4/011,5/101,6/110,7/111}
+  \node[ink] at (\j,0) {\texttt{\word}};
+\foreach \j/\label in {1/{Test 00},2/{Agree},3/{Test 11}}
+  \node[anchor=east,ink] at (-.65,-\j) {\label};
+\foreach \l/\r/\j in {0/0/1,1/3/1,4/7/1,0/1/2,2/3/2,4/5/2,6/7/2,0/3/3,4/6/3}
+  \draw[sea,rounded corners=2pt,thick] (\l-.43,-\j+.37) rectangle (\r+.43,-\j-.37);
+\draw[rust,rounded corners=2pt,thick] (6.57,-3.37) rectangle (7.43,-2.63);
+\node[rust] at (7,-3) {edit};
+\end{tikzpicture}
+\end{center}
+{\small Each box is a public service leaf. The retained 11 tree
+uses the same boxes. For $B$ complement readings and exchange
+the two site pairs $(2,3)$ and $(4,5)$.}
+\newpage
+
+\head{2. The bills that must be compared}
+Write $R(p)$ for optimal service retaining $A$ when the probability
+of $B$ is $p$. Set
+\[
+ x=3/4,\quad q=27/32,\quad y=9/10,\quad z=27/28,
+ \qquad (t,u,v,h)=(R(x),R(q),R(y),R(z)).
+\]
+The unanimous logs each weigh $7/32$, the others $3/32$.
+The counts give posteriors $1/28,1/4,x,z$. Plain forwarding
+gives the exact low-leaf bill $9[1-(1-p)^2]$. Thus the switch
+on 111 costs $C=6+495/784=5199/784$ with service. Pooling one
+or three one-vote logs with 000 costs an extra $L_1=243/8960$
+or $L_3=729/14336$ unconditionally. With
+$D=3/16+[7(C-6)+9(63/16)]/32$, the edit costs
+\[
+ E=D+(9t+7C)/32+L_3+c .
+\]
+Subtract it from each fixed bill. The differences are
+\begin{align*}
+ \Delta_{00}&=(16u-9t-7C)/32-L_3,\\
+ \Delta_{\rm agree}&=(10v-3t-7C)/32+L_1-L_3,\\
+ G&=7(h-C)/32.
+\end{align*}
+The \repo{257-discovery/envelope.json}{full-log bounds} give
+$G>0.00001728$. The next page proves $\Delta_{\rm agree}>0$.
+Hence the optimized saving is
+$[\min(G,\Delta_{00},\Delta_{\rm agree})]_+$.
+It is positive precisely if $16u>9t+7C+32L_3$.
+At equality the edit ties prefix 00. Below it, prefix 00 beats
+the edit and the two optimized classes tie. Equal smallest
+differences tie for the fixed optimum. Each minimizing row permits
+both starts, eight bit labelings per start and redundant free holds.
+Independent random tapes only mix deterministic choices.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Row & Bill at $c=0$ & Bill at $c=1/40$\\
+\midrule
+Edit & $[4.982767,5.046925]$ & $[5.007767,5.071925]$\\
+Retain 11 & $[4.982784,5.050014]$ & $[5.007784,5.075014]$\\
+Agreement & $[5.006243,5.061794]$ & $[5.031243,5.086794]$\\
+Retain 00 & $[4.987004,5.065521]$ & $[5.012004,5.090521]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only the differences cancel common unknown costs. Subtracting
+these absolute intervals alone misses the agreement decision.
+\newpage
+
+\head{3. One word at two deadlines}
+Since $t<7.510840302$, agreement would require $v<6.971154$.
+The \repo{269-discovery/SERVICE.md}{earlier screen} leaves
+only masks 47, 59, 62 declining the lease. Each lacks one even
+register. Already the \repo{236-discovery/relay.json}{stopping
+certificate} gives at least 6.97441926 there. Intersecting
+the published bounds \emph{before} minimizing suffices.
+
+\sub{A stronger check}
+Rotate the empty site to 4. Write $D_0=S_{2,0}$, $Y=S_{3,1}$,
+$W=S_{1,0}$, $U=S_{2,1}$ for site signs. At $y$ take the
+full-storage, unlimited-message conditional means as references.
+Add squared discrepancies and all charges to their loss 5.83453125.
+\begin{center}
+\begin{tikzpicture}[x=1.6cm,y=.88cm,font=\small]
+\foreach \x/\i in {0/2,1/3,2/4,3/5,4/0}
+  \node[ink] at (\x,.72) {site \i};
+\node[anchor=east] at (-.45,0) {request 1};
+\node[anchor=east] at (-.45,-1.37) {request 2};
+\foreach \x/\i in {0/U,1/Y,3/{\mathrm{out}}}
+ \node[draw,sea,rounded corners=2pt,minimum width=1cm] at (\x,0) {$\i$};
+\node[draw,rust,rounded corners=2pt] at (2,0) {empty};
+\draw[->,sea,thick] (1.35,0)--node[above] {$f$} (1.59,0);
+\draw[->,sea,thick] (2.4,0)--node[above] {$g$} (2.65,0);
+\draw[->,sea,thick] (3,-.31)--(3,-1.37)--(3.63,-1.37);
+\node[sea,anchor=west] at (3.06,-.77) {write};
+\node[draw,sea,rounded corners=2pt,minimum width=1cm] at (4,-1.37) {out};
+\draw[rust,thick] (2,-.35)--(2,-.72);
+\draw[rust,thick] (1.88,-.72)--(2.12,-.72);
+\end{tikzpicture}
+\end{center}
+Disclose unrelated signs and strict prefixes, leaving descendants
+unconditioned. At fixed fresh sign at 4, the second word $g$
+from 4 coarsens the first word $f$ from 3 across \emph{all}
+$(D_0,Y,W)$ rows. Neither receiver can distinguish these rows
+before its word. Each book pays at least the cheapest fee for
+$g$, by selecting one shortest representative per cell.
+
+At site 5 the varying reference is $(4Y+27W)/80$. A request
+later at 0 it is $27(U+Y)/80$. Only registers 4, 5, 0 could
+deliver this history. Site 4 is empty, 0 was too far, and
+only $g$ brings these inputs to 5. No route carries $U$.
+Keep $W$ hidden for both losses. Price both within-cell variances,
+replacing $U$ by $3D_0/4$, plus the two fees. All 30,600 nested
+partition pairs give at least $2197/28800$ before adding
+$7(27/80)^2/16$ for the innovation.
+
+The companion proof \w{BRIDGE.md} replaces two whole accounts,
+including their transfers. This raises the 47 bound to 6.99476342
+or more. Combining by mask and lease gives $v\ge6.977845009826$,
+limited by declining on mask 27 and its rotations.
+\newpage
+
+\head{4. Transfer an entire program}
+Take a fixed deterministic program on the high leaf of prefix
+00. At zero send each sign, then relay the first reception.
+The two received signs and the site's own determine the old
+local receptions, so every write can be duplicated. This never
+increases fees. Thereafter freeze messages, writes, books, lease,
+locations and storage. For any new public posterior $r$, compute
+new outputs on the old views, simulating old outputs internally
+where needed. No service action learns the order. Independent
+tapes can first be fixed, with built-in constants substituted
+locally. Optimize over the resulting deterministic rules.
+
+\sub{Quadratic identity}
+Let $P$ project each output onto its view by conditional
+expectation under the common sign law. Use the direct sum
+of the 24 squared-error spaces. Let $M_r$ be the vector of
+mixture means with unlimited messages and full storage on $A$.
+It is affine in $r$. Put $d=M_1-M_0$. Every actual view uses
+a subset of these reachable histories. With total charges $f$,
+the refitted bill and its curvature coefficient are
+\[
+ R_*(r)=12+f-\|PM_r\|^2,\qquad K=\|Pd\|^2.
+\]
+Each target has second moment $1/2$. The view law and $f$ stay
+fixed. For $a<q<b$ this gives
+\[
+ R_*(q)=\frac{b-q}{b-a}R_*(a)+\frac{q-a}{b-a}R_*(b)
+                +K(q-a)(b-q).
+\]
+The normalized opening contributes exactly $9/4$ to $K$.
+Apply this to a minimizing program at $q$ with endpoints $x,y$.
+Their separate minima bound the two transfers below. Thus
+\[
+ u\ge 3t/8+5v/8+(9/4)(q-x)(y-q),\qquad
+ \Delta_{00}\ge \Delta_{\rm agree}-L_1+(9/8)(q-x)(y-q).
+\]
+This improves a separate-interval lower bound below $-0.0599$
+to above $-0.019097$. A match needs $t>7.3071396$.
+
+\sub{Change the endpoints}
+Using $x,z$ gives, for this program,
+\[
+ \Delta_{00}=G+\frac{9[R_*(x)-t]+7[R_*(z)-h]}{32}
+                  +\frac{(q-x)(z-q)}2(K-9).
+\]
+Both excesses are nonnegative. A match needs $K<9$ and
+$u\le(9t+7C+32L_3)/16<7.227778$. The same requirements apply
+to any deterministic matching program after refitting, replacing
+$u$ by its bill in this comparison.
+\newpage
+
+\head{5. Why losing current information is necessary}
+On each positive request, the full references at sites $i+1,i+2$
+for even $i$ are, with $a=(1-q)/2=20/256$, $b=3q/8=81/256$,
+\[
+ X/2+aZ+bV,\qquad a(X+Y)+b(U+W).
+\]
+Here $Z,X,Y$ are fresh at $i-1,i,i+1$ and $V,U,W$ one request
+earlier at $i-3,i-2,i-1$. Two hops per request give these
+ages. One transition regresses a sign by $3/4$. Remove the lag
+terms at zero. The reference bill before charges is
+$B_0=9-36a^2-27b^2$. Write $D_{12},D_3$ for the sums of
+$\|(I-P)M_q\|^2$ on requests one and two, and three respectively.
+Set $e=\|(I-P)M_0\|^2_{12}$, the diagnostic on page 1.
+
+\sub{Full storage}
+On requests one and two the squared norm of $d$ is
+$2\cdot9(1/4+9/64)$. With the opening this makes $9+9/32$.
+So $K<9$ forces $\|(I-P)d\|^2_{12}>9/32+K_3$, where
+$K_3=\|Pd\|_3^2$. Since $qd=M_q-M_0$, Young's inequality gives
+\[
+ q^2(9/32+K_3)<(5/4)D_{12}+5e .
+\]
+Put $s=7/20$ and $\beta=4(1-s)q^2/5$. On the final request
+write $m=\|M_q\|_3^2=3/4+9(a^2+b^2)$,
+$n=\|d\|_3^2=225/64$, and $w=\langle M_q,d\rangle_3=9(3b/8-a/2)$.
+Split the inner product over $P,I-P$ and use Cauchy twice.
+\[
+ |w|\le\sqrt{mK_3}+\sqrt{nD_3},\qquad
+ D_3+\beta K_3\ge\frac{\beta w^2}{m+\beta n}>0.063159 .
+\]
+Price $sD_{12}+e/2$ and the corresponding two-hop fees by the
+pair test on page 7. Grant depth three and free access to it.
+Per origin the two prices are at least $340839/10485760$ and
+$2287569/167772160$. Adding six of each, $B_0+6/8$, the
+terminal bound and $9\beta/32$ gives
+\[
+ R_*(q)+(31/10)e > 7.27134101 .
+\]
+Here $31/10=1/2+4(1-s)$. The matching ceiling on page 5 forces
+$e>0.01405$.
+\newpage
+
+\head{6. Charging the same word for two losses}
+For each origin charge its first word, the relay's second word
+and the discrepancy two sites ahead. On requests one and two add
+half the error of recovering the current $A$ mean. Disclose
+strict prefixes and unrelated inputs. For an equipped origin
+and relay vary the fresh sign and the lag two sites before the
+origin. Only the two words can bring them to this output. The
+second partition prices both hops. In units of $1/256$ the two
+varying targets are $20X+81V$ and $128X$, writing $X,V$ here
+for that pair. Use \emph{one} partition and add both weighted
+within-cell variances. Every merging pattern is allowed.
+
+\sub{Partial storage}
+Use full mixture discrepancy weights, adding no diagnostic price
+at request three. An empty odd sender must ignore its lag.
+An empty even sender costs the missing lag innovation. An empty
+relay requires a third sign for the joint price, including the
+cost of the detour to the next even output when the origin is
+odd. See \w{FRESH.md} and the
+\repo{248-discovery/bit.tex}{published path bounds}.
+Keep the stronger whole bound per mask. With lease, pay $1/40$
+and allow depth three everywhere for free thereafter.
+Over all 63 incomplete masks and both choices,
+\[
+ R_*(q)+e/2 \ \ge\ 303668079/41943040 > 7.24001119.
+\]
+The smallest bound occurs on masks 31, 55, 61 with a lease.
+Hence $e>0.02446$. A recursive tree check and separate partition
+enumeration with Kraft lengths give identical prices.
+
+\sub{Can a refit alone win?}
+Keep the \repo{212-discovery/policies.json}{two narrow high-count
+programs}. Fit on the original estimate plus the known current
+$A$ sum through request two. At three append the preceding sum
+for even outputs only. The sealed tables on 882 local labels
+give, on replay against both cycles, $u\le7.264971$ and
+$v\le7.018736$. Both have $e=0$, so even a richer decoder
+on those views cannot match the edit. A different communication
+rule could.
+
+\sub{Relation to prior results}
+\href{https://arxiv.org/pdf/0910.4955}{Nayyar and Teneketzis,
+Theorem 1} give sufficient encoder statistics for a real-time
+model with receiver memory. \href{https://arxiv.org/pdf/2509.10775}{Guang,
+Yang and Zhang, Theorem 1} lower-bound uniquely decodable zero-error
+network computation. Here one lossy relay bears two local losses.
+Transferring an unchanged program between public leaves adds a
+constraint on what a competitive code can preserve.
+\end{document}

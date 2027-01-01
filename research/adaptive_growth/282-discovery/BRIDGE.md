@@ -99,7 +99,7 @@ published bounds.
 traces this relay. It discloses W for the later residual, retains
 the first tables separately at each D, and keeps more other
 charges. Its [ledger](../236-discovery/relay.json) gives
-6.97441927 or more for decline on 47. Combined with the other
+6.97441926 or more for decline on 47. Combined with the other
 mask exclusions in #276, **the prior certificates alone suffice**
 for the sign against agreement. The minimum over masks in that
 earlier stopping paper by itself would miss the sign. The new
