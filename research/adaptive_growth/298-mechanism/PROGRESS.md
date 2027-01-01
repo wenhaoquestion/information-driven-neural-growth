@@ -9,3 +9,7 @@ The initial 4,096-bin run gave positive tilt margins but failed the unmodified-c
 ## Price the trade at 0.70
 
 Use the same first stage, including the clue choice, in each draw. Compare a supporting linear combination of average saving and conditional improvement with the contribution of each off map. A loser in average can still protect 0.70. Include the unrestricted masks before pruning. Bound a feasible loss using the frozen offers mixed with the original comparison. Check how the price changes if a draw can replace the off map. Preserve any inconclusive sign.
+
+At 70 the rounded split test leaves 10,319 vectors. Applying the direct average bound to all of them, including zero edits, gives a strictly negative upper even on the best. A strictly improving draw therefore pays at least its query charge at 70. This is insufficient after randomization. The worst bound in the opposite direction comes from a zero-edit alternative, so excluding that alternative would also bias a numerical tradeoff.
+
+I tested supporting slopes after the main exclusion. Without the conditional price on each edit, the 0.11 slope gave a lower bound near −7.75 millionths. Charging the edits and choosing 523/5000 where the competing bounds nearly meet gives a lower bound above −7.43. The offer construction gives an upper below 0.528. These are one-sided inequalities for a deterministic optimization problem. Choosing the slope after inspection has no statistical interpretation. No sign follows for mixtures.
