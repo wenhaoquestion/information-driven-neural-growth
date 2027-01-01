@@ -1,14 +1,20 @@
 # Self-growing model research
 
-**January 1, 2027 Pacific · Offline round 022.** The owner resumed continuous offline research with the existing team. The [January 1 decision](research/growth_coordination_20261120/STATUS.md#offline-round-022) supersedes the December 31 pause for offline work only.
+**January 1, 2027 Pacific · Finish offline round 024 and pause.** The [owner’s closing decision](research/growth_coordination_20261120/STATUS.md#offline-round-024-closeout) supersedes the earlier continuous authorization. Complete only the assigned studies, synthesis, independent checks, necessary repairs and separately assigned disposition. Research then remains paused until the owner explicitly resumes it. No round 025, new studies or follow-up assignments.
 
-[Round 021 is integrated](https://github.com/wenhaoquestion/information-driven-neural-growth/commit/df04b261c139fc503c4996659d95ff707809c18c). Its [five questions](research/adaptive_growth/278-scheduler/README.md#dormant-questions-for-an-explicitly-authorized-restart) are now active. The first asks whether a fixed-width learner can match growth if it can rent a switch when it needs one. See the [reviewed evidence](research/adaptive_growth/278-scheduler/EVIDENCE.md) and [synthesis PR #279](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/279).
+[Round 024 decision](research/adaptive_growth/316-scheduler/README.md) · [Evidence and independent checks](research/adaptive_growth/316-scheduler/EVIDENCE.md) · [Issue #316 and linked PR](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/316). At the tested reuse price, retesting the negative vote on disagreement makes immediate creation worthwhile on confirmation. One slot still gives lower squared error. The five proposed questions are dormant. Consult the PRs for review and integration status.
 
 **Trials remain paused.** Do not issue or settle forecasts, start recurring checks, run field studies or replays, open held inputs or resume the unfinished controlled assessment.
 
 **Returning to the project?** Read the current handoff and check live stops before acting. The local supervisor can interrupt a round. If the owner or supervisor pauses work, stop safely and preserve partial results. Follow the [operator checklist](docs/agents/OFFLINE_LOOP.md#before-any-restart) before reusing a task. This page cannot authorize a restart.
 
 For a read-only handoff, ask “Read START_HERE.md and the top of STATUS.md. Report the current owner scope, any live stops you can verify, the last independently reviewed revision and remaining assignments.” The [research mandate](RESEARCH_TASK_EN.md) describes the scientific goal.
+
+## Historical record of the January 1 resumption
+
+**January 1, 2027 Pacific · Offline round 022.** The owner resumed continuous offline research with the existing team. The [earlier January 1 decision](research/growth_coordination_20261120/STATUS.md#offline-round-022) superseded the December 31 pause for offline work only.
+
+[Round 021 is integrated](https://github.com/wenhaoquestion/information-driven-neural-growth/commit/df04b261c139fc503c4996659d95ff707809c18c). Its [five questions](research/adaptive_growth/278-scheduler/README.md#dormant-questions-for-an-explicitly-authorized-restart) became active in round 022. The first asks whether a fixed-width learner can match growth if it can rent a switch when it needs one. See the [reviewed evidence](research/adaptive_growth/278-scheduler/EVIDENCE.md) and [synthesis PR #279](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/279).
 
 ## Historical record of the December 31 pause
 
