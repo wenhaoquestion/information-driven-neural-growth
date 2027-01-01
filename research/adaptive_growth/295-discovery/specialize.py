@@ -21,7 +21,7 @@ adapt('224-discovery/groups', 'joined', '@cache\ndef block(', [
     ('4*(x+R[i][0])+81*(r+R[i][1])', '(0,x+R[i][0],r+R[i][1])'),
     ('81*(x+R[i][0])', '(0,0,x+R[i][0])'),
     ('p.stats(', 'stats3('), ("grouping(h, mode == 'lost')", "grouping(h, mode == 'reveal')")])
-adapt('224-discovery/verify', 'separate', '@cache\ndef evaluate(', [
+adapt('224-discovery/verify', 'separate', '@cache\ndef even(', [
     ('import audit as v', 'import distance as v'),
     ('112*t+4*z+81*r', '128*t+20*z+81*r'),
     ('4*(a+x)+81*(b+t)', '20*(a+x)+81*(b+t)'),
