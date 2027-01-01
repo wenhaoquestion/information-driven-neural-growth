@@ -29,3 +29,36 @@ on omission. Fields 2 and 3 in combination can also indicate
 whether that field came from an earlier omission. Keep this
 first execution and test a second seal with only that readout
 changed. Both use the known sign law without fitted samples.
+
+The second seal changes three odd readouts. The marginal
+reconstruction in verify.py integrates both target orders and
+checks the difference against the exact improvement available
+in each full view. Every other loss and every fee is checked
+for equality. In units of 1/32 an unreached fresh sign in B
+adds 256 to squared loss at zero or 112 after one transition.
+At the last even site each weak term under A has discrepancy
+variance 193, from 16 times a fresh sign minus 3 times its
+previous sign. Each strong lag contributes 81 there. Under B
+the weak proxy contributes 9 and the lag coefficient error 9,
+before the innovation 112. Each pair contributes twice.
+
+The twelve design rows are projected bills. The seals cover
+the selected policy and its revised readout. In fit.py suffix
+0 or 1 on a sum names the reference at the last receiver on
+a mixed pair. On a split it names which repeated lag value
+gets an extra subdivision. E defaults the even omission to 0.
+R defaults it to the complement of the initial intervening
+bit, using a zero proxy for the intervening bit at a recipient
+missing that report too. Full reports on odd links recover the
+older R control. Only the selected programs are used as new
+feasible bounds.
+
+For the broader limit, an exploratory last-stage check fixed
+the prior of Y positive even in the joint even calculation.
+That symmetry is unavailable when both fresh terms are varied
+and the prior of X is already fixed positive. The published
+enumerations average both relative signs. challenge.py uses
+the opposite normalization of X and its own binary tree and
+moment calculations. Only the selected proof parameters need
+verification. The other grid values record the search and
+what happens on removal of each restriction.
