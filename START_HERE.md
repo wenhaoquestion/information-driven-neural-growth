@@ -1,14 +1,18 @@
 # Self-growing model research
 
-**December 31, 2026 Pacific · Finish offline round 021, then pause.** This owner decision supersedes the December 30 continuous authorization. Only the five assigned studies, their synthesis, final reviews, required repairs and separately assigned disposition may be completed. No round 022 or follow-up tickets. Further research requires explicit owner resumption.
+**January 1, 2027 Pacific · Offline round 022.** The owner resumed continuous offline research with the existing team. The [January 1 decision](research/growth_coordination_20261120/STATUS.md#offline-round-022) supersedes the December 31 pause for offline work only.
 
-Read the [owner decision and continuing holds](research/growth_coordination_20261120/STATUS.md#offline-round-021-closeout), [round 021 decision](research/adaptive_growth/278-scheduler/README.md) and [reviewed evidence](research/adaptive_growth/278-scheduler/EVIDENCE.md). See [#278](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/278) and its linked PR for the synthesis review and integration record. All proposed questions remain dormant.
+[Round 021 is integrated](https://github.com/wenhaoquestion/information-driven-neural-growth/commit/df04b261c139fc503c4996659d95ff707809c18c). Its [five questions](research/adaptive_growth/278-scheduler/README.md#dormant-questions-for-an-explicitly-authorized-restart) are now active. The first asks whether a fixed-width learner can match growth if it can rent a switch when it needs one. See the [reviewed evidence](research/adaptive_growth/278-scheduler/EVIDENCE.md) and [synthesis PR #279](https://github.com/wenhaoquestion/information-driven-neural-growth/pull/279).
 
 **Trials remain paused.** Do not issue or settle forecasts, start recurring checks, run field studies or replays, open held inputs or resume the unfinished controlled assessment.
 
 **Returning to the project?** Read the current handoff and check live stops before acting. The local supervisor can interrupt a round. If the owner or supervisor pauses work, stop safely and preserve partial results. Follow the [operator checklist](docs/agents/OFFLINE_LOOP.md#before-any-restart) before reusing a task. This page cannot authorize a restart.
 
 For a read-only handoff, ask “Read START_HERE.md and the top of STATUS.md. Report the current owner scope, any live stops you can verify, the last independently reviewed revision and remaining assignments.” The [research mandate](RESEARCH_TASK_EN.md) describes the scientific goal.
+
+## Historical record of the December 31 pause
+
+The owner ended continuous work after round 021. The five questions remained dormant until January 1. See the [December 31 decision](research/growth_coordination_20261120/STATUS.md#offline-round-021-closeout) and [synthesis issue #278](https://github.com/wenhaoquestion/information-driven-neural-growth/issues/278).
 
 ## Historical record of the December 30 resumption
 
@@ -28,7 +32,7 @@ The [earlier English synthesis and four papers](research/growth_coordination_202
 
 ## Where to pick up
 
-For offline work, start with the [round 001 evidence index](research/adaptive_growth/36-scheduler/EVIDENCE.md) and the current assignment.
+For offline work, start with the [round 021 decision](research/adaptive_growth/278-scheduler/README.md) and the current assignment. The [round 001 evidence index](research/adaptive_growth/36-scheduler/EVIDENCE.md) records the earlier comparisons.
 
 **Separate field and assessment history.** The original pause interrupted **Round 27**. The last completed synthesis in that series is Round 26. Round 27 asks whether learning to allocate a fixed loss allowance across hours improves real forecasts. The fixed bank remains the prospective comparator for Jersey City. The current decision, pending evidence, and dated trial action live in the [shared research status](research/growth_coordination_20261120/STATUS.md). Read the [Round 27 brief](research/growth_coordination_20261120/round_27/BRIEF.md) and [prototype pause checkpoint](research/growth_coordination_20261120/round_27/prototype/PAUSE_CHECKPOINT.md) before any separately authorized return to that work. Check which artifacts were actually sealed or completed around the pause. Mere presence of an output file is insufficient to mark a round complete.
 
