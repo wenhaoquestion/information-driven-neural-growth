@@ -21,3 +21,22 @@ only the single-gap version.
 For a missing odd site also test a direct price on the sum
 of lags at an empty first receiver. Compare to granting that
 site the two lag predecessors for the purposes of word length.
+
+## A gap made by a word
+
+Check the previous two-hop odd word as well as physical
+absence. If it merges the two previous fresh signs, the
+relay on the next even path cannot observe the corresponding
+lag before its first reception. Its adjacent first partition
+must ignore that lag, and a single first book must apply across
+both lags. In this case test the stronger missing-relay
+calculation before deducting the incoming collision price.
+If there was no such collision, attempt removing that deduction
+even when a partition happens to ignore its lag. Check that the
+event is constant on the necessary input slices.
+
+The first set of integer proposals in prices.json uses rows
+(t, even origin, M, A, B, c, D) in billionths for the last five
+columns. The symbol c here is the reserved fraction of variance,
+separate from the price of a reply. Discard every sign or
+exclusion from exploratory arithmetic until the exact recheck.
