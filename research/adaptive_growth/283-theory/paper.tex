@@ -1,0 +1,718 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=0.86in,bottom=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,pict2e}
+\definecolor{teal}{HTML}{00665A}
+\definecolor{rust}{HTML}{AF4216}
+\definecolor{ink}{HTML}{253949}
+\definecolor{grid}{HTML}{D4DFE5}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={Can two predictors chosen in advance make an audit pay?}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\tv}{\operatorname{TV}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\color{teal} ADAPTIVE GROWTH \quad / \quad THEORY \quad / \quad 1 JANUARY 2027}
+
+{\sffamily\LARGE\bfseries Can two predictors chosen in advance make an audit pay?}
+
+\textbf{Abstract.} A learner can pay to inspect one historical
+record and verify it in two batches before choosing whether to
+install a second input. Choosing better predictors in advance
+might appear to substitute for refitting to the resulting history.
+We prove a tie with nonpurchase for every such pair and every
+private mixture over pairs and policies, at a cap of sixteen
+replies. The proof gives the buyer more freedom. It can learn
+from the entire audit, but its service decision can use only a
+binary summary of what it bought. Even the best such summary
+falls short of the record fee. We independently reproduce a
+strict gain when service predictions can use the history directly.
+
+\section{What does the audit need to change?}
+
+In \href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/275}{[275]},
+an audit with one chance to extend improved protected regret
+when the buyer could refit. With the original predictors it
+failed. This left a specific alternative explanation. The
+original fits had been chosen for a learner without the record.
+Perhaps different coefficients would let installation alone
+extract the full value of the new signal.
+
+\begin{theorem}
+Under Section 2, with two batches and a total cap of 16, the
+following comparisons hold for every $\varepsilon>0$.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Service policy & Best maximum regret\\
+\midrule
+Nonbuyer, or buyer with the original fits & $c_0$\\
+Buyer choosing a predictor pair before evidence & $c_0$\\
+Buyer with a binary summary of paid evidence & $c_0$\\
+Unrestricted history-dependent fitting & $\le c_0-P\min(\varepsilon,.01)\cdot .00002$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $P=25/128$ and $c_0$ is defined in Section 4. At zero
+allowance all four optima equal $c_0$.
+\end{theorem}
+
+One common test bounds the return after reply charges by
+$.009970$ without a warning and $.009966$ with a warning.
+The record costs $.01$. Section 8 gives an explicit advance
+pair for which the earlier test alone fails. We establish the
+need for more than two terminal service choices in this audit
+regime. We do not establish the minimum sufficient number.
+
+\newpage
+\section{The experiment and objective}
+
+Sections 2--4 retain the experiment and service identities of
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/264}{[264]}
+and \href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/275}{[275]}.
+Nature fixes $p\in\{5/8,7/8\}$, $q\in[0,1]$ within $1/4$ of $p$
+and retention $r\in[0,1]$. The parameter $p$ only restricts $q$. Two devices are independent. On each,
+draw a calibration source $B=+1$ with probability $q$, else $-1$.
+The service source $Y_*$ retains it with probability $r$ or
+redraws once from $q$. Each triple uses fresh independent fair
+signs $X,Z$. The label copies $X$ under source $+1$ or $Z$ under
+$-1$ with independent flip probability $1/8$. Vote zero on $X=Z$,
+otherwise $+1$ on an $X$ match and $-1$ on a $Z$ match.
+
+\textbf{History.} Draw one clean ordered pair $C$ of calibration
+and service votes on the historical device. Deliver a pair $D$
+preserving both vote marginals including zero, and a warning
+$F\in\{0,1\}$. With $S=1_{\{C\ne D\}}$, require
+\[
+ \Pr(S=1)=1/16,\qquad
+ \Pr(F=1\mid S=1)=3/4,\qquad \Pr(F=1\mid S=0)=1/8 .
+\]
+Fix a function $u(C,D,F)\in[0,1/4]$ with
+$\E[u\mid S=s]=1/10$ for $s=0,1$. Conditional on this tuple each
+reply independently flips $S$ with probability $u$. One joint law
+and one function apply to every count. Both are fixed before
+current probes or buyer coins, independently of the current device.
+
+\textbf{Decision.} Observe two raw current calibration triples
+sharing $B$, exhausting eight recruitment units, and $F$. Skip or pay $.01$ and see $D$. Then choose a first length $a$,
+see its ordered replies, and choose one final length $l$.
+Pay $.01$ per reply, with $a+l\le16$ on every
+path. Each chosen batch must be bought whole. Zero means stop.
+The first length can depend on the
+delivered votes and warning. All purchases end before service. There is no other disclosure. In particular
+$C,S,u,p,q,r$ are hidden. The nonbuyer sees only current probes and
+$F$. Use any available history and private randomization. Section 5 defines
+the advance pair. Free refitting may use any observed history
+before service.
+
+Choose one input or install both for $1/2$ before service.
+Pay $1/32$ per second read and actual squared losses over 64
+requests sharing $Y_*$ with no feedback. First reads, storage,
+computation and fitting are free. Break single ties fairly and
+decline payment, extra reads and installation on ties. Prefer a shorter tied batch except for
+specified lotteries.
+
+\textbf{Criterion.} Above the realized-source oracle, average
+the entire bill including selection, fees and service before
+maximizing over populations and laws at each $r$. Denote this
+worst bill by $W_\pi(r)$. With original unaided bill $W_0$ and
+informed late benchmark $V$ (given $r$ before choosing the
+service rule, still ignorant of $q$), minimize
+\[
+ \sup_{0\le r\le1}\{W_\pi(r)-V(r)\}
+ \quad\text{subject to}\quad W_\pi(r)\le W_0(r)+\varepsilon
+ \quad\text{for every } r.
+\]
+Gain is the reduction relative to the best nonbuyer. Supremal
+bills allow for a worst law that is only approached. In all
+formulas $[a]_+=\max(a,0)$.
+
+\newpage
+\section{Service costs and the endpoint lower bound}
+
+We rederive the needed identities from studies
+\href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/81}{81}
+and \href{https://github.com/wenhaoquestion/information-driven-neural-growth/pull/107}{107}.
+Given mean service source $y$, the conditional-mean fits are
+$3(1+y)X/8$, $3(1-y)Z/8$ or their sum. The oracle loss is
+$64(1-9/16)=28$. Net savings over predicting zero are
+\[
+ K(y)=9(1+|y|)^2,\quad B_2(y)=18(1+y^2)-5/2,\qquad
+ K(y)-B_2(y)=\psi(|y|)=5/2-9(1-|y|)^2 .
+\]
+For a given first input the expected value of the second read is independent of the first
+sign. The signs have no information about the source.
+Installing and skipping every extra read adds $1/2$ over using the
+same single. Thus for a posterior mean the best installed strategy
+either reads both always or is dominated by a single. Our lower
+tests allow optional use, and every proposed policy always reads
+both when installed. The conclusions hold for mandatory use too.
+
+At fair $q=1/2$ the raw current likelihood ratio is $7^b$ for
+vote sum $b$. Write $M=(7^b-1)/(7^b+1)$. Multiplying the two vote
+laws $(7,1,8)/16$ on $(+,-,0)$ and its sign reverse gives
+\[
+ (\Pr(|M|=j))_{j=0,n,m}=(39/128,1/2,P),\quad
+ n=3/4,\quad m=24/25,\quad P=25/128 .
+\]
+The conditional service mean is $rM$. For general $q$, put
+$z=2q-1$ and $x=r+(1-r)z^2$. A current history $o$ of fair mass
+$\mu$ has mass $\mu(1+zM)$ and $\E[Y_*1_o]=\mu(z+xM)$ by
+conditioning on $B$. For the reference and gain rules, with fits at working mean $vM$, squared
+loss gives the tangent to the chosen saving curve at $vM$.
+Averaging opposite orientations cancels the terms in $z$.
+Thus at magnitude $j$ the saving equals that tangent at $jv$
+evaluated at $jx$, for a symmetric choice of branch.
+
+At the informed benchmark, fitting at $v=r$ with the fair optimal
+branch achieves the fair
+lower bound since $x\ge r$ and the tangents have nonnegative
+slope. Thus
+\begin{align*}
+ V(r)&=41/2-g(r),\qquad g(r)=Ar^2+P\pos{\psi(mr)}+\tfrac12\pos{\psi(nr)},\\
+ A&=18(Pm^2+n^2/2)=3321/400,\qquad D_*=g(1)=62443/6400 .
+\end{align*}
+Here $41/2=64-28-B_2(0)$. At each magnitude $j$,
+subtracting $9j^2r^2$ leaves both branches convex. Hence
+$g(r)-Ar^2/2$ is convex and $D_*x-g(x)\ge Ax(1-x)/2$.
+Set
+\[
+ L=(1-\sqrt{10}/6)/m,\qquad T=18m(1-mL),\qquad
+ w=(D_*-2AL)/(PT).
+\]
+Here $.492<L<.493$, $9.1<T<9.2$, $.886<w<.887$ and $\psi(mL)=0$.
+
+\newpage
+\section{A test in which a record must earn its fee}
+
+Use fits at $L$ and both inputs except for the favored single
+with probability $w$ at $m$. Favor $X$ when $M>0$ and $Z$ when
+$M<0$. The slope $2AL+PwT=D_*$ and value at $L$ give net savings over
+$B_2(0)$ of $D_*x-c_0$ with $c_0=D_*L-g(L)$. Hence
+\[
+ W_0(r)=41/2+c_0-D_*r,\qquad W_0(L)=V(L).
+\]
+The maximum regret is $c_0$, attained at both endpoints. At any
+population a feasible law exists. Swap $1/32$ in each direction
+between $(+,0)$ and $(0,+)$, both of mass at least $1/32$, draw
+the prescribed warning given status and set $u=1/10$.
+
+\textbf{A lower-bound experiment.} Test at $(p,q)=(5/8,1/2)$
+with prior weights $1-L,L$ on $r=0,1$. Neither the current probes
+nor $F$ update these weights since they have fixed independent
+marginals. The unaided rule is Bayes for service under this test,
+since the conditional service mean is $LM$. Subtract $V$ at
+each endpoint separately. Average regret $c_0$ lower-bounds
+the worst regret of every nonbuyer. This proves nonbuyer optimality. At
+zero allowance the fair law at $r=L$ forces the same service
+optimum on every prepayment history, since historical data are
+independent of the current device. Any payment would exceed
+$W_0(L)$. The raw probes and both warnings have full support there.
+
+The test will use a distribution over complete admissible laws
+at each endpoint. Its average regret bounds the worst regret
+from below. Giving a buyer these distributions and optimizing its
+conditional action can only increase its gain. In particular we
+can bound the best return \emph{before} the record fee separately
+for every value of the raw probes and the warning. A negative net
+return on each such history defeats even a rare purchase lottery.
+
+\textbf{Counting evidence.} We work in units of $1/128$ of
+probability. The clean negative and positive products have masses
+$16-9x,16+9x$. Indeed both votes are nonzero with probability
+$1/4$ and then have expected product $(3/4)^2\E[BY_*]=9x/16$.
+At fairness the orientations split equally. There are four
+one-zero cells of mass 16 each and one double zero of mass 32.
+True changes have mass 8. The warning masses for $F=0,1$ are $W_f=107,21$ in these units.
+
+\textbf{Visible words.} Write $t=u$ if intact and $t=1-u$
+otherwise. At a given $(D,F)$ let $H_i(t)$ denote the mass at
+bias $t$ under the test at $r=i$. For each ordered prefix with
+$j$ ones in $k$ replies the two endpoint masses are
+\[
+ a_i(k,j)=\sum_t H_i(t)t^j(1-t)^{k-j},\quad i=0,1 .
+\]
+These are joint masses with the delivered pair and warning.
+There is no binomial factor for one word. The same bias governs
+the whole word. At a reached prefix any randomized reach factor
+given that word is common to both endpoints. All continuations
+have the same conditional laws for words with equal $(k,j)$.
+Thus at the extension decision, given the raw probes, delivery
+and warning, counts suffice for the test even against buyers
+using order and private coins.
+
+\newpage
+\section{Reduction to a binary summary}
+
+\textbf{The maps.} Before any probes, warning or report, choose
+the following maps and a contingent policy. At each current
+probe magnitude allow arbitrary real coefficients
+\[
+ g_1(s)=c s,\qquad g_2(s,t)=a s+b t,\qquad s,t\in\{-1,1\}.
+\]
+These exhaust odd maps on one or two signs. In the dual case
+the values on $(1,1)$ and $(1,-1)$ determine $a+b$ and $a-b$.
+Exchanging the evidence orientation exchanges the preferred
+coordinate. Either input may be selected as the single, and
+either order may be used for the dual. The coefficients may
+depend on magnitude through a table fixed before observation,
+as do the original fits at $LM$. They are common across warnings,
+delivery and audit paths. One read invokes $g_1$, two invoke $g_2$.
+Allow private mixtures over the pair and the entire contingent
+policy chosen before evidence.
+
+\textbf{Why two choices remain.} Condition on a raw current
+history of magnitude $j$, its warning and any advance coins in
+the endpoint experiment. On the paid branch even let the learner
+choose new maps at this point, before delivery. Orient the
+coordinates so the posterior mean service source is $jv$ for
+posterior retention $v\in[0,1]$ after any subsequent history.
+For a given $c$, the favorable single is always preferred if
+$c\ge0$, the other if $c<0$. The sign of the advantage follows
+from the product $cjv$. Similarly the larger dual coefficient
+always goes on the favorable coordinate, since the advantage
+has the sign of $(a-b)jv$. Thus the two best orderings can be
+fixed before delivery.
+
+The conditional expected loss for either map is the same for
+both values of the first service sign, by simultaneous sign
+reversal. Even if the dual order could be chosen after seeing
+both signs, only opposite signs matter, and their conditional
+mean label is $3jv/4$ times the favorable sign. Future service signs alone reveal nothing about the source.
+The expected cost of any optional read pattern is bounded below
+by choosing the better of always using the dual and always
+using the best single. Indeed each request has these same
+conditional alternatives, and using only singles after installation
+also wastes the installation fee. This argument includes
+randomization and time-varying read choices.
+
+The best of these two service plans can be selected by one bit.
+We now relax the restriction on the plans themselves.
+Use the whole available history for purchasing. Compress all
+paid evidence to an arbitrary binary label for service, allowing
+each label its own best service plan, including new fits and
+optional second reads. Sections 3 and 6 optimize these plans. The raw probes and warning
+remain available. No other feature of the paid path, including
+its length, reaches service except through that label.
+
+\newpage
+\section{Two offsets replace the entire parameter space}
+
+On the paid branch, for any given purchasing and labeling rule,
+the two posterior means $v$ of retention conditional on the
+labels average to $L$. This holds conditional on the current
+history, warning and prepayment coins because the event of
+buying has not used any paid evidence. Ignore null labels or
+assign them mean $L$. Call the two means $L+\alpha,L-\beta$
+in descending order. Thus
+\[
+ 0\le\alpha\le 1-L,\qquad 0\le\beta\le L .
+\]
+For probe magnitude $j$ the prepayment Bayes reference can use
+both inputs at $LM$. On a label with posterior $v$, the gain
+from its best service plan over this reference is
+\[
+ 18j^2(v-L)^2+\pos{\psi(jv)}.
+\]
+The first term is the tangent error from fitting both at $L$.
+The second lets the single replace them. Both terms increase
+weakly in $j$. So we can bound every probe by evaluating the
+same label experiment at $j=m$, even when the original
+ordering of single and dual choices was reversed.
+
+At $m$, $\psi(mL)=0$. The high label can use the single at
+$L+\alpha$, the low label both at $L-\beta$, each optimal
+given its label. Now hold those fits fixed and optimize purchases
+and labels afresh. Dropping consistency with the original
+posterior means gives an upper bound. There is no need to
+assume a monotone audit score or a particular relation between
+labels and installation in the initial rule.
+
+\textbf{Value on an ordered word.} Write $s=(1-L)a_0+La_1$,
+$h=L(1-L)$, $d=a_1-a_0$ with masses from Section 4, and
+$C_*=9m^2$. The posterior at this word is $v=L+hd/s$ when
+$s>0$. Against the reference, before reply fees, the weighted
+return is the larger of
+\begin{align*}
+ A_{kj} &= Thd + C_*(2\alpha hd-\alpha^2s),\\
+ B_{kj} &= 2C_*(-2\beta hd-\beta^2 s).
+\end{align*}
+Here $j$ in the subscript counts ones. The original fitted single
+saves $T(v-L)$ by tangency. Moving its fit adds
+$C_*[(v-L)^2-(v-L-\alpha)^2]$. Moving the dual adds the
+analogous expression with twice the coefficient and shift
+$-\beta$. Zero-mass words give zero by the same formulas.
+A fixed pair can lose on both labels at some words.
+
+\newpage
+\section{The common experiment and batch prices}
+
+\textbf{Witness.} Within each endpoint and index in
+\code{tests.csv} use the listed weight once, divided equally
+between the indicated law and simultaneous reversal of all four
+signs in $C,D$. Carry $F,u$ along. This yields $2(15+13)=56$
+weighted components. Each component specifies one error rate
+per positive tuple. Complete the function by $.1$ off support.
+The verifier \code{laws.py} checks each component separately
+in units of $1/128$.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Quantity & Required value\\
+\midrule
+Ordered clean pair & Section 4, split by orientation\\
+Each delivered marginal on $(-1,0,1)$ & $(32,64,32)$\\
+Intact and changed masses by warning & $(105,15)$ and $(2,6)$\\
+Error masses, intact and changed & $12$ and $.8$\\
+Each error and each endpoint weight sum & $[0,1/4]$ and $1$ respectively\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Reflected orientations have identical bias tables in the mixture.
+On each delivered zero-product cell both endpoint tables agree.
+Thus we may sum orientations for each nonzero product, and on
+zero products take no replies. The latter still require a service
+decision. Their overall contribution at fixed offsets is
+$-Z_f C_*\min(\alpha^2,2\beta^2)$, with $Z_0=92,Z_1=4$.
+This term charges for the fits even when the record is uninformative.
+See \code{atoms.csv} for the induced bias measures.
+
+\textbf{Repricing all lengths.} At each nonzero product and
+warning, let $U_{kj}=\max(A_{kj},B_{kj})$ and $s_{kj}=s$
+for a word with $j$ ones in $k$ replies. Compute
+\[
+ \max_{0\le a\le16}
+ \left\{-.01a s_{00}
+ +\sum_{j=0}^a\binom aj\!
+ \max_{0\le l\le16-a}
+ \left[\sum_{i=0}^l\binom li U_{a+l,j+i}-.01l s_{aj}\right]\right\}.
+\]
+Require $l=0$ if $a=0$. Each suffix is paid in full on reaching
+its prefix. Randomized lengths cannot exceed the respective
+maxima. All prefix orders are charged, including arbitrarily rare
+ones. Add both products and the zero contribution, then divide
+by $W_f$. This defines $R_f(\alpha,\beta)$ after replies and
+before the common record fee. The offsets are shared across
+deliveries, so the supremum over offsets must bound this sum.
+
+\newpage
+\section{Why the original witness is insufficient}
+
+The old test in [275] was designed for the original fits.
+At the strongest probes choose the usual single but set the
+dual working parameter to $L-.080$ instead of $L$. Keep all
+other magnitudes unchanged. This is an advance pair. On the
+old test without warning, the first batch sizes six for a negative
+product and three for a positive one are optimal for this pair.
+The continuation and terminal choices are the finite argmax
+rules of Sections 6--7. On zero products skip audits. With
+a warning one can skip the record and use the original single
+at the strongest probes, a prepayment Bayes tie. At weaker probes skip and use both at $L$.
+
+\begin{center}
+\input{plot.tex}
+\end{center}
+{\small\textbf{Figure 1.} Return $R_f(0,\beta)$ in thousandths
+(vertical) as the dual shift magnitude $\beta$ varies (horizontal).
+Points every $.004$ use exact ceiling calculations in millionths.
+The lines connect samples for readability. Section 9 covers
+the full rectangle, including changes to the single.}
+
+\begin{center}
+\begin{tabular}{llrr}
+\toprule
+Test & $(\alpha,\beta)$ & No warning & Warning\\
+\midrule
+Previous & $(0,0)$ & 9921 & 9911\\
+Previous & $(0,.080)$ & 12145 & 8277\\
+Current & $(0,0)$ & 9419 & 9463\\
+Current & $(0,.080)$ & 9745 & 8656\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Entries are exact ceilings in millionths. In particular the old
+test admits a conditional return above $.012144$, exceeding
+the fee. Buying only at those probes without a warning beats
+the reference \emph{on that prior}. This does not ensure
+protection or worst-case gain. It invalidates extending the
+earlier lower-bound calculation simply by asserting that the
+original fits are already optimal.
+
+\newpage
+\section{Bounding the continuum without a grid assumption}
+
+Cover $[0,.512]^2$, which contains the rectangle of Section 6.
+Fix a complete deterministic decision tree, including labels
+at every leaf. Its conditional expected return has the form
+\[
+ b_0+b_1\alpha+b_2\beta
+ - C_*\{\lambda\alpha^2+2(1-\lambda)\beta^2\}
+\]
+where $\lambda$ is the probability of assigning the single label
+in this tree. Indeed the weighted word masses of its leaves,
+normalized by $W_f$, sum to one. All costs of acquiring replies
+are independent of the offsets when the tree is fixed.
+
+On a square of side $w'$ the difference between $-x^2$ and its
+endpoint chord on $[a,a+w']$ is
+$(x-a)(a+w'-x)\le (w')^2/4$. Apply this in each coordinate.
+The tree's value is at most a convex combination of its four
+corner values plus $C_*(w')^2/2$. Each corner value is bounded
+by its own optimal tree. Taking the supremum over trees at the
+interior point preserves the inequality
+\[
+ \sup_{\text{square}}R_f
+ \le \max_{\text{corners}}R_f+C_*(w')^2/2 .
+\]
+Thus switching trees or first lengths inside a square cannot
+invalidate the bound. Corner sampling by itself would leave a gap.
+
+\textbf{Certificate.} Start with the entire square. Split into
+four equal squares whenever the corrected upper ceiling exceeds
+9980 millionths. The rows in \code{boxes.csv} give the resulting
+partition, with coordinates and widths in thousandths.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+ & Squares & Unique corners & Corner ceiling & Corrected ceiling\\
+\midrule
+No warning & 172 & 239 & 9767 & 9970\\
+Warning & 169 & 225 & 9900 & 9966\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Section 10 gives the arithmetic checks. Both corrected ceilings
+are below 10000. Even conditional on raw probes, warning and
+private draw, buying loses relative to the Bayes reference.
+Skipping can at best tie it. The prior over complete laws is
+the same for every draw. Averaging first over draws and then over
+the prior gives average regret at least $c_0$, so some admissible
+law has regret at least $c_0$. The adversary never learns which
+draw occurred. Nonpurchase is feasible and attains this bound
+for every allowance.
+
+\newpage
+\section{Two independent price calculations}
+
+\textbf{Outward bounds.} In \code{cover.py} use
+\[
+ .49266012844<L<.49266012845,\qquad
+ 9.1073596612<T<9.1073596613 .
+\]
+These follow by squaring $6(1-mL)=\sqrt{10}$ and $T=3m\sqrt{10}$.
+Bound $h$ at the same endpoints as $L$, using $L<1/2$.
+For $s$ use $(1-L_{\rm high})a_0+L_{\rm low}a_1$ as a lower
+bound. For each word round the signed coefficients of the
+constant and linear terms up and the magnitudes of quadratic
+penalties and fees down, at scale $10^{20}$. The offsets are
+nonnegative. Evaluate both terminal polynomials on integer
+thousandths and apply Section 7 by integer sums and maxima.
+The final rational bound includes the interpolation correction.
+
+\textbf{Direct bills.} The second verifier \code{audit.py}
+imports no code from the first. It constructs probabilities for
+complete ordered words, then sums backward over dropped letters.
+For each endpoint, a request has a service source sign $b$,
+two independent fair signs $X,Z$ and label flip sign $e$.
+Write $y=eX$ for $b=1$, $y=eZ$ otherwise. For prediction $z$ the
+total loss over all requests in expectation is
+\[
+ \sum_{b,X,Z,e}
+ \frac{25+24rb}{25}\,(7\,1_{\{e=1\}}+1_{\{e=-1\}})(z-y)^2 .
+\]
+The factor 64 cancels the denominators from the source, signs
+and noise. Add $5/2$ on the dual branch. The two working means
+are $1-\sqrt{10}/6+.96\alpha$ and $1-\sqrt{10}/6-.96\beta$.
+Endpoint weights are $(25\sqrt{10}-6)/144$ and
+$(150-25\sqrt{10})/144$.
+
+The verifier represents every cost using two integers for
+$u+v\sqrt{10}$ and a common denominator. Signs are decided by
+integer comparisons and squaring. For each possible total length,
+it charges \emph{all} replies at the terminal word, takes the
+cheaper service action and adds child bills up to every possible
+first prefix. Minimize over total lengths at that prefix, then
+over first lengths at the root. This recomputes the maxima
+through a different recursion. It also checks a complete tiling
+by disjoint intervals in each unit column. All 464 corner
+evaluations across warnings and all 341 corrected bounds passed.
+See \code{verification.txt}.
+
+\newpage
+\section{Rechecking the unrestricted gain}
+
+We reproduce the positive control in [275, Sections 7--10]
+using its released cap-16 rows. Let $\tau=\min(\varepsilon,.01)$.
+Act as the nonbuyer except at $m$. There pay with probability
+$\tau\kappa_f$ and, on skipping, use the original single with
+probability $(w+\tau(\eta-\kappa_f+b_f))/(1-\tau\kappa_f)$.
+In billionths the two rates are $(982314482,1090111927)$,
+the weights $b_f$ are $(244609424,265151375)$ and
+$\eta=15264226/10^9$. The bounds on $w$ in Section 3 give valid probabilities.
+Zero products receive no replies and use the original fits,
+choosing both with probability $b_f/\kappa_f$. Otherwise the first
+length is zero or three. For each warning and product sign the sums of the \code{buy.csv} weights in billionths
+over second lengths are independent of the first count of ones
+and sum across first lengths to $\kappa_f$. Normalize at each
+decision. At total length and total ones, \code{fits.csv}
+gives installation probability and shifts from $L$ for the dual and favored single respectively.
+The shifts multiply $M$ to give changes in working means.
+
+For service endpoint $i$, write $G_i$ for $\kappa_f$ times the
+conditional saving on buying relative to the original single,
+including reply charges but before the record fee, minus
+$b_f T(L-i)$. Zero products have $G_i=0$. On intact negative and positive products
+the bounds are $G_i\ge a_i,d_i$ respectively. For changes
+$G_i\ge c_{if}+e_i u$ on every product, including zero.
+\begin{center}
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+$i$ & $a_i$ & $d_i$ & $c_{i0}$ & $c_{i1}$ & $e_i$\\
+\midrule
+0 & 3.70663 & $-1.20683$ & $-.07799$ & $-.04927$ & .19685\\
+1 & $-3.95712$ & 1.21597 & $-.00005$ & $-.00005$ & $-.89469$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In units of $1/128$, remove eight from the largest intact
+lower bound. Changed error mass is $.8$, with two unflagged
+and six flagged changes. Thus $\E G_i\ge Q_i(x)$ with
+\[
+ Q_i(x)=\frac{(16-9x)a_i+(16+9x)d_i-8\max(a_i,d_i,0)+2c_{i0}+6c_{i1}+.8e_i}{128}.
+\]
+At a fixed historical tuple, averaging over current orientations
+gives $(1-x)G_0+xG_1$ by Section 3. Using the zero-product rule
+on every purchase would give total single probability $w+\tau\eta$
+including skips. The original single saves $T(x-L)$ over both.
+Hence the actual saving versus the unaided rule divided by
+$P\tau$ is at least
+\[
+ \eta T(x-L)-.01(107\kappa_0+21\kappa_1)/128+(1-x)Q_0(x)+xQ_1(x).
+\]
+Its endpoints exceed $.000024$, and its shortfall from their
+chord is $Jx(1-x)$ with $J=1815579/2560000$. The possible bill
+increase is at most $P\tau J/4<\varepsilon$ for positive
+allowance. Section 3 gives $D_*x-g(r)\ge Ax(1-x)/2$ and
+$A/2>P\tau J$, proving the stated regret reduction.
+
+
+\newpage
+\section{Verifying the positive control}
+
+\textbf{A polynomial for each tuple.} The script \code{controls.py}
+checks the digests of the three released tables from [275],
+recalculates Section 8 and uses direct bills for Section 11.
+For a fixed warning, product, status and service endpoint, sum
+over each row $(a,j,l)$ of weight $w'$ in \code{buy.csv} and
+every possible suffix count $h'$. Let $N'=a+l$ and $i'=j+h'$.
+Use the installation probability and shifts in billionths from
+the matching row of \code{fits.csv}. Multiply the resulting
+saving over the original single, less $.01N'$, by
+\[
+ \frac{w'}{10^9}\binom aj\binom{l}{h'}
+ t^{i'}(1-t)^{N'-i'} .
+\]
+This includes $\kappa_f$. All replies in both batches have the
+same bias $t$ conditional on the tuple. Subtract $b_fT(L-i)$
+and the proposed lower line. Bound each signed bill difference
+from below before expansion, bracketing $\sqrt{10}$ with
+$\lfloor\sqrt{10^{41}}\rfloor/10^{20}$ and its successor at
+that precision. The multipliers are nonnegative. Zero products
+are separate, since even a changed zero must satisfy the
+proposed lower line. Both lines for changes are nonpositive
+throughout the allowed interval.
+
+\textbf{Between error rates.} Expand the residual in powers
+of $u$, using $t=u$ or $1-u$ as appropriate. On each of 64
+intervals write $u=(k+z)/256$, $k=0,\ldots,63$, $0\le z\le1$.
+If the resulting coefficients of $z^h$ are $y_h$, check
+\[
+ B_j=\sum_{h=0}^j y_h\binom{j}{h}/\binom{16}{h},
+ \qquad 0\le j\le16 .
+\]
+Indeed, for $J'\sim{\rm Binomial}(16,z)$, the expected number
+of all-success subsets of size $h$ is $\binom{16}{h}z^h$.
+Thus $\E B_{J'}$ is the residual polynomial and is at least its
+smallest Bernstein coefficient.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Rounded down & Endpoint 0 & Endpoint 1\\
+\midrule
+Smallest coefficient, billionths & 43291 & 38184\\
+Population margin, millionths & 24 & 24\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first row minimizes across eight conditional cases per
+endpoint. The second includes fees and the skip adjustment.
+See \code{controls.txt}. The learner only needs the rule tables
+and the visible history. True status and bias appear solely
+in verifying the guarantee.
+
+\newpage
+\section{Related work and interpretation}
+
+\textbf{Candidate decisions.}
+\href{https://arxiv.org/pdf/2404.05900\#page=13}{Jin, Georghiou,
+Vayanos and Hanasusanto, \emph{Distributionally Robust Optimization
+with Decision-Dependent Information Discovery}}, Section 3,
+formulation (5), study $K$-adaptability. The planner preselects
+candidate actions and later picks among them after part of
+the uncertainty is observed. That framing suggests the strongest
+competing explanation here. A second fitted plan might suffice.
+Here the two actions can require different service inputs, and the
+buyer also controls a second round of noisy evidence acquisition.
+Our bound exploits the service crossing at $L$ and covers every
+such purchasing rule.
+
+\textbf{Private mixtures.}
+\href{https://arxiv.org/pdf/1401.7043\#page=9}{Mastin, Jaillet
+and Chin, \emph{Randomized Minmax Regret for Combinatorial
+Optimization Under Uncertainty}}, Sections 2 and 3.2, study an
+adversary that knows the distribution of the decision. Their
+finite-scenario result (Theorem 2) uses a nominal optimization
+oracle. Here one finite prior over complete laws gives a
+lower bound in a continuous game. Choosing a different bad law
+for each realized pair would leave the mixture question open.
+
+\textbf{Conditional means.}
+\href{https://doi.org/10.1109/TIT.1982.1056489}{Lloyd,
+\emph{Least Squares Quantization in PCM}}, Sections IV--V,
+equations (14)--(15), gives the conditional mean and nearest
+reconstruction conditions for squared loss. In Section 6 a label
+also selects the input set, which changes both the curvature
+and the fee. We use the conditional means to bound the range
+of fits. A local optimum for a given distribution of histories
+would leave open better distributions generated by other audits.
+
+For a small check, take scores $0,1/3,2/3,1$ with weights
+$(1,3,3,1)/8$. Enumerating the sixteen assignments to two
+ordered estimates gives $1/4,3/4$, using the larger for the last
+two scores. Loss is $1/48$, rising to $11/240$ if the higher
+estimate costs $1/20$ per use. Crossed conditional means pool
+under the order constraint and private mixtures average costs.
+The calculation in \code{audit.py} is separate from the theorem.
+
+\textbf{Scope.} At this cap, price and timing, a protected gain
+requires more than a binary choice of service plan after payment.
+The proof leaves open how many precomputed alternatives suffice.
+The unrestricted construction has a small guarantee and allows
+some deterioration within the protection budget. This is a result
+about the value of information in a specified experiment. It
+does not establish a need for permanent growth, or predict
+performance with other costs, feedback or data.
+
+\end{document}
