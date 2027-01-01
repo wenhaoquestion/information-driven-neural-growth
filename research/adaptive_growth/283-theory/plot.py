@@ -7,15 +7,15 @@ with Path(__file__).with_name("slice.csv").open() as f:
 
 
 def line(col, x, y, xx, yy, width=.5):
-    print(r"{\color{%s}\linethickness{%gpt}\Line(%.3f,%.3f)(%.3f,%.3f)}"
+    print(r"{\color{%s}\linethickness{%gpt}\Line(%.3f,%.3f)(%.3f,%.3f)}%%"
           % (col, width, x, y, xx, yy))
 
 
 def label(col, x, y, s, where="c"):
-    print(r"\put(%g,%g){\makebox(0,0)[%s]{\sffamily\color{%s}%s}}" % (x, y, where, col, s))
+    print(r"\put(%g,%g){\makebox(0,0)[%s]{\sffamily\color{%s}%s}}%%" % (x, y, where, col, s))
 
 
-print(r"\begingroup\setlength{\unitlength}{1pt}\footnotesize\begin{picture}(434,184)")
+print(r"\begingroup\setlength{\unitlength}{1pt}\footnotesize\begin{picture}(434,184)%")
 for flag in range(2):
     origin = 22+220*flag
     label("ink", origin, 175, [r"\textbf{A\ \ No warning}", r"\textbf{B\ \ Warning}"][flag], "l")
