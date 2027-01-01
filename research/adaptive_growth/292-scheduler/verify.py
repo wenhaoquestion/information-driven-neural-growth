@@ -106,6 +106,22 @@ def width():
     # actual rule after reservation, before making any pilot-based choice.
     cross = (R - O) / (U - O)
     assert cross == F(589824, 599317)
+    # At equal bills the two One contracts both have zero creations.
+    # Compare expected writes before flips or the default contract order.
+    def writes(mode):
+        total = F(0)
+        for history, move in actions(mode, "One").items():
+            weight = F(1, 4)
+            for first, second in zip(history[:2], history[2:]):
+                weight *= F(25 if first == second else 7, 32)
+            total += weight * bool(move[2])
+        return total
+
+    assert writes("outside") == writes("reserved") == F(2447, 2048)
+    assert writes("consumes") == F(2797, 2048)
+    extra = cross * (writes("consumes") - writes("reserved"))
+    assert extra > 0
+    print("#288 reservation tie, extra writes without reservation", extra)
     for p in (0, F(1, 2), cross, F(99, 100), 1):
         one = min(R, O + p * (U - O))
         adaptive = O + p * (A - O)
