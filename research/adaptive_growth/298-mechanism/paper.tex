@@ -1,0 +1,469 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{teal}{RGB}{0,95,97}
+\definecolor{grid}{RGB}{192,219,219}
+\definecolor{ink}{RGB}{23,46,59}
+\definecolor{rust}{RGB}{165,60,21}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={Who pays for a better average?}]{hyperref}
+\linespread{1.205}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[1]{\par\medskip{\Large\sffamily\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries\color{teal}#1}\enspace}
+\newcommand{\stamp}[1]{{\small\color{teal}\sffamily\bfseries
+OFFLINE RESEARCH \quad / \quad 023 \hfill #1}\par\smallskip\hrule\medskip}
+\newcommand{\next}[2]{\newpage\stamp{#1}\head{#2}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\prior}[2]{\href{https://github.com/wenhaoquestion/information-driven-neural-growth/blob/af9ddd2aca314c7fe4ac019492a46666d425f5a9/research/adaptive_growth/#1-mechanism/paper.pdf\#page=#2}{study #1, p.~#2}}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\stamp{MECHANISM \quad 298}
+{\huge\bfseries\color{ink} Who pays for a better average?\par}
+\medskip
+A gate knows a learner's old prediction. It can pay to find
+out whether the public score falls in a useful range. The gate
+cannot see the score itself. Even with the old learner frozen,
+buying selectively improves the average for every optimal
+common starting point (\prior{285}{1}). Can one such upgrade
+avoid making any score worse?
+
+\head{No. Score 0.86 must pay.}
+At half copying, every old prediction occurs there. For each,
+the same 24-entry table can already do as well as a decoder
+told the exact old prediction. A purchased answer is always
+negative at this score. Every nonempty purchase rule therefore
+increases the bill. No other draw can compensate, even if it
+changes both routing maps. This holds across all common ties.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lr@{}}
+\toprule
+With a required average saving of $0.04$ & Millionths per episode\\
+\midrule
+Excess at $0.86$, every upgrade & $>0.00008146$\\
+Least excess at $0.70$, each frozen optimum & $(-7.43,\ 0.52730)$\\
+Least at $0.70$, free choice among optima & $(-7.43,\ 0.19337)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here the least excess denotes an infimum over upgrades.
+Each row encloses the quantity described, without claiming tightness.
+The target is feasible for every tie. The bounds at $0.70$
+include zero. On its own every strictly improving draw costs
+extra there. Yet a draw losing on average may protect this
+score. The lower bound allows such draws, including those
+which buy nothing and change the default map.
+
+\sub{Scope.}
+These are offline inequalities under numerical allowances
+(page 10). A positive excess means a higher bill than the
+\emph{same} starting program at that score. The comparison
+keeps prediction capacity fixed. The gain comes from changing
+which observations share a table. A demonstration on one
+released fit illustrates the danger of inferring the sign from
+single draws (page 9).
+
+\next{DESIGN}{1 \quad Compare a continuation with its own baseline}
+The public score $p=i/100$ is uniform over $i=1,\ldots,99$.
+Sign $H_1$ is positive with probability $p$. With one hidden
+rate $r\in[1/2,1]$, $H_2$ copies $H_1$ or otherwise redraws
+at $p$. Task $j$ has gains $(G_j,H_jG_j)$ with independent
+standard normal amplitudes. Before each calibration at $+1$
+one may buy a $.72$-accurate sign report. Calibration and
+label errors are independent standard normals. Report errors
+are independent.
+
+Serve tasks $1,2,1$ at the original gains without feedback.
+Each visit uses 16 fresh common fair input signs and mean
+squared loss over inputs and outputs. Both old visits use the
+actual ordered pair $c$ on levels $\{\pm.2,\pm.6,\pm1\}$.
+Only $p,c$ persist. Pay $.600$ reserved, $.002$ twice to
+install including fitting, $.001$ to decode and $.020$ per
+report. Write $\eps=10^{-6}$.
+
+\sub{Decisions.}
+An optimal common program $C$ has one Boolean address map
+of $c$. Freeze its first report decision and entire assignment
+to $c$ at every score. Before play the upgrade $S$ chooses
+a purchase set of pairs, off map $X$ and on map $Y$, with at
+most six disagreements in one alignment. Pay $4\eps$ to ask
+if $i\in I=\{60,\ldots,69\}$. Use $Y$ only on a purchased
+yes, $X$ otherwise. Pay another $\eps$ per actual override.
+The new encoder knows $p,c$, address and legal new evidence.
+A third level and two bits index 24 ordered predictions per
+table, one table per score and address. The decoder sees the score and address, no query flag.
+
+\sub{Criterion.}
+Let $B(P,p,r)$ be the conditional bill. Take the uniform
+average over scores, then its supremum over $r$ to get $W(P)$. Seek $W(S)<W(C)$ with
+\[
+ e_i=\big(B(S,i/100,1/2)-B(C,i/100,1/2)\big)/\eps\le0
+ \qquad\text{for all } i.
+\]
+Average over all coins first. The frozen decisions are shared
+within each draw. Coins give no extra communication channel.
+
+\next{REDUCTION}{2 \quad What an optimal common program implies}
+A fixed bill is affine in $r$ by conditioning on the copy
+event. At zero copying even revealing $c$ costs at least
+$5.047612$ on average. A common rule costs below $5.043584$
+at half (\prior{197}{3}, \prior{209}{3}). Any rule as good
+at half has negative slope. Thus minimizing the worst bill
+agrees with minimizing at half. Every optimal common mixture
+uses draws optimal at half almost surely. Condition on all
+random choices as complete plans fixed before play. With its map fixed
+each draw minimizes at each score, since a cheaper choice
+there lowers the average. Existence follows from the finite
+moment argument of \prior{285}{3}.
+
+Write $g=-\sum_i e_i/99$. For any upgrade improving the
+average at half, $g=(W(C)-W(S))/\eps$. In a mixture we use
+the half-copy $g$ even on losing draws. It averages linearly.
+
+\sub{A floor on a bill.}
+At old observation $o$ let $a$ be the posterior probability
+of positive $H_1$ and $m$ the posterior gain mean. Define
+\[
+ h_c=\|c\|^2-2c\cdot m,\qquad
+ t_c=(p+\E[a\mid p,c])/2.
+\]
+Here $h_c$ counts both old losses and $t_c$ is the new prior.
+For first report choice $q$ take the released reference $z(o)$
+of \prior{221}{5}. Put $Z=6.605+.020q+\E z-10^{-6}$,
+including the lower allowance. Lower-bound the residual new
+cost including the optional report by segments in $t$. Compose
+each with $(p+a)/2$ and extend affinely to $\ell_l(a)$. Then
+\[
+ P_c=\max_l\E\pos{z-h_c-\ell_l(a)},\qquad
+ B\ \ge\ Z-\sum_c P_c . \tag{1}
+\]
+Use the segment containing the pooled $t_c$. On observations
+assigned to $c$ it averages to its value at that prior.
+On each code the continuation can be optimized given its
+table and pooled prior since new evidence is independent of
+the old observation conditional on the new sign.
+Dropping negative savings and allowing every observation
+gives the upper bound $P_c$ on savings. Both old replies
+enter before maximizing. An absent code saves zero.
+
+\next{BASELINE}{3 \quad At two scores, common can use two plus tables}
+Swap coordinates and jointly negate the pair to group the
+integrals in (1). In fifths the twelve representatives are
+$(u,v)$ with $u=1,3,5$ and $v=-u,-u+2,\ldots,u$.
+Orbit size $n_j$ is two at $|v|=u$ and four otherwise.
+Divide each orbit integral by $n_j$ to get a per-member
+column. Counts sent to one by a map can range from zero
+to $n_j$. This symmetry of prices permits asymmetric fits. In the
+integrator the two least reference costs on a coarse box
+define the reference by their pointwise average. Folding the
+two axes makes that reference invariant within each orbit.
+
+\sub{Contents.}
+Use the four columns $+,-,s,d$ of \prior{221}{6}. The core
+contains 16 interior points and four corners. The signed
+menus $T_\pm$ add four edge points with product $\pm.6$.
+Column $s$ covers smaller side levels and $d$ a missing core.
+With the core, allow 15 quarter mixtures of the first three
+columns. This follows by bounding savings from several
+additions by summed single savings and using side symmetry.
+For distinct contents omit only the two identical pure signed
+pairs, each of which forces a unique full menu.
+
+\sub{Common maps.}
+The screen of \prior{272}{5} compares with the product-sign
+map $G$. It keeps 749 counts up to address exchange.
+Include both reflections and orient one to contain the
+$(3,-3)$ orbit, giving 750 vectors. Pages 6--7 detail the
+comparison. At both scores below a feasible bill $U_G$
+duplicates $T_+$ and thus works on any map.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Score & Distinct & Same, other & Wrong first clue & Both plus\\
+\midrule
+$.70$ & $.19203$ & $46.40182$ & $9956.90426$ & $-2.28056$\\
+$.86$ & $3.61728$ & $8.91165$ & $3996.40453$ & $-1.98266$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are floors less $U_G$ in millionths, rounded. The
+wrong first choice loses even with a free column per code.
+Hence buy at $.70$, skip at $.86$. If both tables have the same contents, use their common
+mixture across all codes. Any mixture other than pure plus
+puts at least a quarter on other columns, with a missing
+core taking a whole column. Thus we can take both menus
+to be plus. The negative residual measures
+slack in (1).
+\next{OBSTRUCTION}{4 \quad The score where no address can help}
+Write $D=Z-\sum_c P_{c+}-U_G$ in bill units. At $.86$,
+test a single code against the hypothesis $t_c\le .501$.
+Keep just its segments intersecting $[.43,.501]$ and add
+$.15(a-.142)$ to each of those costs. Since $2(.501)-.86=.142$,
+this addition has nonpositive mean on the assigned observations
+under the hypothesis. The floor still applies. To test
+$t_c\ge .918$ keep segments touching $[.918,.93]$ and add
+$-.15(a-.976)$. Replace just that one column by its new
+$P'_c$. In millionths, the smallest $D+P_{c+}-P'_c$ is
+above $7.52$ on the left and $25.10$ on the right. Both
+contradict the bound $B(C,.86,1/2)\le U_G$.
+
+\sub{Every code occurs.}
+Add $4096\eps$ to one plus column's cost instead, getting
+$P^{\rm pay}_c$. For $w_c=\Pr(c\mid p)$ under the frozen fit,
+\[
+ 4096\eps w_c\ge D+P_{c+}-P^{\rm pay}_c .
+\]
+This gives $w_c\ge .00045412$ at $.86$ and $.00105235$ at
+$.70$ for every ordered entry, including asymmetric fits.
+
+\sub{A common best menu.}
+Throughout $[.501,.918]$, a feasible $T_+$ cost lies below
+the lower curves for minus, small and missing by at least
+$.26$, $147.44$ and $.55$ millionths respectively. Intersect
+the lower knots with the halves of each feasible prior interval
+and test both endpoints with the same feasible line. The
+optimal plus cost is no higher. Every quarter mixture is
+therefore bounded below by that optimum too. This remains
+true separately for each $c$, even granting the decoder $c$.
+
+The optimal common encoder with duplicated plus can optimize
+for each $c$ already. Any nonempty query set thus costs at
+least $4(.00045412)$ millionths extra at $.86$. No draw can
+offset it. Protecting this score forces empty query sets
+almost surely. Then the entire continuation is common,
+so $g\le0$. This proves infeasibility for every tie.
+
+\next{SECOND SCORE}{5 \quad Which draws could protect 0.70?}
+Drop all safeguards and require $g\ge .04$ after mixing.
+The joint upper $g<.89188$ from \prior{285}{1} applies draw
+by draw. Thus the probability of a strictly improving draw
+is at least $.04/.89188$. Page 5 gives the stated $.86$
+bound. For $.70$ the previous proof for joint optimizers
+(\prior{285}{9}) discarded possible losing draws. We need
+those draws here.
+
+\sub{A score-specific relaxation.}
+At $.70$ the new priors lie in $[.35,.85]$. For any grouping
+with the fit frozen, each address may take the better signed
+menu. Indeed the deletion bound forces the core, small loses
+to the average of the two signed menus, and buying the second
+clue loses even with all points after the reply
+(\prior{285}{5}). At this score use the off map $X$,
+possibly different from $C$'s map. Both plus can do no
+better than $C$. Two minus have floor above $U_G$ by
+$213.69$ millionths. For a split let $x_j$ count the entries
+in the group using minus. Set
+\[
+ d=-D/\eps,\qquad v_j=(P_{j+}-P_{j-})/\eps,\qquad
+ H(x)=d-v\cdot x.
+\]
+Set $h=-e_{70}$, including all fees. By (1) and
+$B(C,.70,1/2)\le U_G$, the gross improvement before the
+query charge is at most $H(x)$ for this split. Use both orientations. Round $d$ up and $v_j$
+down at $10^{-8}$ millionths.
+
+\sub{Search from this score first.}
+A positive split bound requires $v\cdot x<d$. Every positive
+term must be below $d-\sum_j\min(0,n_j v_j)$. The resulting
+ranges contain 56,250 vectors. Exactly 10,319 pass the
+strict test. This includes every possible compensating split,
+even in a program with negative $g$. On all other choices
+the gross improvement is at most zero. In both cases subtract at
+least $4\sum_j m_j l_j$ where $m_j$ counts queried changes
+in orbit $j$ and $l_j$ is the mass floor on page 5 at $.70$.
+
+This search deliberately starts from the score-specific
+inequality. Applying only a screen for positive average
+saving would assume away the possible compensation.
+
+\next{SHARED MAPS}{6 \quad How much average saving can accompany a split?}
+Erase unqueried differences, then drop queries with no change.
+The encoder knows $p,c$ and the decoder has no flag. This
+weakly improves both comparisons. The remaining mask changes
+$m_j$ physical entries in orbit $j$, at most six in all.
+
+\sub{Compare with common.}
+For any map $X$ let $V_i(X)$ be its optimal common bill.
+At each score define $c_i(X)$ from the floors for identical
+and distinct contents $H_i,D_i(X)$ and the feasible $U_{Gi}$.
+Identical contents can also be used by $G$. Hence
+\[
+ V_i(X)-V_i(G)\ge c_i(X)=
+ \min\{\max(0,H_i-U_{Gi}),D_i(X)-U_{Gi}\}.
+\]
+For low scores reflect the second coordinate and both signs
+and reports. Permute counts accordingly. Let $O$ be the
+scores outside $I$. Sum $c_i$ over either set. A common
+optimum requires $c_O(X)+c_I(X)\le0$. A strict upgrade
+requires $c_O(X)\le-\min_Y c_I(Y)$. These concave bounds
+can be screened by interpolating their 4,096 corner values,
+then evaluated directly. Independent random corners
+with means equal to the counts give an interpolated lower
+bound by concavity. Among $11{,}390{,}625$ count
+vectors, the latter screen keeps 12,321 up to complement.
+
+\sub{Price the same edits across scores.}
+Use the direct upper of \prior{272}{8}, equation (3).
+Convert sums to units of $99\eps$. Then
+\[
+ g\le\min\{U_I(X),U_{GI}-c_O(X)\}-L_I^4(Y,m)-4 f(X)\cdot m .
+ \tag{2}
+\]
+The first term compares with extending $X$ over the band
+using a feasible common fit, and separately with $G$.
+$L_I^4$ is the band floor including five per change. The
+outside price coefficients $f$ use both clue choices and
+all four columns. Integrate at price 6144, subtract any
+deficit relative to the unpriced comparisons and interpolate
+to four (\prior{272}{6}). These are bounds for an arbitrary
+program even if it loses. Recompute them on \emph{all}
+10,319 splits, independently of the strict upgrade screen.
+
+\next{MIXTURES}{7 \quad Bound the least excess on both sides}
+For the band floor in (2), at most one address needs minus,
+on a prefix of the ten scores. The sign increments increase
+with score and sum positively over all codes
+(\prior{272}{7}). For each of 22 oriented prefixes,
+every physical flip contributes additively. Take up to six
+positive increments, forcing one best edit for the active
+case. Test zero separately. On the entire favorable split set the
+maximum bound for $g$ is below $-.01284$. Thus every draw
+with $g>0$ has $e_{70}\ge4(.00105235)=.0042094$. A mixture
+protecting $.70$ while improving overall would have to include
+draws losing on average. If the off map always stays
+common-optimal, such compensation is impossible. The same
+two-plus test then applies on every draw at $.70$.
+
+\sub{A bound that survives mixing.}
+Price $g+.1046h$, where $h$ now includes all fees. Subtract
+$.1046(4l_j)$ per edit from (2) and add $.1046 H(x)$
+for a possible favorable split. The upper values are
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Case & Upper, rounded up\\
+\midrule
+$g>0$, ignoring any gross loss at $.70$ & $.817080$\\
+Potentially favorable split, active & $.800113$\\
+Potentially favorable split, zero edits & $.816930$\\
+$g\le0$ with no possible gross improvement at $.70$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Average over the same coins. With $g\ge.04$ this gives
+\[
+ e_{70}\ge(.04-.817080)/.1046>-7.43 .
+\]
+
+\sub{A feasible upper.}
+Use the offer for that draw (\prior{285}{8}) with probability
+$.04/b$, where $b>.04003$ is its guaranteed saving.
+Otherwise retain $C$. The offer keeps $C$ outside the band
+apart from query charges. Replacing the price on each queried
+code by a credit of $512\eps$ in (1) bounds the purchase
+probability at $.70$ by
+\[
+ Q=\frac{-D+\sum_j m_j(P_{j+}^{\rm credit}-P_{j+})}{512\eps}.
+\]
+The largest $4Q(.04/b)$ is below $.52730$. Taking the better
+reflection before the maximum gives $.19337$ for a free
+choice of tie. Reflection preserves common optimality before
+the freeze. No such choice enters the all-fit bound. Neither
+comparison identifies the true sign.
+\next{ILLUSTRATION}{8 \quad One losing draw can reverse a local comparison}
+Take the released Gate rule $G$ itself as a fixed example.
+Its common optimality is unknown. Use its original old fit on
+all scores in every draw. Start with the selective example of
+\prior{285}{11}. Query on opposite signs whose absolute
+levels sum to at most $.8$ and switch their address on yes.
+For the compulsory control ask on all 36 codes.
+
+For a second continuation, never buy. Send exactly orbits
+$2,6,7$ to one, counting from zero in page 4 order. Choose
+the better released signed line family per address on scores
+$.15$ to $.85$. Elsewhere duplicate the original menu. Signs in the calculation use the reflected
+coordinates below $.50$. Then mix the selective rule and this second map in proportions
+$9:1$ before observing anything.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Nominal millionths & Average saving & Excess $.70$ & Excess $.86$\\
+\midrule
+Compulsory & $-2.656135$ & $4.000000$ & $4.000000$\\
+Selective & $.349050$ & $.736408$ & $.425915$\\
+Second map & $-2.587484$ & $-8.728557$ & $0$\\
+Mixture & $.055397$ & $-.210089$ & $.383324$\\
+\bottomrule
+\end{tabular}
+
+\medskip
+{\sffamily\bfseries Excess where the answer is always negative}\\
+{\footnotesize Millionths at half copying\quad
+\textcolor{rust}{\rule{9pt}{6pt} Selective}\quad
+\textcolor{teal}{\rule{9pt}{6pt} Mixture}}\\[5pt]
+{\footnotesize\sffamily\input{chart.tex}}
+\end{center}
+
+The mixture improves $.70$ and $.71$ in this calculation.
+It still increases 87 of the 99 bills. The $0.055397$ average
+uses the published decimal moments with no margins. The
+surplus over the target is smaller than the integration
+allowances. This illustrates a compensation mechanism only.
+The bounds on page 8 do not depend on this example.
+
+\next{EVIDENCE}{9 \quad How to read the result}
+\sub{Numerical conditions.}
+As in \prior{272}{12} and \prior{285}{12}, assume tails and
+rounding are covered by $10^{-6}$ subtracted per lower bill,
+$2\,10^{-7}$ added per feasible bill, $10^{-7}$ on signed
+knots and $3\,10^{-8}$ on the original menu bounds. Use the
+same lower allowance for the tilted and priced comparisons.
+The new integrations use 512 bins per folded calibration
+axis through 8, refining to 16,384. Unresolved positive
+parts use an upper chord. The code uses binary64, extended
+sums and 144-bit axis checks. These are conditional
+numerical bounds, without a machine proof of quadrature.
+
+\sub{Checks.}
+Unmodified columns match the earlier ones to $10^{-12}$ in
+bill units. Convert decimals to integer units of $10^{-44}$
+and round outward at $10^{-14}$ for the discrete comparisons.
+An independent combination expands prices onto 36 entries,
+splits the twelve coordinates into two lists, and uses a
+dynamic program over exact edit counts zero through six.
+It checks the same continuous inputs. The slope on page 8
+was chosen after exploration. Any fixed positive slope gives
+a valid inequality if checked over all decisions.
+
+\sub{Related work.}
+\href{https://arxiv.org/pdf/2011.01821\#page=3}{Martinez,
+Bertran and Sapiro, Definition 3.1} compare vectors of
+group risks. Here the coordinates are conditional bills.
+\href{https://arxiv.org/pdf/1607.03842\#page=3}{Petrik,
+Chow and Ghavamzadeh, (2)} evaluate an advantage over a
+baseline under the same transition model. We use the same
+fit and score on each side.
+\href{https://arxiv.org/pdf/2610.10393\#page=3}{Zhou, Li and
+Zhu} budget the expected number of harmful updates. Our
+first criterion allows no increase in any conditional mean.
+
+\sub{Structure and cost.}
+Direct decoding occupies $99\cdot2\cdot24\cdot6=28{,}512$
+bits. A 36-bit mask augments the 36-bit off map after
+removing redundant queries. Search, logic and storing
+mixture alternatives are outside the bill. The result
+concerns paid routing at fixed capacity. A score-specific
+skip at the gate would remove the charge at $.86$ and
+change the information available for this decision.
+Neither physical growth nor field performance is tested here.
+\end{document}

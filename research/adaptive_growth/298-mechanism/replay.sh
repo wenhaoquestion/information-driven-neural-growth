@@ -29,6 +29,8 @@ python3 -B ordered.py | cmp ordered.txt -
 echo 'Support and all caps matched on ordered entries.'
 python3 -B example.py "$out" | cmp illustration.txt -
 cmp illustration.csv "$out/illustration.csv"
+python3 -B chart.py "$out"
+cmp chart.tex "$out/chart.tex"
 echo 'Fixed Gate illustration matched.'
 if test "${2-}" != numbers
 then
