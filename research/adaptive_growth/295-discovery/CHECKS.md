@@ -45,3 +45,37 @@ A length-one constant is free.
   that test by just empty reproduces the failed equality.
   After correction all entries agree. The primary table did
   not change.
+
+## Choosing and checking prices
+
+The rows were proposed with a cutting-plane search on the
+earlier grouped calculation followed by coordinate trials on
+the new bounds. A trial selects nonnegative prices for collision
+events and a fraction in [0,1] for each reserve. There is no
+optimality assumption on those prices, and none is fitted to
+held observations. The certificate is sufficient by substitution.
+The earlier paired accounts alone in the first exploratory fit
+did not exclude any of the seven representatives on decline.
+
+A changed choice can be tested by copying prices.json in the
+reproduction directory and replacing a row. Run allocation.py
+and audit.py again. A change can invalidate the final decision
+assertions. The assertions on prices check the time-one
+restrictions, the absent-register zeros and the reserve bound.
+For charging out of a first-word collision on the even path
+the missing-relay routine rounds the innovation downward, then
+multiplies by the reserve fraction and rounds down again.
+In contrast.py dropping a nonnegative residual also drops any
+claim to price that part of the delayed discrepancy elsewhere.
+
+## Boundary checks
+
+The two earlier endpoint programs are used as published feasible
+bounds. decision.py mixes their sealed order-specific costs and
+checks the exact quadratic identity on each fixed program. It
+also computes the full tree difference from all eight logs on
+both orientations at each fee. The remaining difference lower
+bound concerns the optimum over the screened choices together
+with the prior strictly losing cases. It is not an assertion
+that every arbitrary service program on every mask has the
+same absolute floor at the pooled posterior.
